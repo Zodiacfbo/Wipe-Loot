@@ -94,8 +94,8 @@ import {
 import { POTIONS } from './engine/potions';
 import { siteOf, versionLabel } from './version';
 import { CHECK_EVERY_MS, checkUpdate, update } from './update';
-import { cloud, initCloud, logRun, markMessagesSeen, markNewsRead, messagesUnread, newsLastRead, newsUnread, refreshNews, sendMessage, shownNews, signIn, signOut, signUp } from './cloud';
-import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, type MessageType } from './cloud_logic';
+import { changePassword, cloud, initCloud, logRun, markMessagesSeen, markNewsRead, messagesUnread, newsLastRead, newsUnread, refreshNews, sendMessage, shownNews, signIn, signOut, signUp } from './cloud';
+import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, confirmError, passwordError, pseudoError, type MessageType } from './cloud_logic';
 import { EPIC_TIER_COST, clampAlloc, emptyAlloc, pointsUsed, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
@@ -187,14 +187,16 @@ interface UiState {
   selection: Selection;
   /** « Plus tard » sur la fenêtre de nouvelle version : cachée jusqu'au prochain retour au hall. */
   updateLater?: boolean;
-  overlay: 'deck' | 'menu' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'test' | 'connexion' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
+  overlay: 'deck' | 'menu' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
   msgFresh?: Set<string>;
   msg?: { tab: 'ecrire' | 'liste'; type: MessageType; texte: string; error: string | null; busy: boolean; sent: boolean };
   /** Fenêtre de connexion : l'onglet, le pseudo tapé, le message d'erreur, l'attente de Firebase. */
-  login?: { tab: 'connexion' | 'creation'; pseudo: string; error: string | null; busy: boolean };
+  login?: { tab: 'connexion' | 'creation'; pseudo: string; error: string | null; busy: boolean; hold?: boolean; step?: 'noted'; password?: string };
+  /** Fenêtre « Mon compte » : le menu, le formulaire de changement de mot de passe, ou le résultat (avec le mot de passe à noter). */
+  compte?: { step: 'menu' | 'form' | 'done'; error: string | null; busy: boolean; needCurrent: boolean; password: string | null };
   /** Outil de test : la classe choisie dans le panneau. */
   devClass?: string;
   /** Objet du coffre choisi dans le hall pour la prochaine expédition (index). */
@@ -2518,9 +2520,28 @@ function endScreen(run: RunState, victory: boolean): string {
 
 // ---------- Comptes en ligne (src/cloud.ts) ----------
 
-/** Fenêtre de connexion (maquette B) : deux onglets, pseudo et mot de passe. */
+/** Un champ de mot de passe avec son œil 👁 (voir ou cacher ce qu'on tape, sans redessiner la fenêtre). */
+function passwordField(label: string, name: string, autocomplete: string, disabled: boolean, extra = ''): string {
+  return `<label class="champ">${label}<span class="mdp"><input name="${name}" type="password" autocomplete="${autocomplete}" autocapitalize="off" spellcheck="false" ${disabled ? 'disabled' : ''}><button type="button" class="oeil" data-action="oeil" aria-label="Voir ou cacher le mot de passe" aria-pressed="false">👁</button></span>${extra}</label>`;
+}
+
+/** Le mot de passe à noter : grand, dans un cadre en pointillés. */
+function passwordToNote(password: string): string {
+  return `<div class="mdp-grand">${esc(password)}</div>`;
+}
+
+/** Fenêtre de connexion (maquette B) : deux onglets, pseudo et mot de passe. À la création : confirmation, puis l'écran « Note ton mot de passe ». */
 function loginHtml(): string {
   const l = ui.login ?? { tab: 'connexion', pseudo: '', error: null, busy: false };
+  if (l.step === 'noted') {
+    return `<div class="overlay fenetre-centree"><div class="boite-connexion">
+      <h2>Note ton mot de passe</h2>
+      <p class="aide-connexion">Ton compte <b>${esc(l.pseudo.trim())}</b> est prêt. Il n'existe aucun moyen de retrouver ce mot de passe : écris-le maintenant (papier, notes du téléphone).</p>
+      ${passwordToNote(l.password ?? '')}
+      <label class="case"><input type="checkbox" name="note" data-note><span>Je l'ai noté.</span></label>
+      <button type="button" class="gros-bouton" data-action="note-ok" data-note-bouton disabled>Entrer dans la guilde</button>
+    </div></div>`;
+  }
   const creation = l.tab === 'creation';
   return `<div class="overlay fenetre-centree" data-action="fermer-fond"><form class="boite-connexion" data-form="connexion" novalidate>
     <div class="onglets-connexion" role="tablist">
@@ -2528,13 +2549,48 @@ function loginHtml(): string {
       <button type="button" role="tab" class="${creation ? 'actif' : ''}" aria-selected="${creation}" data-action="connexion-onglet" data-tab="creation">Créer un compte</button>
     </div>
     <label class="champ">Pseudo<input name="pseudo" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="${PSEUDO_MAX}" value="${esc(l.pseudo)}" ${l.busy ? 'disabled' : ''}></label>
-    <label class="champ">Mot de passe<input name="mdp" type="password" autocomplete="${creation ? 'new-password' : 'current-password'}" ${l.busy ? 'disabled' : ''}></label>
-    ${creation ? `<p class="aide-connexion">Pseudo : ${PSEUDO_MIN} à ${PSEUDO_MAX} lettres ou chiffres. Mot de passe : ${PASSWORD_MIN} caractères au moins. Retiens-le bien : il n'y a pas de récupération automatique.</p>` : ''}
+    ${passwordField('Mot de passe', 'mdp', creation ? 'new-password' : 'current-password', l.busy)}
+    ${creation ? passwordField('Confirme ton mot de passe', 'mdp2', 'new-password', l.busy, '<span class="concordance" data-concordance></span>') : ''}
+    ${creation ? `<p class="aide-connexion">Pseudo : ${PSEUDO_MIN} à ${PSEUDO_MAX} lettres ou chiffres. Mot de passe : ${PASSWORD_MIN} caractères au moins. Il ne peut pas être retrouvé : tu le noteras à l'étape suivante.</p>` : ''}
     ${l.error ? `<p class="erreur-connexion" role="alert">${esc(l.error)}</p>` : ''}
     <button type="submit" class="gros-bouton" ${l.busy ? 'disabled' : ''}>${l.busy ? 'Un instant…' : creation ? 'Créer mon compte' : 'Entrer dans la guilde'}</button>
     ${creation ? '' : '<p class="aide-connexion">Mot de passe oublié ? Écris à l\'organisateur.</p>'}
     <p class="aide-connexion">Ta progression est gardée en ligne : tu la retrouves sur n'importe quel appareil.</p>
   </form></div>`;
+}
+
+/** Fenêtre « Mon compte » (maquette M2) : le menu, puis le formulaire de changement de mot de passe. */
+function compteHtml(): string {
+  const c = ui.compte ?? { step: 'menu', error: null, busy: false, needCurrent: false, password: null };
+  const pseudo = esc(cloud.user?.pseudo ?? '');
+  if (c.step === 'done') {
+    return `<div class="overlay fenetre-centree"><div class="boite-connexion">
+      <h2>Mot de passe changé</h2>
+      <p class="aide-connexion">C'est fait. Il n'existe aucun moyen de retrouver ce mot de passe : écris-le maintenant.</p>
+      ${passwordToNote(c.password ?? '')}
+      <label class="case"><input type="checkbox" name="note" data-note><span>Je l'ai noté.</span></label>
+      <button type="button" class="gros-bouton" data-action="compte-fermer" data-note-bouton disabled>Fermer</button>
+    </div></div>`;
+  }
+  if (c.step === 'form') {
+    return `<div class="overlay fenetre-centree"><form class="boite-connexion" data-form="compte" novalidate>
+      <h2>Changer mon mot de passe</h2>
+      ${c.needCurrent ? passwordField('Mot de passe actuel', 'actuel', 'current-password', c.busy) : ''}
+      ${passwordField('Nouveau mot de passe', 'mdp', 'new-password', c.busy)}
+      ${passwordField('Confirme le nouveau', 'mdp2', 'new-password', c.busy, '<span class="concordance" data-concordance></span>')}
+      <p class="aide-connexion">${PASSWORD_MIN} caractères au moins. Tu le noteras à l'étape suivante.</p>
+      ${c.error ? `<p class="erreur-connexion" role="alert">${esc(c.error)}</p>` : ''}
+      <button type="submit" class="gros-bouton" ${c.busy ? 'disabled' : ''}>${c.busy ? 'Un instant…' : 'Changer mon mot de passe'}</button>
+      <button type="button" class="lien" data-action="compte-retour" ${c.busy ? 'disabled' : ''}>Retour</button>
+    </form></div>`;
+  }
+  return `<div class="overlay fenetre-centree" data-action="fermer-fond"><div class="boite-connexion">
+    <h2>Mon compte</h2>
+    <p>Pseudo : <b>${pseudo}</b></p>
+    <div class="sep"></div>
+    <button type="button" class="gros-bouton" data-action="compte-mdp">🔑 Changer mon mot de passe</button>
+    <button type="button" class="lien" data-action="deconnexion">Se déconnecter</button>
+  </div></div>`;
 }
 
 /** Le menu de la roue ⚙ du hall. */
@@ -2547,7 +2603,7 @@ function gearMenuHtml(): string {
     items.push(`<button type="button" data-action="ouvrir-messages"><span>💡 Bugs, idées, messages<small>${m > 0 ? 'Du nouveau sur tes messages' : 'Écris à l\'organisateur'}</small></span>${m > 0 ? `<span class="mini-pastille">${m}</span>` : ''}</button>`);
   }
   if (canFullscreen()) items.push(`<button type="button" data-action="plein-ecran"><span>⛶ ${document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'}</span></button>`);
-  if (cloud.user) items.push(`<button type="button" data-action="deconnexion"><span>👤 Mon compte<small>${esc(cloud.user.pseudo)} · se déconnecter</small></span></button>`);
+  if (cloud.user) items.push(`<button type="button" data-action="ouvrir-compte"><span>👤 Mon compte<small>${esc(cloud.user.pseudo)} · mot de passe, déconnexion</small></span></button>`);
   else items.push('<p class="menu-roue-note">Sauvegarde sur cet appareil seulement.</p>');
   return `<div class="overlay transparent" data-action="fermer-fond"><div class="menu-roue" role="menu">${items.join('')}</div></div>`;
 }
@@ -2643,7 +2699,7 @@ function seasonHtml(): string {
 
 /** Firebase a changé d'état (connexion retrouvée, synchronisation faite, déconnexion). */
 function cloudChanged(): void {
-  if (cloud.user && ui.overlay === 'connexion') {
+  if (cloud.user && ui.overlay === 'connexion' && !ui.login?.hold && ui.login?.step !== 'noted') {
     ui.overlay = null;
     ui.login = undefined; // la prochaine fois (après une déconnexion), on rouvre sur « Se connecter »
     ui.entered = true; // il vient de se connecter depuis l'accueil : on entre directement
@@ -2656,17 +2712,69 @@ function cloudChanged(): void {
   render();
 }
 
+/** Remet dans les champs de mot de passe ce qui était tapé (la fenêtre vient d'être redessinée pour afficher une erreur). */
+function refillPasswords(values: Record<string, string>): void {
+  for (const [name, v] of Object.entries(values)) {
+    const input = stage.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    if (input) input.value = v;
+  }
+}
+
 /** Envoi du formulaire de connexion (bouton ou touche Entrée). */
 async function submitLogin(form: HTMLFormElement): Promise<void> {
   const l = ui.login ?? { tab: 'connexion', pseudo: '', error: null, busy: false };
   const pseudo = (form.elements.namedItem('pseudo') as HTMLInputElement).value;
   const mdp = (form.elements.namedItem('mdp') as HTMLInputElement).value;
-  ui.login = { ...l, pseudo, error: null, busy: true };
+  const creation = l.tab === 'creation';
+  if (creation) {
+    // Pseudo, longueur et confirmation sont vérifiés avant d'appeler Firebase, sans rien effacer.
+    const mdp2 = (form.elements.namedItem('mdp2') as HTMLInputElement | null)?.value ?? '';
+    const bad = pseudoError(pseudo) ?? passwordError(mdp) ?? confirmError(mdp, mdp2);
+    if (bad) {
+      ui.login = { ...l, pseudo, error: bad, busy: false };
+      render();
+      refillPasswords({ mdp, mdp2 });
+      return;
+    }
+  }
+  // `hold` : à la création, la fenêtre reste ouverte même quand Firebase annonce la connexion (l'écran « Note ton mot de passe » suit).
+  ui.login = { ...l, pseudo, error: null, busy: true, hold: creation };
   render();
-  const error = l.tab === 'creation' ? await signUp(pseudo, mdp) : await signIn(pseudo, mdp);
-  ui.login = { ...ui.login, error, busy: false };
-  // En cas de succès, cloudChanged() ferme la fenêtre quand la sauvegarde est prête.
+  const error = creation ? await signUp(pseudo, mdp) : await signIn(pseudo, mdp);
+  if (creation && !error) {
+    ui.login = { ...ui.login, tab: 'creation', pseudo, error: null, busy: false, hold: false, step: 'noted', password: mdp };
+    render();
+    return;
+  }
+  ui.login = { ...ui.login, error, busy: false, hold: false };
+  // En cas de succès (connexion), cloudChanged() ferme la fenêtre quand la sauvegarde est prête.
   if (error) render();
+}
+
+/** Envoi du formulaire « Changer mon mot de passe ». */
+async function submitCompte(form: HTMLFormElement): Promise<void> {
+  const c = ui.compte;
+  if (!c || c.busy) return;
+  const val = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? '';
+  const [actuel, mdp, mdp2] = [val('actuel'), val('mdp'), val('mdp2')];
+  const bad = (c.needCurrent && !actuel ? 'Entre ton mot de passe actuel.' : null) ?? passwordError(mdp) ?? confirmError(mdp, mdp2);
+  if (bad) {
+    ui.compte = { ...c, error: bad };
+    render();
+    refillPasswords({ actuel, mdp, mdp2 });
+    return;
+  }
+  ui.compte = { ...c, error: null, busy: true };
+  render();
+  const r = await changePassword(mdp, c.needCurrent ? actuel : null);
+  if (r.ok) {
+    ui.compte = { step: 'done', error: null, busy: false, needCurrent: false, password: mdp };
+    render();
+    return;
+  }
+  ui.compte = { step: 'form', error: r.error, busy: false, needCurrent: c.needCurrent || !!r.recent, password: null };
+  render();
+  refillPasswords({ actuel: '', mdp, mdp2 });
 }
 
 function overlayHtml(run: RunState | null): string {
@@ -2679,6 +2787,7 @@ function overlayHtml(run: RunState | null): string {
     }
   }
   if (ui.overlay === 'connexion') return loginHtml();
+  if (ui.overlay === 'compte') return compteHtml();
   if (ui.overlay === 'roue') return gearMenuHtml();
   if (ui.overlay === 'saison') return seasonHtml();
   if (ui.overlay === 'news') return newsHtml();
@@ -3123,7 +3232,43 @@ function handleClick(ev: MouseEvent): void {
       return;
     case 'fermer-fond':
       // Toucher le fond sombre ferme la fenêtre (pas un clic dans la fenêtre elle-même).
-      if (ev.target === el && !ui.login?.busy) { ui.overlay = null; render(); }
+      if (ev.target === el && !ui.login?.busy && !ui.compte?.busy) { ui.overlay = null; ui.compte = undefined; render(); }
+      return;
+    case 'oeil': {
+      // Voir ou cacher le mot de passe de ce champ, sans redessiner (ce qui est tapé reste).
+      const input = el.closest('.mdp')?.querySelector<HTMLInputElement>('input');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      el.textContent = show ? '🙈' : '👁';
+      el.setAttribute('aria-pressed', String(show));
+      return;
+    }
+    case 'note-ok':
+      // Le mot de passe est noté : on entre dans la guilde (un nouveau compte part au choix de la classe).
+      ui.login = undefined;
+      ui.overlay = null;
+      ui.entered = true;
+      if (!loadProfile().startClass) ui.classScreen = true;
+      render();
+      return;
+    case 'ouvrir-compte':
+      ui.compte = { step: 'menu', error: null, busy: false, needCurrent: false, password: null };
+      ui.overlay = 'compte';
+      render();
+      return;
+    case 'compte-mdp':
+      ui.compte = { step: 'form', error: null, busy: false, needCurrent: false, password: null };
+      render();
+      return;
+    case 'compte-retour':
+      ui.compte = { step: 'menu', error: null, busy: false, needCurrent: false, password: null };
+      render();
+      return;
+    case 'compte-fermer':
+      ui.compte = undefined;
+      ui.overlay = null;
+      render();
       return;
     case 'ouvrir-news':
       ui.newsBefore = newsLastRead();
@@ -3485,8 +3630,28 @@ export function mount(root: HTMLElement): void {
   initFx(root);
   initAides(root, () => ui.run?.combat, () => (ui.selection?.kind === 'card' ? ui.selection.index : null));
   stage.addEventListener('click', handleClick);
+  // Case « Je l'ai noté » : elle active le bouton de l'écran « Note ton mot de passe ».
+  stage.addEventListener('change', (ev) => {
+    const t = ev.target as HTMLElement;
+    if (t instanceof HTMLInputElement && t.hasAttribute('data-note')) {
+      const b = stage.querySelector<HTMLButtonElement>('[data-note-bouton]');
+      if (b) b.disabled = !t.checked;
+    }
+  });
   stage.addEventListener('input', (ev) => {
     const t = ev.target as HTMLElement;
+    // Création de compte et changement de mot de passe : dit tout de suite si les deux mots de passe sont identiques.
+    if (t instanceof HTMLInputElement && (t.name === 'mdp' || t.name === 'mdp2')) {
+      const form = t.form;
+      const hint = form?.querySelector<HTMLElement>('[data-concordance]');
+      const second = form?.querySelector<HTMLInputElement>('input[name="mdp2"]');
+      const first = form?.querySelector<HTMLInputElement>('input[name="mdp"]');
+      if (hint && first && second) {
+        const same = second.value !== '' && first.value === second.value;
+        hint.textContent = second.value === '' ? '' : same ? '✔ Les deux sont identiques' : 'Pas encore identiques';
+        hint.classList.toggle('ok-mini', same);
+      }
+    }
     if (t instanceof HTMLTextAreaElement && t.name === 'texte') {
       const c = stage.querySelector('[data-compteur]');
       if (c) c.textContent = String(t.value.length);
@@ -3494,8 +3659,9 @@ export function mount(root: HTMLElement): void {
   });
   stage.addEventListener('submit', (ev) => {
     const form = ev.target as HTMLFormElement;
-    if (form.dataset.form !== 'connexion') return;
+    if (form.dataset.form !== 'connexion' && form.dataset.form !== 'compte') return;
     ev.preventDefault();
+    if (form.dataset.form === 'compte') { void submitCompte(form); return; }
     if (!ui.login?.busy) void submitLogin(form);
   });
   initCloud(cloudChanged);

@@ -32,6 +32,11 @@ export function passwordError(password: string): string | null {
   return password.length < PASSWORD_MIN ? `Ton mot de passe doit faire au moins ${PASSWORD_MIN} caractères.` : null;
 }
 
+/** La confirmation du mot de passe (création de compte, changement) : null si les deux sont identiques. */
+export function confirmError(password: string, confirmation: string): string | null {
+  return password === confirmation ? null : 'Les deux mots de passe sont différents.';
+}
+
 /**
  * Firebase ne connaît que « e-mail + mot de passe » : le pseudo devient une adresse factice,
  * jamais montrée au joueur. Sans accents ni majuscules, pour que « Élodie » et « elodie » soient le même compte.
@@ -49,6 +54,7 @@ export function authErrorText(code: string): string {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
     case 'auth/invalid-email': return 'Pseudo ou mot de passe incorrect.';
+    case 'auth/requires-recent-login': return 'Pour ta sécurité, entre ton mot de passe actuel.';
     case 'auth/weak-password': return `Ton mot de passe doit faire au moins ${PASSWORD_MIN} caractères.`;
     case 'auth/too-many-requests': return 'Trop d\'essais. Attends quelques minutes avant de réessayer.';
     case 'auth/network-request-failed':

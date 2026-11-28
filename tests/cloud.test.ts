@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { authErrorText, cloudSite, passwordError, pseudoError, pseudoToEmail, runStepKey, seasonReset, syncChoice, type CloudDoc } from '../src/cloud_logic';
+import { authErrorText, cloudSite, confirmError, passwordError, pseudoError, pseudoToEmail, runStepKey, seasonReset, syncChoice, type CloudDoc } from '../src/cloud_logic';
 
 const doc = (majMs: number): CloudDoc => ({ pseudo: 'Aldric', profil: '{}', run: null, saison: 1, majMs, version: 'abc' });
 
@@ -20,6 +20,13 @@ describe('sauvegarde en ligne', () => {
     expect(pseudoError('<b>x</b>')).toMatch(/lettres/);
     expect(passwordError('12345')).toMatch(/6/);
     expect(passwordError('123456')).toBeNull();
+  });
+
+  it('vérifie la confirmation du mot de passe', () => {
+    expect(confirmError('secret123', 'secret123')).toBeNull();
+    expect(confirmError('secret123', 'secret124')).toMatch(/différents/);
+    expect(confirmError('secret123', '')).toMatch(/différents/);
+    expect(authErrorText('auth/requires-recent-login')).toMatch(/actuel/);
   });
 
   it('transforme le pseudo en adresse factice, sans accents ni majuscules', () => {

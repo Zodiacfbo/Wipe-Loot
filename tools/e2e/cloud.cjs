@@ -18,6 +18,7 @@ async function login(p, tab, pseudo, mdp) {
   await p.waitForSelector('.boite-connexion');
   if (tab === 'creation') await p.click('[data-tab="creation"]');
   await p.fill('input[name="pseudo"]', pseudo); await p.fill('input[name="mdp"]', mdp);
+  if (tab === 'creation') await p.fill('input[name="mdp2"]', mdp);
 }
 (async () => {
   const b = await chromium.launch();
@@ -26,7 +27,21 @@ async function login(p, tab, pseudo, mdp) {
   await p.waitForSelector('[data-action="nouvelle"]');
   await login(p, 'creation', 'Aldric', 'secret123');
   await p.screenshot({ path: `${OUT}/1_creation.png` });
+  // Confirmation : deux mots de passe différents sont refusés, sans effacer ce qui est tapé.
+  await p.fill('input[name="mdp2"]', 'secret124'); await p.press('input[name="mdp"]', 'Enter');
+  await p.waitForSelector('.erreur-connexion'); check((await p.textContent('.erreur-connexion')).includes('différents'), 'création : deux mots de passe différents refusés');
+  check((await p.inputValue('input[name="mdp"]')) === 'secret123', 'création : le mot de passe tapé est gardé après l\'erreur');
+  // L'œil montre le mot de passe sans le redessiner.
+  await p.click('.mdp .oeil'); check((await p.getAttribute('input[name="mdp"]', 'type')) === 'text', 'l\'œil montre le mot de passe');
+  await p.fill('input[name="mdp2"]', 'secret123');
+  await p.waitForFunction(() => document.querySelector('[data-concordance]')?.textContent.includes('identiques'));
   await p.press('input[name="mdp"]', 'Enter');
+  // « Note ton mot de passe » : il faut cocher « Je l'ai noté » pour entrer.
+  await p.waitForSelector('.mdp-grand', { timeout: 15000 });
+  check((await p.textContent('.mdp-grand')) === 'secret123', 'création : le mot de passe est montré pour être noté');
+  check(await p.isDisabled('[data-note-bouton]'), 'création : le bouton attend la case « Je l\'ai noté »');
+  await p.screenshot({ path: `${OUT}/1b_note.png` });
+  await p.click('[data-note]'); await p.click('[data-note-bouton]');
   await p.waitForSelector('[data-action="classe-voir"]', { timeout: 15000 });
   check(true, 'compte créé, écran des classes');
   await p.click('[data-action="classe-voir"][data-id="mage"]'); await p.click('[data-action="classe-depart-voir"]'); await p.click('[data-action="classe-depart"]');
@@ -41,7 +56,7 @@ async function login(p, tab, pseudo, mdp) {
   const d = players?.documents?.[0]?.fields;
   check(!!d && d.pseudo.stringValue === 'Aldric' && JSON.parse(d.profil.stringValue).startClass === 'mage', 'fiche en ligne : pseudo et classe Mage');
   // 2. Déconnexion
-  await p.click('[data-action="roue"]'); await p.click('[data-action="deconnexion"]');
+  await p.click('[data-action="roue"]'); await p.click('[data-action="ouvrir-compte"]'); await p.click('[data-action="deconnexion"]');
   await p.waitForSelector('.ecran-accueil');
   const local = await p.evaluate(() => Object.keys(localStorage).filter((k) => /:(run|profil)$/.test(k)).length);
   check(local === 0, 'déconnexion : appareil vidé, retour à l\'accueil');
@@ -49,7 +64,7 @@ async function login(p, tab, pseudo, mdp) {
   await login(p, 'connexion', 'Aldric', 'mauvais1'); await p.press('input[name="mdp"]', 'Enter');
   await p.waitForSelector('.erreur-connexion'); check((await p.textContent('.erreur-connexion')).includes('incorrect'), 'mauvais mot de passe : message clair');
   await p.screenshot({ path: `${OUT}/3_erreur.png` });
-  await p.click('[data-tab="creation"]'); await p.fill('input[name="pseudo"]', 'aldric'); await p.fill('input[name="mdp"]', 'autre123'); await p.press('input[name="mdp"]', 'Enter');
+  await p.click('[data-tab="creation"]'); await p.fill('input[name="pseudo"]', 'aldric'); await p.fill('input[name="mdp"]', 'autre123'); await p.fill('input[name="mdp2"]', 'autre123'); await p.press('input[name="mdp"]', 'Enter');
   await p.waitForSelector('.erreur-connexion'); check((await p.textContent('.erreur-connexion')).includes('déjà pris'), 'pseudo déjà pris (sans tenir compte des majuscules)');
   // 4. Autre appareil (téléphone) : on retrouve sa progression
   const t = await newPage(b, true);
@@ -126,6 +141,21 @@ async function login(p, tab, pseudo, mdp) {
   await t.screenshot({ path: `${OUT}/12_reponse.png` });
   await t.click('[data-action="fermer"]'); await t.waitForTimeout(800);
   check(!(await t.$('.bouton-roue .pastille')), 'joueur : plus de pastille une fois lus');
+  // Mon compte : changer son mot de passe (l'ancien ne marche plus, le nouveau oui).
+  await t.click('[data-action="roue"]'); await t.click('[data-action="ouvrir-compte"]'); await t.click('[data-action="compte-mdp"]');
+  await t.fill('input[name="mdp"]', 'nouveau456'); await t.fill('input[name="mdp2"]', 'different1'); await t.press('input[name="mdp2"]', 'Enter');
+  await t.waitForSelector('.erreur-connexion'); check((await t.textContent('.erreur-connexion')).includes('différents'), 'Mon compte : deux mots de passe différents refusés');
+  await t.fill('input[name="mdp2"]', 'nouveau456'); await t.press('input[name="mdp2"]', 'Enter');
+  await t.waitForSelector('.mdp-grand', { timeout: 15000 });
+  check((await t.textContent('.mdp-grand')) === 'nouveau456', 'Mon compte : le nouveau mot de passe est montré pour être noté');
+  await t.screenshot({ path: `${OUT}/12b_mdp_change.png` });
+  await t.click('[data-note]'); await t.click('[data-action="compte-fermer"]');
+  await t.click('[data-action="roue"]'); await t.click('[data-action="ouvrir-compte"]'); await t.click('[data-action="deconnexion"]');
+  await t.waitForSelector('.ecran-accueil');
+  await login(t, 'connexion', 'Aldric', 'secret123'); await t.press('input[name="mdp"]', 'Enter');
+  await t.waitForSelector('.erreur-connexion'); check((await t.textContent('.erreur-connexion')).includes('incorrect'), 'Mon compte : l\'ancien mot de passe est refusé');
+  await t.fill('input[name="mdp"]', 'nouveau456'); await t.press('input[name="mdp"]', 'Enter');
+  await t.waitForSelector('.hall', { timeout: 15000 }); check(true, 'Mon compte : le nouveau mot de passe fonctionne');
   // Règles : un joueur ne lit pas les messages des autres, n'écrit pas les news, ne lit pas les journaux
   const lst = await fetch(`${FS}/sites/playtest/messages`, { headers: { Authorization: `Bearer ${tok.idToken}` } });
   check(lst.status === 403, `règles : lister les messages des autres est refusé (${lst.status})`);

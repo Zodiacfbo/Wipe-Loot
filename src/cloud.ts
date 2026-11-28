@@ -275,6 +275,34 @@ export async function signIn(pseudo: string, password: string): Promise<string |
   }
 }
 
+/**
+ * Changer son mot de passe. Firebase veut une connexion récente : sans le mot de passe actuel on essaie d'abord,
+ * et s'il le demande (`recent`), l'écran réclame l'actuel, puis on réessaie avec.
+ */
+export async function changePassword(next: string, current: string | null): Promise<{ ok: true } | { ok: false; recent?: boolean; error: string }> {
+  const bad = passwordError(next);
+  if (bad) return { ok: false, error: bad };
+  const user = fb?.authInst.currentUser;
+  if (!fb || !user) return { ok: false, error: authErrorText('unavailable') };
+  try {
+    if (current) {
+      if (!user.email) return { ok: false, error: authErrorText('') };
+      try {
+        await fb.auth.reauthenticateWithCredential(user, fb.auth.EmailAuthProvider.credential(user.email, current));
+      } catch (e) {
+        const code = (e as { code?: string }).code ?? '';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') return { ok: false, error: 'Ton mot de passe actuel est incorrect.' };
+        throw e;
+      }
+    }
+    await fb.auth.updatePassword(user, next);
+    return { ok: true };
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? '';
+    return { ok: false, recent: code === 'auth/requires-recent-login', error: authErrorText(code) };
+  }
+}
+
 /** Se déconnecter : la sauvegarde part en ligne, puis cet appareil est vidé (il peut servir à quelqu'un d'autre). */
 export async function signOut(): Promise<void> {
   if (!fb) return;
