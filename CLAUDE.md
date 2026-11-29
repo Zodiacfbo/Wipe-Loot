@@ -79,6 +79,8 @@ npm run build
 2. `git push origin origin/dev:main` : `main` devient une copie de `dev`, en avance rapide.
 3. Vérifier le déploiement.
 
+**Si `/playtest/` reste sur l'ancienne version (28-29 novembre 2026)** : GitHub marquait le déploiement « réussi » mais le site servait encore l'ancien (`dev` à jour, `playtest` non). Vérifier avec `https://zodiacfbo.github.io/Wipe-Loot/playtest/version.json` (le commit attendu y figure) ; si besoin, pousser un petit commit sur `dev` et `playtest` ensemble (`git push origin HEAD:dev HEAD:playtest`) pour forcer une nouvelle construction.
+
 **Jamais de `push --force`**, ni sur `dev` ni sur `main`.
 
 ---
