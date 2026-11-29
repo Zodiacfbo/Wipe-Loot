@@ -1726,7 +1726,7 @@ function titleScreen(): string {
     : chest.length ? 'Tu peux emporter un objet du coffre : touche-le.' : '';
   const run = canContinue && saved ? `<div class="run-en-cours">
       <span class="butin-titre">Expédition en cours · ${classInfo(saved.classId).name}</span>
-      <p>${chapitre(saved.act ?? 1)} · ${saved.position === null ? 'Entrée' : `Étape ${saved.map.nodes[saved.position].floor + 1} sur ${FLOORS}`} · ${ICON.coeur} ${saved.hp}/${saved.maxHp} · ${ICON.piece} ${saved.gold} · ${saved.wipesLeft} relève${saved.wipesLeft > 1 ? 's' : ''} restante${saved.wipesLeft > 1 ? 's' : ''}</p>
+      <p><span>${chapitre(saved.act ?? 1)} · ${saved.position === null ? 'Entrée' : `Étape ${saved.map.nodes[saved.position].floor + 1} sur ${FLOORS}`}</span><span class="pv">${ICON.coeur} ${saved.hp}/${saved.maxHp}</span><span class="or">${ICON.piece} ${saved.gold} or</span><span>${saved.wipesLeft} relève${saved.wipesLeft > 1 ? 's' : ''} restante${saved.wipesLeft > 1 ? 's' : ''}</span></p>
       <button type="button" class="gros-bouton" data-action="continuer">Continuer</button>
     </div>` : '';
   const stats = profile.stats;
