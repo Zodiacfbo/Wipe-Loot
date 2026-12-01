@@ -60,7 +60,7 @@ L'Égide **remplace le blocage** pour le Sacré et la Discipline.
 - **L'Égide ne donne plus de Foi.** (C'est le changement qui sépare les deux arbres.)
 - **Valeurs des cartes à baisser** : une Égide qui reste vaut plus qu'un blocage qui s'efface (ex. *Prière de garde* : 6 blocage → **5 Égide**). Le bot réglera.
 
-**En Forme d'Ombre (§4), tu ne peux plus gagner d'Égide.** Celle que tu avais déjà reste, mais le soin excédentaire est perdu.
+**En Forme d'Ombre (§4), tu ne peux plus gagner d'Égide.** Celle que tu avais déjà reste et continue d'absorber les dégâts ; le soin excédentaire est perdu.
 
 ---
 
@@ -69,7 +69,7 @@ L'Égide **remplace le blocage** pour le Sacré et la Discipline.
 - De **0 à 10** (15 avec *Foi ardente*). Elle commence à 0 à chaque combat et reste d'un tour à l'autre.
 - **Se gagne uniquement en soignant :** +1 chaque fois qu'**une carte te soigne** (quel que soit le nombre de PV), plus les cartes qui en donnent directement. Les sorts de barre et les soins automatiques (*Grâce*, *Sol sacré*) n'en donnent pas, comme avant.
 - **Se dépense** sur les cartes à coût en Foi (affiché en doré) : *Colère divine*, *Courroux céleste*…
-- **Elle est gelée en Forme d'Ombre** : on n'en gagne plus, on n'en dépense plus.
+- **En Forme d'Ombre, on n'en gagne plus**, mais on **garde celle qu'on a et on peut la dépenser** : les cartes à coût en Foi restent jouables.
 
 > Différence avec le Paladin : sa Puissance sacrée se gagne **en frappant**, la Foi du Prêtre **en soignant**.
 
@@ -95,7 +95,7 @@ L'Égide **remplace le blocage** pour le Sacré et la Discipline.
 - **Pendant la forme :**
   - Sorts d'Ombre **+50 %** de dégâts, DoT **+2** ;
   - **vampirisme** : chaque Sort d'Ombre et chaque tick de DoT te **soigne de 2 PV** ;
-  - **plus d'Égide ni de Foi** (§2 et §3) ;
+  - **on ne gagne plus ni Égide ni Foi** (§2 et §3) ; celles qu'on a déjà restent utilisables ;
   - ton Insanité **baisse au début de chaque tour** : −10, puis −15, −20, −25, −30 (plafond), comme sur WoW : plus tu restes, plus elle fond ;
   - tes sorts d'Ombre et tes DoT **en regagnent** : pour rester en forme, il faut frapper plus vite qu'elle ne fond.
 - **À 0, la forme s'arrête.** Tes DoT restent en place, l'Insanité repart de 0. Le Prêtre peut la relancer.
@@ -264,7 +264,7 @@ Même quête, même objet. Seule l'étiquette change : « Lumière » devient «
 | **Le Prêtre noir** | Ombre | Murmure de douleur, Folie grandissante, Peste mentale, Ombrefiel | Monter l'Insanité, enclencher la forme, frapper pour y rester. |
 | **Le Martyr lumineux** | Sacré + Discipline | Esprit de guérison, Ascension lumineuse, Expiation | Chaque soin donne de l'Égide et des dégâts. |
 
-**Mélange Ombre + Sacré/Discipline :** possible, mais volontairement moins efficace : en forme, Égide et Foi sont coupées.
+**Mélange Ombre + Sacré/Discipline :** possible, mais moins efficace : en forme, on ne gagne plus ni Égide ni Foi (on garde et on dépense ce qu'on a).
 
 ---
 
@@ -286,7 +286,8 @@ Même quête, même objet. Seule l'étiquette change : « Lumière » devient «
 
 - **Forme d'Ombre sans carte épique :** si l'Insanité monte trop vite, la forme sera permanente ; trop lentement, jamais atteinte. Premiers chiffres à régler au bot : gains d'Insanité, perte par tour (−10 à −30), et la montée de 2 par tick.
 - **Vampirisme :** il se cumule avec *Étreinte vampirique*, *Toucher vampirique* et *Peste mentale*. Surveiller qu'il ne rende pas l'Ombre impossible à tuer.
-- **Égide en Forme d'Ombre :** je propose que l'Égide déjà acquise reste mais qu'on n'en gagne plus. À confirmer.
+- **Égide et Foi en Forme d'Ombre (tranché le 1er décembre 2026) :** celles qu'on a déjà restent et se dépensent ; on n'en gagne plus.
+- **Forme d'Ombre involontaire :** elle s'enclenche toute seule à 100 d'Insanité. Dans un paquet Sacré ou Discipline avec quelques cartes d'Ombre, elle pourrait basculer sans l'avoir voulu. Atteindre 100 demande une dizaine de cartes, mais le bot doit le vérifier ; si le risque est réel, ajouter un garde-fou (par exemple n'enclencher la forme que si au moins N cartes d'Ombre ont été jouées, ou la rendre volontaire).
 - **Pas de blocage dans Sacré et Discipline :** à valider avec les valeurs d'Égide, car une Égide qui reste est plus forte.
 - **Nouveau sprite :** l'Ombrefiel (animé, 4 images, direction artistique §7). Une illustration pour chaque nouvelle carte (*Bouclier de discipline*, *Folie grandissante*, *Éveil du vide*, *Ombrefiel*), et la nouvelle icône du talent *Soins débordants* et *Emprise du vide*.
 - **Aux tests déjà là :** le bot (`tools/balance/bot.ts`) devra gérer l'Insanité et la forme automatique ; il gérait la Forme d'Ombre par `c.shadowForm`.
