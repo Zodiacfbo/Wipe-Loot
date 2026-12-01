@@ -324,3 +324,16 @@ Même quête, même objet. Seule l'étiquette change : « Lumière » devient «
 7. **Équinoxe** : l'étiquette « hors Forme d'Ombre » et le bonus d'Insanité.
 
 Chaque lot passe par `dev`, puis on teste, comme d'habitude.
+
+---
+
+## 13. Explication en jeu
+
+Le Prêtre a trois moteurs et des ponts entre arbres : le joueur doit les comprendre sans lire la fiche. Les moyens suivent ce que le jeu fait déjà (bulles de tuto par classe, infobulles, texte des cartes).
+
+- **Texte des cartes et des talents :** le pont est nommé dans le texte. Exemple : « Le vampirisme compte comme un soin : +1 Foi (1 fois par tour) ».
+- **Signal en combat :** quand un pont se déclenche, un chiffre flottant (« +1 Foi », « +3 Insanité ») apparaît avec une petite icône de lien.
+- **Infobulle des jauges :** un appui long sur la Foi, l'Insanité ou l'Égide dit d'où elle vient, y compris les ponts de la paire d'arbres du joueur.
+- **Tuto de la classe (`src/tuto.ts`) :** une bulle par moteur (Foi, Égide, Insanité), affichée seulement si le paquet l'utilise, plus une bulle « Ton second arbre » qui explique le pont de sa paire.
+- **Écran des talents :** pour un arbre secondaire, une ligne « Pont avec ton arbre principal : … ».
+- **Règle commune aux arbres :** un arbre principal (jusqu'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Le joueur le voit grâce à des talents grisés avec leur raison (voir l'issue #6).
