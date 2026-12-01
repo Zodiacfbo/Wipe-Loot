@@ -25,7 +25,7 @@ import {
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
 import { decayCurses, felhunterLock, felhunterStart, petAct, triggerDots } from './demoniste';
-import { BASE_AEGIS, BASE_FAITH, gainAegis, gainFaith, vampiricHeal } from './pretre';
+import { BASE_AEGIS, BASE_FAITH, MAX_INSANITY, formTurnStart, gainAegis, gainFaith, gainInsanity, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
 import { checkDebuffs, dominatedAttack, dreamEnergy, iremEnemyEnd, iremEnemyStart, iremPlayerTurn } from './irem';
@@ -74,7 +74,7 @@ export function createCombat(
     },
     classId,
     ...(classId === 'demoniste' ? { shards: demon?.shards ?? 0, pet: demon?.pet ?? 'diablotin', soulSiphon: {} } : {}),
-    ...(classId === 'pretre' ? { aegis: 0, maxAegis: gear.maxAegis ?? BASE_AEGIS, faith: 0, maxFaith: gear.maxFaith ?? BASE_FAITH } : {}),
+    ...(classId === 'pretre' ? { aegis: 0, maxAegis: gear.maxAegis ?? BASE_AEGIS, faith: 0, maxFaith: gear.maxFaith ?? BASE_FAITH, insanity: Math.min(MAX_INSANITY - 1, gear.startInsanity ?? 0) } : {}),
     // Le Voleur commence chaque combat Camouflé (2 tours avec Ombres profondes ou Ténèbres).
     ...(classId === 'voleur' ? { combo: Math.min(5, gear.startCombo ?? 0), stealth: true, stealthTurns: gear.longStealth ? 2 : 1, stormCount: 0 } : {}),
     // Le Paladin commence sans Puissance sacrée (Élan sacré : 1), en Aura de dévotion (l'arbre principal la change, run.ts).
@@ -270,6 +270,7 @@ export function startPlayerTurn(c: CombatState): void {
   c.soulSiphon = c.shards !== undefined ? {} : undefined;
   c.freePactUsed = false;
   c.vampFaith = false;
+  formTurnStart(c);
   if (power(c, 'armure_demoniaque')) healPlayer(c, 1);
   // Prêtre : Grâce, Égide des anciens, Transfusion, et ses Pouvoirs de début de tour.
   c.costDown = false;
@@ -649,8 +650,11 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   if (def.type === 'Sort' && ctx.dealt) p.enrageReady = 0;
   // Prêtre : une carte qui soigne ou donne de l'Égide rapporte 1 Foi ; Expiation, Étreinte vampirique.
   if (c.faith !== undefined) {
+    if (def.insanity) gainInsanity(c, def.insanity);
     if (c.healedFlag) gainFaith(c, 1);
     c.healedFlag = false;
+    // Forme d'Ombre : vampirisme, chaque Sort d'Ombre qui blesse te soigne de 2 PV (1 Foi par tour au plus, pont Ombre + Sacré).
+    if (c.shadowForm && def.school === 'ombre' && ctx.dealt) vampiricHeal(c, 2);
     if (def.type === 'Sort' && ctx.dealt && power(c, 'expiation')) healPlayer(c, power(c, 'expiation'));
     if (def.school === 'ombre' && ctx.dealt && power(c, 'etreinte_vampirique')) vampiricHeal(c, power(c, 'etreinte_vampirique') + (c.gear?.vampHunger ?? 0));
   }
@@ -943,6 +947,7 @@ function enemyDamage(c: CombatState, e: EnemyState, base: number, intent: Intent
   if (intent.kind === 'attack' && intent.breath && c.gear?.breathReduce) dmg *= 1 - c.gear.breathReduce / 100;
   if (e.buffs.demoralise > 0) dmg *= 0.75;
   if (c.player.posture === 'berserker') dmg *= 1.2;
+  if (c.shadowForm) dmg *= 1.2; // Forme d'Ombre : fragilité (+20 % de dégâts subis)
   if (c.player.temerite) dmg *= 1.25;
   if ((c.player.fureur ?? 0) > 0) dmg *= 1.25;
   if (c.player.evasion) dmg *= 0.5; // Évasion du Voleur

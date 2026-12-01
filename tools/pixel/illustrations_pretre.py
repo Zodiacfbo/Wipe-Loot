@@ -450,6 +450,29 @@ def forme_ombre():
     return s.render()
 
 
+def eveil_vide():
+    """Un œil qui s'ouvre sur le vide : l'Insanité qui monte d'un coup, au prix du sang."""
+    s = nouveau()
+    oeil(s, 16, 15, OMBRE)
+    s.ellipse(11, 12, 21, 18, '#1E1424')
+    s.ellipse(14, 13, 18, 17, OMBRE, glow=True)
+    s.ellipse(15, 14, 17, 16, OMBRE_C, glow=True)
+    rayons(s, 16, 15, 14, OMBRE, 8)
+    goutte_de(s, 26, 3, 6, '#B8202A')
+    return s.render()
+
+
+def folie_grandissante():
+    """Des spirales d'ombre qui s'enroulent et grandissent à chaque pulsation."""
+    s = nouveau()
+    for i, r in enumerate((4, 8, 12)):
+        arc(s, 16, 16, r, 20 + i * 40, 300 + i * 40, OMBRE if i != 2 else OMBRE_C, width=2)
+    s.rect(15, 15, 16, 16, OMBRE_C, glow=True)
+    for dx, dy in ((26, 6), (5, 25)):
+        s.rect(dx, dy, dx + 1, dy + 1, OMBRE_C, glow=True)
+    return s.render()
+
+
 ILLUSTRATIONS_PRETRE = {
     'priere_garde': priere_garde, 'chatiment': chatiment, 'soins_rapides': soins_rapides, 'grace': grace,
     'dissipation_magie': dissipation_magie, 'purification': purification, 'nova_sacree': nova_sacree, 'effacement': effacement,
@@ -467,4 +490,5 @@ ILLUSTRATIONS_PRETRE = {
     'toucher_vampirique': toucher_vampirique, 'murmure_mort': murmure_mort, 'etreinte_vampirique': etreinte_vampirique,
     'esprit_tourmente': esprit_tourmente, 'peste_mentale': peste_mentale, 'controle_mental': controle_mental,
     'tenebres_interieures': tenebres_interieures, 'forme_ombre': forme_ombre,
+    'eveil_vide': eveil_vide, 'folie_grandissante': folie_grandissante,
 }

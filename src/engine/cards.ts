@@ -71,6 +71,8 @@ export interface CardDef {
   shardCostUp?: number;
   /** Prêtre : coût en Foi ('all' : toute la Foi). */
   faithCost?: number | 'all';
+  /** Prêtre : l'Insanité gagnée en jouant la carte (Sorts d'Ombre). */
+  insanity?: number;
   /** Voleur : Ouverture (jouable seulement en Camouflage) et finisher (consomme tous les points de combo). */
   opener?: boolean;
   finisher?: boolean;

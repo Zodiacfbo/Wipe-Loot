@@ -53,7 +53,7 @@ export const TALENT_ICONS: Record<string, string> = {
   t_priere_desesperee: 'carte_grace_divine', t_nova_lumiere: 'carte_nova_sacree',
   gardien_celeste: 'carte_ange_gardien', courroux_sacre: 'carte_courroux_celeste',
   douleur_amelioree: 'carte_murmure_douleur', concentration_ombre: 'carte_fouet_psychique',
-  ombres_tenaces: 'carte_murmures_neant', esprit_sombre: 'carte_attaque_mentale',
+  ombres_tenaces: 'carte_murmures_neant', emprise_vide: 'carte_attaque_mentale',
   t_silence: 'talent_silence', t_cri_psychique: 'carte_esprit_tourmente',
   puissance_vide: 'carte_tenebres_interieures', faim_vampirique: 'carte_etreinte_vampirique',
   // Voleur
@@ -156,7 +156,7 @@ export const TALENT_REFS: Record<string, { cards?: string[]; spells?: string[] }
   courroux_sacre: { cards: ['courroux_celeste'] },
   douleur_amelioree: { cards: ['murmure_douleur'] },
   concentration_ombre: { cards: ['fouet_psychique'] },
-  esprit_sombre: { cards: ['attaque_mentale'] },
+  emprise_vide: { cards: ['murmure_douleur'] },
   faim_vampirique: { cards: ['etreinte_vampirique'] },
   // Voleur
   lames_malicieuses: { cards: ['attaque_sinistre'] },

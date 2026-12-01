@@ -2,11 +2,15 @@
 // Référence : docs/classes/PRETRE.md (§2 et §3)
 import { damageEnemy, drawCards, fx, healPlayer, livingEnemies, log, power } from './actions';
 import { random } from './rng';
+import { triggerDots } from './demoniste';
 import { dispelFolie } from './folie';
 import type { CombatState } from './types';
 
 export const BASE_AEGIS = 30;
 export const BASE_FAITH = 10;
+export const MAX_INSANITY = 100;
+/** L'Insanité qui fond à chaque tour de Forme d'Ombre : −10, −15, −20, −25, puis −30. */
+const INSANITY_DECAY = [10, 15, 20, 25, 30];
 
 /** Le Prêtre gagne de l'Égide (plafonnée). `fromCard` : Égide améliorée s'applique. L'Égide ne donne plus de Foi (v0.3 : la Foi vient des soins). */
 export function gainAegis(c: CombatState, amount: number, fromCard = true): void {
@@ -15,6 +19,49 @@ export function gainAegis(c: CombatState, amount: number, fromCard = true): void
   const before = c.aegis;
   c.aegis = Math.min(c.maxAegis ?? BASE_AEGIS, c.aegis + amount + bonus);
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
+}
+
+/** Le Prêtre gagne de l'Insanité. À 100, la Forme d'Ombre s'enclenche toute seule. */
+export function gainInsanity(c: CombatState, n: number): void {
+  if (c.insanity === undefined || n <= 0) return;
+  const before = c.insanity;
+  c.insanity = Math.min(MAX_INSANITY, c.insanity + n);
+  if (c.insanity > before) fx(c, { kind: 'buff', who: 'player', label: `Insanité +${c.insanity - before}` });
+  if (c.insanity >= MAX_INSANITY && !c.shadowForm) enterShadowForm(c);
+}
+
+/** Forme d'Ombre : tes DoT agissent tout de suite, puis l'Insanité fond à chaque tour. */
+export function enterShadowForm(c: CombatState): void {
+  c.shadowForm = true;
+  c.formTurns = 0;
+  fx(c, { kind: 'banner', text: 'Forme d\'Ombre !' });
+  for (const e of livingEnemies(c)) triggerDots(c, e, false);
+}
+
+/** Début de chaque tour du Prêtre : remise à zéro des plafonds du tour, et l'Insanité fond en Forme d'Ombre (à 0, la forme s'arrête). */
+export function formTurnStart(c: CombatState): void {
+  if (c.insanity === undefined) return;
+  c.tickInsanity = 0;
+  c.aegisInsanity = false;
+  if (!c.shadowForm) return;
+  const n = c.formTurns ?? 0;
+  const loss = Math.max(0, INSANITY_DECAY[Math.min(n, INSANITY_DECAY.length - 1)] - (c.gear?.voidGrip ?? 0));
+  c.formTurns = n + 1;
+  c.insanity = Math.max(0, c.insanity - loss);
+  if (loss > 0) fx(c, { kind: 'buff', who: 'player', label: `Insanité −${loss}` });
+  if (c.insanity === 0) {
+    c.shadowForm = false;
+    fx(c, { kind: 'banner', text: 'La Forme d\'Ombre s\'achève.' });
+  }
+}
+
+/** Un tick de DoT : +2 Insanité (10 au plus par tour), plus Folie grandissante. */
+export function dotInsanity(c: CombatState): void {
+  if (c.insanity === undefined) return;
+  const used = c.tickInsanity ?? 0;
+  const base = Math.min(2, 10 - used);
+  c.tickInsanity = used + Math.max(0, base);
+  gainInsanity(c, Math.max(0, base) + power(c, 'folie_grandissante'));
 }
 
 /** Pont Ombre + Sacré : le vampirisme compte comme un soin et donne 1 Foi, 1 fois par tour. */
@@ -101,6 +148,11 @@ export function absorbAegis(c: CombatState, amount: number): number {
   if (!c.aegis || amount <= 0) return amount;
   const taken = Math.min(c.aegis, amount);
   c.aegis -= taken;
+  // Pont Ombre + Discipline : en Forme d'Ombre, un coup absorbé par l'Égide rend 3 Insanité (1 fois par tour).
+  if (taken > 0 && c.shadowForm && !c.aegisInsanity) {
+    c.aegisInsanity = true;
+    gainInsanity(c, 3);
+  }
   // Esprit martyr : l'Égide entièrement détruite fait piocher.
   if (c.aegis === 0 && c.gear?.martyr) drawCards(c, c.gear.martyr);
   return amount - taken;

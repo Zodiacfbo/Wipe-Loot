@@ -1381,9 +1381,16 @@ function priestResource(c: CombatState): string {
   const pips = Array.from({ length: max }, (_, i) => `<i class="${i < f ? 'plein' : ''}"></i>`).join('');
   const a = c.aegis ?? 0;
   const amax = c.maxAegis ?? 30;
+  // L'Insanité n'apparaît que si le paquet l'utilise (ou si elle a déjà monté).
+  const usesInsanity = c.insanity !== undefined && (c.insanity > 0 || c.shadowForm || [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => CARDS[k.id]?.insanity || k.id === 'folie_grandissante' || k.id === 'forme_ombre'));
+  const ins = c.insanity ?? 0;
+  const insRow = usesInsanity
+    ? `<div class="ligne"><span class="rage-label insanite-label">INSANITÉ</span><div class="barre-egide barre-insanite ${c.shadowForm ? 'forme' : ''}"><div style="width:${ins}%"></div><span>${ins} / 100</span></div></div>`
+    : '';
   return `<div class="ligne"><span class="rage-label foi-label">FOI</span><div class="rage foi" style="grid-template-columns: repeat(${max}, minmax(0, 1fr))">${pips}</div><span class="rage-label" style="width:auto">${f}</span></div>
     <div class="ligne"><span class="rage-label egide-label">ÉGIDE</span><div class="barre-egide"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${a} / ${amax}</span></div></div>
-    <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +30 %, soins ÷ 2, plus de Foi.' : 'L\'Égide reste d\'un tour à l\'autre. Une carte qui te soigne : +1 Foi.'}</div>`;
+    ${insRow}
+    <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +50 %, DoT +2, vampirisme, mais +20 % de dégâts subis. L\'Insanité fond à chaque tour.' : 'L\'Égide reste d\'un tour à l\'autre. Une carte qui te soigne : +1 Foi.'}</div>`;
 }
 
 /** Les points de combo et le Camouflage du Voleur. */

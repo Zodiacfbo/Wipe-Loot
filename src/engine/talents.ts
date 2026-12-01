@@ -200,7 +200,7 @@ export const PRETRE_TREES: TreeDef[] = [
   {
     id: 'discipline', name: 'Discipline', theme: 'L\'Égide',
     tiers: [
-      [t('egide_amelioree', 'Égide améliorée', 'Tes cartes d\'Égide donnent +5 Égide.', { fx: { aegisBonus: 5 } }),
+      [t('egide_amelioree', 'Égide améliorée', 'Tes cartes d\'Égide donnent +2 Égide.', { fx: { aegisBonus: 2 } }),
         t('volonte', 'Volonté', '+6 PV max.', { maxHp: 6 })],
       [t('meditation_profonde', 'Méditation profonde', 'Ton Égide maximale passe à 40.', { fx: { maxAegis: 40 } }),
         t('esprit_martyr', 'Esprit martyr', 'Quand ton Égide est entièrement détruite, pioche 2 cartes.', { fx: { martyr: 2 } })],
@@ -235,15 +235,15 @@ export const PRETRE_TREES: TreeDef[] = [
       [t('douleur_amelioree', 'Douleur améliorée', 'Murmure de douleur inflige +2 dégâts par tour.', { fx: { painBonus: 2 } }),
         t('concentration_ombre', 'Concentration de l\'ombre', 'Fouet psychique frappe une fois de plus.', { fx: { flayExtra: 1 } })],
       [t('ombres_tenaces', 'Ombres tenaces', 'Tes DoT durent 1 tour de plus.', { fx: { dotDuration: 1 } }),
-        t('esprit_sombre', 'Esprit sombre', 'Attaque mentale inflige +4 dégâts.', { fx: { mindBlastBonus: 4 } })],
+        t('emprise_vide', 'Emprise du vide', 'En Forme d\'Ombre, ton Insanité baisse de 5 de moins par tour.', { fx: { voidGrip: 5 } })],
       [t('t_silence', 'Silence', 'Ajoute ce sort à ta barre : Interruption.', { spell: 'silence' }),
         t('t_cri_psychique', 'Cri psychique', 'Ajoute ce sort à ta barre : ennemis Apeurés, boss Démoralisés.', { spell: 'cri_psychique' })],
-      [t('puissance_vide', 'Puissance du vide', 'Commence chaque combat avec 1 Puissance.', { fx: { startPuissance: 1 } }),
+      [t('puissance_vide', 'Puissance du vide', 'Commence chaque combat avec 20 Insanité.', { fx: { startInsanity: 20 } }),
         t('faim_vampirique', 'Faim vampirique', 'Étreinte vampirique soigne 1 PV de plus.', { fx: { vampHunger: 1 } })],
       [t('t_forme_ombre', 'Forme d\'Ombre', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'forme_ombre' })],
     ],
     cards: ['murmure_douleur', 'attaque_mentale', 'fouet_psychique', 'eclat_ombre', 'voile_ombre', 'murmures_neant', 'toucher_vampirique',
-      'murmure_mort', 'etreinte_vampirique', 'esprit_tourmente', 'peste_mentale', 'controle_mental', 'tenebres_interieures', 'forme_ombre'],
+      'murmure_mort', 'etreinte_vampirique', 'esprit_tourmente', 'folie_grandissante', 'peste_mentale', 'controle_mental', 'tenebres_interieures', 'eveil_vide', 'forme_ombre'],
   },
 ];
 

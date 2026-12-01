@@ -187,10 +187,13 @@ export function migrate(raw: unknown): RunState | null {
   }
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
+  // Un combat de Prêtre commencé avant l'Insanité (1er décembre 2026) : une Forme d'Ombre en cours fond depuis 40.
+  const cb = run.combat as { faith?: number; insanity?: number; shadowForm?: boolean } | null | undefined;
+  if (cb && cb.faith !== undefined && cb.insanity === undefined) cb.insanity = cb.shadowForm ? 40 : 0;
   return run.version === 30 ? (run as unknown as RunState) : null;
 }
 
-const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants' };
+const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'emprise_vide' };
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */
 const OLD_PALADIN_TALENTS: Record<string, string> = {

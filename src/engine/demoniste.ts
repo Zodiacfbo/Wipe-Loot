@@ -1,6 +1,6 @@
 // Les mécaniques du Démoniste : le familier, les DoT, les Malédictions, les éclats d'âme et le prix du sang.
 // Référence : docs/classes/DEMONISTE.md (§2 et §3)
-import { vampiricHeal } from './pretre';
+import { dotInsanity, vampiricHeal } from './pretre';
 import { damageEnemy, damagePlayer, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, onHpLost, power } from './actions';
 import { isInterruptible } from './enemies';
 import { random } from './rng';
@@ -89,6 +89,8 @@ export function triggerDots(c: CombatState, e: EnemyState, consume: boolean): vo
     const dmg = dotTick(c, e, d.dmg);
     fx(c, { kind: 'tick', who: e.uid, amount: dmg, label: DOT_LABEL[d.id] ?? 'Ombre' });
     damageEnemy(c, e, dmg, true);
+    dotInsanity(c); // Prêtre : chaque tick de DoT donne de l'Insanité
+    if (c.shadowForm && c.faith !== undefined) vampiricHeal(c, 2); // Forme d'Ombre : chaque tick te soigne de 2 PV
     // Tourment : chaque tick de DoT soigne. Toucher vampirique, Peste mentale, Équinoxe (Ombre).
     if (power(c, 'tourment')) healPlayer(c, power(c, 'tourment'));
     const heal = (d.heal ?? 0) + (c.shadowForm && c.gear?.equinoxe ? 1 : 0);

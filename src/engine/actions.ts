@@ -91,7 +91,6 @@ export function healPlayer(c: CombatState, amount: number): number {
   if (priest && heal > 0) {
     heal += c.gear?.healBonus ?? 0; // Soins améliorés
     if (c.gear?.equinoxe && !c.shadowForm) heal += 3; // Équinoxe (Lumière)
-    if (c.shadowForm) heal = Math.floor(heal * 0.75); // Forme d'Ombre
     // Malédiction de lignée du Prêtre : ses soins le blessent (sauf le soin de l'Ange gardien).
     // S'il en tombe, il a droit aux mêmes sauvetages que pour tout autre coup (Ange gardien, Phylactère…).
     if ((d?.lignee ?? 0) > 0 && !angelHealing) {
@@ -190,7 +189,6 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   if (id === 'trait_ombre' || id === 'incinerer' || id === 'immolation') dmg += power(c, 'ombre_et_flammes');
   if (id === 'trait_ombre') dmg += g.shadowBoltBonus ?? 0;
   if (id === 'chatiment' || id === 'chatiment_ardent') dmg += g.smiteBonus ?? 0;
-  if (id === 'attaque_mentale') dmg += g.mindBlastBonus ?? 0;
   if (c.playing && (c.playing.id === 'frappe' || c.playing.id === 'frappe_heroique')) dmg += g.strikeBonus ?? 0;
   // Poing d'obsidienne : les Attaques qui ignorent le blocage.
   if (!spell && opts.ignoreBlock) dmg += g.pierceBonus ?? 0;
@@ -225,7 +223,7 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   // Malédiction des éléments, Pacte de destruction.
   if (spell && (target.elements ?? 0) > 0) dmg *= 1 + target.elements! / 100;
   if (spell && c.doubleNext) dmg *= 2;
-  // Forme d'Ombre : les Sorts d'Ombre +30 %. Châtiment amélioré, Esprit sombre.
+  // Forme d'Ombre : les Sorts d'Ombre +50 %.
   if (c.shadowForm && c.playing?.school === 'ombre') dmg *= 1.5;
   if ((p.fureur ?? 0) > 0) dmg *= 1.5;
   dmg *= druidDamageMult(c); // Rôder, Éclipse

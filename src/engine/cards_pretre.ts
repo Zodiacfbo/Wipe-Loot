@@ -1,8 +1,8 @@
 // Les cartes du Prêtre : le paquet de départ, le tronc commun, et les arbres Discipline, Sacré et Ombre.
 // Référence : docs/classes/PRETRE.md (§4 et §5)
 import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, playerAttack } from './actions';
-import { applyDot, loseHp, triggerDots } from './demoniste';
-import { dispelMagic, dispelPoison, gainAegis, gainFaith } from './pretre';
+import { applyDot, loseHp } from './demoniste';
+import { dispelMagic, dispelPoison, gainAegis, gainFaith, gainInsanity } from './pretre';
 import type { CardDef, PlayContext } from './cards';
 import type { EnemyState } from './types';
 
@@ -314,28 +314,28 @@ const LIST: PriestCard[] = [
 
   // --- Ombre ---
   {
-    id: 'murmure_douleur', name: 'Murmure de douleur', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up, g) => `DoT ${(up ? 5 : 4) + (g?.painBonus ?? 0)} pendant 4 tours.`,
+    id: 'murmure_douleur', name: 'Murmure de douleur', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang', insanity: 10,
+    text: (up, g) => `DoT ${(up ? 5 : 4) + (g?.painBonus ?? 0)} pendant 4 tours. +10 Insanité.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'douleur', (ctx.up ? 5 : 4) + (ctx.c.gear?.painBonus ?? 0), 4);
     },
   },
   {
-    id: 'attaque_mentale', name: 'Attaque mentale', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up, g) => `Inflige ${(up ? 12 : 9) + (g?.mindBlastBonus ?? 0)} dégâts.`,
+    id: 'attaque_mentale', name: 'Attaque mentale', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir', insanity: 10,
+    text: (up) => `Inflige ${up ? 12 : 9} dégâts. +10 Insanité.`,
     play: (ctx) => zap(ctx, ctx.up ? 12 : 9),
   },
   {
-    id: 'fouet_psychique', name: 'Fouet psychique', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'pouvoir',
-    text: (up, g) => `Inflige ${up ? 5 : 4} dégâts ${3 + (g?.flayExtra ?? 0)} fois. Ralenti 1 tour.`,
+    id: 'fouet_psychique', name: 'Fouet psychique', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'pouvoir', insanity: 15,
+    text: (up, g) => `Inflige ${up ? 5 : 4} dégâts ${3 + (g?.flayExtra ?? 0)} fois. Ralenti 1 tour. +15 Insanité.`,
     play: (ctx) => {
       for (let i = 0; i < 3 + (ctx.c.gear?.flayExtra ?? 0); i++) zap(ctx, ctx.up ? 5 : 4);
       if (ctx.target && !ctx.target.dead) ctx.target.buffs.ralenti = Math.max(ctx.target.buffs.ralenti, 1);
     },
   },
   {
-    id: 'eclat_ombre', name: 'Éclat d\'ombre', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 8 : 5} dégâts à tous les ennemis.`,
+    id: 'eclat_ombre', name: 'Éclat d\'ombre', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir', insanity: 10,
+    text: (up) => `Inflige ${up ? 8 : 5} dégâts à tous les ennemis. +10 Insanité.`,
     play: (ctx) => nova(ctx, ctx.up ? 8 : 5),
   },
   {
@@ -344,23 +344,23 @@ const LIST: PriestCard[] = [
     play: (ctx) => gainAegis(ctx.c, (ctx.up ? 9 : 6) + (ctx.c.shadowForm ? 3 : 0)),
   },
   {
-    id: 'murmures_neant', name: 'Murmures du néant', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'sang',
-    text: (up) => `Perds 2 PV. Pioche ${up ? 3 : 2} cartes.`,
+    id: 'murmures_neant', name: 'Murmures du néant', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'sang', insanity: 10,
+    text: (up) => `Perds 2 PV. Pioche ${up ? 3 : 2} cartes. +10 Insanité.`,
     play: (ctx) => {
       loseHp(ctx.c, 2, 'Néant');
       drawCards(ctx.c, ctx.up ? 3 : 2);
     },
   },
   {
-    id: 'toucher_vampirique', name: 'Toucher vampirique', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `DoT ${up ? 4 : 3} pendant 3 tours. À chaque fois : soigne ${up ? 2 : 1} PV.`,
+    id: 'toucher_vampirique', name: 'Toucher vampirique', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang', insanity: 10,
+    text: (up) => `DoT ${up ? 4 : 3} pendant 3 tours. À chaque fois : soigne ${up ? 2 : 1} PV. +10 Insanité.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'vampirique', ctx.up ? 4 : 3, 3, 0, ctx.up ? 2 : 1);
     },
   },
   {
-    id: 'murmure_mort', name: 'Murmure de mort', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `Inflige ${up ? 19 : 14} dégâts. Perds 4 PV.`,
+    id: 'murmure_mort', name: 'Murmure de mort', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang', insanity: 15,
+    text: (up) => `Inflige ${up ? 19 : 14} dégâts. Perds 4 PV. +15 Insanité.`,
     play: (ctx) => {
       zap(ctx, ctx.up ? 19 : 14);
       loseHp(ctx.c, 4, 'Murmure de mort');
@@ -377,8 +377,8 @@ const LIST: PriestCard[] = [
     play: (ctx) => powerCard(ctx, 'esprit_tourmente', ctx.up ? 2 : 1, 'Esprit tourmenté'),
   },
   {
-    id: 'peste_mentale', name: 'Peste mentale', type: 'Sort', school: 'ombre', rarity: 'rare', cost: 2, needsTarget: true, icon: 'sang',
-    text: (up) => `DoT ${up ? 7 : 5} pendant 4 tours. À chaque fois : soigne 2 PV.`,
+    id: 'peste_mentale', name: 'Peste mentale', type: 'Sort', school: 'ombre', rarity: 'rare', cost: 2, needsTarget: true, icon: 'sang', insanity: 15,
+    text: (up) => `DoT ${up ? 7 : 5} pendant 4 tours. À chaque fois : soigne 2 PV. +15 Insanité.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'peste_mentale', ctx.up ? 7 : 5, 4, 0, 2);
     },
@@ -401,13 +401,18 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'forme_ombre', name: 'Forme d\'Ombre', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Tes DoT agissent tout de suite. Forme d'Ombre jusqu'à la fin du combat.`,
-    play: (ctx) => {
-      ctx.c.shadowForm = true;
-      for (const e of livingEnemies(ctx.c)) triggerDots(ctx.c, e, false);
-      ctx.dealt = true;
-      fx(ctx.c, { kind: 'banner', text: 'Forme d\'Ombre !' });
-    },
+    text: () => `Ton Insanité monte à 100 : Forme d'Ombre.`,
+    play: (ctx) => gainInsanity(ctx.c, 100),
+  },
+  {
+    id: 'eveil_vide', name: 'Éveil du vide', type: 'Compétence', rarity: 'rare', cost: 1, costUp: 0, needsTarget: false, exhaust: true, icon: 'sang', insanity: 30,
+    text: () => `Perds 5 PV. +30 Insanité. Épuisé.`,
+    play: (ctx) => loseHp(ctx.c, 5, 'Éveil du vide'),
+  },
+  {
+    id: 'folie_grandissante', name: 'Folie grandissante', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Chaque tick de DoT donne +${up ? 3 : 2} Insanité de plus.`,
+    play: (ctx) => powerCard(ctx, 'folie_grandissante', ctx.up ? 3 : 2, 'Folie grandissante'),
   },
 ];
 
