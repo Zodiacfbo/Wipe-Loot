@@ -46,7 +46,7 @@ describe('le Prêtre : la run', () => {
     const sacre = starterDeckFor('pretre', alloc('sacre'));
     expect([count(sacre, 'chatiment_ardent'), count(sacre, 'chatiment')]).toEqual([2, 2]);
     const ombre = starterDeckFor('pretre', alloc('ombre'));
-    expect([count(ombre, 'attaque_mentale'), count(ombre, 'chatiment')]).toEqual([1, 2]);
+    expect([count(ombre, 'attaque_mentale'), count(ombre, 'chatiment'), count(ombre, 'voile_ombre'), count(ombre, 'priere_garde')]).toEqual([1, 2, 1, 2]);
   });
 
   it('55 cartes en récompense (+ Prière de garde) : 15 en Discipline, 14 en Sacré, 16 en Ombre', () => {
@@ -264,6 +264,18 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
     endTurn(c);
     expect(hp - e.hp).toBe(6);
     expect(c.player.hp).toBe(53);
+  });
+
+  it('Malédiction de lignée : un soin maudit blesse, mais pas le vampirisme (forme, Ombrefiel)', () => {
+    const c = fight(['kragg'], ['soins_rapides', 'attaque_mentale']);
+    c.player.debuffs!.lignee = 2;
+    c.shadowForm = true;
+    c.insanity = 100;
+    c.player.hp = 50;
+    play(c, 'attaque_mentale', c.enemies[0].uid);
+    expect(c.player.hp).toBe(52); // le vampirisme soigne malgré la Lignée
+    play(c, 'soins_rapides');
+    expect(c.player.hp).toBeLessThan(52); // un vrai soin est maudit
   });
 
   it('Éveil du vide : +30 Insanité et 5 PV perdus', () => {

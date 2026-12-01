@@ -480,6 +480,8 @@ export interface CombatState {
   healedFlag?: boolean;
   /** Prêtre : le pont vampirisme → Foi a déjà servi ce tour. */
   vampFaith?: boolean;
+  /** Prêtre : un soin de vampirisme est en cours (la Malédiction de lignée ne le blesse pas). */
+  vampHealing?: boolean;
   /** Prêtre : l'Insanité (0 à 100) ; à 100, la Forme d'Ombre s'enclenche toute seule. */
   insanity?: number;
   /** Prêtre : tours passés en Forme d'Ombre (l'Insanité fond de plus en plus vite). */

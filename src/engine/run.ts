@@ -196,8 +196,8 @@ export function starterDeckFor(classId: string, talents: string[]): string[] {
   const info = classInfo(classId);
   const deck = [...(info.starterDeck ?? [])];
   const tree = mainTree(classId, talents);
-  const swap = tree ? info.starterSwaps?.[tree] : undefined;
-  if (swap) {
+  const entry = tree ? info.starterSwaps?.[tree] : undefined;
+  for (const swap of entry ? [entry].flat() : []) {
     for (let i = 0, n = 0; i < deck.length && n < swap.count; i++) {
       if (deck[i] === swap.from) {
         deck[i] = swap.to;

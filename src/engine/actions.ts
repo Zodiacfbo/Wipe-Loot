@@ -93,7 +93,7 @@ export function healPlayer(c: CombatState, amount: number): number {
     if (c.gear?.equinoxe && !c.shadowForm) heal += 3; // Équinoxe (Lumière)
     // Malédiction de lignée du Prêtre : ses soins le blessent (sauf le soin de l'Ange gardien).
     // S'il en tombe, il a droit aux mêmes sauvetages que pour tout autre coup (Ange gardien, Phylactère…).
-    if ((d?.lignee ?? 0) > 0 && !angelHealing) {
+    if ((d?.lignee ?? 0) > 0 && !angelHealing && !c.vampHealing) {
       p.hp = Math.max(0, p.hp - heal);
       fx(c, { kind: 'tick', who: 'player', amount: heal, label: 'Soin maudit' });
       if (heal > 0) onHpLost(c);

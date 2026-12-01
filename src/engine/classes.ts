@@ -21,10 +21,13 @@ export interface ClassInfo {
   /** Le kit de départ (classes jouables) : deck, sort de barre, sprite. */
   starterDeck?: string[];
   /** Le paquet de départ suit l'arbre principal (celui qui a strictement le plus de points) : cartes remplacées, par arbre. */
-  starterSwaps?: Record<string, { from: string; to: string; count: number }>;
+  /** L'arbre principal change une ou plusieurs cartes du paquet de départ. */
+  starterSwaps?: Record<string, StarterSwap | StarterSwap[]>;
   startSpell?: string;
   sprite?: string;
 }
+
+export interface StarterSwap { from: string; to: string; count: number }
 
 export const CLASSES: ClassInfo[] = [
   {
@@ -87,7 +90,7 @@ export const CLASSES: ClassInfo[] = [
     starterSwaps: {
       discipline: { from: 'priere_garde', to: 'egide_renforcee', count: 1 },
       sacre: { from: 'chatiment', to: 'chatiment_ardent', count: 1 },
-      ombre: { from: 'chatiment', to: 'attaque_mentale', count: 1 },
+      ombre: [{ from: 'chatiment', to: 'attaque_mentale', count: 1 }, { from: 'priere_garde', to: 'voile_ombre', count: 1 }],
     },
     startSpell: 'egide_sacree', sprite: 'pretre.png',
     quote: 'La lumière protège. L\'ombre dévore. Je porte les deux.',

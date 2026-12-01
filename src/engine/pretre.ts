@@ -73,9 +73,16 @@ export function vampiricFaith(c: CombatState): void {
   gainFaith(c, 1);
 }
 
-/** Un soin de vampirisme : soigne, puis donne 1 Foi (1 fois par tour). Renvoie les PV rendus. */
+/** Un soin de vampirisme : soigne, puis donne 1 Foi (1 fois par tour). Renvoie les PV rendus.
+ *  La Malédiction de lignée ne le blesse pas : le vampirisme n'est pas un soin (fiche §10, décidé le 1er décembre 2026). */
 export function vampiricHeal(c: CombatState, amount: number): number {
-  const healed = healPlayer(c, amount);
+  c.vampHealing = true;
+  let healed = 0;
+  try {
+    healed = healPlayer(c, amount);
+  } finally {
+    c.vampHealing = false;
+  }
   if (amount > 0) vampiricFaith(c);
   return healed;
 }
