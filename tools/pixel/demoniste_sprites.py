@@ -73,6 +73,30 @@ def diablotin(f=0):
     return s.render()
 
 
+def ombrefiel(f=0):
+    """L'Ombrefiel : le reflet noir du Prêtre. Il flotte, sa robe en lambeaux ondule et ses yeux pulsent."""
+    s = Sprite(32, 32)
+    with s.bouge(0, VOL[f] + 1):
+        s.ellipse(8, 3, 24, 16, '#1A1026')  # capuche
+        s.poly([(7, 13), (25, 13), (28, 29), (4, 29)], '#1A1026')  # robe
+        s.ellipse(11, 6, 21, 14, '#0A0610')  # visage vide
+        yeux = ['#D8B8FF', '#FFFFFF', '#B890F0', '#FFFFFF'][f]
+        s.rect(12, 9, 14, 10, yeux, glow=True)
+        s.rect(18, 9, 20, 10, yeux, glow=True)
+        # lambeaux du bas : ils ondulent
+        for i, x in enumerate((5, 10, 15, 20, 25)):
+            h = 3 + (i + f) % 3
+            s.poly([(x - 1, 28), (x + 2, 28), (x + 1, 28 + h)], '#2E1A4A')
+        # croix inversée sur la poitrine, au violet de l'Ombre
+        s.rect(15, 16, 16, 24, '#8A4AD8', glow=True)
+        s.rect(13, 21, 18, 22, '#8A4AD8', glow=True)
+        # volutes d'ombre qui montent
+        g = [0, 1, 2, 1][f]
+        s.rect(4, 14 - g, 5, 15 - g, '#8A4AD8', glow=True)
+        s.rect(27, 12 + g, 28, 13 + g, '#8A4AD8', glow=True)
+    return s.render()
+
+
 def rodeur(f=0):
     """Le marcheur du Vide : il flotte, ses bandes d'énergie défilent et ses yeux pulsent."""
     s = Sprite(32, 32)

@@ -145,6 +145,7 @@ const ANIMES: Record<string, number> = {
   'familier_succube.png': 4,
   'familier_molosse.png': 4,
   'familier_seigneur.png': 4,
+  'familier_ombrefiel.png': 4,
   'pretre.png': 4,
   'pretre_ombre.png': 4,
   'ennemi_molosse.png': 4,
@@ -1383,7 +1384,7 @@ function priestResource(c: CombatState): string {
   const a = c.aegis ?? 0;
   const amax = c.maxAegis ?? 30;
   // L'Insanité n'apparaît que si le paquet l'utilise (ou si elle a déjà monté).
-  const usesInsanity = c.insanity !== undefined && (c.insanity > 0 || c.shadowForm || [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => CARDS[k.id]?.insanity || k.id === 'folie_grandissante' || k.id === 'forme_ombre'));
+  const usesInsanity = c.insanity !== undefined && (c.insanity > 0 || c.shadowForm || [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => CARDS[k.id]?.insanity || k.id === 'folie_grandissante' || k.id === 'ombrefiel'));
   const ins = c.insanity ?? 0;
   const insRow = usesInsanity
     ? `<div class="ligne"><span class="rage-label insanite-label">INSANITÉ</span><div class="barre-egide barre-insanite ${c.shadowForm ? 'forme' : ''}"><div style="width:${ins}%"></div><span>${ins} / 100</span></div></div>`
@@ -1648,6 +1649,7 @@ function combatScreen(run: RunState, c: CombatState): string {
       <img class="px ${c.stealth ? 'camoufle-sprite' : ''}" data-fx="player" data-tenue="${heroSprite(hero.sprite, c)}" ${spriteAttrs(heroSprite(hero.sprite, c))} alt="Le ${hero.name}" width="192" height="192">
       ${c.pet && !c.petSacrificed ? `<img class="px familier" ${spriteAttrs(`familier_${c.pet}.png`, 1)} alt="${PETS[c.pet].name}" title="${PETS[c.pet].name} : ${PETS[c.pet].text}">` : ''}
       ${c.companion ? `<img class="px familier compagnon ${(c.player.debuffs?.lignee ?? 0) > 0 ? 'enfui' : ''}" ${spriteAttrs(`familier_${c.companion}.png`, 1)} alt="${COMPANIONS[c.companion].name}" title="${COMPANIONS[c.companion].name} : ${COMPANIONS[c.companion].text}">` : ''}
+      ${c.shadowForm && c.powers?.ombrefiel ? `<img class="px familier ombrefiel" ${spriteAttrs('familier_ombrefiel.png', 1)} alt="Ombrefiel" title="Ombrefiel : ${c.powers.ombrefiel} dégâts à un ennemi et 3 PV rendus à la fin de ton tour">` : ''}
       ${c.spectral ? `<img class="px familier loup-spectral" ${spriteAttrs('familier_loup.png', 3)} alt="Loup spectral" title="Loup spectral : ${c.spectral} dégâts à ta cible à la fin de tes tours">` : ''}
       ${c.infernal ? `<img class="px seigneur-infernal" ${spriteAttrs('familier_seigneur.png', 2)} alt="Seigneur infernal" title="Seigneur infernal : ${c.infernal} dégâts à tous les ennemis à la fin de ton tour">` : ''}
       <div class="jauges">

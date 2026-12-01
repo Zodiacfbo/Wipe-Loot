@@ -2,7 +2,7 @@
 // Référence : docs/classes/PRETRE.md (§4 et §5)
 import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, playerAttack } from './actions';
 import { applyDot, loseHp } from './demoniste';
-import { dispelMagic, dispelPoison, gainAegis, gainFaith, gainInsanity } from './pretre';
+import { dispelMagic, dispelPoison, gainAegis, gainFaith } from './pretre';
 import type { CardDef, PlayContext } from './cards';
 import type { EnemyState } from './types';
 
@@ -410,9 +410,9 @@ const LIST: PriestCard[] = [
     play: (ctx) => powerCard(ctx, 'tenebres', ctx.up ? 2 : 1, 'Ténèbres intérieures'),
   },
   {
-    id: 'forme_ombre', name: 'Forme d\'Ombre', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Ton Insanité monte à 100 : Forme d'Ombre.`,
-    play: (ctx) => gainInsanity(ctx.c, 100),
+    id: 'ombrefiel', name: 'Ombrefiel', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir', insanity: 15,
+    text: (up) => `En forme, il frappe ${up ? 8 : 6} et te soigne de 3 par tour. +15 Insanité.`,
+    play: (ctx) => powerCard(ctx, 'ombrefiel', ctx.up ? 8 : 6, 'Ombrefiel'),
   },
   {
     id: 'eveil_vide', name: 'Éveil du vide', type: 'Compétence', rarity: 'rare', cost: 1, costUp: 0, needsTarget: false, exhaust: true, icon: 'sang', insanity: 30,

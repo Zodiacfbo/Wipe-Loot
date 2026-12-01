@@ -61,7 +61,7 @@ describe('le Prêtre : la run', () => {
     for (let tier = 0; tier < 5; tier++) toggleTalent(alloc, 'ombre', tier, 'A', 10, 'pretre');
     const run = newRun(1, null, talentIds(alloc, 'pretre'), 0, 'pretre');
     expect(run.spells).toContain('silence');
-    expect(run.deck.some((k) => k.id === 'forme_ombre')).toBe(true);
+    expect(run.deck.some((k) => k.id === 'ombrefiel')).toBe(true);
     expect(lootSpells('pretre').sort()).toEqual(['lien_lumiere', 'pacte_ombre']);
   });
 });
@@ -243,6 +243,29 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
     expect(fight(['kragg'], [], { startInsanity: 20 }).insanity).toBe(20);
   });
 
+  it('Ombrefiel : en Forme d\'Ombre, il frappe un ennemi et te soigne de 3 PV à la fin de ton tour', () => {
+    const c = fight(['kragg'], ['ombrefiel']);
+    play(c, 'ombrefiel');
+    expect(c.insanity).toBe(15);
+    expect(c.powers?.ombrefiel).toBe(6);
+    const e = c.enemies[0];
+    c.player.block = 99;
+    // Hors forme, il ne fait rien.
+    let hp = e.hp;
+    c.player.hp = 50;
+    endTurn(c);
+    expect(e.hp).toBe(hp);
+    expect(c.player.hp).toBe(50);
+    // En forme, il agit (et le pont vampirisme donne 1 Foi).
+    c.shadowForm = true;
+    c.insanity = 90;
+    hp = e.hp;
+    c.player.block = 99;
+    endTurn(c);
+    expect(hp - e.hp).toBe(6);
+    expect(c.player.hp).toBe(53);
+  });
+
   it('Éveil du vide : +30 Insanité et 5 PV perdus', () => {
     const c = fight(['kragg'], ['eveil_vide']);
     play(c, 'eveil_vide');
@@ -393,5 +416,13 @@ describe('talents renommés', () => {
     expect(migrate(old)!.talents).toEqual(['soins_debordants', 'foi_ardente']);
     const old2 = { ...newRun(3, null, [], 0, 'pretre'), talents: ['esprit_sombre', 'p_quatrieme_emplacement'] } as Record<string, unknown>;
     expect(migrate(old2)!.talents).toEqual(['emprise_vide', 'expiation_appliquee']);
+    // La carte Forme d'Ombre devient l'Ombrefiel, dans le paquet comme dans les piles du combat.
+    const run = newRun(4, null, [], 0, 'pretre');
+    run.deck.push({ uid: 99, id: 'forme_ombre', upgraded: true });
+    const old3 = { ...run, talents: ['t_forme_ombre'], combat: { hand: [{ uid: 98, id: 'forme_ombre', upgraded: false }], draw: [], discard: [], exhaust: [], faith: 0, insanity: 0 } } as Record<string, unknown>;
+    const m = migrate(old3)!;
+    expect(m.talents).toEqual(['t_ombrefiel']);
+    expect(m.deck.find((k) => k.uid === 99)).toEqual({ uid: 99, id: 'ombrefiel', upgraded: true });
+    expect(m.combat!.hand[0].id).toBe('ombrefiel');
   });
 });

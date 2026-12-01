@@ -933,6 +933,16 @@ export function endTurn(c: CombatState): void {
   if (c.phase !== 'player') return;
   // Le familier agit, puis le Seigneur infernal ; le Molosse guette les incantations.
   petAct(c, 1, true);
+  // Prêtre : l'Ombrefiel, présent seulement en Forme d'Ombre, frappe un ennemi au hasard et te soigne (vampirisme).
+  if (c.shadowForm && power(c, 'ombrefiel')) {
+    const pool = livingEnemies(c).filter((e) => !e.submerged);
+    if (pool.length > 0) {
+      const t = pool[Math.floor(random(c) * pool.length)];
+      fx(c, { kind: 'tick', who: t.uid, amount: power(c, 'ombrefiel'), label: 'Ombrefiel' });
+      damageEnemy(c, t, power(c, 'ombrefiel'));
+      vampiricHeal(c, 3);
+    }
+  }
   if (c.infernal && c.phase === 'player') {
     for (const e of livingEnemies(c)) {
       if (e.submerged || c.phase !== 'player') continue;

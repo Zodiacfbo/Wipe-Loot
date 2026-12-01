@@ -439,7 +439,7 @@ def tenebres_interieures():
     return s.render()
 
 
-def forme_ombre():
+def ombrefiel():
     s = nouveau()
     s.ellipse(10, 2, 22, 14, '#2A1A3A')
     s.poly([(8, 12), (24, 12), (28, 30), (4, 30)], '#2A1A3A')
@@ -498,7 +498,7 @@ ILLUSTRATIONS_PRETRE = {
     'eclat_ombre': eclat_ombre, 'voile_ombre': voile_ombre, 'murmures_neant': murmures_neant,
     'toucher_vampirique': toucher_vampirique, 'murmure_mort': murmure_mort, 'etreinte_vampirique': etreinte_vampirique,
     'esprit_tourmente': esprit_tourmente, 'peste_mentale': peste_mentale, 'controle_mental': controle_mental,
-    'tenebres_interieures': tenebres_interieures, 'forme_ombre': forme_ombre,
+    'tenebres_interieures': tenebres_interieures, 'ombrefiel': ombrefiel,
     'eveil_vide': eveil_vide, 'folie_grandissante': folie_grandissante,
     'bouclier_discipline': bouclier_discipline,
 }
