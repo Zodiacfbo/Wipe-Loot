@@ -2484,7 +2484,8 @@ function talentRefs(id: string): string {
   if (!refs) return '';
   const cards = (refs.cards ?? []).map((c) => cardHtml({ uid: 0, id: c, upgraded: false })).join('');
   const spells = (refs.spells ?? []).map(spellHtml).join('');
-  return `<div class="rappel-talent"><span class="titre-rappel">Rappel</span>${cards ? `<div class="cartes-rappel">${cards}</div>` : ''}${spells}</div>`;
+  // Au-delà de deux cartes, on les réduit pour qu'elles tiennent dans la fiche.
+  return `<div class="rappel-talent"><span class="titre-rappel">Rappel</span>${cards ? `<div class="cartes-rappel ${(refs.cards?.length ?? 0) > 2 ? 'serrees' : ''}">${cards}</div>` : ''}${spells}</div>`;
 }
 
 /** La fiche d'un talent : ce qu'il fait, et le bouton qui le prend (c'est la confirmation). */
