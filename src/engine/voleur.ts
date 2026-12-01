@@ -1,6 +1,6 @@
 // Les mécaniques du Voleur : les points de combo, le Camouflage, les Poisons et le contrôle.
 // Référence : docs/classes/VOLEUR.md (§2 et §3)
-import { damageEnemy, fx, isBossEnemy, livingEnemies, log, power } from './actions';
+import { damageEnemy, fx, gainBlock, isBossEnemy, livingEnemies, log, power } from './actions';
 import { isInterruptible } from './enemies';
 import type { CombatState, EnemyState } from './types';
 
@@ -26,7 +26,10 @@ export function stealthed(c: CombatState, attack = true): boolean {
 /** Le Voleur redevient Camouflé pendant `turns` tours (celui-ci compris). */
 export function enterStealth(c: CombatState, turns = 1): void {
   if (c.combo === undefined) return;
-  if (!c.stealth) fx(c, { kind: 'buff', who: 'player', label: 'Camouflé' });
+  if (!c.stealth) {
+    fx(c, { kind: 'buff', who: 'player', label: 'Camouflé' });
+    if (c.gear?.quietVeil) gainBlock(c, c.gear.quietVeil, false); // Voile discret
+  }
   c.stealth = true;
   c.stealthTurns = Math.max(c.stealthTurns ?? 0, turns);
 }
@@ -86,6 +89,7 @@ export function decayPoison(c: CombatState, e: EnemyState): void {
 /** Toxines virulentes : le Poison d'un ennemi mort passe à un autre. */
 export function rogueOnDeath(c: CombatState, dead: EnemyState): void {
   const poison = dead.buffs.poison ?? 0;
+  if (poison > 0 && c.gear?.lethalDose) gainCombo(c, c.gear.lethalDose); // Dose mortelle
   if (poison <= 0 || !power(c, 'toxines_virulentes')) return;
   const next = livingEnemies(c).find((e) => e !== dead && !e.submerged);
   if (!next) return;

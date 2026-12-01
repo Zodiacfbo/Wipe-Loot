@@ -198,7 +198,7 @@ export function migrate(raw: unknown): RunState | null {
   return run.version === 30 ? (run as unknown as RunState) : null;
 }
 
-const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'emprise_vide', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_ombrefiel' };
+const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'emprise_vide', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_ombrefiel', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison' };
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */
 const OLD_PALADIN_TALENTS: Record<string, string> = {

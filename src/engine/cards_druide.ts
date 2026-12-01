@@ -43,7 +43,7 @@ const hasMoonfire = (t: EnemyState | null) => !!t?.dots?.some((d) => d.id === 'f
 function renew(ctx: PlayContext, amount: number, turns: number): void {
   const c = ctx.c;
   const a = amount + (c.gear?.renewBonus ?? 0) + power(c, 'germination');
-  const t = turns + (power(c, 'germination') ? 1 : 0);
+  const t = turns + (power(c, 'germination') ? 1 : 0) + (c.gear?.sapTurns ?? 0); // Sève persistante
   c.renew = { amount: Math.max(c.renew?.turns ? c.renew.amount : 0, a), turns: Math.max(c.renew?.turns ?? 0, t) };
   fx(c, { kind: 'buff', who: 'player', label: 'Renouveau' });
 }

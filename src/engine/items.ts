@@ -121,6 +121,21 @@ export interface ItemEffects {
   painBonus?: number; // Murmure de douleur +X par tour
   flayExtra?: number; // Fouet psychique frappe X fois de plus
   expiationAegis?: number; // Prêtre : le premier Sort qui blesse chaque tour te donne X Égide
+  criBlock?: number; // Chaque Cri te donne X blocage
+  keepCard?: number; // la carte la plus chère de ta main reste en main (X cartes)
+  tormentor?: number; // tes DoT +X dégâts sur un ennemi maudit
+  demonHunt?: number; // ton familier achève un ennemi : +X éclat
+  lethalDose?: number; // un ennemi empoisonné meurt : +X combo
+  quietVeil?: number; // redevenir Camouflé : X blocage
+  guardLight?: number; // chaque Dépense te soigne de X PV
+  biteHeal?: number; // chaque attaque du compagnon te soigne de X PV
+  keenEye?: number; // ennemi Marqué : +X dégâts de plus
+  starNight?: number; // forme Astrale : tes Sorts +X dégâts
+  wildHide?: number; // en Ours : +X blocage au début du tour
+  sapTurns?: number; // tes soins sur la durée durent X tour de plus
+  fireTotemHit?: number; // poser un Totem de Feu : X dégâts
+  imbueBlock?: number; // poser une Arme élémentaire : X blocage
+  waterTotemHeal?: number; // poser un Totem d\'Eau : X PV
   startInsanity?: number; // Prêtre : commence chaque combat avec X Insanité
   voidGrip?: number; // Prêtre : en Forme d'Ombre, l'Insanité baisse de X de moins par tour
   vampHunger?: number; // Étreinte vampirique soigne X PV de plus
@@ -592,6 +607,14 @@ for (const k of ['startCharges', 'burnBonus', 'firstSpellFree', 'chargeBonus'] a
 KEY_CLASSES.spellBonus = ['mage', 'demoniste', 'pretre', 'paladin', 'chaman', 'druide'];
 KEY_CLASSES.firstSpellTwice = KEY_CLASSES.spellBonus;
 KEY_CLASSES.dispelDraw = ['pretre', 'paladin'];
+for (const k of ['criBlock'] as const) KEY_CLASSES[k] = ['guerrier'];
+for (const k of ['keepCard'] as const) KEY_CLASSES[k] = ['mage'];
+for (const k of ['tormentor', 'demonHunt'] as const) KEY_CLASSES[k] = ['demoniste'];
+for (const k of ['lethalDose', 'quietVeil'] as const) KEY_CLASSES[k] = ['voleur'];
+for (const k of ['guardLight'] as const) KEY_CLASSES[k] = ['paladin'];
+for (const k of ['biteHeal', 'keenEye'] as const) KEY_CLASSES[k] = ['chasseur'];
+for (const k of ['starNight', 'wildHide', 'sapTurns'] as const) KEY_CLASSES[k] = ['druide'];
+for (const k of ['fireTotemHit', 'imbueBlock', 'waterTotemHeal'] as const) KEY_CLASSES[k] = ['chaman'];
 for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'overflowHeal', 'startInsanity', 'voidGrip', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
 KEY_CLASSES.healBonus = ['pretre', 'paladin', 'druide', 'chaman'];
 for (const k of ['lightningBonus', 'chainExtra', 'fireTotemBonus', 'flameShockBonus', 'startWindTotem', 'imbueBonus', 'earthTotemBonus', 'windfuryBonus', 'doubleImbue', 'waterTotemBonus', 'purity', 'ankhBetter', 'marteauAncetres'] as const) KEY_CLASSES[k] = ['chaman'];

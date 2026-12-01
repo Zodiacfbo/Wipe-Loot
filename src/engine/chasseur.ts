@@ -1,6 +1,6 @@
 // Les mécaniques du Chasseur : le compagnon animal, les Esprits animaux, les Pièges et la Marque de la proie.
 // Référence : docs/classes/CHASSEUR.md (§2 et §3)
-import { addStatusToHand, applySaignement, damageEnemy, drawCards, fx, gainBlock, isBossEnemy, livingEnemies, log, power } from './actions';
+import { addStatusToHand, applySaignement, damageEnemy, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, power } from './actions';
 import { applyDot } from './demoniste';
 import { stun } from './voleur';
 import type { AspectId, CombatState, CompanionId, EnemyState, Trap, TrapId } from './types';
@@ -42,7 +42,7 @@ export function companionTarget(c: CombatState): EnemyState | null {
 /** Le bonus de la Marque de la proie contre cette cible (0 si elle n'est pas marquée). */
 export function markBonus(c: CombatState, t: EnemyState): number {
   if (!c.mark || c.mark.uid !== t.uid) return 0;
-  return c.mark.value + (power(c, 'maitre_tireur') ? 2 : 0) + (c.gear?.markBonus ?? 0);
+  return c.mark.value + (power(c, 'maitre_tireur') ? 2 : 0) + (c.gear?.markBonus ?? 0) + (c.gear?.keenEye ?? 0);
 }
 
 /** Les dégâts d'une attaque du compagnon (sans la Marque). */
@@ -70,6 +70,7 @@ function companionStrike(c: CombatState, t: EnemyState, base?: number): void {
   }
   if (c.gear?.compBleed && !t.dead) applySaignement(t, c.gear.compBleed, c); // Férocité
   if (power(c, 'lien_sauvage')) gainBlock(c, power(c, 'lien_sauvage'), false);
+  if (c.gear?.biteHeal) healPlayer(c, c.gear.biteHeal); // Morsure vorace
   if (c.gear?.petBlock) gainBlock(c, c.gear.petBlock, false);
   if (power(c, 'frenesie_chasseur')) c.frenzyStacks = (c.frenzyStacks ?? 0) + power(c, 'frenesie_chasseur');
   // Instinct de tueur : le compagnon achève sa cible.

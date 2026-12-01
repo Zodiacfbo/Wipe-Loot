@@ -675,6 +675,8 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
     if (def.type === 'Sort' && ctx.dealt && power(c, 'expiation')) healPlayer(c, power(c, 'expiation'));
     if (def.school === 'ombre' && ctx.dealt && power(c, 'etreinte_vampirique')) vampiricHeal(c, power(c, 'etreinte_vampirique') + (c.gear?.vampHunger ?? 0));
   }
+  // Mur de boucliers (Guerrier, Protection) : chaque Cri te donne du blocage.
+  if (c.gear?.criBlock && def.name.startsWith('Cri')) gainBlock(c, c.gear.criBlock);
   // Pacte de destruction : seul le prochain Sort qui fait des dégâts est doublé.
   if (def.type === 'Sort' && ctx.dealt && card.id !== 'pacte_destruction') c.doubleNext = false;
   if (c.cleaving) c.cleave = (c.cleave ?? 1) - 1;
@@ -869,8 +871,13 @@ export function endTurn(c: CombatState): void {
   }
   // Les cartes Éphémères restées en main disparaissent.
   // La Flèche des anciens (Corde-des-anciens) reste en main : l'arc se tend.
-  const kept = c.hand.filter((card) => card.id === 'fleche_anciens');
-  const rest = c.hand.filter((card) => card.id !== 'fleche_anciens');
+  // Mémoire arcanique (Mage, Arcane) : la carte la plus chère de la main reste en main.
+  let memory: (typeof c.hand)[number] | undefined;
+  if (c.gear?.keepCard) {
+    for (const card of c.hand) if (card.id !== 'fleche_anciens' && !isEthereal(card) && (!memory || CARDS[card.id].cost > CARDS[memory.id].cost)) memory = card;
+  }
+  const kept = c.hand.filter((card) => card.id === 'fleche_anciens' || card === memory);
+  const rest = c.hand.filter((card) => card.id !== 'fleche_anciens' && card !== memory);
   const gone = rest.filter((card) => isEthereal(card));
   c.exhaust.push(...gone);
   c.discard.push(...rest.filter((card) => !isEthereal(card)));

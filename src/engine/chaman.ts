@@ -90,6 +90,16 @@ export function placeTotem(c: CombatState, id: string, value: number, value2?: n
   if (stacks) t.stacks = stacks;
   (c.totems ??= {})[el] = t;
   if (id === 'force') c.player.puissance += t.value;
+  // Totem ardent (poser un Totem de Feu : des dégâts), Cercle de guérison (un Totem d'Eau : des PV).
+  if (el === 'feu' && c.gear?.fireTotemHit) {
+    const pool = livingEnemies(c).filter((e) => !e.submerged);
+    if (pool.length > 0) {
+      const target = pool[Math.floor(random(c) * pool.length)];
+      fx(c, { kind: 'tick', who: target.uid, amount: c.gear.fireTotemHit, label: 'Totem ardent' });
+      damageEnemy(c, target, c.gear.fireTotemHit);
+    }
+  }
+  if (el === 'eau' && c.gear?.waterTotemHeal) healPlayer(c, c.gear.waterTotemHeal);
   fx(c, { kind: 'buff', who: 'player', label: stacks ? `${def.name} renforcé` : def.name });
   // Esprit combatif : poser un totem renforce la prochaine Attaque.
   if (power(c, 'esprit_combatif')) c.nextAttackBonus = (c.nextAttackBonus ?? 0) + power(c, 'esprit_combatif');
@@ -233,6 +243,7 @@ export function setImbue(c: CombatState, id: string, value: number, up: boolean)
   list.push({ id, value: value + (c.gear?.imbueBonus ?? 0), up });
   c.imbues = list;
   fx(c, { kind: 'buff', who: 'player', label: IMBUES[id].name });
+  if (c.gear?.imbueBlock) gainBlock(c, c.gear.imbueBlock, false); // Lame imprégnée
 }
 
 export function imbue(c: CombatState, id: string): { id: string; value: number; up: boolean } | undefined {

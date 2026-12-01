@@ -195,6 +195,7 @@ export function afterSpend(c: CombatState): void {
     c.zealGained = (c.zealGained ?? 0) + n;
   }
   if (power(c, 'gardien_rois')) gainBlock(c, 6 * power(c, 'gardien_rois'), false);
+  if (g.guardLight) healPlayer(c, g.guardLight); // Lumière protectrice
   if (g.spendRobustesse) {
     p.robustesse += g.spendRobustesse;
     c.ardentRob = (c.ardentRob ?? 0) + g.spendRobustesse;

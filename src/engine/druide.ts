@@ -128,7 +128,7 @@ export function druidDamageBonus(c: CombatState): number {
     if (c.form === 'ours' && power(c, 'coeur_sauvage')) n += 3;
   }
   if (c.playing.type === 'Sort') {
-    if (c.form === 'astrale') n += 3 + power(c, 'puissance_astrale');
+    if (c.form === 'astrale') n += 3 + power(c, 'puissance_astrale') + (c.gear?.starNight ?? 0);
     if (c.playing.id === 'colere') n += c.gear?.wrathDruidBonus ?? 0;
   }
   return n;
@@ -221,6 +221,7 @@ export function druidStartTurn(c: CombatState): number {
   c.tigerFury = 0;
   c.barkskin = false;
   c.starfireUsed = false;
+  if (c.form === 'ours' && c.gear?.wildHide) gainBlock(c, c.gear.wildHide, false); // Peau de fauve
   let heal = power(c, 'esprit_foret'); // Esprit de la forêt
   if ((c.tranquility ?? 0) > 0) {
     c.tranquility! -= 1;
