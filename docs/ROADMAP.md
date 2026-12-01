@@ -227,6 +227,7 @@ Reprises du [concept](CONCEPT.md#19-questions-ouvertes) :
 - [ ] **À vérifier plus tard (1er décembre 2026, refonte du Prêtre et talents)** : le bot n'a pas été relancé, les joueurs du playtest testent d'abord le gameplay à la main.
   - **Mémoire arcanique** (Mage, Arcane) : j'ai choisi de garder la carte la plus chère de la main (à égalité, la première) ; à valider au jeu (la main peut monter à 6 cartes).
   - **Égide des anciens** (Prêtre) : « chaque dégât de Sort » est compté par Sort qui blesse (+1 Égide par carte), pas par coup ; voir si c'est assez fort.
+  - **Soins débordants et Esprit de guérison** (Prêtre, Sacré) : ils ne se contredisent pas, mais se chevauchent. Le plus fort l'emporte (moitié du soin en trop → trois quarts avec le talent → tout avec la carte), donc le talent n'ajoute plus rien une fois la carte jouée. Décidé le 1er décembre 2026 : on ne change rien (option A) et on regarde les retours. Pistes si le talent paraît inutile : B, il ajoute 1 Foi par soin qui déborde, même avec la carte ; C, il donne autre chose (+2 PV par soin, par exemple) et la carte reste seule à tout convertir.
   - **Ombrefiel** : il reste pour le combat, mais n'agit qu'en Forme d'Ombre (la fiche disait « disparaît avec la forme »).
   - **Forme d'Ombre involontaire** (Sacré ou Discipline avec 3 points d'Ombre) : aucun garde-fou, à regarder au bot et dans les retours.
   - **Chiffres non mesurés** : Insanité, Égide, ponts du Prêtre, et les 15 talents qui remplacent « Quatrième emplacement » (effets modestes : à comparer au bot, une classe à la fois).
