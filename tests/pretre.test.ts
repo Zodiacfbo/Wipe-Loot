@@ -6,6 +6,7 @@ import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
 import { canPlayCard, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
 import { loadProfile, migrate } from '../src/engine/save';
+import { bridgeOf, priestBridge, priestTrees } from '../src/ponts';
 import { campfireEquinoxe, canForgeEquinoxe, newRun, resolveEvent, starterDeckFor } from '../src/engine/run';
 import { lootSpells } from '../src/engine/spells';
 import { PRETRE_TREES, emptyAlloc, talentIds, toggleTalent } from '../src/engine/talents';
@@ -490,5 +491,28 @@ describe('le profil : règle des deux arbres', () => {
     store.set('wipe-and-loot:/:profil', JSON.stringify({ ...base, talents: { guerrier: { armes: ['A', 'A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A'], protection: [] } } }));
     expect(loadProfile().talentRule).toBeUndefined(); // 7 + 3 : rien à changer
     vi.unstubAllGlobals();
+  });
+});
+
+describe('les ponts d\'arbres', () => {
+  const picks = (tree: string, n: number) => { const a = emptyAlloc('pretre'); for (let t = 0; t < n; t++) toggleTalent(a, tree as never, t, 'A', 10, 'pretre'); return a; };
+  it('l\'arbre principal et le secondaire se lisent dans les talents, et chaque paire a son pont', () => {
+    const a = picks('discipline', 4);
+    toggleTalent(a, 'ombre', 0, 'A', 10, 'pretre');
+    toggleTalent(a, 'ombre', 1, 'A', 10, 'pretre');
+    const ids = talentIds(a, 'pretre');
+    expect(priestTrees(ids)).toEqual({ main: 'discipline', second: 'ombre' });
+    expect(priestBridge(ids)!.name).toBe('Ombre + Discipline');
+    expect(priestBridge(talentIds(picks('sacre', 4), 'pretre'))).toBeNull(); // un seul arbre : pas de pont
+    expect(bridgeOf('sacre', 'ombre')!.name).toBe('Ombre + Sacré');
+    expect(bridgeOf('discipline', 'sacre')!.name).toBe('Sacré + Discipline');
+  });
+
+  it('les ponts se voient en combat : un chiffre flottant « 🔗 » quand ils se déclenchent', () => {
+    const c = fight(['kragg'], []);
+    c.shadowForm = true;
+    c.aegis = 20;
+    damagePlayer(c, 5, true);
+    expect(c.fx!.some((f) => f.kind === 'buff' && /🔗 Égide : \+3 Insanité/.test(f.label ?? ''))).toBe(true);
   });
 });

@@ -3,6 +3,7 @@
 // Les bulles de chaque classe servent aussi d'encart « Comment ça se joue » dans la fiche de classe.
 
 import type { Profile } from './engine/save';
+import { priestBridge } from './ponts';
 
 export interface TutoStep {
   /** Les éléments à montrer, du plus précis au plus large : le premier trouvé à l'écran est éclairé. */
@@ -135,10 +136,13 @@ export function startHallTuto(): void {
 }
 
 /** Le tuto du combat : tout, ou seulement la partie de la classe si la partie commune a déjà été vue avec une autre classe. */
-export function startCombatTuto(profile: Profile, cls: string, full = false): void {
+export function startCombatTuto(profile: Profile, cls: string, full = false, talents: string[] = []): void {
   const seen = profile.tuto?.classes ?? [];
   const partial = !full && seen.length > 0 && !seen.includes(cls);
-  const own = CLASS_STEPS[cls] ?? [];
+  const own = [...(CLASS_STEPS[cls] ?? [])];
+  // Un Prêtre qui mélange deux arbres : une bulle sur le pont de sa paire (fiche du Prêtre, §13).
+  const bridge = cls === 'pretre' ? priestBridge(talents) : null;
+  if (bridge) own.splice(own.length - 1, 0, { cible: ['.jauges'], icone: 'ombrefiel', texte: `**Ton second arbre** · pont ${bridge.name} : ${bridge.text}` });
   state = { kind: 'combat', cls, partial, index: 0, steps: [...(partial ? [] : COMBAT_STEPS), ...own, COMBAT_END] };
 }
 

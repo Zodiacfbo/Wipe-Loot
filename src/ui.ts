@@ -98,6 +98,7 @@ import { siteOf, versionLabel } from './version';
 import { CHECK_EVERY_MS, checkUpdate, update } from './update';
 import { changePassword, cloud, initCloud, logRun, markMessagesSeen, markNewsRead, messagesUnread, newsLastRead, newsUnread, refreshNews, sendMessage, shownNews, signIn, signOut, signUp } from './cloud';
 import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, confirmError, passwordError, pseudoError, type MessageType } from './cloud_logic';
+import { bridgeOf, priestBridge, priestTrees } from './ponts';
 import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
@@ -1383,14 +1384,20 @@ function priestResource(c: CombatState): string {
   const pips = Array.from({ length: max }, (_, i) => `<i class="${i < f ? 'plein' : ''}"></i>`).join('');
   const a = c.aegis ?? 0;
   const amax = c.maxAegis ?? 30;
+  // Les infobulles des jauges : d'où elles viennent, et le pont de la paire d'arbres du joueur.
+  const bridge = priestBridge(ui.run?.talents ?? []);
+  const tip = (base: string, bridged: string[]) => esc(`${base}${bridge && bridged.includes(bridge.name) ? ` Pont ${bridge.name} : ${bridge.text}` : ''}`);
+  const foiTip = tip('Se gagne en soignant : +1 chaque fois qu\'une carte te soigne. Certaines cartes la dépensent.', ['Ombre + Sacré', 'Sacré + Discipline']);
+  const egideTip = tip('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide et de tes soins en trop (la moitié).', ['Ombre + Discipline', 'Sacré + Discipline']);
+  const insTip = tip('Monte avec tes Sorts d\'Ombre et les ticks de tes DoT. À 100, la Forme d\'Ombre s\'enclenche.', ['Ombre + Discipline']);
   // L'Insanité n'apparaît que si le paquet l'utilise (ou si elle a déjà monté).
   const usesInsanity = c.insanity !== undefined && (c.insanity > 0 || c.shadowForm || [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => CARDS[k.id]?.insanity || k.id === 'folie_grandissante' || k.id === 'ombrefiel'));
   const ins = c.insanity ?? 0;
   const insRow = usesInsanity
-    ? `<div class="ligne"><span class="rage-label insanite-label">INSANITÉ</span><div class="barre-egide barre-insanite ${c.shadowForm ? 'forme' : ''}"><div style="width:${ins}%"></div><span>${ins} / 100</span></div></div>`
+    ? `<div class="ligne"><span class="rage-label insanite-label aide" data-titre="Insanité" title="${insTip}">INSANITÉ</span><div class="barre-egide barre-insanite ${c.shadowForm ? 'forme' : ''}"><div style="width:${ins}%"></div><span>${ins} / 100</span></div></div>`
     : '';
-  return `<div class="ligne"><span class="rage-label foi-label">FOI</span><div class="rage foi" style="grid-template-columns: repeat(${max}, minmax(0, 1fr))">${pips}</div><span class="rage-label" style="width:auto">${f}</span></div>
-    <div class="ligne"><span class="rage-label egide-label">ÉGIDE</span><div class="barre-egide"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${a} / ${amax}</span></div></div>
+  return `<div class="ligne"><span class="rage-label foi-label aide" data-titre="Foi" title="${foiTip}">FOI</span><div class="rage foi" style="grid-template-columns: repeat(${max}, minmax(0, 1fr))">${pips}</div><span class="rage-label" style="width:auto">${f}</span></div>
+    <div class="ligne"><span class="rage-label egide-label aide" data-titre="Égide" title="${egideTip}">ÉGIDE</span><div class="barre-egide"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${a} / ${amax}</span></div></div>
     ${insRow}
     <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +50 %, DoT +2, vampirisme, mais +20 % de dégâts subis. L\'Insanité fond à chaque tour.' : 'L\'Égide reste d\'un tour à l\'autre. Une carte qui te soigne : +1 Foi.'}</div>`;
 }
@@ -2456,7 +2463,9 @@ function talentScreen(): string {
     }).join('');
     const pts = treePoints(picks);
     const role = pts > SECONDARY_MAX_POINTS ? 'Principal' : pts > 0 ? 'Secondaire' : '';
-    return `<section class="arbre-icones"><h3>${tree.name} <span>${pts}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span>${role ? `<em class="role-arbre">${role}</em>` : ''}</h3>${tiers}</section>`;
+    const pair = cls === 'pretre' ? priestTrees(talentIds(alloc, cls)) : null;
+    const pont = pair && role === 'Secondaire' && pair.second === tree.id ? bridgeOf(pair.main, pair.second) : null;
+    return `<section class="arbre-icones"><h3>${tree.name} <span>${pts}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span>${role ? `<em class="role-arbre">${role}</em>` : ''}</h3>${pont ? `<p class="pont-arbre">🔗 Pont avec ton arbre principal : ${pont.text}</p>` : ''}${tiers}</section>`;
   }).join('');
   return `<div class="ecran ecran-talents">
     <div class="tete-talents">
@@ -3269,11 +3278,11 @@ function onTuto(action: string): boolean {
   switch (action) {
     case 'tuto':
       ui.selection = null;
-      if (run?.screen === 'combat') startCombatTuto(profile, run.classId);
+      if (run?.screen === 'combat') startCombatTuto(profile, run.classId, false, run.talents);
       else if (!run) startHallTuto();
       break;
     case 'tuto-tout':
-      if (run?.screen === 'combat') startCombatTuto(profile, run.classId, true);
+      if (run?.screen === 'combat') startCombatTuto(profile, run.classId, true, run.talents);
       break;
     case 'tuto-suivant':
       if (tutoMove(1)) { tutoFinish(profile, true); saveProfile(profile); }

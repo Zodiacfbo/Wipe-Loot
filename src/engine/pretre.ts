@@ -70,6 +70,7 @@ export function dotInsanity(c: CombatState): void {
 export function vampiricFaith(c: CombatState): void {
   if (c.faith === undefined || c.vampFaith) return;
   c.vampFaith = true;
+  fx(c, { kind: 'buff', who: 'player', label: '🔗 Vampirisme : +1 Foi' });
   gainFaith(c, 1);
 }
 
@@ -160,6 +161,7 @@ export function absorbAegis(c: CombatState, amount: number): number {
   // Pont Ombre + Discipline : en Forme d'Ombre, un coup absorbé par l'Égide rend 3 Insanité (1 fois par tour).
   if (taken > 0 && c.shadowForm && !c.aegisInsanity) {
     c.aegisInsanity = true;
+    fx(c, { kind: 'buff', who: 'player', label: '🔗 Égide : +3 Insanité' });
     gainInsanity(c, 3);
   }
   // Esprit martyr : l'Égide entièrement détruite fait piocher.
