@@ -199,13 +199,15 @@ Inchangée dans l'ensemble.
 | **Silence** | 0 | 4 tours | **Interruption** de la cible. | Ombre, p3 |
 | **Cri psychique** | 1 | 5 tours | Apeurés 1 tour (boss : Démoralisés 2 tours). | Ombre, p3 |
 
+**Règle de la barre (à valider pour toutes les classes) :** le talent « Quatrième emplacement » disparaît. La barre s'agrandit toute seule à chaque nouveau sort, **4 au maximum** ; au-delà, on remplace un sort ou on refuse le nouveau, et on peut changer la barre au feu de camp. Le Prêtre n'a plus de talent d'emplacement.
+
 **Idée à discuter :** un sort de barre « Bouclier de discipline » pour la Discipline, et dans les butins un sort « Pacte de l'ombre » qui donne de l'Insanité.
 
 ---
 
 ## 7. Les talents
 
-27 talents, **même ossature** (5 paliers par arbre, un choix A/B, l'épique au palier 5). **5 changent**.
+27 talents, **même ossature** (5 paliers par arbre, un choix A/B, l'épique au palier 5). **6 changent**.
 
 ### 7.1 Discipline
 
@@ -214,7 +216,7 @@ Inchangée dans l'ensemble.
 | **1** | Égide améliorée : tes cartes d'Égide donnent +5 Égide *(à revoir)* | Volonté : +6 PV max |
 | **2** | Méditation profonde : Égide max 40 | Esprit martyr : quand ton Égide est entièrement détruite, pioche 2 cartes |
 | **3** | Transfusion de puissance | Focalisation intérieure |
-| **4** | Lumière intérieure : commence avec 8 Égide | Quatrième emplacement |
+| **4** | Lumière intérieure : commence avec 8 Égide | **Expiation appliquée** *(remplace Quatrième emplacement)* : le premier Sort qui inflige des dégâts à chaque tour te donne **3 Égide** |
 | **5** | **Égide des anciens** (épique, **refaite**, §5.3) | — |
 
 ### 7.2 Sacré
@@ -237,7 +239,7 @@ Inchangée dans l'ensemble.
 | **4** | **Puissance du vide** *(changé)* : commence chaque combat avec **20 Insanité** | Faim vampirique : Étreinte vampirique soigne 1 PV de plus |
 | **5** | **Ombrefiel** (épique, **remplace Forme d'Ombre**, §5.5) | — |
 
-**Les joueurs actuels :** le respec est gratuit. Les talents supprimés (*Lumière bénie*, *Esprit sombre*, l'ancienne *Puissance du vide*) rendent leurs points ; les cartes *Forme d'Ombre* et l'ancien *Égide des anciens* présentes dans les paquets d'une expédition en cours sont converties (même précédent que le Paladin, 27 novembre).
+**Les joueurs actuels :** le respec est gratuit. Les talents supprimés (*Lumière bénie*, *Esprit sombre*, *Quatrième emplacement* de la Discipline, l'ancienne *Puissance du vide*) rendent leurs points ; les cartes *Forme d'Ombre* et l'ancien *Égide des anciens* présentes dans les paquets d'une expédition en cours sont converties (même précédent que le Paladin, 27 novembre).
 
 ---
 
