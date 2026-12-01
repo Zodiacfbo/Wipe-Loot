@@ -395,6 +395,26 @@ describe('les cartes du Prêtre', () => {
 });
 
 describe('Équinoxe', () => {
+  it('hors forme : +3 PV par soin et 1 Foi de plus ; en forme : DoT +2, tick qui soigne 1 PV, Insanité qui fond de 5 de moins', () => {
+    const c = fight(['kragg'], ['soins_rapides'], { equinoxe: 1 });
+    c.player.hp = 40;
+    play(c, 'soins_rapides');
+    expect(c.player.hp).toBe(49); // 6 + 3
+    expect(c.faith).toBe(2); // la carte + l'Équinoxe
+    const d = fight(['kragg'], [], { equinoxe: 1 });
+    d.shadowForm = true;
+    d.insanity = 100;
+    d.formTurns = 0;
+    formTurnStart(d);
+    expect(d.insanity).toBe(95); // −10 + 5
+    d.player.hp = 40;
+    d.enemies[0].dots = [{ id: 'douleur', dmg: 4, turns: 2 }];
+    const hp = d.enemies[0].hp;
+    triggerDots(d, d.enemies[0], false);
+    expect(hp - d.enemies[0].hp).toBe(8); // 4 + 2 (forme) + 2 (Équinoxe)
+    expect(d.player.hp).toBe(43); // le tick soigne 2 PV (forme) + 1 PV (Équinoxe)
+  });
+
   it('le Bâton nu à la chapelle, puis le rituel au feu de camp avec la Larme d\'Ysolde', () => {
     const run = newRun(1, null, [], 0, 'pretre');
     run.eventId = 'chapelle';

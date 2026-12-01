@@ -416,7 +416,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('bague_lignee', 'Bague de lignée', 'bague', 'rare', 'La Malédiction de lignée est sans effet sur toi.', { lineageImmune: 1 }),
   // Légendaire du Mage
   item('baton_veilleur', 'Bâton du Veilleur', 'arme', 'legendaire', 'Le premier Sort de chaque tour coûte 0.', { firstSpellFree: 1 }),
-  item('equinoxe', 'Équinoxe', 'arme', 'legendaire', 'Dans la Lumière : tes soins rendent +3 PV et chaque soin te donne 1 Foi. En Forme d\'Ombre : tes DoT infligent +2 dégâts et chacun de leurs ticks te soigne de 1 PV.', { equinoxe: 1 }),
+  item('equinoxe', 'Équinoxe', 'arme', 'legendaire', 'Hors Forme d\'Ombre : tes soins rendent +3 PV et chaque soin te donne 1 Foi de plus. En Forme d\'Ombre : tes DoT infligent +2 dégâts, chaque tick te soigne de 1 PV, et ton Insanité fond de 5 de moins par tour.', { equinoxe: 1 }),
   item('aurore_ardente', 'L\'Aurore ardente', 'arme', 'legendaire', 'Tes Dépenses infligent double dégâts aux Morts-vivants et aux Démons, et te soignent de 5 PV.', { aurore: 1 }),
   item('baton_veilleur_druide', 'Bâton du Veilleur (Druide)', 'arme', 'legendaire', 'Changer de forme avec le bouton ne coûte plus d\'énergie.', { freeShiftAll: 1 }),
   item('marteau_ancetres', 'Le Marteau des ancêtres', 'arme', 'legendaire', 'Tes totems agissent deux fois au début de chacun de tes tours.', { marteauAncetres: 1 }),

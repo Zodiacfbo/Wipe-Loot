@@ -47,7 +47,7 @@ export function formTurnStart(c: CombatState): void {
   c.aegisInsanity = false;
   if (!c.shadowForm) return;
   const n = c.formTurns ?? 0;
-  const loss = Math.max(0, INSANITY_DECAY[Math.min(n, INSANITY_DECAY.length - 1)] - (c.gear?.voidGrip ?? 0));
+  const loss = Math.max(0, INSANITY_DECAY[Math.min(n, INSANITY_DECAY.length - 1)] - (c.gear?.voidGrip ?? 0) - (c.gear?.equinoxe ? 5 : 0));
   c.formTurns = n + 1;
   c.insanity = Math.max(0, c.insanity - loss);
   if (loss > 0) fx(c, { kind: 'buff', who: 'player', label: `Insanité −${loss}` });

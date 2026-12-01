@@ -1,9 +1,9 @@
 # Classe : le Prêtre (refonte « trois voies »)
 
-> Wipe & Loot · Fiche de classe · **Version 0.4, concept à discuter** (1er décembre 2026)
+> Wipe & Loot · Fiche de classe · **Version 0.5, mise en jeu** (1er décembre 2026)
 > Elle remplace la version 0.1 (Foi, Égide et Forme d'Ombre en carte), gardée dans `PRETRE_V1_FOI.md`. La 0.3 corrige la 0.2 : plus aucune ressource n'en coupe une autre (§0). La 0.4 tranche la Forme d'Ombre involontaire (§4, §11).
 > Les chiffres sont **indicatifs** : le bot les réglera après la mise en jeu.
-> **Rien n'est codé.** Cette fiche sert de plan ; on code après validation.
+> **Mise en jeu (1er décembre 2026, branche de session, pas encore publiée) :** lots 1 à 5 et 7 codés ; le tuto est fait, le bot n'a pas été relancé (lot 6 à finir : passes de 200 runs et `EQUILIBRAGE.md`). Écarts à la fiche, voir la fin du document.
 
 ---
 
@@ -339,3 +339,17 @@ Le Prêtre a trois moteurs et des ponts entre arbres : le joueur doit les compre
 - **Tuto de la classe (`src/tuto.ts`) :** une bulle par moteur (Foi, Égide, Insanité), affichée seulement si le paquet l'utilise, plus une bulle « Ton second arbre » qui explique le pont de sa paire.
 - **Écran des talents :** pour un arbre secondaire, une ligne « Pont avec ton arbre principal : … ».
 - **Règle commune aux arbres :** un arbre principal (jusqu'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Le joueur le voit grâce à des talents grisés avec leur raison (voir l'issue #6).
+
+---
+
+## 14. Écarts à la mise en jeu (1er décembre 2026)
+
+- **Barre de sorts** : 4 emplacements pour toutes les classes (le talent « Quatrième emplacement » n'ajoute plus rien) ; un sort remplacé ou laissé part en **réserve** ; au feu de camp, la barre s'affiche sur la scène et « ⇄ Changer » ouvre l'échange (gratuit, ne compte pas comme l'action du feu). Sauvegarde de la run en version 30.
+- **Égide améliorée** : +2 Égide (et non +5).
+- **Discipline : 15 cartes** (et non 14) : *Bouclier de discipline* s'ajoute sans en retirer, donc 55 cartes en récompense.
+- **Égide des anciens** : « chaque dégât de Sort » compte par **Sort qui blesse** (+1 Égide par carte), pas par coup.
+- **Ombrefiel** : une fois la carte jouée, il reste pour le combat ; il n'apparaît et n'agit qu'en Forme d'Ombre (il peut revenir à chaque nouvelle forme). Son soin compte comme du vampirisme (pont vers la Foi).
+- **Insanité** : les ticks de DoT donnent +2 (10 au plus par tour), *Folie grandissante* s'ajoute par-dessus sans plafond. Un combat commencé avant l'Insanité reçoit une Insanité de départ (40 en Forme d'Ombre, sinon 0).
+- **Équinoxe** : en forme, DoT +2 (en plus des +2 de la forme), tick qui soigne 1 PV (en plus des 2 PV de la forme), Insanité qui fond de 5 de moins (cumulable avec *Emprise du vide*).
+- **Profil** : version 10, les points de talent du Prêtre sont rendus, avec un message dans le hall.
+- **Forme d'Ombre involontaire** : acceptée sans garde-fou (§11) ; à vérifier au bot (Sacré + 3 points d'Ombre contre les seigneurs).
