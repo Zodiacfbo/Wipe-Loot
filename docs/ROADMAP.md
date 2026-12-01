@@ -124,6 +124,7 @@
 - [x] Mage : Brûlure, Gel et Fracasser, charges arcaniques et Surcharge ; 52 cartes illustrées, 10 sorts de barre, 27 talents, sprite, et 3 objets de Sorts dans les coffres. Reste : son légendaire (Bâton du Veilleur, avec l'acte 2)
 - [x] Démoniste : éclats d'âme conservés d'un combat à l'autre, prix du sang, familier (4 démons et le Seigneur infernal), DoT et Malédictions ; 52 cartes illustrées, 9 sorts de barre, 27 talents, sprites, et sa version du Bâton du Veilleur
 - [x] Prêtre : l'Égide (bouclier persistant, soins excédentaires convertis), la Foi, la Forme d'Ombre ; 53 cartes illustrées, 9 sorts de barre, 27 talents, sprite, et son légendaire Équinoxe avec sa quête
+  - [x] **Refonte « trois moteurs » (1er décembre 2026, publiée sur `dev`)** : Foi (soins), Égide (seule défense, Discipline), Insanité et Forme d'Ombre automatique à 100 (Ombre), Ombrefiel, ponts par paire d'arbres, Équinoxe adaptée. Fiche `docs/classes/PRETRE.md` v0.5 (§14 : écarts à la mise en jeu). Chiffres non mesurés : voir « À vérifier plus tard ».
 - [x] Voleur : points de combo, Camouflage et Ouvertures, Poisons d'arme, Contrôle ; 52 cartes illustrées, 9 sorts de barre, 27 talents, sprite, et son légendaire Sillon d'orage avec sa quête
 - [x] Paladin : Sceaux et Jugement, Auras, Censure ; 53 cartes illustrées, 9 sorts de barre, 27 talents, sprite, le tag Démon sur les ennemis, et son légendaire l'Aurore ardente avec sa quête (forgé à l'acte 2 en attendant l'acte 3)
   - [x] **Refonte « Puissance sacrée » (27 novembre 2026, test de concept en jeu)** : jauge 0 à 5, Dépenses à 3 PS et 0 énergie, 3 Auras fixes, départ selon l'arbre principal, anciennes expéditions converties. Fiche `docs/classes/PALADIN.md` (l'ancienne : `PALADIN_V2_SCEAUX.md`). À suivre : retours des testeurs et bot à 200 runs.
@@ -132,6 +133,8 @@
 - [x] Druide : quatre formes (normale, Ours avec sa rage, Félin avec son combo, Astrale), cartes de forme qui coûtent 1 de plus hors de leur forme ; 54 cartes illustrées, 10 sorts de barre, 27 talents, sprite animé dans les 4 formes, et sa version du Bâton du Veilleur (rendre un objet à la terre)
 
 Pour chaque classe : ses mécaniques, ses cartes et illustrations, ses sorts de barre, ses talents, son légendaire et sa quête, et son sprite.
+
+- [x] **Talents (1er décembre 2026)** : règle des deux arbres (principal jusqu'à 7 points, secondaire à 3 au plus), les 16 talents « Quatrième emplacement » remplacés par de vrais talents, la barre de sorts à 4 emplacements avec une réserve échangeable au feu de camp, *Harmonie* (Druide) corrigée, un sort donné par les deux arbres se recharge 1 tour plus vite.
 
 ### 3.3 Les légendaires
 - [x] Le légendaire forgé est gardé pour toujours (râtelier de la guilde, au-dessus du coffre dans le hall) : emporté par défaut (on peut le laisser), en plus d'un objet du coffre qui ne peut alors pas être une arme. Quand il est emporté, sa quête est déjà faite pour l'expédition

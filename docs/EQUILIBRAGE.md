@@ -763,3 +763,12 @@ Refonte « Puissance sacrée » (fiche `docs/classes/PALADIN.md`). Bot : la PS v
 - **Le niveau 5 reste au-dessus de la cible (68 %, 15-30 %)**, au-dessus même du niveau 10 : les cartes épiques et les paliers 4 n'ajoutent rien au bot (Courroux vengeur, Fin de l'ère, Gardien des rois). À mesurer à part (sondes `simulateRun` d'une carte épique seule) au prochain réglage. Le niveau 1 bat Vulkhar 63 % des fois (Guerrier 46 %), ce que demandait le mur du débutant (Paladin 0/12 au playtest).
 - Piège de sonde : un commentaire `// SONDE` collé au milieu d'une ligne a effacé `needsTarget` du Jugement pendant deux mesures (Jugement sans cible, donc sans dégâts). Toujours mettre une sonde sur sa propre ligne.
 
+## 31. Refonte du Prêtre et nouveaux talents : à mesurer (1er décembre 2026)
+
+**Rien n'a été mesuré** : les joueurs du playtest testent d'abord le gameplay à la main. Quand on lancera le bot (200 runs par profil) :
+- **Prêtre, 3 arbres** : Discipline, Sacré, Ombre (avant la refonte : 59 %, 42 %, 74 % au niveau 10, §29). Surveiller le Sacré (peu changé) et l'Ombre (ne pas l'écraser).
+- **Hybrides** : Sacré + Discipline, Ombre + Sacré, Ombre + Discipline (ponts), et la Forme d'Ombre involontaire (Sacré ou Discipline avec 3 points d'Ombre contre les seigneurs).
+- **Valeurs à régler** : gains d'Insanité (+10, +15, +30, ticks +2), perte par tour (−10 à −30), fragilité +20 %, Égide des cartes (5, 8, 12), Égide améliorée +2, Égide des anciens, Expiation appliquée.
+- **15 talents qui remplacent « Quatrième emplacement »** (Mur de boucliers, Mémoire arcanique, Tourmenteur, Chasse du démon, Dose mortelle, Voile discret, Lumière protectrice, Morsure vorace, Œil acéré, Nuit étoilée, Peau de fauve, Sève persistante, Totem ardent, Lame imprégnée, Cercle de guérison) : effets modestes, une classe à la fois.
+- **Règle des deux arbres** : seule la répartition 7 + 3 est mesurée par le bot ; l'export du 1er décembre (231 runs) montre 7 runs à trois arbres et aucun 4 + 4.
+

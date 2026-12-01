@@ -353,3 +353,8 @@ Le Prêtre a trois moteurs et des ponts entre arbres : le joueur doit les compre
 - **Équinoxe** : en forme, DoT +2 (en plus des +2 de la forme), tick qui soigne 1 PV (en plus des 2 PV de la forme), Insanité qui fond de 5 de moins (cumulable avec *Emprise du vide*).
 - **Profil** : version 10, les points de talent du Prêtre sont rendus, avec un message dans le hall.
 - **Forme d'Ombre involontaire** : acceptée sans garde-fou (§11) ; à vérifier au bot (Sacré + 3 points d'Ombre contre les seigneurs).
+- **Paquet de départ de l'Ombre** : deux échanges (un *Châtiment* devient *Attaque mentale*, une *Prière de garde* devient *Voile d'ombre*) ; `starterSwaps` accepte une liste d'échanges par arbre.
+- **Vampirisme et Malédiction de lignée** : le vampirisme (forme, Ombrefiel, ticks) n'est pas un soin maudit ; un vrai soin l'est toujours (§10).
+- **Ponts à l'écran** : infobulles des jauges (Foi, Égide, Insanité) avec le pont de la paire, chiffres flottants « 🔗 », bulle de tuto « Ton second arbre », ligne « Pont avec ton arbre principal » sous l'arbre secondaire (`src/ponts.ts`).
+- **Soins débordants et Esprit de guérison** se chevauchent (le plus fort l'emporte : moitié, trois quarts, tout) ; on ne change rien pour l'instant (ROADMAP, « À vérifier plus tard »).
+- **Pas de test du bot** à ce jour : voir `EQUILIBRAGE.md` §31.
