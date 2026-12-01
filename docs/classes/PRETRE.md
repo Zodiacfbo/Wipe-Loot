@@ -1,7 +1,41 @@
-# Classe : le Prêtre
+# Classe : le Prêtre (refonte « trois voies »)
 
-> Wipe & Loot · Fiche de classe · Version 0.1
-> Les chiffres ont été réglés par une première passe d'équilibrage (voir [l'équilibrage](../EQUILIBRAGE.md), §11).
+> Wipe & Loot · Fiche de classe · **Version 0.4, concept à discuter** (1er décembre 2026)
+> Elle remplace la version 0.1 (Foi, Égide et Forme d'Ombre en carte), gardée dans `PRETRE_V1_FOI.md`. La 0.3 corrige la 0.2 : plus aucune ressource n'en coupe une autre (§0). La 0.4 tranche la Forme d'Ombre involontaire (§4, §11).
+> Les chiffres sont **indicatifs** : le bot les réglera après la mise en jeu.
+> **Rien n'est codé.** Cette fiche sert de plan ; on code après validation.
+
+---
+
+## 0. Pourquoi une refonte
+
+Dans la version 0.1, les trois arbres se ressemblent trop :
+
+- **la Foi se gagne en soignant ou en donnant de l'Égide** : Sacré et Discipline tournent donc sur le même moteur, et le « Martyr lumineux » (Sacré + Discipline) les mélange sans effort ;
+- **l'Égide ne sert vraiment qu'à ces deux arbres**, mais l'Ombre la reçoit quand même par le tronc commun ;
+- **la Forme d'Ombre est une carte épique**, pas une mécanique : le bot ne la jouait jamais, puis elle est restée à −6 points même corrigée (voir `EQUILIBRAGE.md`, §29) ;
+- **l'Ombre n'a pas de ressource à elle** : c'est un Prêtre Sacré qui joue des DoT.
+
+La version 0.2 donne à chaque arbre **sa propre boucle**, avec une règle qui les sépare :
+
+| Arbre | Il se soigne pour… | Ressource |
+|---|---|---|
+| **Sacré** | …frapper : *soin → Foi → dégâts* | **Foi** (charges) |
+| **Discipline** | …tenir : *dégâts → Égide → survie* (l'Expiation) | **Égide** (stock) |
+| **Ombre** | …dévorer : *dégâts d'Ombre → Insanité → Forme d'Ombre* | **Insanité** (0 à 100) |
+
+> *Sacré charge sa Foi en soignant. Discipline frappe pour se protéger. L'Ombre se soigne en dévorant.*
+
+### Ce qui est commun, et ce qui est propre (version 0.3)
+
+Un joueur de niveau 10 mélange deux arbres (7 + 3). Les règles doivent donc marcher **quelle que soit la paire**. Principe : **trois moteurs, une seule défense, aucune ressource coupée.**
+
+**Commun à tout le Prêtre, Ombre comprise :**
+1. **Une seule défense : l'Égide.** Les cartes du Prêtre ne donnent plus de blocage (il ne vient que de l'équipement et des potions).
+2. **Un seul soin :** tout soin excédentaire devient de l'Égide, que le soin vienne d'une carte ou du vampirisme.
+3. **Aucune règle ne coupe une ressource.** Foi, Égide et Insanité peuvent exister en même temps ; la Forme d'Ombre n'en désactive aucune.
+
+**Propre à chaque arbre :** une ressource, qui n'a qu'une source (la Foi vient des soins, l'Égide de la Discipline et des soins excédentaires, l'Insanité des cartes d'Ombre et des DoT). Elles ne se nourrissent pas entre elles, donc elles ne se marchent pas dessus. Avec 7 + 3, au plus **deux jauges** sont actives.
 
 ---
 
@@ -9,217 +43,229 @@
 
 > *« La lumière protège. L'ombre dévore. Je porte les deux. »*
 
-Le Prêtre puise dans la **foi** pour protéger, soigner et punir. Seul face aux raids, il ne soigne pas un groupe : il **se rend presque intouchable**, transforme ses soins en boucliers et sa foi en colère divine. Il peut aussi basculer vers l'**Ombre** et ronger ses ennemis de l'intérieur.
+Le Prêtre puise dans la **foi** pour soigner et punir, dans la **discipline** pour devenir intouchable, ou dans l'**ombre** pour ronger ses ennemis et s'en nourrir.
 
-- **Rôle :** survie, dégâts sacrés ou dégâts d'ombre dans la durée.
-- **Richesse du jeu :** ⭐⭐ Intermédiaire.
+- **Rôle :** soins et colère divine (Sacré), survie et dégâts d'Expiation (Discipline), dégâts d'ombre dans la durée (Ombre).
+- **Richesse du jeu :** ⭐⭐ Intermédiaire (inchangé : trois ressources, mais **une seule par arbre**).
 - **Déblocage :** par l'expérience.
-- **Fantasme de jeu :** encaisser tout ce que le boss envoie derrière une Égide, puis le foudroyer d'un Courroux céleste à pleine Foi.
 
 | Statistique | Valeur |
 |---|---|
 | **PV max** | 70 |
 | **Énergie** | 3 par tour |
-| **Ressource de classe** | Foi (0 à 10) et Égide (bouclier persistant, 30 max) |
+| **Ressources** | Foi (0 à 10) · Égide (bouclier persistant, 30 max) · Insanité (0 à 100) |
 | **Sort de barre de départ** | Égide sacrée |
 
----
-
-## 2. Mécanique 1 : l'Égide
-
-L'**Égide** est un bouclier sacré propre au Prêtre.
-
-- Comme le blocage, elle **absorbe les dégâts**. Le blocage normal est consommé en premier, puis l'Égide.
-- **Différence clé :** l'Égide **ne disparaît pas** au début de ton tour. Elle reste jusqu'à ce qu'elle soit absorbée, ou jusqu'à la fin du combat.
-- **Maximum : 30 Égide** (certains talents et cartes augmentent ce plafond).
-- **Rien n'est perdu :** quand un soin te ferait dépasser tes PV max, **la moitié du soin excédentaire** devient de l'Égide.
-
-**L'intérêt :** le Prêtre construit une défense qui dure. Il peut préparer son Égide avant un gros coup annoncé, et aucun soin n'est gâché.
+Les trois ressources n'apparaissent à l'écran que si le paquet les utilise (à régler à l'interface : une barre d'Insanité dans la zone du héros, comme la rage du Guerrier).
 
 ---
 
-## 3. Mécanique 2 : la Foi et les deux voies
+## 2. Mécanique 1 : l'Égide (bouclier de magie sacrée)
 
-### La Foi
-- De **0 à 10**. Elle commence à 0 à chaque combat.
-- **Gagner de la Foi :** +1 chaque fois qu'une de tes cartes **te soigne** ou **te donne de l'Égide**, et grâce à certaines cartes.
-- **Dépenser de la Foi :** certaines cartes ont un **coût en Foi** (affiché en doré). La plus emblématique est **Courroux céleste**, qui consomme toute la Foi pour un coup proportionnel.
+L'Égide **remplace le blocage pour tout le Prêtre** (les trois arbres).
 
-### Lumière ou Ombre
-- Par défaut, le Prêtre est dans la **Lumière**.
-- La carte épique **Forme d'Ombre** le fait basculer dans l'**Ombre** pour le reste du combat :
-  - en la jouant, ses DoT se déclenchent **tout de suite une fois** ;
-  - ses Sorts d'Ombre infligent **50 % de dégâts en plus** et ses DoT **+2 dégâts** ;
-  - en contrepartie, ses **soins sont réduits de 25 %**. Il garde sa Foi (depuis novembre 2026 : la perdre rendait la carte négative).
-- Le légendaire **Équinoxe** change d'effet selon la voie (voir §8).
+- Elle **absorbe les dégâts** et **reste d'un tour à l'autre**, jusqu'à ce qu'elle soit absorbée ou que le combat finisse. Maximum : **30** (50 avec Âme inébranlable).
+- Le **blocage** de l'équipement ou d'une potion (s'il y en a) est consommé en premier, puis l'Égide.
+- **Soin excédentaire :** quand un soin te ferait dépasser tes PV max, **la moitié de l'excédent** devient de l'Égide (tout l'excédent avec *Esprit de guérison*), **soin de carte ou vampirisme**. Cette règle devient la base du Prêtre : le talent *Lumière bénie* disparaît (§7).
+- **Plus de cartes de blocage** dans aucun arbre : *Voile d'ombre* (Ombre) donne de l'Égide, comme les autres.
+- **L'Égide ne donne plus de Foi.** (C'est le changement qui sépare les deux arbres.)
+- **Valeurs des cartes à baisser** : une Égide qui reste vaut plus qu'un blocage qui s'efface (ex. *Prière de garde* : 6 blocage → **5 Égide**). Le bot réglera.
 
-**L'intérêt :** un Prêtre de Lumière accumule la Foi en se protégeant, puis la libère. Un Prêtre d'Ombre accepte des soins plus faibles pour des dégâts continus.
+**La Forme d'Ombre (§4) ne coupe pas l'Égide :** on peut en gagner et la dépenser comme d'habitude.
 
 ---
 
-## 4. Deck de départ et barre de sorts
+## 3. Mécanique 2 : la Foi (les charges sacrées)
 
-### 4.1 Deck de départ (10 cartes)
+- De **0 à 10** (15 avec *Foi ardente*). Elle commence à 0 à chaque combat et reste d'un tour à l'autre.
+- **Se gagne uniquement en soignant :** +1 chaque fois qu'**une carte te soigne** (quel que soit le nombre de PV), plus les cartes qui en donnent directement. Les sorts de barre et les soins automatiques (*Grâce*, *Sol sacré*) n'en donnent pas, comme avant.
+- **Se dépense** sur les cartes à coût en Foi (affiché en doré) : *Colère divine*, *Courroux céleste*…
+- **Pont Ombre + Sacré :** le **vampirisme compte comme un soin** et donne 1 Foi, **1 fois par tour** (c'est le Prêtre de l'équinoxe).
+- **Rien ne la coupe**, Forme d'Ombre comprise.
+
+> Différence avec le Paladin : sa Puissance sacrée se gagne **en frappant**, la Foi du Prêtre **en soignant**.
+
+---
+
+## 4. Mécanique 3 : l'Insanité et la Forme d'Ombre
+
+### L'Insanité (0 à 100)
+
+- **Départ : 0** à chaque combat (20 avec le talent *Puissance du vide*).
+- **Elle ne baisse pas** d'un tour à l'autre tant que tu n'es pas en Forme d'Ombre : on peut la préparer.
+- **La gagner :**
+
+| Source | Gain |
+|---|---|
+| Cartes **Sort d'Ombre** (valeur marquée sur la carte) | +10, +15 ou +20 |
+| **Chaque tick de DoT** de l'Ombre sur un ennemi | +2 (10 au plus par tour) |
+| Cartes de forme (*Éveil du vide*) | +30 |
+
+### La Forme d'Ombre
+
+- **Elle s'enclenche toute seule à 100 d'Insanité.** Tes DoT se déclenchent aussitôt une fois (comme l'ancienne carte).
+- **Elle peut être involontaire, et c'est accepté (décidé le 1er décembre 2026).** Un hybride (Sacré ou Discipline avec quelques cartes d'Ombre) peut l'atteindre sur un long combat : pas de garde-fou, la forme apporte des bonus et son prix (+20 % de dégâts subis, Insanité qui fond) reste supportable avec l'Égide. **Règle d'interface : la jauge d'Insanité s'affiche dès qu'elle monte**, pour que la forme ne soit jamais une surprise.
+- **Pendant la forme :**
+  - Sorts d'Ombre **+50 %** de dégâts, DoT **+2** ;
+  - **vampirisme** : chaque Sort d'Ombre et chaque tick de DoT te **soigne de 2 PV** ;
+  - **fragilité : tu subis +20 % de dégâts** (comme le Berserker du Guerrier) ; rien d'autre n'est coupé ;
+  - ton Insanité **baisse au début de chaque tour** : −10, puis −15, −20, −25, −30 (plafond), comme sur WoW : plus tu restes, plus elle fond ;
+  - tes sorts d'Ombre et tes DoT **en regagnent** : pour rester en forme, il faut frapper plus vite qu'elle ne fond.
+- **À 0, la forme s'arrête.** Tes DoT restent en place, l'Insanité repart de 0. Le Prêtre peut la relancer.
+- Le soin réduit de 25 % de la v0.1 **disparaît**. Le prix de la forme est la **fragilité** et l'Insanité qui fond ; l'Égide d'un complément Discipline ou les soins d'un complément Sacré la protègent.
+- **Pont Ombre + Discipline :** en forme, chaque coup absorbé par ton Égide te rend **3 Insanité** (1 fois par tour) : l'Égide devient la carapace de la forme.
+
+**L'intérêt :** le Prêtre d'Ombre construit son Insanité, déclenche la forme au bon moment, puis choisit à chaque tour entre frapper pour tenir et souffler pour économiser.
+
+### L'Ombrefiel
+
+Il n'est pas un familier permanent (le Démoniste et le Chasseur en ont déjà un) : il **apparaît avec la Forme d'Ombre** et la suit.
+- Il est donné par la **carte épique du palier 5 de l'arbre Ombre** (§5.4).
+- À la fin de ton tour, il inflige des dégâts à un ennemi et te soigne. Il disparaît quand la forme s'arrête.
+- Il a son **sprite animé** (obligatoire pour tout nouveau sprite) : un reflet noir du Prêtre.
+
+---
+
+## 5. Deck de départ et cartes
+
+### 5.1 Deck de départ (10 cartes)
 
 | Carte | Qté | Coût | Type | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
-| **Châtiment** | 3 | 1 | Sort (Sacré) | Inflige 7 dégâts. | 10 dégâts |
-| **Prière de garde** | 3 | 1 | Compétence | Gagne 6 blocage. | 9 blocage |
-| **Soins rapides** | 1 | 1 | Compétence | Soigne 6 PV. | 9 PV |
-| **Égide renforcée** | 1 | 1 | Compétence (Discipline) | Gagne 7 Égide. | 10 Égide |
-| **Châtiment ardent** | 1 | 1 | Sort (Sacré) | Inflige 8 dégâts. Gagne 1 Foi. | 11 dégâts |
-| **Murmure de douleur** | 1 | 1 | Sort (Ombre) | Applique DoT 4 pendant 4 tours. | DoT 5 |
+| **Châtiment** | 3 | 1 | Sort (Sacré) | Inflige 7 dégâts. | 10 |
+| **Prière de garde** | 3 | 1 | Compétence | Gagne **5 Égide** (avant : 6 blocage). | 8 |
+| **Soins rapides** | 1 | 1 | Compétence | Soigne 6 PV. **Gagne 1 Foi.** | 9 |
+| **Égide renforcée** | 1 | 1 | Compétence (Discipline) | Gagne 6 Égide. | 9 |
+| **Châtiment ardent** | 1 | 1 | Sort (Sacré) | Inflige 8 dégâts. Gagne 1 Foi. | 11 |
+| **Murmure de douleur** | 1 | 1 | Sort (Ombre) | DoT 4 pendant 4 tours. **Gagne 10 Insanité.** | DoT 5 |
 
-**Le paquet suit l'arbre principal** (celui qui a strictement le plus de points, depuis le 27 novembre 2026) : **Discipline** : 1 Prière de garde devient une 2ᵉ Égide renforcée ; **Sacré** : 1 Châtiment devient un 2ᵉ Châtiment ardent ; **Ombre** : 1 Châtiment devient une Attaque mentale. Sans talent ou à égalité, le paquet ci-dessus. Avant : 4 Châtiment, 4 Prière de garde, Soins rapides, Murmure de douleur (rien ne donnait de l'Égide ni de la Foi en dehors de Soins rapides).
+**Le paquet suit l'arbre principal**, comme aujourd'hui (celui qui a strictement le plus de points) :
+- **Discipline** : 1 Prière de garde devient une 2ᵉ Égide renforcée ;
+- **Sacré** : 1 Châtiment devient un 2ᵉ Châtiment ardent ;
+- **Ombre** : 1 Châtiment devient une *Attaque mentale* et **1 Prière de garde devient un *Voile d'ombre*** (une carte d'Égide à la mode de l'Ombre).
 
-### 4.2 Sort de barre de départ
+### 5.2 Tronc commun (10 cartes)
 
-| Sort | Coût | Recharge | Effet |
-|---|---|---|---|
-| **Égide sacrée** | 0 | 2 tours | Gagne 5 Égide. |
+Inchangé, sauf : **Soins rapides** donne explicitement 1 Foi (déjà vrai en jeu), et **Grâce** ne donne toujours pas de Foi.
 
----
+*Châtiment, Soins rapides, Grâce, Dissipation de la magie, Purification, Nova sacrée, Effacement, Feu intérieur, Inspiration divine, Bénédiction de vigueur.*
 
-## 5. Les cartes (52)
+### 5.3 Arbre Discipline (14 cartes) : l'Égide et l'Expiation
 
-**Légende des raretés :** C = Commune · PC = Peu commune · R = Rare · É = Épique (débloquée par le dernier palier de talent de son arbre).
+**Idée : les dégâts nourrissent la défense.** L'Égide est le stock, les attaques le rechargent. La Foi n'y joue plus aucun rôle.
 
-### 5.1 Tronc commun (10 cartes)
+| Carte | Changement par rapport à la v0.1 |
+|---|---|
+| **Égide renforcée**, **Bastion sacré**, **Sacrifice de soi**, **Lumière persistante**, **Clarté**, **Âme inébranlable**, **Pénitence**, **Rayon de lumière**, **Éclat de foi**, **Expiation** | Inchangées (chiffres d'Égide à revoir, §2). *Éclat de foi* (dégâts = moitié de l'Égide) devient la carte-signature : l'Égide est un stock qu'on dépense. |
+| **Prière de protection** | **8 Égide** (avant : 5 blocage et 3 Égide). |
+| **Discernement** | Pioche 2 cartes. **Gagne 2 Égide** (avant : 1 Foi). |
+| **Méditation** (Pouvoir) | Au début de ton tour, si tu as de l'Égide, **inflige 3 dégâts à un ennemi au hasard** (avant : 1 Foi). |
+| **Bouclier de discipline** (nouvelle, C, 1) | Gagne 6 Égide. Ce tour-ci, **chaque Sort qui inflige des dégâts te rend 2 Égide.** |
+| **Égide des anciens** (épique, **refaite**) | Pouvoir, coût 2 (1 améliorée) : gagne 12 Égide. Jusqu'à la fin du combat, **chaque coup absorbé par ton Égide renvoie 3 dégâts**, et **chaque dégât de Sort que tu infliges te rend 1 Égide.** (Avant : dépensait toute la Foi.) |
 
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Châtiment** | 1 | Sort | C | Inflige 7 dégâts. | 10 dégâts |
-| **Soins rapides** | 1 | Compétence | C | Soigne 6 PV. | 9 PV |
-| **Grâce** | 1 | Compétence | C | Soigne 3 PV au début de tes 3 prochains tours. | 4 PV |
-| **Dissipation de la magie** | 0 | Compétence | C | **Dissipation (Magie).** Pioche 1 carte. | Pioche 2 cartes |
-| **Purification** | 0 | Compétence | C | **Dissipation (Maladie et Poison).** | Soigne aussi 3 PV |
-| **Nova sacrée** | 1 | Sort | PC | Inflige 4 dégâts à tous les ennemis. Soigne 3 PV. | 6 / 4 |
-| **Effacement** | 0 | Compétence | PC | Tous les ennemis sont Démoralisés 1 tour. Pioche 1 carte. | 2 tours |
-| **Feu intérieur** | 1 | Pouvoir | PC | Gagne 1 Puissance et 1 Robustesse. | 2 et 2 |
-| **Inspiration divine** | 2 | Pouvoir | R | Pioche 1 carte de plus au début de chaque tour. | Coûte 1 |
-| **Bénédiction de vigueur** | 1 | Compétence | R | Gagne **4 PV max de façon permanente** (pour toute la run). **Épuisé.** | 6 PV max |
+### 5.4 Arbre Sacré (14 cartes) : soins et colère divine
 
-### 5.2 Arbre Discipline (14 cartes) : l'Égide
+**Idée : soigner charge la Foi, la Foi se dépense en dégâts ; l'excédent de soin fait l'Égide.** Peu de changements : c'est déjà ce que le Sacré fait.
 
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Égide renforcée** | 1 | Compétence | C | Gagne 7 Égide. | 10 Égide |
-| **Pénitence** | 1 | Sort | C | Inflige 4 dégâts 2 fois. Gagne 2 Égide. | 5 × 2, 3 Égide |
-| **Bastion sacré** | 2 | Compétence | C | Gagne 13 Égide. | 17 Égide |
-| **Sacrifice de soi** | 0 | Compétence | C | Perds 4 PV. Gagne 8 Égide. | 11 Égide |
-| **Prière de protection** | 1 | Compétence | C | Gagne 5 blocage et 3 Égide. | 7 et 5 |
-| **Discernement** | 1 | Compétence | C | Pioche 2 cartes. Gagne 1 Foi. | Coûte 0 |
-| **Éclat de foi** | 1 | Sort | PC | Inflige des dégâts égaux à la **moitié de ton Égide**. Ne la consomme pas. | Égale à ton Égide |
-| **Rayon de lumière** | 2 | Sort | PC | Inflige 12 dégâts. Gagne 4 Égide. | 16 / 6 |
-| **Méditation** | 1 | Pouvoir | PC | Au début de ton tour, si tu as de l'Égide, gagne 1 Foi. | Coûte 0 |
-| **Lumière persistante** | 1 | Pouvoir | PC | Au début de ton tour, gagne 3 Égide. | 5 Égide |
-| **Clarté** | 0 | Compétence | PC | Si tu as 10 Égide ou plus, gagne 1 énergie. | 2 énergie |
-| **Expiation** | 1 | Pouvoir | R | Chaque fois que tu infliges des dégâts avec un Sort, soigne 2 PV. | 3 PV |
-| **Âme inébranlable** | 2 | Pouvoir | R | Ton Égide maximale passe à 50. Au début de ton tour, gagne 2 Égide. | Coûte 1 |
-| **Égide des anciens** | 1 + toute la Foi | Compétence | É | Dépense toute ta Foi : gagne 4 Égide par point. Jusqu'à la fin du combat, **chaque coup absorbé par ton Égide renvoie 3 dégâts** à l'attaquant. | 5 Égide par point |
+| Carte | Changement par rapport à la v0.1 |
+|---|---|
+| **Châtiment ardent**, **Feu sacré**, **Soins supérieurs**, **Grâce divine**, **Colère divine**, **Lumière éclatante**, **Sol sacré**, **Chant de lumière**, **Cantique**, **Courroux céleste**, **Ange gardien**, **Esprit de guérison**, **Ascension lumineuse** | Inchangées. *Ascension lumineuse* (chaque soin inflige le même montant de dégâts) s'accorde parfaitement : **le soin devient dégâts**. |
+| **Cercle de soins** | Soigne 4 PV et **gagne 3 Égide** (avant : 4 blocage). |
 
-### 5.3 Arbre Sacré (14 cartes) : soins et colère divine
+### 5.5 Arbre Ombre (16 cartes) : Insanité, DoT et vampirisme
+
+**Idée : un moteur à part.** Aucune carte d'Ombre ne donne de Foi, et aucune règle ne coupe la Foi ou l'Égide d'un complément. Valeur d'Insanité marquée sur chaque carte ; *Voile d'ombre* donne de l'Égide.
 
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
-| **Châtiment ardent** | 1 | Sort | C | Inflige 8 dégâts. Gagne 1 Foi. | 11 dégâts |
-| **Feu sacré** | 2 | Sort | C | Inflige 10 dégâts. Applique DoT 3 pendant 3 tours. Gagne 1 Foi. | 14 / DoT 4 |
-| **Soins supérieurs** | 2 | Compétence | C | Soigne 12 PV. Gagne 1 Foi de plus. | 16 PV |
-| **Cercle de soins** | 1 | Compétence | C | Soigne 4 PV et gagne 4 blocage. | 6 et 6 |
-| **Grâce divine** | 0 | Compétence | C | Gagne 2 Foi. Pioche 1 carte. | 3 Foi |
-| **Colère divine** | 1 + 3 Foi | Sort | PC | Inflige 15 dégâts. | 20 dégâts |
-| **Lumière éclatante** | 2 | Sort | PC | Inflige 8 dégâts à tous les ennemis. Gagne 2 Foi. | 11 dégâts |
-| **Sol sacré** | 1 | Pouvoir | PC | Au début de ton tour, inflige 3 dégâts à tous les ennemis et soigne 2 PV. | 4 et 3 |
-| **Chant de lumière** | 1 | Pouvoir | PC | Chaque fois que tu gagnes de la Foi, inflige 2 dégâts à un ennemi au hasard. | 3 dégâts |
-| **Cantique** | 2 | Compétence | R | Soigne 10 PV. Gagne 3 Foi. **Épuisé.** | N'est plus Épuisé |
-| **Courroux céleste** | 1 + toute la Foi | Sort | R | Inflige **4 dégâts par point de Foi** dépensé. | 5 par point |
-| **Ange gardien** | 2 | Pouvoir | R | La première fois de ce combat que tu tomberais à 0 PV, tu restes à 1 PV et tu es soigné de 15 PV. | Coûte 1 |
-| **Esprit de guérison** | 1 | Pouvoir | R | **Tout** le soin excédentaire devient de l'Égide (au lieu de la moitié). | Coûte 0 |
-| **Ascension lumineuse** | 1 | Pouvoir | É | Chaque fois que tu te soignes, inflige le même montant de dégâts à un ennemi au hasard. Gagne 1 Foi au début de chaque tour. | Coûte 0 |
+| **Murmure de douleur** | 1 | Sort | C | DoT 4 pendant 4 tours. **+10 Insanité.** | DoT 5 |
+| **Attaque mentale** | 1 | Sort | C | Inflige 9 dégâts. **+10 Insanité.** | 12 |
+| **Fouet psychique** | 2 | Sort | C | 4 dégâts × 3. Ralenti 1 tour. **+15 Insanité.** | 5 × 3 |
+| **Éclat d'ombre** | 1 | Sort | C | 5 dégâts à tous les ennemis. **+10 Insanité.** | 8 |
+| **Voile d'ombre** | 1 | Compétence | C | Gagne 6 Égide, +3 en Forme d'Ombre. | 9 |
+| **Murmures du néant** | 0 | Compétence | C | Perds 2 PV. Pioche 2 cartes. **+10 Insanité.** | Pioche 3 |
+| **Toucher vampirique** | 1 | Sort | PC | DoT 3 pendant 3 tours. Chaque tick te soigne de 1 PV. **+10 Insanité.** | DoT 4, soigne 2 |
+| **Murmure de mort** | 1 | Sort | PC | Inflige 14 dégâts. Perds 4 PV. **+15 Insanité.** | 19 |
+| **Étreinte vampirique** | 1 | Pouvoir | PC | Chaque Sort d'Ombre te soigne de 2 PV. | 3 PV |
+| **Esprit tourmenté** | 1 | Pouvoir | PC | Quand un de tes DoT tue un ennemi, pioche 2 cartes. | + 1 énergie |
+| **Folie grandissante** (nouvelle) | 1 | Pouvoir | PC | Chaque tick de DoT donne **+2 Insanité de plus.** | +3 |
+| **Peste mentale** | 2 | Sort | R | DoT 5 pendant 4 tours. Chaque tick te soigne de 2 PV. **+15 Insanité.** | DoT 7 |
+| **Contrôle mental** | 2 | Compétence | R | Un ennemi (sauf boss) attaque un autre ennemi ce tour. **Épuisé.** | Coûte 1 |
+| **Ténèbres intérieures** | 1 | Pouvoir | R | Tes DoT infligent +1 dégât. | +2 |
+| **Éveil du vide** (nouvelle) | 1 | Compétence | R | **Gagne 30 Insanité.** Perds 5 PV. **Épuisé.** | Coûte 0 |
+| **Ombrefiel** (épique, **remplace Forme d'Ombre**) | 1 | Pouvoir | É | **L'Ombrefiel t'accompagne en Forme d'Ombre :** à la fin de ton tour, il inflige 6 dégâts à un ennemi au hasard et te soigne de 3 PV. Il disparaît avec la forme. Gagne 15 Insanité. | Coûte 0, 8 dégâts |
 
-### 5.4 Arbre Ombre (14 cartes) : DoT et dégâts mentaux
-
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Murmure de douleur** | 1 | Sort | C | Applique DoT 4 pendant 4 tours. | DoT 5 |
-| **Attaque mentale** | 1 | Sort | C | Inflige 9 dégâts. | 12 dégâts |
-| **Fouet psychique** | 2 | Sort | C | Inflige 4 dégâts 3 fois. Applique Ralenti (1 tour). | 5 × 3 |
-| **Éclat d'ombre** | 1 | Sort | C | Inflige 5 dégâts à tous les ennemis. | 8 dégâts |
-| **Voile d'ombre** | 1 | Compétence | C | Gagne 8 blocage, +3 si tu es en Forme d'Ombre. | 11 blocage |
-| **Murmures du néant** | 0 | Compétence | C | Perds 2 PV. Pioche 2 cartes. | Pioche 3 cartes |
-| **Toucher vampirique** | 1 | Sort | PC | Applique DoT 3 pendant 3 tours. À chaque fois qu'il inflige des dégâts, soigne 1 PV. | DoT 4, soigne 2 |
-| **Murmure de mort** | 1 | Sort | PC | Inflige 14 dégâts. Perds 4 PV. | 19 dégâts |
-| **Étreinte vampirique** | 1 | Pouvoir | PC | Chaque fois que tu infliges des dégâts avec un Sort d'Ombre, soigne 2 PV. | 3 PV |
-| **Esprit tourmenté** | 1 | Pouvoir | PC | Quand un de tes DoT tue un ennemi, pioche 2 cartes. | Gagne aussi 1 énergie |
-| **Peste mentale** | 2 | Sort | R | Applique DoT 5 pendant 4 tours. À chaque fois qu'il inflige des dégâts, soigne 2 PV. | DoT 7 |
-| **Contrôle mental** | 2 | Compétence | R | Un ennemi (sauf boss) attaque un autre ennemi à la place de toi ce tour-ci. **Épuisé.** | Coûte 1 |
-| **Ténèbres intérieures** | 1 | Pouvoir | R | Tes DoT infligent +1 dégât. | +2 dégâts |
-| **Forme d'Ombre** | 1 | Pouvoir | É | Tes DoT se déclenchent tout de suite une fois, puis tu entres en **Forme d'Ombre** pour le reste du combat (voir §3). | Coûte 0 |
+**Total : 54 cartes** (tronc 10 + Discipline 14 + Sacré 14 + Ombre 16). La fiche v0.1 en comptait 52 (53 en jeu).
 
 ---
 
 ## 6. La barre de sorts
 
-| Sort | Coût | Recharge | Effet | Source principale |
+Inchangée dans l'ensemble.
+
+| Sort | Coût | Recharge | Effet | Source |
 |---|---|---|---|---|
 | **Égide sacrée** | 0 | 2 tours | Gagne 5 Égide. | Départ |
-| **Transfusion de puissance** | 0 | 5 tours | Ce tour-ci, tes cartes coûtent 1 de moins (minimum 0). | Talent Discipline, palier 3 |
-| **Focalisation intérieure** | 0 | 4 tours | Ta prochaine carte coûte 0. | Talent Discipline, palier 3 |
-| **Prière désespérée** | 0 | 1 fois par combat | Soigne 20 PV. | Talent Sacré, palier 3 |
-| **Nova de lumière** | 1 | 3 tours | Inflige 6 dégâts à tous les ennemis et soigne 6 PV. | Talent Sacré, palier 3 |
-| **Silence** | 0 | 4 tours | **Interruption.** La cible ne peut pas lancer de Sort à son prochain tour. | Talent Ombre, palier 3 |
-| **Cri psychique** | 1 | 5 tours | Tous les ennemis (sauf boss) sont Apeurés 1 tour. Les boss sont Démoralisés 2 tours. | Talent Ombre, palier 3 |
+| **Transfusion de puissance** | 0 | 5 tours | Ce tour-ci, tes cartes coûtent 1 de moins. | Discipline, p3 |
+| **Focalisation intérieure** | 0 | 4 tours | Ta prochaine carte coûte 0. | Discipline, p3 |
+| **Prière désespérée** | 0 | 1 / combat | Soigne 20 PV. | Sacré, p3 |
+| **Nova de lumière** | 1 | 3 tours | 6 dégâts à tous, soigne 6 PV. | Sacré, p3 |
+| **Silence** | 0 | 4 tours | **Interruption** de la cible. | Ombre, p3 |
+| **Cri psychique** | 1 | 5 tours | Apeurés 1 tour (boss : Démoralisés 2 tours). | Ombre, p3 |
 
-**Sorts de barre dans les tables de loot** (exemples) : *Lien de lumière* (soigne 8 PV et gagne 8 Égide, recharge 4), *Pacte de l'ombre* (pioche 3 cartes, perds 5 PV, recharge 3).
+**Règle de la barre (à valider pour toutes les classes) :** le talent « Quatrième emplacement » disparaît. La barre s'agrandit toute seule à chaque nouveau sort, **4 au maximum** ; au-delà, on remplace un sort ou on refuse le nouveau, et on peut changer la barre au feu de camp. Le Prêtre n'a plus de talent d'emplacement.
+
+**Idée à discuter :** un sort de barre « Bouclier de discipline » pour la Discipline, et dans les butins un sort « Pacte de l'ombre » qui donne de l'Insanité.
 
 ---
 
 ## 7. Les talents
 
-### 7.1 Arbre Discipline
+27 talents, **même ossature** (5 paliers par arbre, un choix A/B, l'épique au palier 5). **6 changent**.
+
+### 7.1 Discipline
 
 | Palier | Choix A | Choix B |
 |---|---|---|
-| **1** | **Égide améliorée** : tes cartes d'Égide donnent +5 Égide. | **Volonté** : +6 PV max. |
-| **2** | **Méditation profonde** : ton Égide maximale passe à 40. | **Esprit martyr** : quand ton Égide est entièrement détruite, pioche 2 cartes. |
-| **3** | **Transfusion de puissance** : ajoute ce sort à ta barre. | **Focalisation intérieure** : ajoute ce sort à ta barre. |
-| **4** | **Lumière intérieure** : commence chaque combat avec 8 Égide. | **Quatrième emplacement** : ta barre de sorts gagne un 4ᵉ emplacement. |
-| **5** | **Égide des anciens** (carte épique) | — |
+| **1** | Égide améliorée : tes cartes d'Égide donnent +5 Égide *(à revoir)* | Volonté : +6 PV max |
+| **2** | Méditation profonde : Égide max 40 | Esprit martyr : quand ton Égide est entièrement détruite, pioche 2 cartes |
+| **3** | Transfusion de puissance | Focalisation intérieure |
+| **4** | Lumière intérieure : commence avec 8 Égide | **Expiation appliquée** *(remplace Quatrième emplacement)* : le premier Sort qui inflige des dégâts à chaque tour te donne **3 Égide** |
+| **5** | **Égide des anciens** (épique, **refaite**, §5.3) | — |
 
-### 7.2 Arbre Sacré
-
-| Palier | Choix A | Choix B |
-|---|---|---|
-| **1** | **Soins améliorés** : tes soins rendent +3 PV. | **Châtiment amélioré** : Châtiment et Châtiment ardent infligent +2 dégâts. |
-| **2** | **Foi ardente** : ta Foi maximale passe à 15. | **Lumière bénie** : chaque soin excédentaire te donne aussi 1 Foi. |
-| **3** | **Prière désespérée** : ajoute ce sort à ta barre. | **Nova de lumière** : ajoute ce sort à ta barre. |
-| **4** | **Gardien céleste** : Ange gardien est Inné. | **Courroux sacré** : Courroux céleste inflige +1 dégât par point de Foi. |
-| **5** | **Ascension lumineuse** (carte épique) | — |
-
-### 7.3 Arbre Ombre
+### 7.2 Sacré
 
 | Palier | Choix A | Choix B |
 |---|---|---|
-| **1** | **Douleur améliorée** : Murmure de douleur inflige +2 dégâts par tour. | **Concentration de l'ombre** : Fouet psychique frappe une fois de plus. |
-| **2** | **Ombres tenaces** : tes DoT durent 1 tour de plus. | **Esprit sombre** : Attaque mentale inflige +4 dégâts. |
-| **3** | **Silence** : ajoute ce sort à ta barre. | **Cri psychique** : ajoute ce sort à ta barre. |
-| **4** | **Puissance du vide** : commence chaque combat avec 1 Puissance. | **Faim vampirique** : Étreinte vampirique soigne 1 PV de plus. |
-| **5** | **Forme d'Ombre** (carte épique) | — |
+| **1** | Soins améliorés : +3 PV | Châtiment amélioré : +2 dégâts |
+| **2** | Foi ardente : Foi max 15 | **Soins débordants** *(remplace Lumière bénie)* : le soin excédentaire donne **les trois quarts** en Égide (au lieu de la moitié) |
+| **3** | Prière désespérée | Nova de lumière |
+| **4** | Gardien céleste : Ange gardien est Inné | Courroux sacré : +1 dégât par Foi |
+| **5** | **Ascension lumineuse** (épique) | — |
+
+### 7.3 Ombre
+
+| Palier | Choix A | Choix B |
+|---|---|---|
+| **1** | Douleur améliorée : Murmure de douleur +2 dégâts par tour | Concentration de l'ombre : Fouet psychique frappe une fois de plus |
+| **2** | Ombres tenaces : tes DoT durent 1 tour de plus | **Emprise du vide** *(remplace Esprit sombre)* : en Forme d'Ombre, ton Insanité baisse de **5 de moins** par tour |
+| **3** | Silence | Cri psychique |
+| **4** | **Puissance du vide** *(changé)* : commence chaque combat avec **20 Insanité** | Faim vampirique : Étreinte vampirique soigne 1 PV de plus |
+| **5** | **Ombrefiel** (épique, **remplace Forme d'Ombre**, §5.5) | — |
+
+**Les joueurs actuels :** le respec est gratuit. Les talents supprimés (*Lumière bénie*, *Esprit sombre*, *Quatrième emplacement* de la Discipline, l'ancienne *Puissance du vide*) rendent leurs points ; les cartes *Forme d'Ombre* et l'ancien *Égide des anciens* présentes dans les paquets d'une expédition en cours sont converties (même précédent que le Paladin, 27 novembre).
 
 ---
 
 ## 8. Le légendaire : Équinoxe
 
-> *Un bâton forgé à l'heure où le jour et la nuit sont égaux. Sa tête est faite d'une pierre qui brille ou s'éteint selon l'âme de celui qui la porte.*
+Même quête, même objet. Seule l'étiquette change : « Lumière » devient « **hors Forme d'Ombre** ».
 
 | Emplacement | Effet |
 |---|---|
-| **Arme** (légendaire) | **Dans la Lumière :** tes soins rendent +3 PV et chaque soin te donne 1 Foi de plus. **En Forme d'Ombre :** tes DoT infligent +2 dégâts et chaque dégât de DoT te soigne de 1 PV. |
+| **Arme** (légendaire) | **Hors Forme d'Ombre :** tes soins rendent +3 PV et chaque soin te donne 1 Foi de plus. **En Forme d'Ombre :** tes DoT infligent +2 dégâts, chaque tick te soigne de 1 PV, et ta forme perd **5 Insanité de moins** par tour. |
 
-**La quête (actes 1 et 2, 3 étapes) :**
-1. **Événement « La chapelle effondrée »** (acte 1) : sous les décombres, le Prêtre trouve le **Bâton nu**, une arme sans pierre.
-2. **Vaincre Ysolde la Rouge** (boss secondaire, acte 2) : libérée de son asservissement, la dragonne laisse une **Larme d'Ysolde**, une pierre qui contient la lumière et l'ombre.
-3. **Au feu de camp suivant** : option **« Rituel de l'équinoxe »**. Le Prêtre sertit la pierre et Équinoxe est équipée dans l'emplacement Arme.
+**La quête (inchangée, 3 étapes)** : « La chapelle effondrée » (Bâton nu) → Ysolde la Rouge (Larme d'Ysolde) → Rituel de l'équinoxe au feu de camp.
 
 ---
 
@@ -227,10 +273,15 @@ L'**Égide** est un bouclier sacré propre au Prêtre.
 
 | Build | Arbres | Cartes clés | Plan de jeu |
 |---|---|---|---|
-| **Le Bastion** | Discipline | Lumière persistante, Âme inébranlable, Bastion sacré, Éclat de foi | Empiler l'Égide jusqu'à devenir intouchable, puis la convertir en dégâts. |
-| **Le Juge céleste** | Sacré | Grâce divine, Chant de lumière, Cantique, Courroux céleste | Accumuler la Foi en se soignant, puis tout libérer en un Courroux céleste. |
-| **Le Prêtre noir** | Ombre | Murmure de douleur, Peste mentale, Ténèbres intérieures, Forme d'Ombre | Basculer dans l'Ombre et laisser les DoT faire fondre les ennemis. |
-| **Le Martyr lumineux** | Sacré + Discipline | Esprit de guérison, Ascension lumineuse, Expiation | Chaque soin devient à la fois de l'Égide et des dégâts. |
+| **Le Bastion** | Discipline | Bouclier de discipline, Éclat de foi, Âme inébranlable, Égide des anciens | Frapper pour recharger l'Égide, devenir intouchable, la dépenser en dégâts. |
+| **Le Juge céleste** | Sacré | Grâce divine, Chant de lumière, Cantique, Courroux céleste | Soigner pour charger la Foi, tout libérer d'un Courroux. |
+| **Le Prêtre noir** | Ombre | Murmure de douleur, Folie grandissante, Peste mentale, Ombrefiel | Monter l'Insanité, enclencher la forme, frapper pour y rester. |
+| **Le Martyr lumineux** | Sacré + Discipline | Esprit de guérison, Ascension lumineuse, Expiation | Chaque soin donne de l'Égide et des dégâts. |
+
+| **Le Prêtre de l'équinoxe** | Ombre + Sacré | Étreinte vampirique, Peste mentale, Courroux céleste, Équinoxe | Le vampirisme compte comme un soin : il donne de la Foi, qu'on libère en Courroux, même en forme. |
+| **La Carapace** | Ombre + Discipline | Voile d'ombre, Éclat de foi, Égide des anciens | L'Égide protège la forme (fragilité +20 %) et rend de l'Insanité quand elle encaisse. |
+
+**Mélange Ombre + autre arbre :** voulu. Rien n'est coupé ; chaque paire a son pont (§3 et §4).
 
 ---
 
@@ -238,36 +289,53 @@ L'**Égide** est un bouclier sacré propre au Prêtre.
 
 | Mécanique | Le Prêtre… |
 |---|---|
-| **Dissipation** | ✅✅ La meilleure classe : il retire la **Magie**, les **Maladies** et les **Poisons**. |
-| **Survie** | ✅✅ Égide persistante, soins, Ange gardien. |
-| **Gros coups annoncés** | ✅ L'Égide se prépare plusieurs tours à l'avance. |
-| **Interruption** | ❌ Seulement **Silence**, et seulement par l'arbre Ombre. |
-| **Enrage timer** | ❌ Ses dégâts sont lents, sauf avec Courroux céleste à pleine Foi. |
-| **Adds** | ➖ Nova sacrée, Lumière éclatante, Éclat d'ombre. Correct sans être excellent. |
+| **Dissipation** | ✅✅ La meilleure classe (Magie, Maladie, Poison). |
+| **Survie** | ✅✅ Égide persistante (Discipline, Sacré), vampirisme (Ombre), Ange gardien. |
+| **Gros coups annoncés** | ✅ L'Égide se prépare à l'avance (tous les arbres). L'Ombre, fragile en forme, doit la préparer avant. |
+| **Interruption** | ❌ Seulement **Silence**, par l'Ombre. |
+| **Enrage timer** | ❌ Sauf Courroux à pleine Foi, ou une forme bien tenue. |
+| **Adds** | ➖ Nova sacrée, Lumière éclatante, Éclat d'ombre. |
+| **Malédiction de lignée** (soins qui blessent) | ❌❌ le Sacré ; l'Ombre se soigne par vampirisme, **pas par des soins** : à vérifier si la malédiction l'atteint aussi. |
 
 ---
 
-## 11. Notes de conception
+## 11. Notes de conception et points à trancher
 
-- **Un soigneur en solo :** le pari de la classe est de rendre les soins utiles même à pleins PV, grâce à la conversion en Égide.
-- **À surveiller à l'équilibrage :**
-  - Âme inébranlable et Lumière persistante pourraient rendre le Prêtre impossible à tuer dans les combats longs. **L'enrage timer** est le garde-fou prévu.
-  - Ascension lumineuse combinée à Esprit de guérison crée beaucoup de valeur sur chaque soin.
-  - Bénédiction de vigueur donne des PV max permanents : il faudra vérifier qu'elle reste rare.
-- **Forme d'Ombre :** le choix de basculer doit rester une vraie décision. Si elle est trop forte, plus personne ne jouera la Lumière.
-- **Carte épique à revoir (mesure du bot, novembre 2026).** Contexte : le palier 5 coûte **3 points** (CONCEPT.md §9, en jeu depuis novembre 2026). Une carte épique doit alors valoir environ 3 talents des paliers 1 à 4, soit **+15 à +25 points** de victoire du bot. Build mesuré : paliers 1 à 4 de l'arbre + 3 paliers d'un autre, 200 runs, difficulté 0.
-  - **Forme d'Ombre : −6 points** (contre +32 pour 3 talents). Le bot ne la jouait **jamais** : il compte les Pouvoirs par `c.powers`, et la Forme d'Ombre passe par `c.shadowForm` (corrigé en novembre 2026 dans `tools/balance/bot.ts`). Mais une fois le bot corrigé (jouée 842 fois), elle reste à −6 : le contrecoup (soins ÷2, plus de Foi) coûte plus que +30 % aux sorts d'Ombre et DoT +1, et elle n'a aucun effet immédiat. Avec des points en Discipline (l'arbre de la Foi), elle coupe la ressource dont cet arbre vit.
-  - **Piste :** coût 1 (0 améliorée), un contrecoup plus doux (soins −25 %, ou la Foi se garde mais ne se dépense plus), et un effet immédiat (par exemple : tes DoT actifs infligent un tick tout de suite). Garder l'esprit de la note ci-dessus : basculer doit rester une décision.
-  - **Ascension lumineuse : +3 points** (contre +18 pour 3 talents ; +6 sans les copies reprises en récompense). C'est un Pouvoir à **3 énergie** : le bot finit 5 492 tours avec la carte en main, presque toujours faute d'énergie, et ne la pose qu'au tour 3,9 en moyenne. Une fois posée, elle attend des soins pour rapporter. **C'est la carte :** trop chère pour un effet lent.
-  - **Piste :** coût 2 (1 améliorée), et un effet immédiat (par exemple : te soigne de 5 PV, ce qui déclenche déjà l'Ascension).
-  - **Fait (novembre 2026), arbres à peu près équivalents :** Forme d'Ombre coûte 1 (0), déclenche les DoT une fois en la jouant, Sorts d'Ombre +50 % et DoT +2, soins −25 %, la Foi reste. Ascension lumineuse n'a pas bougé (Sacré déjà au niveau).
-  - **Résultat (150 runs, meilleur complément, choix des profils du bot) :** Discipline 7 + Sacré 3 **57 %**, Ombre 7 + Sacré 3 **74 %**, Sacré 7 + Ombre 3 **63 %** (avant : 57, 45 et 63 %). L'Ombre est un peu au-dessus : accepté.
+- **Forme d'Ombre sans carte épique :** si l'Insanité monte trop vite, la forme sera permanente ; trop lentement, jamais atteinte. Premiers chiffres à régler au bot : gains d'Insanité, perte par tour (−10 à −30), et la montée de 2 par tick.
+- **Vampirisme :** il se cumule avec *Étreinte vampirique*, *Toucher vampirique* et *Peste mentale*. Surveiller qu'il ne rende pas l'Ombre impossible à tuer.
+- **Aucune ressource n'en coupe une autre (tranché le 1er décembre 2026).** La version 0.2 coupait Foi et Égide en forme ; cela rendait les hybrides incohérents. À mesurer : la fragilité de +20 % compense-t-elle vampirisme et bonus ? (La Forme d'Ombre v0.1 était à −6 points avec un soin −25 %.)
+- **Forme d'Ombre involontaire : tranché le 1er décembre 2026, on l'accepte, sans garde-fou.** Le bot vérifie ensuite (Sacré + 3 points d'Ombre contre les seigneurs : combien de fois la forme se déclenche, aide-t-elle ou nuit-elle). Si elle nuit, on ajoute alors un garde-fou (minimum de cartes d'Ombre jouées, ou forme volontaire).
+- **Pas de blocage sur les cartes du Prêtre :** à valider avec les valeurs d'Égide, car une Égide qui reste est plus forte.
+- **Ponts de paire :** vampirisme → 1 Foi (Ombre + Sacré), coup absorbé en forme → 3 Insanité (Ombre + Discipline). Valeurs à régler au bot ; vérifier qu'ils ne rendent pas ces hybrides trop forts.
+- **Jauges à l'écran :** au plus deux (Foi, Insanité) en plus de l'Égide, affichées seulement si le paquet les utilise.
+- **Nouveau sprite :** l'Ombrefiel (animé, 4 images, direction artistique §7). Une illustration pour chaque nouvelle carte (*Bouclier de discipline*, *Folie grandissante*, *Éveil du vide*, *Ombrefiel*), et la nouvelle icône du talent *Soins débordants* et *Emprise du vide*.
+- **Aux tests déjà là :** le bot (`tools/balance/bot.ts`) devra gérer l'Insanité et la forme automatique ; il gérait la Forme d'Ombre par `c.shadowForm`.
+- **Équilibrage de départ (v0.1, mesures du bot, EQUILIBRAGE §29) :** Discipline 59 %, Ombre 74 %, Sacré 42 %. La refonte doit **remonter le Sacré** (qui n'a presque pas changé ici : à surveiller) et **ne pas écraser l'Ombre**.
 
 ---
 
-## 12. Ce qui est en jeu dans le prototype
+## 12. Plan de mise en jeu (par lots, un à la fois)
 
-- **La Foi** se gagne quand une **carte** te soigne ou te donne de l'Égide (+1 par carte, quel que soit le nombre de soins), et avec les cartes qui en donnent directement. Les sorts de barre et les soins automatiques (Grâce, Sol sacré) n'en donnent pas.
-- **Les dissipations :** Dissipation de la magie retire les malédictions (Démoralisé, Impie, cartes Paniquées, Malédiction de lignée…) ; Purification retire la Toxine, la Peste et les Afflictions de sang verte et noire.
-- **La Malédiction de lignée** de Vhaeryx (2 tours) : tes soins te blessent au lieu de te soigner.
-- **Équinoxe :** le Bâton nu à la chapelle effondrée (acte 1), la Larme d'Ysolde sur Ysolde la Rouge (acte 2), puis le Rituel de l'équinoxe au feu de camp.
+0. **Principe validé (1er décembre 2026) :** le Prêtre est pensé pour l'hybride (7 + 3), avec un pont par paire (§3 et §4). La règle des arbres (arbre secondaire à 3 points, pas de troisième) reste à valider après l'export du playtest.
+1. **Règles de la Foi et de l'Égide** : la Foi ne se gagne plus avec l'Égide, plus de blocage sur aucune carte du Prêtre (*Voile d'ombre* en Égide), valeurs d'Égide, soin excédentaire du vampirisme ; le talent *Soins débordants* ; le pont vampirisme → Foi.
+2. **L'Insanité et la Forme d'Ombre automatique** : la barre, la montée, la perte par tour, les effets de la forme (dont la fragilité +20 % et le pont Égide → Insanité) ; *Éveil du vide*, *Folie grandissante* ; talents *Emprise du vide* et *Puissance du vide*.
+3. **Les cartes de la Discipline** : *Bouclier de discipline*, *Égide des anciens* refaite, *Discernement*, *Méditation*, *Prière de protection*, *Cercle de soins*.
+4. **L'Ombrefiel** : la carte épique, son sprite animé, son action de fin de tour.
+5. **Migration** des paquets et talents des expéditions en cours.
+6. **Tests, bot, tutoriel** (bulles de la classe), `EQUILIBRAGE.md` : une passe de 200 runs par arbre.
+7. **Équinoxe** : l'étiquette « hors Forme d'Ombre » et le bonus d'Insanité.
+
+Chaque lot passe par `dev`, puis on teste, comme d'habitude.
+
+---
+
+## 13. Explication en jeu
+
+Le Prêtre a trois moteurs et des ponts entre arbres : le joueur doit les comprendre sans lire la fiche. Les moyens suivent ce que le jeu fait déjà (bulles de tuto par classe, infobulles, texte des cartes).
+
+- **Texte des cartes et des talents :** le pont est nommé dans le texte. Exemple : « Le vampirisme compte comme un soin : +1 Foi (1 fois par tour) ».
+- **Signal en combat :** quand un pont se déclenche, un chiffre flottant (« +1 Foi », « +3 Insanité ») apparaît avec une petite icône de lien.
+- **Infobulle des jauges :** un appui long sur la Foi, l'Insanité ou l'Égide dit d'où elle vient, y compris les ponts de la paire d'arbres du joueur.
+- **Tuto de la classe (`src/tuto.ts`) :** une bulle par moteur (Foi, Égide, Insanité), affichée seulement si le paquet l'utilise, plus une bulle « Ton second arbre » qui explique le pont de sa paire.
+- **Écran des talents :** pour un arbre secondaire, une ligne « Pont avec ton arbre principal : … ».
+- **Règle commune aux arbres :** un arbre principal (jusqu'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Le joueur le voit grâce à des talents grisés avec leur raison (voir l'issue #6).
