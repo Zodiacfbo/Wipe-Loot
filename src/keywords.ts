@@ -98,8 +98,8 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Jugement', words: ['Jugement'], text: 'Sort de barre du Paladin : 5 dégâts et 2 Puissance sacrée.' },
   { name: 'Mouton', words: ['mouton'], text: 'Ne fait rien pendant le nombre de tours indiqué, et reprend sa forme dès qu\'il est blessé.' },
   { name: 'Invocation', words: ['Invoque'], text: 'Ton familier est remplacé par celui-ci pour le reste du combat, et il agit tout de suite.' },
-  { name: 'Forme d\'Ombre', words: ['Forme d\'Ombre'], text: 'À 100 d\'Insanité : Sorts d\'Ombre +50 %, DoT +2, vampirisme de 2 PV. Tu subis +20 % de dégâts, et l\'Insanité fond chaque tour. À 0, elle s\'arrête.' },
-  { name: 'Insanité', words: ['Insanité'], text: 'De 0 à 100, elle monte avec tes Sorts d\'Ombre et les ticks de tes DoT, et ne baisse pas hors de la Forme d\'Ombre. À 100, la Forme d\'Ombre s\'enclenche.' },
+  { name: 'Forme d\'Ombre', words: ['Forme d\'Ombre'], text: 'À 40 d\'Insanité : Sorts d\'Ombre +50 %, DoT +2, vampirisme de 2 PV. Tu subis +20 % de dégâts, et l\'Insanité fond chaque tour. À 0, elle s\'arrête.' },
+  { name: 'Insanité', words: ['Insanité'], text: 'De 0 à 40, elle monte avec tes Sorts d\'Ombre et les ticks de tes DoT, et ne baisse pas hors de la Forme d\'Ombre. À 40, la Forme d\'Ombre s\'enclenche.' },
   { name: 'Poison d\'arme', words: ['Poison d\'arme'], text: 'Tes Attaques appliquent cet effet jusqu\'à la fin du combat. Un seul Poison d\'arme à la fois : le nouveau remplace l\'ancien.' },
   { name: 'Aura', words: ['Aura', 'Auras'], text: 'Le Paladin a toujours une Aura : Dévotion (blocage), Vindicte (dégâts) ou Concentration (soin). Elle renforce ses Dépenses. Le 1er changement du tour est gratuit, puis 1 énergie.' },
   // Chaman

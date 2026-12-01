@@ -195,6 +195,8 @@ export function migrate(raw: unknown): RunState | null {
   // Un combat de Prêtre commencé avant l'Insanité (1er décembre 2026) : une Forme d'Ombre en cours fond depuis 40.
   const cb = run.combat as { faith?: number; insanity?: number; shadowForm?: boolean } | null | undefined;
   if (cb && cb.faith !== undefined && cb.insanity === undefined) cb.insanity = cb.shadowForm ? 40 : 0;
+  // L'Insanité va de 0 à 40 depuis le 1er décembre 2026 (avant : 100) : un combat en cours ne dépasse pas le maximum.
+  if (cb && cb.insanity !== undefined) cb.insanity = Math.min(cb.insanity, cb.shadowForm ? 40 : 39);
   return run.version === 30 ? (run as unknown as RunState) : null;
 }
 

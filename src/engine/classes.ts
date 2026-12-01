@@ -86,7 +86,7 @@ export const CLASSES: ClassInfo[] = [
   {
     id: 'pretre', name: 'Prêtre', color: '#E0E0E8', playable: true, difficulty: 2, hp: 70,
     // 27 novembre 2026 : un peu de chaque arbre au départ (de l'Égide et de la Foi dès le premier combat) ; l'arbre principal renforce le sien.
-    starterDeck: ['chatiment', 'chatiment', 'chatiment', 'priere_garde', 'priere_garde', 'priere_garde', 'soins_rapides', 'egide_renforcee', 'chatiment_ardent', 'murmure_douleur'],
+    starterDeck: ['chatiment', 'chatiment', 'colere_divine', 'priere_garde', 'priere_garde', 'priere_garde', 'soins_rapides', 'egide_renforcee', 'chatiment_ardent', 'murmure_douleur'],
     starterSwaps: {
       discipline: { from: 'priere_garde', to: 'egide_renforcee', count: 1 },
       sacre: { from: 'chatiment', to: 'chatiment_ardent', count: 1 },

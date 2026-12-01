@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { damagePlayer, healPlayer } from '../src/engine/actions';
 import { triggerDots } from '../src/engine/demoniste';
-import { formTurnStart } from '../src/engine/pretre';
+import { MAX_INSANITY, formTurnStart } from '../src/engine/pretre';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
 import { canPlayCard, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
@@ -29,7 +29,8 @@ describe('le Prêtre : la run', () => {
     const run = newRun(1, null, [], 0, 'pretre');
     expect(run.maxHp).toBe(70);
     expect(run.spells).toEqual(['egide_sacree']);
-    expect(run.deck.filter((k) => k.id === 'chatiment')).toHaveLength(3);
+    expect(run.deck.filter((k) => k.id === 'chatiment')).toHaveLength(2);
+    expect(run.deck.filter((k) => k.id === 'colere_divine')).toHaveLength(1); // une carte qui dépense la Foi dès le départ
   });
 
   it('le paquet de départ : un peu de chaque arbre, et il suit l\'arbre principal', () => {
@@ -45,9 +46,9 @@ describe('le Prêtre : la run', () => {
     const disc = starterDeckFor('pretre', alloc('discipline'));
     expect([count(disc, 'egide_renforcee'), count(disc, 'priere_garde')]).toEqual([2, 2]);
     const sacre = starterDeckFor('pretre', alloc('sacre'));
-    expect([count(sacre, 'chatiment_ardent'), count(sacre, 'chatiment')]).toEqual([2, 2]);
+    expect([count(sacre, 'chatiment_ardent'), count(sacre, 'chatiment')]).toEqual([2, 1]);
     const ombre = starterDeckFor('pretre', alloc('ombre'));
-    expect([count(ombre, 'attaque_mentale'), count(ombre, 'chatiment'), count(ombre, 'voile_ombre'), count(ombre, 'priere_garde')]).toEqual([1, 2, 1, 2]);
+    expect([count(ombre, 'attaque_mentale'), count(ombre, 'chatiment'), count(ombre, 'voile_ombre'), count(ombre, 'priere_garde')]).toEqual([1, 1, 1, 2]);
   });
 
   it('55 cartes en récompense (+ Prière de garde) : 15 en Discipline, 14 en Sacré, 16 en Ombre', () => {
@@ -195,14 +196,14 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
     expect(d.insanity).toBe(4); // 2 du tick + 2 de Folie grandissante
   });
 
-  it('à 100, la Forme d\'Ombre s\'enclenche toute seule : tes DoT agissent aussitôt', () => {
+  it('au maximum (50), la Forme d\'Ombre s\'enclenche toute seule : tes DoT agissent aussitôt', () => {
     const c = fight(['kragg'], ['attaque_mentale']);
     const e = c.enemies[0];
     e.dots = [{ id: 'douleur', dmg: 4, turns: 2 }];
-    c.insanity = 90;
+    c.insanity = MAX_INSANITY - 10;
     const hp = e.hp;
     play(c, 'attaque_mentale', e.uid);
-    expect(c.insanity).toBe(100);
+    expect(c.insanity).toBe(MAX_INSANITY);
     expect(c.shadowForm).toBe(true);
     expect(hp - e.hp).toBe(9 + 6); // le coup, puis le tick : 4 + 2 (Forme d\'Ombre)
   });
@@ -210,7 +211,7 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
   it('en forme : Sorts d\'Ombre +50 %, vampirisme de 2 PV, soins non réduits, Foi gagnée, fragilité +20 %', () => {
     const c = fight(['kragg'], ['attaque_mentale', 'soins_rapides']);
     c.shadowForm = true;
-    c.insanity = 100;
+    c.insanity = MAX_INSANITY;
     const e = c.enemies[0];
     const hp = e.hp;
     c.player.hp = 50;
@@ -226,11 +227,11 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
   it('l\'Insanité fond de plus en plus vite (10, 15, 20, 25, 30) et la forme s\'arrête à 0', () => {
     const c = fight(['kragg'], []);
     c.shadowForm = true;
-    c.insanity = 100;
+    c.insanity = MAX_INSANITY;
     c.formTurns = 0;
     const seen: number[] = [];
-    for (let i = 0; i < 5; i++) { formTurnStart(c); seen.push(c.insanity!); }
-    expect(seen).toEqual([90, 75, 55, 30, 0]);
+    for (let i = 0; i < 3; i++) { formTurnStart(c); seen.push(c.insanity!); }
+    expect(seen).toEqual([30, 15, 0]); // −10, −15, puis −20 (jusqu'à 0)
     expect(c.shadowForm).toBe(false);
     expect(c.insanity).toBe(0);
   });
@@ -238,23 +239,23 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
   it('Emprise du vide : l\'Insanité baisse de 5 de moins par tour', () => {
     const c = fight(['kragg'], [], { voidGrip: 5 });
     c.shadowForm = true;
-    c.insanity = 100;
+    c.insanity = MAX_INSANITY;
     formTurnStart(c);
-    expect(c.insanity).toBe(95);
+    expect(c.insanity).toBe(MAX_INSANITY - 5);
   });
 
   it('pont Ombre + Discipline : un coup absorbé par l\'Égide rend 3 Insanité en forme, 1 fois par tour', () => {
     const c = fight(['kragg'], []);
     c.shadowForm = true;
-    c.insanity = 50;
+    c.insanity = 20;
     c.aegis = 30;
     damagePlayer(c, 5, true);
-    expect(c.insanity).toBe(53);
+    expect(c.insanity).toBe(23);
     damagePlayer(c, 5, true);
-    expect(c.insanity).toBe(53);
+    expect(c.insanity).toBe(23);
     formTurnStart(c);
     damagePlayer(c, 5, true);
-    expect(c.insanity).toBe(53 - 10 + 3);
+    expect(c.insanity).toBe(23 - 10 + 3);
   });
 
   it('Puissance du vide : 20 Insanité au début du combat', () => {
@@ -288,7 +289,7 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
     const c = fight(['kragg'], ['soins_rapides', 'attaque_mentale']);
     c.player.debuffs!.lignee = 2;
     c.shadowForm = true;
-    c.insanity = 100;
+    c.insanity = MAX_INSANITY;
     c.player.hp = 50;
     play(c, 'attaque_mentale', c.enemies[0].uid);
     expect(c.player.hp).toBe(52); // le vampirisme soigne malgré la Lignée
@@ -433,10 +434,10 @@ describe('Équinoxe', () => {
     expect(c.faith).toBe(2); // la carte + l'Équinoxe
     const d = fight(['kragg'], [], { equinoxe: 1 });
     d.shadowForm = true;
-    d.insanity = 100;
+    d.insanity = MAX_INSANITY;
     d.formTurns = 0;
     formTurnStart(d);
-    expect(d.insanity).toBe(95); // −10 + 5
+    expect(d.insanity).toBe(MAX_INSANITY - 5); // −10 + 5
     d.player.hp = 40;
     d.enemies[0].dots = [{ id: 'douleur', dmg: 4, turns: 2 }];
     const hp = d.enemies[0].hp;

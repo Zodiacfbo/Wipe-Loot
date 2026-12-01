@@ -8,7 +8,8 @@ import type { CombatState } from './types';
 
 export const BASE_AEGIS = 30;
 export const BASE_FAITH = 10;
-export const MAX_INSANITY = 100;
+/** L'Insanité va de 0 à 40. Mesuré le 1er décembre 2026 sur les premiers combats d'un Prêtre d'Ombre (bot, 40 combats) : seuil 100 → forme jamais atteinte, 50 → jamais, 40 → 55 %, 30 → 88 % (au tour 3). */
+export const MAX_INSANITY = 40;
 /** L'Insanité qui fond à chaque tour de Forme d'Ombre : −10, −15, −20, −25, puis −30. */
 const INSANITY_DECAY = [10, 15, 20, 25, 30];
 
@@ -21,7 +22,7 @@ export function gainAegis(c: CombatState, amount: number, fromCard = true): void
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
 }
 
-/** Le Prêtre gagne de l'Insanité. À 100, la Forme d'Ombre s'enclenche toute seule. */
+/** Le Prêtre gagne de l'Insanité. Au maximum (40), la Forme d'Ombre s'enclenche toute seule. */
 export function gainInsanity(c: CombatState, n: number): void {
   if (c.insanity === undefined || n <= 0) return;
   const before = c.insanity;

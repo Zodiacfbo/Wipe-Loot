@@ -238,7 +238,7 @@ export const PRETRE_TREES: TreeDef[] = [
         t('emprise_vide', 'Emprise du vide', 'En Forme d\'Ombre, ton Insanité baisse de 5 de moins par tour.', { fx: { voidGrip: 5 } })],
       [t('t_silence', 'Silence', 'Ajoute ce sort à ta barre : Interruption.', { spell: 'silence' }),
         t('t_cri_psychique', 'Cri psychique', 'Ajoute ce sort à ta barre : ennemis Apeurés, boss Démoralisés.', { spell: 'cri_psychique' })],
-      [t('puissance_vide', 'Puissance du vide', 'Commence chaque combat avec 20 Insanité.', { fx: { startInsanity: 20 } }),
+      [t('puissance_vide', 'Puissance du vide', 'Commence chaque combat avec 10 Insanité.', { fx: { startInsanity: 10 } }),
         t('faim_vampirique', 'Faim vampirique', 'Étreinte vampirique soigne 1 PV de plus.', { fx: { vampHunger: 1 } })],
       [t('t_ombrefiel', 'Ombrefiel', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'ombrefiel' })],
     ],

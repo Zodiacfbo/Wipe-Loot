@@ -772,3 +772,14 @@ Refonte « Puissance sacrée » (fiche `docs/classes/PALADIN.md`). Bot : la PS v
 - **15 talents qui remplacent « Quatrième emplacement »** (Mur de boucliers, Mémoire arcanique, Tourmenteur, Chasse du démon, Dose mortelle, Voile discret, Lumière protectrice, Morsure vorace, Œil acéré, Nuit étoilée, Peau de fauve, Sève persistante, Totem ardent, Lame imprégnée, Cercle de guérison) : effets modestes, une classe à la fois.
 - **Règle des deux arbres** : seule la répartition 7 + 3 est mesurée par le bot ; l'export du 1er décembre (231 runs) montre 7 runs à trois arbres et aucun 4 + 4.
 
+**Diagnostic du 1er décembre 2026 (retour de jeu : forme jamais atteinte, Foi jamais dépensée)** : 40 premiers combats du bot, 1 point de talent, difficulté 0.
+
+| Réglage | Ombre : forme atteinte | Sacré | Discipline |
+|---|---|---|---|
+| Seuil 100 (avant) | 0 / 30 | 0 / 30 | 0 / 30 |
+| Seuil 50 | 0 / 30 | 0 / 30 | 0 / 30 |
+| **Seuil 40 (retenu)** | **22 / 40** (tour 3,5) | 0 / 40 | 3 / 40 |
+| Seuil 30 | 35 / 40 (tour 3,1) | 1 / 40 | 5 / 40 |
+
+Insanité maximale moyenne atteinte en 3 à 4 tours : 33 (Ombre), 17 à 19 (Sacré), 22 (Discipline). **Foi dépensée** avec *Colère divine* dans le paquet de départ : 22 / 30 (Sacré), 5 / 30 (Ombre), 6 / 30 (Discipline) ; avant : 0 / 30 partout. La forme involontaire des autres arbres reste rare (0 à 5 combats sur 40). Ce n'est pas une passe d'équilibrage complète : 1 seul combat par run, pas de talents d'arbre complets.
+
