@@ -308,9 +308,11 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 9;
+  version: 10;
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
+  /** Refonte du Prêtre (1er décembre 2026) : idem. */
+  pretreRework?: boolean;
   /** Le dernier niveau de difficulté choisi dans le hall. */
   lastDifficulty: number;
   /** La classe choisie au premier lancement, et les classes débloquées. */
@@ -381,7 +383,16 @@ export function loadProfile(): Profile {
         }
         p.version = 9;
       }
-      if (p.version === 9 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 9) {
+        // Refonte du Prêtre (1er décembre 2026) : trois moteurs, des talents changés ; ses points sont rendus (respec gratuit).
+        const talents = (p.talents ?? {}) as Record<string, Record<string, unknown[]>>;
+        if (talents.pretre && Object.values(talents.pretre).some((picks) => picks.length > 0)) {
+          delete talents.pretre;
+          p.pretreRework = true;
+        }
+        p.version = 10;
+      }
+      if (p.version === 10 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -391,7 +402,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 9, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 10, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

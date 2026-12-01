@@ -2734,7 +2734,7 @@ function messagesHtml(): string {
 
 /** Un message de l'organisateur ou du jeu (compte bloqué, progression remise à zéro). */
 function noticeHtml(): string {
-  return `<div class="overlay fenetre-centree"><div class="boite-connexion"><p>${esc(cloud.notice ?? '')}</p>
+  return `<div class="overlay fenetre-centree"><div class="boite-connexion"><p style="white-space: pre-line">${esc(cloud.notice ?? '')}</p>
     <button type="button" class="gros-bouton" data-action="avis-ok">Compris</button></div></div>`;
 }
 
@@ -2844,8 +2844,11 @@ function overlayHtml(run: RunState | null): string {
   // Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, on le dit une fois, hors expédition.
   if (!ui.overlay && !run && !tutoActive()) {
     const prof = loadProfile();
-    if (prof.paladinRework && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
-      cloud.notice = 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.';
+    if ((prof.paladinRework || prof.pretreRework) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
+      cloud.notice = [
+        prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
+        prof.pretreRework ? 'Le Prêtre a changé : trois moteurs (la Foi se gagne en soignant, l\'Égide en frappant, l\'Insanité avec l\'Ombre), une seule défense, l\'Égide, et la Forme d\'Ombre se déclenche à 100 d\'Insanité. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
+      ].filter(Boolean).join('\n\n');
       ui.overlay = 'avis';
     }
   }
@@ -3371,8 +3374,9 @@ function handleClick(ev: MouseEvent): void {
       ui.overlay = null;
       // Refonte du Paladin : le message n'est montré qu'une fois.
       const prof = loadProfile();
-      if (prof.paladinRework) {
+      if (prof.paladinRework || prof.pretreRework) {
         delete prof.paladinRework;
+        delete prof.pretreRework;
         saveProfile(prof);
       }
       render();

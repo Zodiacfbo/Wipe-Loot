@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { damagePlayer, healPlayer } from '../src/engine/actions';
 import { triggerDots } from '../src/engine/demoniste';
 import { formTurnStart } from '../src/engine/pretre';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
 import { canPlayCard, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
-import { migrate } from '../src/engine/save';
+import { loadProfile, migrate } from '../src/engine/save';
 import { campfireEquinoxe, canForgeEquinoxe, newRun, resolveEvent, starterDeckFor } from '../src/engine/run';
 import { lootSpells } from '../src/engine/spells';
 import { PRETRE_TREES, emptyAlloc, talentIds, toggleTalent } from '../src/engine/talents';
@@ -424,5 +424,24 @@ describe('talents renommés', () => {
     expect(m.talents).toEqual(['t_ombrefiel']);
     expect(m.deck.find((k) => k.uid === 99)).toEqual({ uid: 99, id: 'ombrefiel', upgraded: true });
     expect(m.combat!.hand[0].id).toBe('ombrefiel');
+  });
+});
+
+describe('le profil du Prêtre', () => {
+  it('les points de talent du Prêtre sont rendus (respec gratuit), avec un message, sans toucher aux autres classes', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    const old = { version: 9, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, startClass: 'pretre', unlockedClasses: ['pretre'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {},
+      talents: { pretre: { discipline: ['A', 'B'], sacre: [], ombre: ['A'] }, guerrier: { armes: ['A'] } } };
+    store.set('wipe-and-loot:/:profil', JSON.stringify(old));
+    const p = loadProfile();
+    expect(p.version).toBe(10);
+    expect(p.talents.pretre).toBeUndefined();
+    expect(p.talents.guerrier).toEqual({ armes: ['A'] });
+    expect(p.pretreRework).toBe(true);
+    // Un Prêtre sans talent n'a rien à se faire rendre : pas de message.
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...old, talents: { pretre: { discipline: [], sacre: [], ombre: [] } } }));
+    expect(loadProfile().pretreRework).toBeUndefined();
+    vi.unstubAllGlobals();
   });
 });
