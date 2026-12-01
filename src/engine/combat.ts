@@ -25,7 +25,7 @@ import {
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
 import { decayCurses, felhunterLock, felhunterStart, petAct, triggerDots } from './demoniste';
-import { BASE_AEGIS, BASE_FAITH, gainAegis, gainFaith } from './pretre';
+import { BASE_AEGIS, BASE_FAITH, gainAegis, gainFaith, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
 import { checkDebuffs, dominatedAttack, dreamEnergy, iremEnemyEnd, iremEnemyStart, iremPlayerTurn } from './irem';
@@ -269,6 +269,7 @@ export function startPlayerTurn(c: CombatState): void {
   if (c.petSacrificed) p.energy += 1;
   c.soulSiphon = c.shards !== undefined ? {} : undefined;
   c.freePactUsed = false;
+  c.vampFaith = false;
   if (power(c, 'armure_demoniaque')) healPlayer(c, 1);
   // Prêtre : Grâce, Égide des anciens, Transfusion, et ses Pouvoirs de début de tour.
   c.costDown = false;
@@ -651,7 +652,7 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
     if (c.healedFlag) gainFaith(c, 1);
     c.healedFlag = false;
     if (def.type === 'Sort' && ctx.dealt && power(c, 'expiation')) healPlayer(c, power(c, 'expiation'));
-    if (def.school === 'ombre' && ctx.dealt && power(c, 'etreinte_vampirique')) healPlayer(c, power(c, 'etreinte_vampirique') + (c.gear?.vampHunger ?? 0));
+    if (def.school === 'ombre' && ctx.dealt && power(c, 'etreinte_vampirique')) vampiricHeal(c, power(c, 'etreinte_vampirique') + (c.gear?.vampHunger ?? 0));
   }
   // Pacte de destruction : seul le prochain Sort qui fait des dégâts est doublé.
   if (def.type === 'Sort' && ctx.dealt && card.id !== 'pacte_destruction') c.doubleNext = false;

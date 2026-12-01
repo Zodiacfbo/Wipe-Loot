@@ -478,6 +478,8 @@ export interface CombatState {
   maxFaith?: number;
   /** La carte jouée a soigné ou donné de l'Égide (pour la Foi). */
   healedFlag?: boolean;
+  /** Prêtre : le pont vampirisme → Foi a déjà servi ce tour. */
+  vampFaith?: boolean;
   /** Prêtre — en Forme d'Ombre jusqu'à la fin du combat. */
   shadowForm?: boolean;
   /** Grâce : PV rendus au début des prochains tours. */

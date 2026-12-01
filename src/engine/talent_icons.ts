@@ -49,7 +49,7 @@ export const TALENT_ICONS: Record<string, string> = {
   t_transfusion: 'carte_inspiration_divine', t_focalisation_interieure: 'carte_clarte',
   lumiere_interieure: 'carte_priere_garde', p_quatrieme_emplacement: 'talent_emplacement',
   soins_ameliores: 'carte_soins_superieurs', chatiment_ameliore: 'carte_chatiment',
-  foi_ardente: 'carte_eclat_foi', lumiere_benie: 'carte_lumiere_persistante',
+  foi_ardente: 'carte_eclat_foi', soins_debordants: 'carte_lumiere_persistante',
   t_priere_desesperee: 'carte_grace_divine', t_nova_lumiere: 'carte_nova_sacree',
   gardien_celeste: 'carte_ange_gardien', courroux_sacre: 'carte_courroux_celeste',
   douleur_amelioree: 'carte_murmure_douleur', concentration_ombre: 'carte_fouet_psychique',

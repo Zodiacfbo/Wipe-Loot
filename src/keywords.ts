@@ -89,7 +89,7 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Poison', words: ['Poison'], text: 'Chaque Attaque qui touche la cible lui inflige ce nombre de dégâts en plus. Baisse de 1 à la fin de son tour.' },
   // Prêtre
   { name: 'Égide', words: ['Égide'], text: 'Un bouclier qui absorbe les dégâts après le blocage et ne disparaît pas d\'un tour à l\'autre. 30 au plus.' },
-  { name: 'Foi', words: ['Foi'], text: 'De 0 à 10, remise à 0 à chaque combat. +1 quand une de tes cartes te soigne ou te donne de l\'Égide. Certaines cartes la dépensent.' },
+  { name: 'Foi', words: ['Foi'], text: 'De 0 à 10, remise à 0 à chaque combat. +1 quand une de tes cartes te soigne (le vampirisme aussi, une fois par tour). Certaines cartes la dépensent.' },
   // Démoniste
   { name: 'Éclats d\'âme', words: ['éclats d\'âme', 'éclat d\'âme', 'Éclats d\'âme'], text: 'De 0 à 5, gardés d\'un combat à l\'autre. +1 quand un ennemi meurt avec un de tes DoT ou une de tes Malédictions. Certaines cartes les dépensent.' },
   // Paladin

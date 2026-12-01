@@ -1,6 +1,6 @@
 // Les cartes du Prêtre : le paquet de départ, le tronc commun, et les arbres Discipline, Sacré et Ombre.
 // Référence : docs/classes/PRETRE.md (§4 et §5)
-import { addPower, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, playerAttack } from './actions';
+import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, playerAttack } from './actions';
 import { applyDot, loseHp, triggerDots } from './demoniste';
 import { dispelMagic, dispelPoison, gainAegis, gainFaith } from './pretre';
 import type { CardDef, PlayContext } from './cards';
@@ -36,8 +36,8 @@ const LIST: PriestCard[] = [
   // --- Deck de départ ---
   {
     id: 'priere_garde', name: 'Prière de garde', type: 'Compétence', rarity: 'depart', cost: 1, needsTarget: false, icon: 'bouclier',
-    text: (up) => `Gagne ${up ? 9 : 6} blocage.`,
-    play: (ctx) => gainBlock(ctx.c, ctx.up ? 9 : 6),
+    text: (up, g) => `Gagne ${(up ? 8 : 5) + (g?.aegisBonus ?? 0)} Égide.`,
+    play: (ctx) => gainAegis(ctx.c, ctx.up ? 8 : 5),
   },
 
   // --- Tronc commun ---
@@ -147,11 +147,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'priere_protection', name: 'Prière de protection', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'bouclier',
-    text: (up) => `Gagne ${up ? 7 : 5} blocage et ${up ? 5 : 3} Égide.`,
-    play: (ctx) => {
-      gainBlock(ctx.c, ctx.up ? 7 : 5);
-      gainAegis(ctx.c, ctx.up ? 5 : 3);
-    },
+    text: (up, g) => `Gagne ${(up ? 12 : 8) + (g?.aegisBonus ?? 0)} Égide.`,
+    play: (ctx) => gainAegis(ctx.c, ctx.up ? 12 : 8),
   },
   {
     id: 'discernement', name: 'Discernement', type: 'Compétence', rarity: 'commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
@@ -246,10 +243,10 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'cercle_soins', name: 'Cercle de soins', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'sang',
-    text: (up) => `Soigne ${up ? 6 : 4} PV et gagne ${up ? 6 : 4} blocage.`,
+    text: (up, g) => `Soigne ${up ? 6 : 4} PV et gagne ${(up ? 4 : 3) + (g?.aegisBonus ?? 0)} Égide.`,
     play: (ctx) => {
       heal(ctx, ctx.up ? 6 : 4);
-      gainBlock(ctx.c, ctx.up ? 6 : 4);
+      gainAegis(ctx.c, ctx.up ? 4 : 3);
     },
   },
   {
@@ -343,8 +340,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'voile_ombre', name: 'Voile d\'ombre', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'bouclier',
-    text: (up) => `Gagne ${up ? 11 : 8} blocage, +3 en Forme d'Ombre.`,
-    play: (ctx) => gainBlock(ctx.c, (ctx.up ? 11 : 8) + (ctx.c.shadowForm ? 3 : 0)),
+    text: (up, g) => `Gagne ${(up ? 9 : 6) + (g?.aegisBonus ?? 0)} Égide, +3 en Forme d'Ombre.`,
+    play: (ctx) => gainAegis(ctx.c, (ctx.up ? 9 : 6) + (ctx.c.shadowForm ? 3 : 0)),
   },
   {
     id: 'murmures_neant', name: 'Murmures du néant', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'sang',

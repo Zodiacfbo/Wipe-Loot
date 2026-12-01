@@ -115,7 +115,7 @@ export interface ItemEffects {
   healBonus?: number; // tes soins rendent +X PV
   smiteBonus?: number; // Châtiment et Châtiment ardent +X dégâts
   maxFaith?: number; // Foi maximale
-  blessedLight?: number; // un soin excédentaire donne X Foi
+  overflowHeal?: number; // le soin excédentaire donne les trois quarts en Égide (au lieu de la moitié)
   guardianInnate?: number; // Ange gardien est Inné
   wrathBonus?: number; // Courroux céleste +X dégâts par point de Foi
   painBonus?: number; // Murmure de douleur +X par tour
@@ -590,7 +590,7 @@ for (const k of ['startCharges', 'burnBonus', 'firstSpellFree', 'chargeBonus'] a
 KEY_CLASSES.spellBonus = ['mage', 'demoniste', 'pretre', 'paladin', 'chaman', 'druide'];
 KEY_CLASSES.firstSpellTwice = KEY_CLASSES.spellBonus;
 KEY_CLASSES.dispelDraw = ['pretre', 'paladin'];
-for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'blessedLight', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
+for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'overflowHeal', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
 KEY_CLASSES.healBonus = ['pretre', 'paladin', 'druide', 'chaman'];
 for (const k of ['lightningBonus', 'chainExtra', 'fireTotemBonus', 'flameShockBonus', 'startWindTotem', 'imbueBonus', 'earthTotemBonus', 'windfuryBonus', 'doubleImbue', 'waterTotemBonus', 'purity', 'ankhBetter', 'marteauAncetres'] as const) KEY_CLASSES[k] = ['chaman'];
 KEY_CLASSES.allyBonus = ['demoniste', 'chasseur', 'chaman']; // familier, compagnon, totems

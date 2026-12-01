@@ -115,8 +115,7 @@ export function healPlayer(c: CombatState, amount: number): number {
     // Rien n'est perdu : le soin en trop devient de l'Égide (la moitié, ou tout avec Esprit de guérison).
     const excess = heal - healed;
     if (excess > 0) {
-      gainAegis(c, Math.floor(excess * (power(c, 'esprit_guerison') ? 1 : 0.5)), false);
-      gainFaith(c, c.gear?.blessedLight ?? 0);
+      gainAegis(c, Math.floor(excess * (power(c, 'esprit_guerison') ? 1 : c.gear?.overflowHeal ? 0.75 : 0.5)), false);
     }
     if (c.gear?.equinoxe && !c.shadowForm) gainFaith(c, 1);
     // Ascension lumineuse : chaque soin frappe un ennemi.

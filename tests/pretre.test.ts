@@ -3,6 +3,7 @@ import { healPlayer } from '../src/engine/actions';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
 import { canPlayCard, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
+import { migrate } from '../src/engine/save';
 import { campfireEquinoxe, canForgeEquinoxe, newRun, resolveEvent, starterDeckFor } from '../src/engine/run';
 import { lootSpells } from '../src/engine/spells';
 import { PRETRE_TREES, emptyAlloc, talentIds, toggleTalent } from '../src/engine/talents';
@@ -94,13 +95,48 @@ describe('l\'Égide', () => {
 });
 
 describe('la Foi', () => {
-  it('une carte qui soigne ou donne de l\'Égide rapporte 1 Foi', () => {
+  it('une carte qui soigne rapporte 1 Foi ; l\'Égide n\'en donne plus', () => {
     const c = fight(['lieutenant'], ['soins_rapides', 'egide_renforcee', 'chatiment']);
     c.player.hp = 50;
     play(c, 'soins_rapides');
+    expect(c.faith).toBe(1);
     play(c, 'egide_renforcee');
     play(c, 'chatiment');
-    expect(c.faith).toBe(2);
+    expect(c.faith).toBe(1);
+  });
+
+  it('pont Ombre + Sacré : le vampirisme donne 1 Foi, une seule fois par tour', () => {
+    const c = fight(['kragg'], ['etreinte_vampirique', 'attaque_mentale', 'attaque_mentale']);
+    c.player.block = 99;
+    play(c, 'etreinte_vampirique');
+    c.player.hp = 50;
+    play(c, 'attaque_mentale', c.enemies[0].uid);
+    expect(c.faith).toBe(1);
+    play(c, 'attaque_mentale', c.enemies[0].uid);
+    expect(c.faith).toBe(1); // 1 fois par tour
+    endTurn(c);
+    c.player.hp = 50;
+    c.hand = [{ uid: 9000, id: 'attaque_mentale', upgraded: false }];
+    c.player.energy = 3;
+    play(c, 'attaque_mentale', c.enemies[0].uid);
+    expect(c.faith).toBe(2); // le tour suivant, le pont sert de nouveau
+  });
+
+  it('plus de blocage sur les cartes du Prêtre : tout passe par l\'Égide', () => {
+    for (const id of ['priere_garde', 'priere_protection', 'cercle_soins', 'voile_ombre']) {
+      const c = fight(['lieutenant'], [id]);
+      c.player.hp = 50;
+      play(c, id);
+      expect(c.player.block, id).toBe(0);
+      expect(c.aegis, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('Soins débordants : le soin en trop donne les trois quarts en Égide', () => {
+    const c = fight(['lieutenant'], ['soins_superieurs'], { overflowHeal: 1 });
+    c.player.hp = 66;
+    play(c, 'soins_superieurs');
+    expect(c.aegis).toBe(6); // 12 de soin, 4 utiles, 8 en trop : les trois quarts font 6 (la moitié : 4)
   });
 
   it('Courroux céleste dépense toute la Foi : 4 dégâts par point', () => {
@@ -223,5 +259,12 @@ describe('Équinoxe', () => {
     expect(canForgeEquinoxe(run)).toBe(true);
     campfireEquinoxe(run);
     expect(run.equipment.arme).toBe('equinoxe');
+  });
+});
+
+describe('talents renommés', () => {
+  it('Lumière bénie devient Soins débordants dans une expédition en cours', () => {
+    const old = { ...newRun(3, null, [], 0, 'pretre'), talents: ['lumiere_benie', 'foi_ardente'] } as Record<string, unknown>;
+    expect(migrate(old)!.talents).toEqual(['soins_debordants', 'foi_ardente']);
   });
 });

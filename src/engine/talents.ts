@@ -219,7 +219,7 @@ export const PRETRE_TREES: TreeDef[] = [
       [t('soins_ameliores', 'Soins améliorés', 'Tes soins rendent +3 PV.', { fx: { healBonus: 3 } }),
         t('chatiment_ameliore', 'Châtiment amélioré', 'Châtiment et Châtiment ardent infligent +2 dégâts.', { fx: { smiteBonus: 2 } })],
       [t('foi_ardente', 'Foi ardente', 'Ta Foi maximale passe à 15.', { fx: { maxFaith: 15 } }),
-        t('lumiere_benie', 'Lumière bénie', 'Chaque soin en trop te donne aussi 1 Foi.', { fx: { blessedLight: 1 } })],
+        t('soins_debordants', 'Soins débordants', 'Le soin en trop te donne les trois quarts en Égide (au lieu de la moitié).', { fx: { overflowHeal: 1 } })],
       [t('t_priere_desesperee', 'Prière désespérée', 'Ajoute ce sort à ta barre : soigne 20 PV, une fois par combat.', { spell: 'priere_desesperee' }),
         t('t_nova_lumiere', 'Nova de lumière', 'Ajoute ce sort à ta barre : 6 dégâts à tous, soigne 6 PV.', { spell: 'nova_lumiere' })],
       [t('gardien_celeste', 'Gardien céleste', 'Ange gardien est Inné.', { fx: { guardianInnate: 1 } }),

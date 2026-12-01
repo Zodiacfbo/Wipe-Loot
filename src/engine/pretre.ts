@@ -1,6 +1,6 @@
 // Les mécaniques du Prêtre : l'Égide, la Foi, les dissipations et la Forme d'Ombre.
 // Référence : docs/classes/PRETRE.md (§2 et §3)
-import { damageEnemy, drawCards, fx, livingEnemies, log, power } from './actions';
+import { damageEnemy, drawCards, fx, healPlayer, livingEnemies, log, power } from './actions';
 import { random } from './rng';
 import { dispelFolie } from './folie';
 import type { CombatState } from './types';
@@ -8,14 +8,27 @@ import type { CombatState } from './types';
 export const BASE_AEGIS = 30;
 export const BASE_FAITH = 10;
 
-/** Le Prêtre gagne de l'Égide (plafonnée). `fromCard` : la carte compte pour la Foi, et Égide améliorée s'applique. */
+/** Le Prêtre gagne de l'Égide (plafonnée). `fromCard` : Égide améliorée s'applique. L'Égide ne donne plus de Foi (v0.3 : la Foi vient des soins). */
 export function gainAegis(c: CombatState, amount: number, fromCard = true): void {
   if (c.aegis === undefined || amount <= 0) return;
   const bonus = fromCard ? c.gear?.aegisBonus ?? 0 : 0;
   const before = c.aegis;
   c.aegis = Math.min(c.maxAegis ?? BASE_AEGIS, c.aegis + amount + bonus);
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
-  if (fromCard) c.healedFlag = true;
+}
+
+/** Pont Ombre + Sacré : le vampirisme compte comme un soin et donne 1 Foi, 1 fois par tour. */
+export function vampiricFaith(c: CombatState): void {
+  if (c.faith === undefined || c.vampFaith) return;
+  c.vampFaith = true;
+  gainFaith(c, 1);
+}
+
+/** Un soin de vampirisme : soigne, puis donne 1 Foi (1 fois par tour). Renvoie les PV rendus. */
+export function vampiricHeal(c: CombatState, amount: number): number {
+  const healed = healPlayer(c, amount);
+  if (amount > 0) vampiricFaith(c);
+  return healed;
 }
 
 /** Le Prêtre gagne de la Foi (pas en Forme d'Ombre). Chant de lumière : chaque gain frappe un ennemi. */
