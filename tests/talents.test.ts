@@ -79,6 +79,13 @@ describe('les talents dans la run', () => {
     expect(runGear(run).startBlock).toBe(5);
   });
 
+  it('la barre a 4 emplacements pour tous ; l\'ancien talent « Quatrième emplacement » n\'en ajoute plus', () => {
+    const run = newRun(3);
+    expect(barCapacity(run)).toBe(4);
+    run.talents.push('quatrieme_emplacement');
+    expect(barCapacity(run)).toBe(4);
+  });
+
   it('les sorts de talent ne tombent plus sur les boss ; les épiques seulement si débloquées', () => {
     expect(WARRIOR_LOOT_SPELLS.sort()).toEqual(['cri_commandement', 'rage_berserker', 'vague_de_choc']);
     let epics = 0;

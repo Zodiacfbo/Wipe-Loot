@@ -25,8 +25,8 @@ function removeStatusCards(c: CombatState, keepCurse: boolean): CombatState['han
   return gone;
 }
 
-/** Nombre d'emplacements de la barre (un 4e viendra avec un talent). */
-export const BAR_SLOTS = 3;
+/** Nombre d'emplacements de la barre : 4 pour toutes les classes (décidé le 1er décembre 2026, plus de talent « Quatrième emplacement »). */
+export const BAR_SLOTS = 4;
 
 export interface SpellDef {
   id: string;

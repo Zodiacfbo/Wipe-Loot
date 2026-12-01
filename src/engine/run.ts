@@ -222,11 +222,11 @@ function applyTalents(run: RunState, ids: string[]): void {
   }
 }
 
-/** La taille de la barre de sorts : 3, +1 avec Quatrième emplacement ; jamais moins que les sorts donnés par les talents. */
+/** La taille de la barre de sorts : 4 pour tout le monde ; jamais moins que les sorts donnés par les talents (ils ne sont pas retirés).
+ *  Les anciens talents « Quatrième emplacement » (`barSlots`) n'ajoutent plus rien : à remplacer, une classe à la fois. */
 export function barCapacity(run: RunState): number {
-  const bonus = run.talents.reduce((a, id) => a + (TALENTS[id]?.barSlots ?? 0), 0);
   const fromTalents = 1 + run.talents.filter((id) => TALENTS[id]?.spell).length;
-  return Math.max(BAR_SLOTS + bonus, fromTalents);
+  return Math.max(BAR_SLOTS, fromTalents);
 }
 
 /** Les effets de l'équipement porté, avec le renfort du Fantôme du forgeron. */

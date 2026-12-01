@@ -116,17 +116,18 @@ describe('trouver des sorts', () => {
     expect(items).toBeGreaterThan(spells);
   });
 
-  it('3 emplacements : on ajoute, puis on remplace', () => {
+  it('4 emplacements : on ajoute, puis on remplace', () => {
     const run = newRun(1);
-    run.pendingSpell = 'rempart';
-    expect(learnSpell(run)).toBe(true);
-    run.pendingSpell = 'temerite';
-    learnSpell(run);
+    expect(BAR_SLOTS).toBe(4);
+    for (const id of ['rempart', 'temerite', 'cri_de_defi']) {
+      run.pendingSpell = id;
+      expect(learnSpell(run)).toBe(true);
+    }
     expect(run.spells).toHaveLength(BAR_SLOTS);
-    run.pendingSpell = 'cri_de_defi';
+    run.pendingSpell = 'vague_de_choc';
     expect(learnSpell(run)).toBe(false);
     expect(learnSpell(run, 0)).toBe(true);
-    expect(run.spells).toEqual(['cri_de_defi', 'rempart', 'temerite']);
+    expect(run.spells).toEqual(['vague_de_choc', 'rempart', 'temerite', 'cri_de_defi']);
   });
 
   it('une sauvegarde v8 reçoit la barre de départ', () => {
