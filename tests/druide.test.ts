@@ -178,3 +178,19 @@ describe('le Bâton du Veilleur (Druide)', () => {
     expect(c.player.energy).toBe(9);
   });
 });
+
+describe('Harmonie', () => {
+  it('chaque soin donne la moitié de son montant en blocage, dans toutes les formes', async () => {
+    const { createCombat } = await import('../src/engine/combat');
+    const { healPlayer } = await import('../src/engine/actions');
+    for (const form of ['normale', 'ours', 'felin', 'astrale'] as const) {
+      const c = createCombat({ kind: 'combat', name: 'Test', enemies: ['kragg'] }, [], 70, 70, 7, 1, { harmony: 1 }, [], undefined, 'druide');
+      c.form = form;
+      c.player.hp = 40;
+      c.player.block = 0;
+      const healed = healPlayer(c, 8);
+      expect(healed, form).toBeGreaterThan(0);
+      expect(c.player.block, form).toBe(Math.floor(healed / 2));
+    }
+  });
+});

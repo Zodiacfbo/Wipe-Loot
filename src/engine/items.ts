@@ -192,7 +192,7 @@ export interface ItemEffects {
   freeShift?: number; // une fois par tour, le bouton de forme coûte 0
   freeShiftAll?: number; // le légendaire du Druide : le bouton de forme ne coûte plus d'énergie
   renewBonus?: number; // Renouveau soigne X PV de plus par tour
-  harmony?: number; // en forme normale, chaque soin donne la moitié de son montant en blocage
+  harmony?: number; // dans toutes les formes, chaque soin donne la moitié de son montant en blocage
   // Talents du Chaman
   lightningBonus?: number; // Éclair +X dégâts
   chainExtra?: number; // Chaîne d'éclairs touche X ennemis de plus

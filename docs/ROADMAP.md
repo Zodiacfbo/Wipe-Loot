@@ -224,4 +224,11 @@ Reprises du [concept](CONCEPT.md#19-questions-ouvertes) :
 - [x] Passe de cohérence : aperçu avant/après des améliorations, passifs des ennemis affichés, textes d'Exécution, de Pourfendre et de la Zone de feu qui suivent les talents et l'équipement, pioche et défausse consultables, objets sans effet pour le Guerrier signalés, Potion de force et Malédiction renommées, barre du haut cliquable partout
 - [x] Écran des talents plus lisible : 3 arbres en icônes (rond = passif, carré = sort de barre, cadre violet = carte épique), la fiche du talent touché à droite, et le bouton « Prendre · 1 point » qui sert de confirmation. Icônes : l'illustration d'une carte proche, ou une icône dessinée (`tools/pixel/icones_talents.py`)
 - [x] Écran des classes avec les sprites : une grille (silhouette pour les classes à débloquer, « ? » pour celles en préparation) et la fiche de la classe touchée à droite, avec son bouton (commencer, jouer, débloquer)
+- [ ] **À vérifier plus tard (1er décembre 2026, refonte du Prêtre et talents)** : le bot n'a pas été relancé, les joueurs du playtest testent d'abord le gameplay à la main.
+  - **Mémoire arcanique** (Mage, Arcane) : j'ai choisi de garder la carte la plus chère de la main (à égalité, la première) ; à valider au jeu (la main peut monter à 6 cartes).
+  - **Égide des anciens** (Prêtre) : « chaque dégât de Sort » est compté par Sort qui blesse (+1 Égide par carte), pas par coup ; voir si c'est assez fort.
+  - **Ombrefiel** : il reste pour le combat, mais n'agit qu'en Forme d'Ombre (la fiche disait « disparaît avec la forme »).
+  - **Forme d'Ombre involontaire** (Sacré ou Discipline avec 3 points d'Ombre) : aucun garde-fou, à regarder au bot et dans les retours.
+  - **Chiffres non mesurés** : Insanité, Égide, ponts du Prêtre, et les 15 talents qui remplacent « Quatrième emplacement » (effets modestes : à comparer au bot, une classe à la fois).
+  - **Règle des deux arbres** : l'export du 1er décembre (231 runs, 9 joueurs) la montre peu gênante (7 runs à trois arbres, aucun 4 + 4, 2 joueurs).
 - [ ] …

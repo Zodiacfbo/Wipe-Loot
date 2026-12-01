@@ -444,7 +444,7 @@ export const DRUIDE_TREES: TreeDef[] = [
       [t('dr_soins_ameliores', 'Soins améliorés', 'Tes soins rendent +2 PV.', { fx: { healBonus: 2 } }),
         t('ecorce_naturelle', 'Écorce naturelle', 'Commence chaque combat avec 6 blocage.', { fx: { startBlock: 6 } })],
       [t('renouveau_ameliore', 'Renouveau amélioré', 'Renouveau et Rétablissement soignent 1 PV de plus par tour.', { fx: { renewBonus: 1 } }),
-        t('harmonie', 'Harmonie', 'En forme normale, chaque soin te donne la moitié de son montant en blocage.', { fx: { harmony: 1 } })],
+        t('harmonie', 'Harmonie', 'Dans toutes les formes, chaque soin te donne la moitié de son montant en blocage.', { fx: { harmony: 1 } })],
       [t('t_renaissance', 'Renaissance', 'Ajoute ce sort à ta barre : une fois par combat, reviens à 40 % de tes PV si tu tombes à 0.', { spell: 'renaissance' }),
         t('t_benediction_sylvestre', 'Bénédiction sylvestre', 'Ajoute ce sort à ta barre (1 énergie) : soigne 8 PV, gagne 8 blocage.', { spell: 'benediction_sylvestre' })],
       [t('racines_vie', 'Racines de vie', 'À la fin de chaque combat gagné, soigne 4 PV.', { fx: { healAfterCombat: 4 } }),

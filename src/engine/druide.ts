@@ -193,11 +193,11 @@ export function druidHealAmount(c: CombatState, base: number): number {
   return heal;
 }
 
-/** Après un soin : Arbre de vie (2 blocage), Harmonie (la moitié en blocage en forme normale), Symbiose (dégâts). */
+/** Après un soin : Arbre de vie (2 blocage), Harmonie (la moitié en blocage, dans toutes les formes), Symbiose (dégâts). */
 export function druidOnHeal(c: CombatState, healed: number): void {
   if (!isDruid(c) || healed <= 0) return;
   if (power(c, 'arbre_vie')) gainBlock(c, 2, false);
-  if (c.gear?.harmony && c.form === 'normale') gainBlock(c, Math.floor(healed / 2), false);
+  if (c.gear?.harmony) gainBlock(c, Math.floor(healed / 2), false);
   const sym = power(c, 'symbiose');
   if (sym && c.phase === 'player') {
     const pool = livingEnemies(c).filter((e) => !e.submerged);

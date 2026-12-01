@@ -210,7 +210,7 @@ Cet arbre couvre **deux formes**, comme dans les MMO où le druide farouche est 
 | Palier | Choix A | Choix B |
 |---|---|---|
 | **1** | **Soins améliorés** : tes soins rendent +2 PV. | **Écorce naturelle** : commence chaque combat avec 6 blocage. |
-| **2** | **Renouveau amélioré** : Renouveau soigne 1 PV de plus par tour. | **Harmonie** : en forme normale, chaque soin te donne la moitié de son montant en blocage. |
+| **2** | **Renouveau amélioré** : Renouveau soigne 1 PV de plus par tour. | **Harmonie** : dans toutes les formes, chaque soin te donne la moitié de son montant en blocage (corrigé le 1er décembre 2026 : « forme normale » contredisait l'arbre Farouche). |
 | **3** | **Renaissance** : ajoute ce sort à ta barre. | **Bénédiction sylvestre** : ajoute ce sort à ta barre. |
 | **4** | **Racines de vie** : à la fin de chaque combat gagné, soigne 4 PV. | **Quatrième emplacement** : ta barre de sorts gagne un 4ᵉ emplacement. |
 | **5** | **Arbre de vie** (carte épique) | — |

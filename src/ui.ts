@@ -486,11 +486,17 @@ function equipmentOverlay(run: RunState): string {
       ? `<button type="button" class="case-equipement case-sort ${sel === key ? 'choisie' : ''}" data-action="equip-voir" data-id="${key}" aria-label="${SPELLS[id].name}">${ICON[SPELLS[id].icon]}</button>`
       : `<button type="button" class="case-equipement case-sort vide ${sel === key ? 'choisie' : ''}" data-action="equip-voir" data-id="${key}" aria-label="Emplacement de sort libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`;
   }).join('');
+  // La réserve : les sorts connus qui ne sont pas sur la barre (on les échange au feu de camp).
+  const reserve = run.spellReserve.map((id, i) => {
+    const key = `reserve-${i}`;
+    return `<button type="button" class="case-equipement case-sort ${sel === key ? 'choisie' : ''}" data-action="equip-voir" data-id="${key}" aria-label="${SPELLS[id].name} (en réserve)">${ICON[SPELLS[id].icon]}</button>`;
+  }).join('');
   return `<div class="overlay"><div class="ecran-equipement">
     <section class="poupee">
       <h2>Équipement</h2>
       <div class="poupee-grille">${slots}<img class="px poupee-heros" ${spriteAttrs(hero.sprite ?? 'guerrier.png')} alt="Le ${hero.name}"></div>
       <div class="poupee-sorts"><span class="titre-rappel">Barre de sorts · ${run.spells.length}/${cap}</span><div>${spells}</div></div>
+      ${reserve ? `<div class="poupee-sorts"><span class="titre-rappel">Réserve · ${run.spellReserve.length} sort${run.spellReserve.length > 1 ? 's' : ''}</span><div>${reserve}</div></div>` : ''}
     </section>
     ${equipmentSheet(run, sel)}
   </div></div>`;
@@ -499,6 +505,13 @@ function equipmentOverlay(run: RunState): string {
 /** La fiche de la case touchée dans l'équipement. */
 function equipmentSheet(run: RunState, sel: string): string {
   const close = '<div class="bas-fiche"><button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button></div>';
+  if (sel.startsWith('reserve-')) {
+    const d = SPELLS[run.spellReserve[Number(sel.slice(8))]];
+    if (!d) return equipmentSheet(run, 'arme');
+    return `<aside class="fiche-talent fiche-equipement"><div class="haut-fiche"><span class="case-equipement case-sort grande">${ICON[d.icon]}</span><div><div class="titre-fiche">${d.name}</div>
+      <div class="etiquettes"><span class="type-talent k-sort">En réserve</span><span class="type-talent">${d.cost > 0 ? `${d.cost} énergie` : 'gratuit'}</span><span class="type-talent">${d.once ? 'une fois par combat' : `recharge ${d.cooldown} tours`}</span></div></div></div>
+      <div class="texte-fiche"><p>${d.text}</p><p class="note">Ce sort n'est pas sur ta barre. Au feu de camp, tu peux l'y mettre (touche « ⇄ Changer »).</p></div>${close}</aside>`;
+  }
   if (sel.startsWith('sort-')) {
     const id = run.spells[Number(sel.slice(5))];
     if (!id) {
