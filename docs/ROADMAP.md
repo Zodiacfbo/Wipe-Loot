@@ -230,5 +230,7 @@ Reprises du [concept](CONCEPT.md#19-questions-ouvertes) :
   - **Ombrefiel** : il reste pour le combat, mais n'agit qu'en Forme d'Ombre (la fiche disait « disparaît avec la forme »).
   - **Forme d'Ombre involontaire** (Sacré ou Discipline avec 3 points d'Ombre) : aucun garde-fou, à regarder au bot et dans les retours.
   - **Chiffres non mesurés** : Insanité, Égide, ponts du Prêtre, et les 15 talents qui remplacent « Quatrième emplacement » (effets modestes : à comparer au bot, une classe à la fois).
+  - **Sorts en double entre deux arbres** (décidé le 1er décembre 2026, option B) : *Coup de pied* (Voleur), *Marteau du jugement* (Paladin) et *Feindre la mort* (Chasseur) : si les deux talents sont pris, une seule copie sur la barre, mais le sort se recharge 1 tour plus vite (`kickCd`, `hammerCd`, `feignCd` dans `runGear`). À revoir si une classe a besoin de sorts vraiment différents (option A).
+  - **« Puissance » et « Puissance sacrée » (Paladin)** : on ne change rien pour l'instant (option C) ; à reprendre (reformuler *Précision* et *Ailes de justice*, ou renommer la jauge) si les testeurs confondent les deux.
   - **Règle des deux arbres** : l'export du 1er décembre (231 runs, 9 joueurs) la montre peu gênante (7 runs à trois arbres, aucun 4 + 4, 2 joueurs).
 - [ ] …

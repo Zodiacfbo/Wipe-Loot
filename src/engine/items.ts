@@ -136,6 +136,9 @@ export interface ItemEffects {
   fireTotemHit?: number; // poser un Totem de Feu : X dégâts
   imbueBlock?: number; // poser une Arme élémentaire : X blocage
   waterTotemHeal?: number; // poser un Totem d\'Eau : X PV
+  kickCd?: number; // Coup de pied reçu des deux arbres : recharge −X
+  hammerCd?: number; // Marteau du jugement reçu des deux arbres : recharge −X
+  feignCd?: number; // Feindre la mort reçu des deux arbres : recharge −X
   startInsanity?: number; // Prêtre : commence chaque combat avec X Insanité
   voidGrip?: number; // Prêtre : en Forme d'Ombre, l'Insanité baisse de X de moins par tour
   vampHunger?: number; // Étreinte vampirique soigne X PV de plus
@@ -615,6 +618,9 @@ for (const k of ['guardLight'] as const) KEY_CLASSES[k] = ['paladin'];
 for (const k of ['biteHeal', 'keenEye'] as const) KEY_CLASSES[k] = ['chasseur'];
 for (const k of ['starNight', 'wildHide', 'sapTurns'] as const) KEY_CLASSES[k] = ['druide'];
 for (const k of ['fireTotemHit', 'imbueBlock', 'waterTotemHeal'] as const) KEY_CLASSES[k] = ['chaman'];
+KEY_CLASSES.kickCd = ['voleur'];
+KEY_CLASSES.hammerCd = ['paladin'];
+KEY_CLASSES.feignCd = ['chasseur'];
 for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'overflowHeal', 'startInsanity', 'voidGrip', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
 KEY_CLASSES.healBonus = ['pretre', 'paladin', 'druide', 'chaman'];
 for (const k of ['lightningBonus', 'chainExtra', 'fireTotemBonus', 'flameShockBonus', 'startWindTotem', 'imbueBonus', 'earthTotemBonus', 'windfuryBonus', 'doubleImbue', 'waterTotemBonus', 'purity', 'ankhBetter', 'marteauAncetres'] as const) KEY_CLASSES[k] = ['chaman'];

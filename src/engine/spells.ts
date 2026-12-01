@@ -885,6 +885,10 @@ export function spellCooldown(def: SpellDef, g: ItemEffects | undefined): number
   let cd = def.cooldown;
   if (def.id === 'combustion' || def.id === 'souffle_ardent') cd -= g?.fireSpellCd ?? 0;
   if (def.id === 'carapace_de_glace') cd -= g?.iceBlockCd ?? 0;
+  // Un sort reçu des deux arbres (talents en double) se recharge un tour plus vite.
+  if (def.id === 'coup_de_pied') cd -= g?.kickCd ?? 0;
+  if (def.id === 'marteau_jugement') cd -= g?.hammerCd ?? 0;
+  if (def.id === 'feindre_mort') cd -= g?.feignCd ?? 0;
   return Math.max(1, cd);
 }
 

@@ -3,7 +3,7 @@ import { changePosture, createCombat, endTurn, playCard } from '../src/engine/co
 import type { Encounter } from '../src/engine/enemies';
 import { afterCombatAction, barCapacity, chooseNode, newRun, runGear } from '../src/engine/run';
 import { reachable } from '../src/engine/map';
-import { WARRIOR_LOOT_SPELLS } from '../src/engine/spells';
+import { SPELLS, WARRIOR_LOOT_SPELLS, spellCooldown } from '../src/engine/spells';
 import { TALENTS, TREES, clampAlloc, emptyAlloc, enforceTwoTrees, pointsUsed, talentBlockReason, talentIds, toggleTalent, treePoints } from '../src/engine/talents';
 import type { CardInstance } from '../src/engine/types';
 
@@ -188,5 +188,23 @@ describe('la règle des deux arbres (1er décembre 2026)', () => {
     expect(fixed.fureur).toHaveLength(3);
     expect(fixed.protection).toHaveLength(0);
     expect(pointsUsed(clampAlloc({ armes: ['A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A', 'A'], protection: [] }, 10))).toBe(7);
+  });
+});
+
+describe('un sort donné par deux arbres (talents en double)', () => {
+  it.each([
+    ['coup_de_pied', 'voleur', 'kickCd'],
+    ['marteau_jugement', 'paladin', 'hammerCd'],
+    ['feindre_mort', 'chasseur', 'feignCd'],
+  ] as const)('%s : une seule copie sur la barre, mais il se recharge 1 tour plus vite', (spell, cls, key) => {
+    const ids = Object.values(TALENTS).filter((t) => t.spell === spell).map((t) => t.id);
+    expect(ids).toHaveLength(2);
+    const one = newRun(1, null, [ids[0]], 0, cls);
+    const both = newRun(1, null, ids, 0, cls);
+    expect(both.spells.filter((x) => x === spell)).toHaveLength(1);
+    expect(runGear(one)[key]).toBeUndefined();
+    expect(runGear(both)[key]).toBe(1);
+    expect(spellCooldown(SPELLS[spell], runGear(both))).toBe(spellCooldown(SPELLS[spell], runGear(one)) - 1);
+    expect(barCapacity(both)).toBe(barCapacity(one));
   });
 });

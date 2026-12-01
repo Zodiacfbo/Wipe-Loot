@@ -225,7 +225,7 @@ function applyTalents(run: RunState, ids: string[]): void {
 /** La taille de la barre de sorts : 4 pour tout le monde ; jamais moins que les sorts donnés par les talents (ils ne sont pas retirés).
  *  Les anciens talents « Quatrième emplacement » (`barSlots`) n'ajoutent plus rien : à remplacer, une classe à la fois. */
 export function barCapacity(run: RunState): number {
-  const fromTalents = 1 + run.talents.filter((id) => TALENTS[id]?.spell).length;
+  const fromTalents = 1 + new Set(run.talents.map((id) => TALENTS[id]?.spell).filter(Boolean)).size;
   return Math.max(BAR_SLOTS, fromTalents);
 }
 
@@ -239,6 +239,12 @@ export function runGear(run: RunState): ItemEffects {
   // Les bonus de l'acte en cours (Autel chromatique, sérum), ceux de la run (Veilleurs de l'Aurore) et l'Observatoire.
   for (const [k, v] of Object.entries(run.actBuffs ?? {}) as [keyof ItemEffects, number][]) g[k] = (g[k] ?? 0) + v;
   for (const [k, v] of Object.entries(run.runBuffs ?? {}) as [keyof ItemEffects, number][]) g[k] = (g[k] ?? 0) + v;
+  // Un sort que deux talents donnent (les deux arbres) : une seule copie sur la barre, mais il se recharge 1 tour plus vite.
+  const given = (run.talents ?? []).map((id) => TALENTS[id]?.spell).filter((s): s is string => !!s);
+  const twice = (id: string) => given.filter((s) => s === id).length >= 2;
+  if (twice('coup_de_pied')) g.kickCd = 1;
+  if (twice('marteau_jugement')) g.hammerCd = 1;
+  if (twice('feindre_mort')) g.feignCd = 1;
   if ((run.stargazing ?? 0) > 0) g.seeTwoIntents = 1;
   if (run.tenebres) g.longStealth = 1; // Ténèbres (Voleur)
   if (run.weaponUpgrade && run.equipment.arme === run.weaponUpgrade && !run.broken.includes('arme')) {

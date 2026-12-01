@@ -2540,6 +2540,9 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
     const spell = SPELLS[d.spell];
     if (spell) chips.push(`<span class="type-talent">${spell.cost ? `${spell.cost} énergie` : 'Gratuit'} · recharge ${spell.cooldown} tour${spell.cooldown > 1 ? 's' : ''}</span>`);
     body = m ? `<p>${m[2][0].toUpperCase()}${m[2].slice(1)}</p>${m[1] && !/énergie/.test(m[1]) ? `<p class="note">${m[1][0].toUpperCase()}${m[1].slice(1)}.</p>` : ''}` : `<p>${d.text}</p>`;
+    // Un sort que l'autre arbre donne aussi : une seule copie sur la barre, mais il se recharge 1 tour plus vite si tu prends les deux.
+    const also = treesFor(cls).find((tr) => tr.id !== tree.id && tr.tiers.some((opts) => opts.some((o) => o.spell === d.spell)));
+    if (also) body += `<p class="note">Ce sort existe aussi dans ${also.name} : si tu prends les deux, tu l'as une seule fois, mais il se recharge 1 tour plus vite.</p>`;
   } else {
     body = `<p>${d.text}</p>`;
   }
