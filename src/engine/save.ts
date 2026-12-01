@@ -4,7 +4,7 @@
 import type { ArchiveProfile } from './archives';
 import type { ProgressProfile } from './progression';
 import { convertOldXp } from './xp';
-import type { TalentAlloc } from './talents';
+import { enforceTwoTrees, type TalentAlloc } from './talents';
 import type { CompanionId, RunState } from './types';
 import { OLD_PALADIN_CARDS } from './cards_paladin';
 
@@ -308,11 +308,13 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 10;
+  version: 11;
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
   /** Refonte du Prêtre (1er décembre 2026) : idem. */
   pretreRework?: boolean;
+  /** Règle des deux arbres (1er décembre 2026) : des talents ont été retirés (trois arbres ou 4 + 4), un message le dit une fois. */
+  talentRule?: boolean;
   /** Le dernier niveau de difficulté choisi dans le hall. */
   lastDifficulty: number;
   /** La classe choisie au premier lancement, et les classes débloquées. */
@@ -392,7 +394,19 @@ export function loadProfile(): Profile {
         }
         p.version = 10;
       }
-      if (p.version === 10 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 10) {
+        // Règle des deux arbres (1er décembre 2026) : un arbre principal, un secondaire à 3 points au plus. Les points en trop sont rendus.
+        const talents = (p.talents ?? {}) as Record<string, TalentAlloc>;
+        for (const [cls, alloc] of Object.entries(talents)) {
+          const fixed = enforceTwoTrees(alloc, cls);
+          if (Object.keys(fixed).some((id) => (alloc[id] ?? []).length !== fixed[id].length)) {
+            talents[cls] = fixed;
+            p.talentRule = true;
+          }
+        }
+        p.version = 11;
+      }
+      if (p.version === 11 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -402,7 +416,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 10, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 11, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

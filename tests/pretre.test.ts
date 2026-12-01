@@ -467,13 +467,28 @@ describe('le profil du Prêtre', () => {
       talents: { pretre: { discipline: ['A', 'B'], sacre: [], ombre: ['A'] }, guerrier: { armes: ['A'] } } };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(10);
+    expect(p.version).toBe(11);
     expect(p.talents.pretre).toBeUndefined();
     expect(p.talents.guerrier).toEqual({ armes: ['A'] });
     expect(p.pretreRework).toBe(true);
     // Un Prêtre sans talent n'a rien à se faire rendre : pas de message.
     store.set('wipe-and-loot:/:profil', JSON.stringify({ ...old, talents: { pretre: { discipline: [], sacre: [], ombre: [] } } }));
     expect(loadProfile().pretreRework).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('le profil : règle des deux arbres', () => {
+  it('un joueur à trois arbres ou 4 + 4 voit ses talents en trop retirés, avec un message', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    const base = { version: 10, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, startClass: 'guerrier', unlockedClasses: ['guerrier'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...base, talents: { guerrier: { armes: ['A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A', 'A'], protection: [] } } }));
+    const p = loadProfile();
+    expect(p.talents.guerrier.fureur).toHaveLength(3);
+    expect(p.talentRule).toBe(true);
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...base, talents: { guerrier: { armes: ['A', 'A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A'], protection: [] } } }));
+    expect(loadProfile().talentRule).toBeUndefined(); // 7 + 3 : rien à changer
     vi.unstubAllGlobals();
   });
 });

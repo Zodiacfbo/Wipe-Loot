@@ -513,6 +513,9 @@ img[data-anime] {
 .noeud-talent.ecarte .icone-talent img { opacity: 0.45; filter: grayscale(0.8); }
 .noeud-talent.ecarte .nom-talent { color: var(--texte-2); }
 .noeud-talent.ferme .icone-talent { opacity: 0.4; filter: grayscale(1); }
+.noeud-talent.bloque .icone-talent { opacity: 0.45; filter: grayscale(0.9); border-style: dashed; }
+.noeud-talent.bloque .nom-talent { color: #6f6458; }
+.role-arbre { margin-left: 8px; font-size: 11px; font-style: normal; font-weight: 700; color: var(--or); border: 1px solid #6a5028; border-radius: 8px; padding: 1px 7px; }
 .noeud-talent.ferme .nom-talent { color: #6f6458; }
 .noeud-talent.choisi .icone-talent { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22), 0 0 18px rgba(255, 255, 255, 0.35); opacity: 1; }
 

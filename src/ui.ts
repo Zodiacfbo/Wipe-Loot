@@ -98,7 +98,7 @@ import { siteOf, versionLabel } from './version';
 import { CHECK_EVERY_MS, checkUpdate, update } from './update';
 import { changePassword, cloud, initCloud, logRun, markMessagesSeen, markNewsRead, messagesUnread, newsLastRead, newsUnread, refreshNews, sendMessage, shownNews, signIn, signOut, signUp } from './cloud';
 import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, confirmError, passwordError, pseudoError, type MessageType } from './cloud_logic';
-import { EPIC_TIER_COST, clampAlloc, emptyAlloc, pointsUsed, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
+import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
 import { CLASSES, CLASS_BY_ID, bestLevel, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
@@ -2446,14 +2446,17 @@ function talentScreen(): string {
     const tiers = tree.tiers.map((options, tier) => {
       const nodes = options.map((d, i) => {
         const choice: Choice = i === 0 ? 'A' : 'B';
-        const state = picks[tier] === choice ? 'pris' : tier < picks.length ? 'ecarte' : tier === picks.length ? (left >= tierCost(tier) ? 'dispo' : '') : 'ferme';
+        const blocked = tier === picks.length && !!talentBlockReason(alloc, tree.id, cls);
+        const state = picks[tier] === choice ? 'pris' : tier < picks.length ? 'ecarte' : tier === picks.length ? (blocked ? 'bloque' : left >= tierCost(tier) ? 'dispo' : '') : 'ferme';
         const chosen = sel?.tree === tree.id && sel.tier === tier && sel.choice === choice;
         return `<button type="button" class="noeud-talent k-${talentKind(d)} ${state} ${chosen ? 'choisi' : ''}" data-action="talent-voir" data-tree="${tree.id}" data-tier="${tier}" data-choice="${choice}">
           <span class="icone-talent"><img class="px" src="${A(talentIcon(d))}" alt="">${d.card ? `<span class="cout-palier">${EPIC_TIER_COST} pts</span>` : ''}</span><span class="nom-talent">${d.name}</span></button>`;
       }).join('');
       return `<div class="palier-icones">${tier ? `<span class="lien-palier ${tier <= picks.length ? 'ouvert' : ''}"></span>` : ''}${nodes}</div>`;
     }).join('');
-    return `<section class="arbre-icones"><h3>${tree.name} <span>${treePoints(picks)}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span></h3>${tiers}</section>`;
+    const pts = treePoints(picks);
+    const role = pts > SECONDARY_MAX_POINTS ? 'Principal' : pts > 0 ? 'Secondaire' : '';
+    return `<section class="arbre-icones"><h3>${tree.name} <span>${pts}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span>${role ? `<em class="role-arbre">${role}</em>` : ''}</h3>${tiers}</section>`;
   }).join('');
   return `<div class="ecran ecran-talents">
     <div class="tete-talents">
@@ -2489,6 +2492,7 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
         <li>1 point par niveau de classe.</li>
         <li>Un palier coûte 1 point, la carte épique ${EPIC_TIER_COST} : un arbre complet en coûte ${4 + EPIC_TIER_COST}, tu ne peux en finir qu'un seul.</li>
         <li>Un seul talent par palier.</li>
+        <li>Deux arbres au plus : un principal (jusqu'à ${4 + EPIC_TIER_COST} points), un secondaire à ${SECONDARY_MAX_POINTS} points au plus.</li>
         <li>Un talent dans un palier ouvre le suivant.</li>
         <li>Changer ses talents est gratuit entre deux expéditions.</li>
       </ul>
@@ -2529,6 +2533,9 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
   } else if (sel.tier < picks.length) {
     button = `<button type="button" class="gros-bouton" ${act}>Prendre à la place</button>`;
     note = `Remplace <b>${other.name}</b>, sans coûter de point.`;
+  } else if (sel.tier === picks.length && talentBlockReason(alloc, tree.id, cls)) {
+    button = '<button type="button" class="gros-bouton" disabled>Impossible pour l\'instant</button>';
+    note = talentBlockReason(alloc, tree.id, cls)!;
   } else if (sel.tier === picks.length && left >= cost) {
     button = `<button type="button" class="gros-bouton" ${act}>Prendre · ${cost} point${cost > 1 ? 's' : ''}</button>`;
     note = other ? `Un seul talent par palier : l'autre choix est <b>${other.name}</b>.` : 'La carte épique de la spécialisation : un seul arbre peut aller jusque-là.';
@@ -2844,9 +2851,10 @@ function overlayHtml(run: RunState | null): string {
   // Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, on le dit une fois, hors expédition.
   if (!ui.overlay && !run && !tutoActive()) {
     const prof = loadProfile();
-    if ((prof.paladinRework || prof.pretreRework) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
+    if ((prof.paladinRework || prof.pretreRework || prof.talentRule) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
       cloud.notice = [
         prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
+        prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
         prof.pretreRework ? 'Le Prêtre a changé : trois moteurs (la Foi se gagne en soignant, l\'Égide en frappant, l\'Insanité avec l\'Ombre), une seule défense, l\'Égide, et la Forme d\'Ombre se déclenche à 100 d\'Insanité. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
       ].filter(Boolean).join('\n\n');
       ui.overlay = 'avis';
@@ -3374,9 +3382,10 @@ function handleClick(ev: MouseEvent): void {
       ui.overlay = null;
       // Refonte du Paladin : le message n'est montré qu'une fois.
       const prof = loadProfile();
-      if (prof.paladinRework || prof.pretreRework) {
+      if (prof.paladinRework || prof.pretreRework || prof.talentRule) {
         delete prof.paladinRework;
         delete prof.pretreRework;
+        delete prof.talentRule;
         saveProfile(prof);
       }
       render();

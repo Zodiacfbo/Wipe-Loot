@@ -4,7 +4,7 @@ import type { Encounter } from '../src/engine/enemies';
 import { afterCombatAction, barCapacity, chooseNode, newRun, runGear } from '../src/engine/run';
 import { reachable } from '../src/engine/map';
 import { WARRIOR_LOOT_SPELLS } from '../src/engine/spells';
-import { TALENTS, TREES, clampAlloc, emptyAlloc, pointsUsed, talentIds, toggleTalent } from '../src/engine/talents';
+import { TALENTS, TREES, clampAlloc, emptyAlloc, enforceTwoTrees, pointsUsed, talentBlockReason, talentIds, toggleTalent, treePoints } from '../src/engine/talents';
 import type { CardInstance } from '../src/engine/types';
 
 const deck = (ids: string[]): CardInstance[] => ids.map((id, i) => ({ uid: 1000 + i, id, upgraded: false }));
@@ -156,5 +156,37 @@ describe('les effets des talents en combat', () => {
 
   it('chaque talent est défini une seule fois', () => {
     expect(Object.keys(TALENTS)).toHaveLength(243); // 27 par classe jouable
+  });
+});
+
+describe('la règle des deux arbres (1er décembre 2026)', () => {
+  const take = (a: ReturnType<typeof emptyAlloc>, tree: string, n: number) => { for (let t = a[tree].length; t < n; t++) toggleTalent(a, tree as never, t, 'A', 10); };
+
+  it('un arbre principal à 7 points et un secondaire à 3 au plus, pas de troisième', () => {
+    const a = emptyAlloc();
+    take(a, 'armes', 4);
+    take(a, 'fureur', 3);
+    expect(treePoints(a.armes)).toBe(4);
+    expect(treePoints(a.fureur)).toBe(3);
+    // Un 4e point dans l'arbre secondaire : impossible (4 + 4).
+    expect(toggleTalent(a, 'fureur', 3, 'A', 10)).toBe(false);
+    expect(talentBlockReason(a, 'fureur')).toMatch(/Un seul arbre peut dépasser 3 points/);
+    // Un troisième arbre : impossible.
+    expect(toggleTalent(a, 'protection', 0, 'A', 10)).toBe(false);
+    expect(talentBlockReason(a, 'protection')).toMatch(/Deux arbres au plus/);
+    // L'arbre principal peut finir.
+    expect(toggleTalent(a, 'armes', 4, 'A', 10)).toBe(true);
+    expect(treePoints(a.armes)).toBe(7);
+    // Retirer un arbre libère la place.
+    for (let t = 2; t >= 0; t--) toggleTalent(a, 'fureur', t, 'A', 10);
+    expect(toggleTalent(a, 'protection', 0, 'A', 10)).toBe(true);
+  });
+
+  it('une ancienne répartition à trois arbres ou 4 + 4 est ramenée à la règle (le plus fourni reste principal)', () => {
+    const fixed = enforceTwoTrees({ armes: ['A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A', 'A'], protection: ['A', 'A'] });
+    expect(fixed.armes).toHaveLength(4);
+    expect(fixed.fureur).toHaveLength(3);
+    expect(fixed.protection).toHaveLength(0);
+    expect(pointsUsed(clampAlloc({ armes: ['A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A', 'A'], protection: [] }, 10))).toBe(7);
   });
 });

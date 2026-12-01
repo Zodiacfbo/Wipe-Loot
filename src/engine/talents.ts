@@ -546,6 +546,33 @@ export function pointsUsed(alloc: TalentAlloc): number {
   return Object.values(alloc).reduce((a, picks) => a + treePoints(picks), 0);
 }
 
+/** Règle commune (1er décembre 2026) : un arbre principal (7 points au plus, carte épique comprise) et un arbre secondaire plafonné à 3 points. Pas de troisième arbre. */
+export const SECONDARY_MAX_POINTS = 3;
+
+/** Pourquoi on ne peut pas prendre le prochain talent de cet arbre (null : on peut). */
+export function talentBlockReason(alloc: TalentAlloc, tree: TreeId, classId = 'guerrier'): string | null {
+  const picks = alloc[tree] ?? [];
+  const others = treesFor(classId).filter((d) => d.id !== tree);
+  if (picks.length === 0 && others.filter((d) => (alloc[d.id] ?? []).length > 0).length >= 2) return 'Deux arbres au plus : retire d\'abord les talents d\'un autre arbre.';
+  const after = treePoints([...picks, 'A']);
+  if (after > SECONDARY_MAX_POINTS) {
+    const main = others.find((d) => treePoints(alloc[d.id] ?? []) > SECONDARY_MAX_POINTS);
+    if (main) return `Un seul arbre peut dépasser ${SECONDARY_MAX_POINTS} points : ${main.name} est déjà ton arbre principal.`;
+  }
+  return null;
+}
+
+/** Ramène une répartition à la règle des deux arbres : l'arbre le plus fourni reste principal, le suivant est plafonné à 3 points, les autres sont vidés. */
+export function enforceTwoTrees(alloc: TalentAlloc, classId = 'guerrier'): TalentAlloc {
+  const ids = treesFor(classId).map((tree) => tree.id);
+  const a: TalentAlloc = Object.fromEntries(ids.map((id) => [id, [...(alloc[id] ?? [])]]));
+  const byPoints = [...ids].sort((x, y) => treePoints(a[y]) - treePoints(a[x]) || ids.indexOf(x) - ids.indexOf(y));
+  const [, second, ...rest] = byPoints;
+  for (const id of rest) a[id] = [];
+  while (second && treePoints(a[second]) > SECONDARY_MAX_POINTS) a[second].pop();
+  return a;
+}
+
 /** Les talents choisis, dans l'ordre des arbres et des paliers. */
 export function talentIds(alloc: TalentAlloc, classId = 'guerrier'): string[] {
   return treesFor(classId).flatMap((tree) => (alloc[tree.id] ?? []).map((choice, tier) => tree.tiers[tier][choice === 'B' && tree.tiers[tier][1] ? 1 : 0].id));
@@ -573,6 +600,7 @@ export function toggleTalent(alloc: TalentAlloc, tree: TreeId, tier: number, cho
     return false;
   }
   if (tier !== picks.length || pointsUsed(alloc) + tierCost(tier) > points) return false;
+  if (talentBlockReason(alloc, tree, classId)) return false;
   picks.push(choice);
   return true;
 }
@@ -594,5 +622,5 @@ export function clampAlloc(alloc: TalentAlloc, points: number, classId = 'guerri
         : ids.reduce((x, y) => (a[x].length >= a[y].length ? x : y));
     a[from].pop();
   }
-  return a;
+  return enforceTwoTrees(a, classId);
 }
