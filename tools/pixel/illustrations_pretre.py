@@ -473,6 +473,15 @@ def folie_grandissante():
     return s.render()
 
 
+def bouclier_discipline():
+    """Un bouclier de lumière que l'éclat d'un sort vient recharger."""
+    s = nouveau()
+    bouclier(s, 5, 6, 27, 30, EGIDE, '#2E4A6E', centre=False)
+    croix(s, 16, 16, 5, LUM)
+    eclat(s, 26, 6, 4, LUM, LUM_C)
+    return s.render()
+
+
 ILLUSTRATIONS_PRETRE = {
     'priere_garde': priere_garde, 'chatiment': chatiment, 'soins_rapides': soins_rapides, 'grace': grace,
     'dissipation_magie': dissipation_magie, 'purification': purification, 'nova_sacree': nova_sacree, 'effacement': effacement,
@@ -491,4 +500,5 @@ ILLUSTRATIONS_PRETRE = {
     'esprit_tourmente': esprit_tourmente, 'peste_mentale': peste_mentale, 'controle_mental': controle_mental,
     'tenebres_interieures': tenebres_interieures, 'forme_ombre': forme_ombre,
     'eveil_vide': eveil_vide, 'folie_grandissante': folie_grandissante,
+    'bouclier_discipline': bouclier_discipline,
 }

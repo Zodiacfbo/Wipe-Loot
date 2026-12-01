@@ -120,6 +120,7 @@ export interface ItemEffects {
   wrathBonus?: number; // Courroux céleste +X dégâts par point de Foi
   painBonus?: number; // Murmure de douleur +X par tour
   flayExtra?: number; // Fouet psychique frappe X fois de plus
+  expiationAegis?: number; // Prêtre : le premier Sort qui blesse chaque tour te donne X Égide
   startInsanity?: number; // Prêtre : commence chaque combat avec X Insanité
   voidGrip?: number; // Prêtre : en Forme d'Ombre, l'Insanité baisse de X de moins par tour
   vampHunger?: number; // Étreinte vampirique soigne X PV de plus
@@ -591,7 +592,7 @@ for (const k of ['startCharges', 'burnBonus', 'firstSpellFree', 'chargeBonus'] a
 KEY_CLASSES.spellBonus = ['mage', 'demoniste', 'pretre', 'paladin', 'chaman', 'druide'];
 KEY_CLASSES.firstSpellTwice = KEY_CLASSES.spellBonus;
 KEY_CLASSES.dispelDraw = ['pretre', 'paladin'];
-for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'overflowHeal', 'startInsanity', 'voidGrip', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
+for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'overflowHeal', 'startInsanity', 'voidGrip', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
 KEY_CLASSES.healBonus = ['pretre', 'paladin', 'druide', 'chaman'];
 for (const k of ['lightningBonus', 'chainExtra', 'fireTotemBonus', 'flameShockBonus', 'startWindTotem', 'imbueBonus', 'earthTotemBonus', 'windfuryBonus', 'doubleImbue', 'waterTotemBonus', 'purity', 'ankhBetter', 'marteauAncetres'] as const) KEY_CLASSES[k] = ['chaman'];
 KEY_CLASSES.allyBonus = ['demoniste', 'chasseur', 'chaman']; // familier, compagnon, totems

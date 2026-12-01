@@ -279,7 +279,15 @@ export function startPlayerTurn(c: CombatState): void {
     if (healed > 0) fx(c, { kind: 'heal', from: 'player', to: 'player', amount: healed });
     c.renew.turns -= 1;
   }
-  if (power(c, 'meditation_sacree') && (c.aegis ?? 0) > 0) gainFaith(c, power(c, 'meditation_sacree'));
+  // Méditation : si tu as de l'Égide, un ennemi au hasard prend des dégâts.
+  if (power(c, 'meditation_sacree') && (c.aegis ?? 0) > 0) {
+    const pool = livingEnemies(c).filter((e) => !e.submerged);
+    if (pool.length > 0) {
+      const t = pool[Math.floor(random(c) * pool.length)];
+      fx(c, { kind: 'tick', who: t.uid, amount: power(c, 'meditation_sacree'), label: 'Méditation' });
+      damageEnemy(c, t, power(c, 'meditation_sacree'));
+    }
+  }
   if (power(c, 'lumiere_persistante')) gainAegis(c, power(c, 'lumiere_persistante'), false);
   if (power(c, 'ame_inebranlable')) gainAegis(c, 2, false);
   if (power(c, 'ascension')) gainFaith(c, 1);
@@ -651,6 +659,15 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   // Prêtre : une carte qui soigne ou donne de l'Égide rapporte 1 Foi ; Expiation, Étreinte vampirique.
   if (c.faith !== undefined) {
     if (def.insanity) gainInsanity(c, def.insanity);
+    // Discipline : Bouclier de discipline (ce tour-ci), Égide des anciens (jusqu'à la fin du combat), Expiation appliquée (le premier de chaque tour).
+    if (def.type === 'Sort' && ctx.dealt) {
+      if (c.disciplineShield) gainAegis(c, 2, false);
+      if (c.aegisSiphon) gainAegis(c, c.aegisSiphon, false);
+      if (c.gear?.expiationAegis && !c.expiationUsed) {
+        c.expiationUsed = true;
+        gainAegis(c, c.gear.expiationAegis, false);
+      }
+    }
     if (c.healedFlag) gainFaith(c, 1);
     c.healedFlag = false;
     // Forme d'Ombre : vampirisme, chaque Sort d'Ombre qui blesse te soigne de 2 PV (1 Foi par tour au plus, pont Ombre + Sacré).

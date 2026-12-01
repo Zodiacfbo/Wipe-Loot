@@ -47,7 +47,7 @@ export const TALENT_ICONS: Record<string, string> = {
   egide_amelioree: 'carte_egide_renforcee', volonte: 'carte_ame_inebranlable',
   meditation_profonde: 'carte_meditation_sacree', esprit_martyr: 'carte_sacrifice_soi',
   t_transfusion: 'carte_inspiration_divine', t_focalisation_interieure: 'carte_clarte',
-  lumiere_interieure: 'carte_priere_garde', p_quatrieme_emplacement: 'talent_emplacement',
+  lumiere_interieure: 'carte_priere_garde', expiation_appliquee: 'carte_expiation',
   soins_ameliores: 'carte_soins_superieurs', chatiment_ameliore: 'carte_chatiment',
   foi_ardente: 'carte_eclat_foi', soins_debordants: 'carte_lumiere_persistante',
   t_priere_desesperee: 'carte_grace_divine', t_nova_lumiere: 'carte_nova_sacree',
@@ -157,6 +157,7 @@ export const TALENT_REFS: Record<string, { cards?: string[]; spells?: string[] }
   douleur_amelioree: { cards: ['murmure_douleur'] },
   concentration_ombre: { cards: ['fouet_psychique'] },
   emprise_vide: { cards: ['murmure_douleur'] },
+  expiation_appliquee: { cards: ['expiation'] },
   faim_vampirique: { cards: ['etreinte_vampirique'] },
   // Voleur
   lames_malicieuses: { cards: ['attaque_sinistre'] },

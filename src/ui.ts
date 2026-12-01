@@ -1197,7 +1197,8 @@ const POWER_LABEL: Record<string, [string, string]> = {
   contrecoup: ['Contrecoup', 'Perdre des PV : Trait de l\'ombre gratuit'],
   ruine: ['Ruine', 'Sorts à 2 énergie : +dégâts'],
   feu_interieur: ['Feu intérieur', 'Puissance et Robustesse'],
-  meditation_sacree: ['Méditation', 'Égide : +1 Foi par tour'],
+  meditation_sacree: ['Méditation', 'Égide : 3 dégâts par tour'],
+  folie_grandissante: ['Folie grandissante', 'Tick de DoT : Insanité en plus'],
   lumiere_persistante: ['Lumière persistante', 'Égide à chaque tour'],
   expiation: ['Expiation', 'Sort qui touche : soin'],
   ame_inebranlable: ['Âme inébranlable', 'Égide max 50, +2 par tour'],
@@ -1310,7 +1311,7 @@ function playerChips(c: CombatState): string {
   if (p.fireShield) chips.push(`<span class="chip brule" title="Brûlure ${p.fireShield} aux attaquants">Bouclier de feu ${p.fireShield}</span>`);
   if (c.freeNext) chips.push('<span class="chip" title="Ta prochaine carte est gratuite">Inspiration</span>');
   if (c.renew?.turns) chips.push(`<span class="chip" title="+${c.renew.amount} PV, encore ${c.renew.turns} tour${c.renew.turns > 1 ? 's' : ''}">Grâce +${c.renew.amount} PV · ${c.renew.turns}t</span>`);
-  if (c.aegisThorns) chips.push(`<span class="chip" title="Chaque coup absorbé par ton Égide renvoie ${c.aegisThorns} dégâts à l'attaquant.">Égide des anciens : renvoi ${c.aegisThorns}</span>`);
+  if (c.aegisThorns) chips.push(`<span class="chip" title="Chaque coup absorbé par ton Égide renvoie ${c.aegisThorns} dégâts à l'attaquant, et chaque Sort qui blesse te rend 1 Égide.">Égide des anciens : renvoi ${c.aegisThorns}</span>`);
   if (c.costDown) chips.push('<span class="chip">Transfusion : cartes −1</span>');
   if (c.shadowForm) chips.push('<span class="chip ombre">Forme d\'Ombre</span>');
   // Chaman

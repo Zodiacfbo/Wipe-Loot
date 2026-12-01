@@ -207,11 +207,11 @@ export const PRETRE_TREES: TreeDef[] = [
       [t('t_transfusion', 'Transfusion de puissance', 'Ajoute ce sort à ta barre : tes cartes coûtent 1 de moins ce tour-ci.', { spell: 'transfusion' }),
         t('t_focalisation_interieure', 'Focalisation intérieure', 'Ajoute ce sort à ta barre : ta prochaine carte coûte 0.', { spell: 'focalisation_interieure' })],
       [t('lumiere_interieure', 'Lumière intérieure', 'Commence chaque combat avec 8 Égide.', { fx: { startAegis: 8 } }),
-        t('p_quatrieme_emplacement', 'Quatrième emplacement', 'Sans effet : la barre a désormais 4 emplacements pour tous (talent à remplacer).', { barSlots: 1 })],
+        t('expiation_appliquee', 'Expiation appliquée', 'Le premier Sort qui inflige des dégâts à chaque tour te donne 3 Égide.', { fx: { expiationAegis: 3 } })],
       [t('t_egide_anciens', 'Égide des anciens', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'egide_anciens' })],
     ],
     cards: ['egide_renforcee', 'penitence', 'bastion_sacre', 'sacrifice_soi', 'priere_protection', 'discernement', 'eclat_foi',
-      'rayon_lumiere', 'meditation_sacree', 'lumiere_persistante', 'clarte', 'expiation', 'ame_inebranlable', 'egide_anciens'],
+      'rayon_lumiere', 'meditation_sacree', 'lumiere_persistante', 'clarte', 'expiation', 'ame_inebranlable', 'bouclier_discipline', 'egide_anciens'],
   },
   {
     id: 'sacre', name: 'Sacré', theme: 'Soins et colère divine',

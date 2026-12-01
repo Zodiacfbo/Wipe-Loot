@@ -193,7 +193,7 @@ export function migrate(raw: unknown): RunState | null {
   return run.version === 30 ? (run as unknown as RunState) : null;
 }
 
-const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'emprise_vide' };
+const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'emprise_vide', p_quatrieme_emplacement: 'expiation_appliquee' };
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */
 const OLD_PALADIN_TALENTS: Record<string, string> = {

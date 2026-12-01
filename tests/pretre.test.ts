@@ -49,10 +49,10 @@ describe('le Prêtre : la run', () => {
     expect([count(ombre, 'attaque_mentale'), count(ombre, 'chatiment')]).toEqual([1, 2]);
   });
 
-  it('54 cartes en récompense (+ Prière de garde) : 14 en Discipline et en Sacré, 16 en Ombre', () => {
-    expect(rewardPool('pretre')).toHaveLength(54);
+  it('55 cartes en récompense (+ Prière de garde) : 15 en Discipline, 14 en Sacré, 16 en Ombre', () => {
+    expect(rewardPool('pretre')).toHaveLength(55);
     expect(starterCards('pretre')).toEqual(['priere_garde']);
-    expect(PRETRE_TREES.map((t) => t.cards.length)).toEqual([14, 14, 16]);
+    expect(PRETRE_TREES.map((t) => t.cards.length)).toEqual([15, 14, 16]);
     for (const id of rewardPool('pretre')) expect(CARDS[id].classId).toBe('pretre');
   });
 
@@ -261,11 +261,12 @@ describe('les cartes du Prêtre', () => {
     expect(c.player.hp).toBeGreaterThanOrEqual(52);
   });
 
-  it('Égide des anciens : 4 Égide par Foi, et l\'Égide renvoie 3 dégâts à chaque coup absorbé', () => {
-    const c = fight(['lieutenant'], ['egide_anciens']);
-    c.faith = 3;
+  it('Égide des anciens : 12 Égide, 3 dégâts renvoyés par coup absorbé, +1 Égide par Sort qui blesse', () => {
+    const c = fight(['lieutenant'], ['egide_anciens', 'chatiment']);
     play(c, 'egide_anciens');
     expect(c.aegis).toBe(12);
+    play(c, 'chatiment', c.enemies[0].uid);
+    expect(c.aegis).toBe(13);
     c.player.block = 0;
     const e = c.enemies[0];
     e.block = 0;
@@ -281,6 +282,46 @@ describe('les cartes du Prêtre', () => {
     e.intent = { kind: 'attack', dmg: 5 };
     endTurn(c);
     expect(e.hp).toBe(hp2);
+  });
+
+  it('Bouclier de discipline : chaque Sort qui blesse rend 2 Égide, ce tour-ci seulement', () => {
+    const c = fight(['kragg'], ['bouclier_discipline', 'chatiment', 'chatiment']);
+    play(c, 'bouclier_discipline');
+    expect(c.aegis).toBe(6);
+    play(c, 'chatiment', c.enemies[0].uid);
+    expect(c.aegis).toBe(8);
+    c.player.block = 99;
+    endTurn(c);
+    c.hand = [{ uid: 9100, id: 'chatiment', upgraded: false }];
+    c.player.energy = 3;
+    const a = c.aegis!;
+    play(c, 'chatiment', c.enemies[0].uid);
+    expect(c.aegis).toBe(a); // le tour suivant, plus rien
+  });
+
+  it('Expiation appliquée : le premier Sort qui blesse chaque tour donne 3 Égide', () => {
+    const c = fight(['kragg'], ['chatiment', 'chatiment'], { expiationAegis: 3 });
+    play(c, 'chatiment', c.enemies[0].uid);
+    expect(c.aegis).toBe(3);
+    play(c, 'chatiment', c.enemies[0].uid);
+    expect(c.aegis).toBe(3);
+  });
+
+  it('Discernement : pioche 2 cartes et gagne 2 Égide (plus de Foi)', () => {
+    const c = fight(['kragg'], ['discernement']);
+    play(c, 'discernement');
+    expect(c.aegis).toBe(2);
+    expect(c.faith).toBe(0);
+  });
+
+  it('Méditation : au début du tour, 3 dégâts à un ennemi si tu as de l\'Égide', () => {
+    const c = fight(['kragg'], ['meditation_sacree']);
+    play(c, 'meditation_sacree');
+    c.aegis = 5;
+    c.player.block = 99;
+    const hp = c.enemies[0].hp;
+    endTurn(c);
+    expect(c.enemies[0].hp).toBe(hp - 3);
   });
 
   it('Ange gardien : une fois, on reste à 1 PV et on est soigné de 15', () => {
@@ -350,5 +391,7 @@ describe('talents renommés', () => {
   it('Lumière bénie devient Soins débordants dans une expédition en cours', () => {
     const old = { ...newRun(3, null, [], 0, 'pretre'), talents: ['lumiere_benie', 'foi_ardente'] } as Record<string, unknown>;
     expect(migrate(old)!.talents).toEqual(['soins_debordants', 'foi_ardente']);
+    const old2 = { ...newRun(3, null, [], 0, 'pretre'), talents: ['esprit_sombre', 'p_quatrieme_emplacement'] } as Record<string, unknown>;
+    expect(migrate(old2)!.talents).toEqual(['emprise_vide', 'expiation_appliquee']);
   });
 });

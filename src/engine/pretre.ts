@@ -41,6 +41,8 @@ export function enterShadowForm(c: CombatState): void {
 /** Début de chaque tour du Prêtre : remise à zéro des plafonds du tour, et l'Insanité fond en Forme d'Ombre (à 0, la forme s'arrête). */
 export function formTurnStart(c: CombatState): void {
   if (c.insanity === undefined) return;
+  c.disciplineShield = false;
+  c.expiationUsed = false;
   c.tickInsanity = 0;
   c.aegisInsanity = false;
   if (!c.shadowForm) return;

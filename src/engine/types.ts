@@ -493,6 +493,10 @@ export interface CombatState {
   renew?: { amount: number; turns: number };
   /** Égide des anciens : chaque coup absorbé par l'Égide renvoie ces dégâts à l'attaquant. */
   aegisThorns?: number;
+  /** Prêtre : Égide des anciens, chaque Sort qui blesse rend cette Égide ; Bouclier de discipline, la même chose ce tour-ci ; Expiation appliquée déjà servie ce tour. */
+  aegisSiphon?: number;
+  disciplineShield?: boolean;
+  expiationUsed?: boolean;
   /** Ange gardien : déjà utilisé. */
   angelUsed?: boolean;
   /** Transfusion de puissance : tes cartes coûtent 1 de moins ce tour-ci. */

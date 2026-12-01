@@ -152,10 +152,10 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'discernement', name: 'Discernement', type: 'Compétence', rarity: 'commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Pioche 2 cartes. Gagne 1 Foi.`,
+    text: (_up, g) => `Pioche 2 cartes. Gagne ${2 + (g?.aegisBonus ?? 0)} Égide.`,
     play: (ctx) => {
       drawCards(ctx.c, 2);
-      gainFaith(ctx.c, 1);
+      gainAegis(ctx.c, 2);
     },
   },
   {
@@ -177,8 +177,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'meditation_sacree', name: 'Méditation', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Au début de ton tour, si tu as de l'Égide : +1 Foi.`,
-    play: (ctx) => powerCard(ctx, 'meditation_sacree', 1, 'Méditation'),
+    text: () => `Début de tour, si tu as de l'Égide : 3 dégâts à un ennemi au hasard.`,
+    play: (ctx) => powerCard(ctx, 'meditation_sacree', 3, 'Méditation'),
   },
   {
     id: 'lumiere_persistante', name: 'Lumière persistante', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
@@ -206,12 +206,22 @@ const LIST: PriestCard[] = [
     },
   },
   {
-    id: 'egide_anciens', name: 'Égide des anciens', type: 'Compétence', rarity: 'epique', cost: 1, faithCost: 'all', needsTarget: false, icon: 'bouclier',
-    text: (up) => `Toute ta Foi : ${up ? 5 : 4} Égide par point. Ton Égide renvoie 3 dégâts.`,
+    id: 'egide_anciens', name: 'Égide des anciens', type: 'Pouvoir', rarity: 'epique', cost: 2, costUp: 1, needsTarget: false, icon: 'bouclier',
+    text: (up, g) => `Gagne ${(up ? 16 : 12) + (g?.aegisBonus ?? 0)} Égide. Coup absorbé : renvoie 3. Sort : +1 Égide.`,
     play: (ctx) => {
-      gainAegis(ctx.c, (ctx.up ? 5 : 4) * (ctx.faithSpent ?? 0));
-      // Jusqu'à la fin du combat : chaque coup absorbé par l'Égide renvoie des dégâts à l'attaquant.
+      gainAegis(ctx.c, ctx.up ? 16 : 12);
+      // Jusqu'à la fin du combat : chaque coup absorbé par l'Égide renvoie des dégâts à l'attaquant, et chaque Sort qui blesse rend de l'Égide.
       ctx.c.aegisThorns = EGIDE_ANCIENS_RENVOI;
+      ctx.c.aegisSiphon = 1;
+      fx(ctx.c, { kind: 'buff', who: 'player', label: 'Égide des anciens' });
+    },
+  },
+  {
+    id: 'bouclier_discipline', name: 'Bouclier de discipline', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'bouclier',
+    text: (up, g) => `Gagne ${(up ? 9 : 6) + (g?.aegisBonus ?? 0)} Égide. Ce tour : chaque Sort qui blesse, +2 Égide.`,
+    play: (ctx) => {
+      gainAegis(ctx.c, ctx.up ? 9 : 6);
+      ctx.c.disciplineShield = true;
     },
   },
 
