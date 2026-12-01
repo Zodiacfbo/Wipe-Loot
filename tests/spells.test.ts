@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
-import { afterCombatAction, chooseNode, learnSpell, newRun } from '../src/engine/run';
+import { afterCombatAction, campfireSwapSpell, chooseNode, learnSpell, leaveSpell, newRun } from '../src/engine/run';
 import { BAR_SLOTS, SPELLS, WARRIOR_LOOT_SPELLS, spellClass } from '../src/engine/spells';
 import { ELITE_ENCOUNTERS } from '../src/engine/enemies';
 import { LOOT_TABLES, itemFor } from '../src/engine/items';
@@ -130,11 +130,51 @@ describe('trouver des sorts', () => {
     expect(run.spells).toEqual(['vague_de_choc', 'rempart', 'temerite', 'cri_de_defi']);
   });
 
+  it('un sort remplacé ou laissé part en réserve, et ne retombe plus en butin', () => {
+    const run = newRun(1);
+    run.spells = ['charge', 'rempart', 'temerite', 'cri_de_defi'];
+    run.pendingSpell = 'vague_de_choc';
+    expect(learnSpell(run, 1)).toBe(true);
+    expect(run.spells).toEqual(['charge', 'vague_de_choc', 'temerite', 'cri_de_defi']);
+    expect(run.spellReserve).toEqual(['rempart']);
+    run.pendingSpell = 'cri_commandement';
+    expect(leaveSpell(run)).toBe(true);
+    expect(run.pendingSpell).toBeNull();
+    expect(run.spellReserve).toEqual(['rempart', 'cri_commandement']);
+    expect(leaveSpell(run)).toBe(false);
+  });
+
+  it('au feu de camp : échange gratuit avec la réserve, ou dans un emplacement libre', () => {
+    const run = newRun(1);
+    run.spells = ['charge', 'temerite'];
+    run.spellReserve = ['rempart', 'cri_de_defi'];
+    expect(campfireSwapSpell(run, 0, 0)).toBe(false); // pas au feu de camp
+    run.screen = 'campfire';
+    expect(campfireSwapSpell(run, 1, 0)).toBe(true);
+    expect(run.spells).toEqual(['charge', 'rempart']);
+    expect(run.spellReserve).toEqual(['temerite', 'cri_de_defi']);
+    expect(campfireSwapSpell(run, 2, 1)).toBe(true); // emplacement libre
+    expect(run.spells).toEqual(['charge', 'rempart', 'cri_de_defi']);
+    expect(run.spellReserve).toEqual(['temerite']);
+    expect(campfireSwapSpell(run, 3, 0)).toBe(true);
+    expect(run.spells).toHaveLength(4);
+    expect(campfireSwapSpell(run, 4, 0)).toBe(false); // plus de réserve
+    expect(run.screen).toBe('campfire'); // l'action du feu n'est pas dépensée
+  });
+
+  it('une sauvegarde v29 reçoit une réserve vide', () => {
+    const old = { ...newRun(5), version: 29 } as Record<string, unknown>;
+    delete old.spellReserve;
+    const run = migrate(old)!;
+    expect(run.version).toBe(30);
+    expect(run.spellReserve).toEqual([]);
+  });
+
   it('une sauvegarde v8 reçoit la barre de départ', () => {
     const old = { ...newRun(5), version: 8 } as Record<string, unknown>;
     delete old.spells;
     const run = migrate(old)!;
-    expect(run.version).toBe(29);
+    expect(run.version).toBe(30);
     expect(run.spells).toEqual(['charge']);
   });
 });

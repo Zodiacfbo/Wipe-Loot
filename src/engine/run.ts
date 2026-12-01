@@ -39,9 +39,9 @@ export function newRun(seed: number = Date.now() % 2147483647, heirloom: string 
   let uid = 1;
   const deck: CardInstance[] = starterDeckFor(classId, talents).map((id) => ({ uid: uid++, id, upgraded: false }));
   const run: RunState = {
-    version: 29, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
+    version: 30, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
     removals: 0, upgradesBought: 0, shop: null, equipment: emptyEquipment(), pendingItem: null, pendingAlts: [], broken: [], heirloom, chestDone: false, chestDeposit: null, retreated: false, choix: [],
-    potions: Array.from({ length: POTION_SLOTS }, () => null), pendingPotion: null, spells: [info.startSpell ?? 'charge'], pendingSpell: null, screen: 'map',
+    potions: Array.from({ length: POTION_SLOTS }, () => null), pendingPotion: null, spells: [info.startSpell ?? 'charge'], spellReserve: [], pendingSpell: null, screen: 'map',
     map: { floors: 0, lanes: 0, nodes: [] }, position: null, path: [], encounter: null, combat: null, entry: null,
     rewardChoices: [], rewardTitle: '', eventId: null, nextUid: uid,
     blessings: [], seenEvents: [], eventOutcome: null, sourcesQuest: null, brisemonts: null, questNote: null,
@@ -117,7 +117,7 @@ function notWorn(run: RunState, ids: string[]): string[] {
 function rollTable(run: RunState, table: string[]): void {
   const useful = notWorn(run, table.map((id) => itemFor(id, run.classId, () => random(run))).filter((id) => !uselessFor(id, run.classId)));
   const roll = Math.floor(random(run) * (useful.length + 1));
-  const spells = lootSpells(run.classId).filter((id) => !run.spells.includes(id));
+  const spells = lootSpells(run.classId).filter((id) => !run.spells.includes(id) && !run.spellReserve.includes(id));
   if ((roll === useful.length || useful.length === 0) && spells.length > 0) run.pendingSpell = spells[Math.floor(random(run) * spells.length)];
   else if (useful.length > 0) run.pendingItem = useful[roll % useful.length];
 }
@@ -772,7 +772,7 @@ export function repairItem(run: RunState, slot: SlotKey): boolean {
 
 // --- Sorts de barre ---
 
-/** Ajoute le sort trouvé à la barre : dans un emplacement libre, ou à la place du sort `replace`. */
+/** Ajoute le sort trouvé à la barre : dans un emplacement libre, ou à la place du sort `replace` (qui part en réserve). */
 export function learnSpell(run: RunState, replace?: number): boolean {
   const id = run.pendingSpell;
   if (!id) return false;
@@ -781,9 +781,41 @@ export function learnSpell(run: RunState, replace?: number): boolean {
     run.spells.push(id);
   } else {
     if (!run.spells[replace]) return false;
+    const out = run.spells[replace];
     run.spells[replace] = id;
+    keepInReserve(run, out);
   }
   run.pendingSpell = null;
+  return true;
+}
+
+/** Laisse le sort trouvé : il ne se perd pas, il part en réserve (on pourra le mettre sur la barre au feu de camp). */
+export function leaveSpell(run: RunState): boolean {
+  const id = run.pendingSpell;
+  if (!id) return false;
+  keepInReserve(run, id);
+  run.pendingSpell = null;
+  return true;
+}
+
+function keepInReserve(run: RunState, id: string): void {
+  if (!run.spellReserve.includes(id) && !run.spells.includes(id)) run.spellReserve.push(id);
+}
+
+/** Au feu de camp (gratuit, ne compte pas comme l'action du feu) : met le sort de réserve `reserve` sur la barre.
+ *  À la place du sort de l'emplacement `slot` (qui part en réserve), ou dans un emplacement libre (`slot` = nombre de sorts, barre non pleine). */
+export function campfireSwapSpell(run: RunState, slot: number, reserve: number): boolean {
+  if (run.screen !== 'campfire') return false;
+  const incoming = run.spellReserve[reserve];
+  if (!incoming) return false;
+  if (run.spells[slot]) {
+    const outgoing = run.spells[slot];
+    run.spells[slot] = incoming;
+    run.spellReserve[reserve] = outgoing;
+  } else if (slot === run.spells.length && slot < barCapacity(run)) {
+    run.spells.push(incoming);
+    run.spellReserve.splice(reserve, 1);
+  } else return false;
   return true;
 }
 

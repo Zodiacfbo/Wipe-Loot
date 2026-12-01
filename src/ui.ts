@@ -40,6 +40,8 @@ import {
   buyRemoval,
   buyUpgrade,
   campfireRest,
+  campfireSwapSpell,
+  leaveSpell,
   campfireUpgrade,
   chooseNode,
   chooseReward,
@@ -208,6 +210,8 @@ interface UiState {
   potionSlot: number | null;
   shopPotion: number | null;
   campfireUpgrade: boolean;
+  /** Feu de camp : l'écran « Ta barre de sorts » (emplacement de la barre et sort de réserve choisis), ou absent s'il est fermé. */
+  spellSwap?: { slot: number | null; res: number | null };
   /** Feu de camp : choisir la carte rare à sacrifier pour le Bâton du Veilleur. */
   bindStaff?: boolean;
   shopMode: 'remove' | 'upgrade' | null;
@@ -2015,7 +2019,7 @@ function spellReward(run: RunState, id: string): string {
   const buttons = full
     ? run.spells.map((s, i) => `<button type="button" class="bouton-objet" data-action="apprendre" data-index="${i}">Remplacer : ${SPELLS[s].name}</button>`).join('')
     : '<button type="button" class="bouton-objet" data-action="apprendre">Ajouter à ta barre</button>';
-  return `<div class="butin"><span class="butin-titre">Sort de barre</span>${spellHtml(id)}<div class="choix-objet">${buttons}<button type="button" class="bouton-objet secondaire" data-action="laisser-sort">Laisser</button></div></div>`;
+  return `<div class="butin"><span class="butin-titre">Sort de barre</span>${spellHtml(id)}<div class="choix-objet">${buttons}<button type="button" class="bouton-objet secondaire" data-action="laisser-sort">Mettre en réserve</button></div></div>`;
 }
 
 function rewardScreen(run: RunState): string {
@@ -2075,7 +2079,52 @@ function actScreen(run: RunState): string {
   </div>`;
 }
 
+/** Une case de sort avec son nom dessous (barre du feu de camp et écran d'échange). */
+function spellCase(id: string | null, name: string, attrs = '', extra = ''): string {
+  const inner = id ? ICON[SPELLS[id].icon] : '';
+  return `<span class="sort-nomme"><button type="button" class="case-equipement case-sort ${id ? '' : 'vide'} ${extra}" ${attrs} aria-label="${name}">${inner}</button><small>${name}</small></span>`;
+}
+
+/** La barre de sorts sur la scène du feu de camp, avec « ⇄ Changer » quand la réserve n'est pas vide. */
+function campSpellBar(run: RunState): string {
+  const cap = barCapacity(run);
+  const cases = Array.from({ length: Math.max(cap, run.spells.length) }, (_, i) => run.spells[i]
+    ? spellCase(run.spells[i], SPELLS[run.spells[i]].name)
+    : spellCase(null, 'libre')).join('');
+  const change = run.spellReserve.length > 0 ? '<button type="button" class="bouton-objet" data-action="barre-ouvrir">⇄ Changer</button>' : '';
+  return `<div class="barre-feu"><span class="barre-feu-titre">Ma barre<b>${run.spells.length}/${cap}</b></span>${cases}${change}</div>`;
+}
+
+/** L'écran d'échange : on touche un sort de la barre (ou un emplacement libre), puis un sort de la réserve. */
+function spellSwapScreen(run: RunState): string {
+  const sw = ui.spellSwap!;
+  const cap = barCapacity(run);
+  const freeSlot = run.spells.length < cap ? run.spells.length : -1;
+  const bar = Array.from({ length: Math.max(cap, run.spells.length) }, (_, i) => run.spells[i]
+    ? spellCase(run.spells[i], SPELLS[run.spells[i]].name, `data-action="barre-slot" data-index="${i}"`, sw.slot === i ? 'choisie' : '')
+    : i === freeSlot
+      ? spellCase(null, 'libre', `data-action="barre-slot" data-index="${i}"`, sw.slot === i ? 'choisie' : '')
+      : spellCase(null, 'libre')).join('');
+  const reserve = run.spellReserve.map((id, j) => spellCase(id, SPELLS[id].name, `data-action="barre-reserve" data-index="${j}"`, sw.res === j ? 'choisie' : '')).join('');
+  const outId = sw.slot !== null ? run.spells[sw.slot] : undefined;
+  const inId = sw.res !== null ? run.spellReserve[sw.res] : undefined;
+  const ready = sw.slot !== null && inId !== undefined;
+  const label = !ready ? 'Choisis un emplacement, puis un sort de la réserve'
+    : outId ? `Échanger : ${SPELLS[outId].name} ⇄ ${SPELLS[inId!].name}` : `Mettre ${SPELLS[inId!].name} sur la barre`;
+  const details = [outId, inId].filter((x): x is string => !!x).map(spellHtml).join('');
+  return `${topbar(run, run.hp)}<div class="ecran" style="justify-content:flex-start;padding-top:70px;gap:14px">
+    <h2>Ta barre de sorts</h2>
+    <p>Touche un emplacement de la barre, puis un sort de la réserve. C'est gratuit : ça ne compte pas comme ton action du feu.</p>
+    <div class="echange-sorts"><span class="titre-rappel">Barre · ${run.spells.length}/${cap}</span><div class="rangee-sorts">${bar}</div></div>
+    <div class="echange-sorts"><span class="titre-rappel">Réserve · ${run.spellReserve.length} sort${run.spellReserve.length > 1 ? 's' : ''}</span><div class="rangee-sorts">${reserve || '<small>Aucun sort en réserve.</small>'}</div></div>
+    ${details ? `<div class="echange-details">${details}</div>` : ''}
+    <button type="button" class="gros-bouton" data-action="barre-echanger" ${ready ? '' : 'disabled'}>${label}</button>
+    <button type="button" class="gros-bouton secondaire" data-action="barre-fermer">Terminé</button>
+  </div>`;
+}
+
 function campfireScreen(run: RunState): string {
+  if (ui.spellSwap) return spellSwapScreen(run);
   if (ui.campfireUpgrade && ui.upgradeUid !== null) {
     return `${topbar(run, run.hp)}${upgradePreview(run, ui.upgradeUid, 'Améliorer cette carte', 'data-action="ameliorer"')}`;
   }
@@ -2140,10 +2189,12 @@ function campfireScreen(run: RunState): string {
       <img class="px heros-feu" ${spriteAttrs(hero.sprite ?? 'guerrier.png')} alt="Le ${hero.name}">
       <span class="lueur-feu"></span>
       <span class="flammes-feu" style="background-image:url(${A('feu_camp.png')})"></span>
+      ${campSpellBar(run)}
     </div>
     <div class="choix-du-feu">
       <h2>Feu de camp</h2>
       <p>La chaleur de la montagne se fait oublier un instant. Une seule action avant de repartir.</p>
+      ${run.spellReserve.length > 0 ? '<p class="note-feu">Changer ta barre de sorts est gratuit : ça ne compte pas comme ton action.</p>' : ''}
       ${forgeTiles}
       ${rest}
       <button type="button" class="choix-feu" data-action="feu-ameliorer"><img class="px" src="${A('icone_enclume.png')}" alt=""><span class="texte-choix"><b>Améliorer une carte</b><span>Le maître de classe améliore une carte de ton paquet.</span></span></button>
@@ -3006,6 +3057,7 @@ function restoreScroll(saved: Map<string, number>): void {
 export function render(): void {
   const scroll = saveScroll();
   const run = ui.run;
+  if (!run || run.screen !== 'campfire') ui.spellSwap = undefined;
   if (!run) {
     stage.dataset.acte = '1';
     const hall = !ui.archivesScreen && !ui.classScreen && !ui.talentScreen;
@@ -3544,7 +3596,7 @@ function handleClick(ev: MouseEvent): void {
     case 'prendre-potion': takePotion(run, el.dataset.slot === undefined ? undefined : Number(el.dataset.slot)); commit(); break;
     case 'laisser-potion': run.pendingPotion = null; commit(); break;
     case 'apprendre': learnSpell(run, el.dataset.index === undefined ? undefined : Number(el.dataset.index)); commit(); break;
-    case 'laisser-sort': run.pendingSpell = null; commit(); break;
+    case 'laisser-sort': leaveSpell(run); commit(); break;
     case 'potion-boutique': ui.shopPotion = Number(el.dataset.index); render(); break;
     case 'annuler-potion': ui.shopPotion = null; render(); break;
     case 'acheter-potion': buyPotion(run, Number(el.dataset.index)); ui.shopPotion = null; commit(); break;
@@ -3569,6 +3621,16 @@ function handleClick(ev: MouseEvent): void {
     case 'annuler-depot': ui.depositSlot = null; render(); break;
     case 'reparer': repairItem(run, el.dataset.slot as SlotKey); commit(); break;
     case 'repos': campfireRest(run); commit(); break;
+    case 'barre-ouvrir': ui.spellSwap = { slot: null, res: null }; render(); break;
+    case 'barre-fermer': ui.spellSwap = undefined; render(); break;
+    case 'barre-slot': if (ui.spellSwap) { ui.spellSwap.slot = Number(el.dataset.index); render(); } break;
+    case 'barre-reserve': if (ui.spellSwap) { ui.spellSwap.res = Number(el.dataset.index); render(); } break;
+    case 'barre-echanger':
+      if (ui.spellSwap && ui.spellSwap.slot !== null && ui.spellSwap.res !== null && campfireSwapSpell(run, ui.spellSwap.slot, ui.spellSwap.res)) {
+        ui.spellSwap = { slot: null, res: null };
+        commit();
+      }
+      break;
     case 'feu-ameliorer': ui.campfireUpgrade = true; render(); break;
     case 'feu-retour': ui.campfireUpgrade = false; ui.upgradeUid = null; ui.bindStaff = false; ui.cardConfirm = null; render(); break;
     case 'ameliorer': campfireUpgrade(run, Number(el.dataset.uid)); ui.campfireUpgrade = false; ui.upgradeUid = null; commit(); break;

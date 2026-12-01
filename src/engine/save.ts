@@ -180,7 +180,12 @@ export function migrate(raw: unknown): RunState | null {
     if (run.classId === 'paladin') convertOldPaladin(run);
     run.version = 29;
   }
-  return run.version === 29 ? (run as unknown as RunState) : null;
+  if (run.version === 29) {
+    // La réserve de sorts (1er décembre 2026) : vide au départ.
+    run.spellReserve = [];
+    run.version = 30;
+  }
+  return run.version === 30 ? (run as unknown as RunState) : null;
 }
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */

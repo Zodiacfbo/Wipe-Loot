@@ -667,7 +667,7 @@ export interface ShopState {
 }
 
 export interface RunState {
-  version: 29;
+  version: 30;
   /** La classe jouée pendant cette run. */
   classId: string;
   seed: number;
@@ -771,8 +771,10 @@ export interface RunState {
   potions: (string | null)[];
   /** Potion trouvée après un combat, en attente de décision. */
   pendingPotion: string | null;
-  /** La barre de sorts (3 emplacements). */
+  /** La barre de sorts (4 emplacements). */
   spells: string[];
+  /** Les sorts connus mais pas sur la barre (sort remplacé ou laissé) : on les échange au feu de camp. */
+  spellReserve: string[];
   /** Sort de barre trouvé sur un boss secondaire, en attente de décision. */
   pendingSpell: string | null;
   screen: Screen;
