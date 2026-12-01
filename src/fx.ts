@@ -78,7 +78,7 @@ async function hitStop(from: FxTarget, hits: Extract<FxEvent, { kind: 'hit' }>[]
   const anims = els.flatMap((el) => el.getAnimations());
   anims.forEach((a) => a.pause());
   targets.forEach((el) => (el.style.filter = 'brightness(0) invert(1)'));
-  const gros = hits.some((h) => h.amount - h.blocked >= GROS_COUP);
+  const gros = hits.some((h) => h.amount - h.blocked - (h.aegis ?? 0) >= GROS_COUP);
   await wait(gros ? 75 : 45);
   targets.forEach((el) => el.style.removeProperty('filter'));
   anims.forEach((a) => a.play());
@@ -199,13 +199,31 @@ function shiftBlock(t: FxTarget, delta: number): void {
   }
 }
 
+/** Change l'Égide affichée du Prêtre (la jauge sous le héros). */
+function shiftAegis(delta: number): void {
+  if (!delta) return;
+  const bar = stage.querySelector<HTMLElement>('.barre-egide:not(.barre-insanite)');
+  const span = bar?.querySelector('span');
+  const fill = bar?.querySelector<HTMLElement>(':scope > div');
+  const m = span?.textContent?.match(/(\d+)\s*\/\s*(\d+)/);
+  if (!span || !fill || !m) return;
+  const max = Number(m[2]);
+  const now = Math.max(0, Math.min(max, Number(m[1]) + delta));
+  span.textContent = `${now} / ${max}`;
+  fill.style.transition = `width ${ms(220)}ms ease-out`;
+  fill.style.width = `${Math.min(100, (100 * now) / max)}%`;
+}
+
 function impact(ev: Extract<FxEvent, { kind: 'hit' }>, delay = 0): void {
-  const hpLoss = ev.amount - ev.blocked;
+  const aegis = ev.aegis ?? 0;
+  const hpLoss = ev.amount - ev.blocked - aegis;
   shiftBlock(ev.to, -ev.blocked);
+  if (ev.to === 'player') shiftAegis(-aegis);
   shiftHp(ev.to, -hpLoss);
   shake(ev.to, hpLoss >= GROS_COUP ? 1.8 : 1);
   if (hpLoss > 0) floatText(ev.to, `-${hpLoss}`, '#ff6a5a', delay);
   if (ev.blocked > 0) floatText(ev.to, `${ev.blocked} bloqué${ev.blocked > 1 ? 's' : ''}`, '#8fb8e8', delay + 120, 18);
+  if (aegis > 0) floatText(ev.to, `${aegis} absorbé${aegis > 1 ? 's' : ''} (Égide)`, '#bfe2ff', delay + 240, 18);
   if (ev.amount === 0) floatText(ev.to, '0', '#c9bcab', delay);
 }
 
@@ -319,11 +337,12 @@ export async function playFx(events: FxEvent[]): Promise<void> {
         await wait(220);
         break;
       case 'tick':
-        if (!ev.amount && !ev.blocked) break; // rien n'a passé (Carapace de glace…)
+        if (!ev.amount && !ev.blocked && !ev.aegis) break; // rien n'a passé (Carapace de glace…)
         shake(ev.who);
         if (ev.blocked) shiftBlock(ev.who, -ev.blocked);
+        if (ev.aegis && ev.who === 'player') shiftAegis(-ev.aegis);
         shiftHp(ev.who, -ev.amount);
-        floatText(ev.who, ev.amount ? `-${ev.amount} ${ev.label}` : `${ev.label} bloqué`, ev.amount ? (ev.label === 'Saignement' ? '#ff5a6a' : '#ffa04a') : '#8fb8e8', 0, 20);
+        floatText(ev.who, ev.amount ? `-${ev.amount} ${ev.label}` : `${ev.label} ${ev.aegis ? 'absorbé' : 'bloqué'}`, ev.amount ? (ev.label === 'Saignement' ? '#ff5a6a' : '#ffa04a') : '#8fb8e8', 0, 20);
         await wait(320);
         break;
       case 'block':

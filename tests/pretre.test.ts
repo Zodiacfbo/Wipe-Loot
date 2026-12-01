@@ -135,6 +135,23 @@ describe('la Foi', () => {
     }
   });
 
+  it('l\'animation d\'un coup compte l\'Égide : blocage, puis Égide, puis PV (les PV ne descendent pas pour rien)', () => {
+    const c = fight(['lieutenant'], []);
+    c.aegis = 20;
+    c.player.block = 3;
+    const e = c.enemies[0];
+    e.block = 0;
+    e.intent = { kind: 'attack', dmg: 10 };
+    c.fx = [];
+    const hp = c.player.hp;
+    endTurn(c);
+    const hit = c.fx!.find((f) => f.kind === 'hit' && f.to === 'player') as { amount: number; blocked: number; aegis?: number };
+    expect(hit.blocked).toBe(3);
+    expect(hit.aegis).toBe(hit.amount - 3);
+    expect(c.player.hp).toBe(hp); // tout a été absorbé : les PV ne bougent pas
+    expect(hit.amount - hit.blocked - (hit.aegis ?? 0)).toBe(hp - c.player.hp);
+  });
+
   it('Soins débordants : le soin en trop donne les trois quarts en Égide', () => {
     const c = fight(['lieutenant'], ['soins_superieurs'], { overflowHeal: 1 });
     c.player.hp = 66;

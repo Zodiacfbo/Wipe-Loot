@@ -498,7 +498,8 @@ export function damagePlayer(c: CombatState, amount: number, isAttack: boolean):
   // L'animation annoncée juste avant (« -4 Explosion ») montre ce qui est vraiment perdu : le blocage d'abord, puis les PV.
   const last = c.fx?.[c.fx.length - 1];
   const tick = last?.kind === 'tick' && last.who === 'player' && last.amount === amount ? last : null;
-  if (tick) { tick.amount = 0; tick.blocked = 0; }
+  const hit = last?.kind === 'hit' && last.to === 'player' ? last : null;
+  if (tick) { tick.amount = 0; tick.blocked = 0; tick.aegis = 0; }
   if (p.iceBlock) return 0; // Carapace de glace
   if (!isAttack) amount -= c.gear?.nonAttackReduce ?? 0;
   if (p.rempart) amount = Math.floor(amount / 2);
@@ -508,7 +509,10 @@ export function damagePlayer(c: CombatState, amount: number, isAttack: boolean):
   // Le Prêtre : l'Égide encaisse après le blocage.
   const hpLoss = absorbAegis(c, amount - absorbed);
   p.hp -= hpLoss;
-  if (tick) { tick.amount = hpLoss; tick.blocked = absorbed; }
+  // Ce que l'Égide a absorbé : l'animation le retire de la jauge d'Égide, pas des PV.
+  const aegisTaken = amount - absorbed - hpLoss;
+  if (tick) { tick.amount = hpLoss; tick.blocked = absorbed; tick.aegis = aegisTaken; }
+  if (hit && aegisTaken > 0) hit.aegis = aegisTaken;
   // Dernier serment (Paladin) : sous 20 % des PV max, une fois par combat.
   if (hpLoss > 0) lastOath(c);
   // Ange gardien : une fois par combat, on reste à 1 PV et on est soigné.
