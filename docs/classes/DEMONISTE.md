@@ -358,7 +358,7 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 
 | | Source commune | Sources propres | Dépense propre |
 |---|---|---|---|
-| **Affliction** | Trait de l'ombre (1 éclat par tour au plus) | un ennemi meurt sous un DoT ; Récolte des âmes (1 par effet consommé) | Graine de corruption (1 éclat) |
+| **Affliction** | Trait de l'ombre (1 éclat par tour au plus) | un ennemi meurt sous un DoT ; Récolte des âmes (1 par effet consommé) | Graine de corruption (**0 énergie + 2 éclats**), Moisson sombre (**0 énergie + 3 éclats**, 6 dégâts par effet) |
 | **Démonologie** | idem | Pacte des ombres (+1 éclat), Rituel de l'invocateur (+1 éclat) | **Main de l'abîme** : 0 énergie, **3 éclats**, 3 diablotins ; Invocations de démons majeurs |
 | **Destruction** | idem | Brûlure de l'ombre (si la cible meurt) ; talent Pyromane | Trait du chaos (**3**), Pluie de feu infernale (2), Seigneur infernal (2) |
 
@@ -369,3 +369,4 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 - **Trait du chaos** (fusion de l'ancien Trait démoniaque, ex-Feu de l'âme, et de l'ancien Trait du chaos, comme le sort de WoW) : **1 énergie + 3 éclats, 30 dégâts, +10 sous Immolation, ignore le blocage** (améliorée 40 / +12). L'id `feu_ame` est converti en `trait_chaos` dans les sauvegardes ; la Destruction passe à **13 cartes** (51 en tout). Le talent *Maître du chaos* parle du Trait du chaos. Sans effet sur la Destruction au bot (82 à 88 %).
 - **Mesure au bot** (100 runs, ± 10) : Affliction **51 %**, Démonologie **75 %**, Destruction **85 %**. La Destruction est au-dessus de la cible, mais **ni Pyromane (88 % sans lui), ni un Trait démoniaque à 2 éclats (86 %), ni Trait de l'ombre amélioré à +3 (87 %) ne la baissent** : à regarder à part, après avoir joué.
 - **Paquet de départ de la Démonologie** : 1 Garde sombre → **Main de l'abîme** (au lieu du Pacte des ombres), pour que les éclats se dépensent dès les premiers tours. Sonde du bot : Légion moyenne 2,65 → 3,72 diablotins en fin de tour (5,2 au tour 6), éclats moyens 4,1 → 2,9, Démonologie 7 + Destruction 3 à 88 % (± 6).
+- **Dépenses d'éclats de l'Affliction** (2 décembre 2026, soir, à la demande de l'organisateur) : **Graine de corruption** passe à 0 énergie + 2 éclats, **Moisson sombre** à 0 énergie + 3 éclats avec 6 dégâts par effet (améliorée 8, avant 4 et 6). Affliction 7 + Destruction 3 : 53 % (± 10), comme avant (51 %) ; Yzhar reste le mur (69 % de chutes).

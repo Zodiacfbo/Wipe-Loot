@@ -245,12 +245,12 @@ const LIST: DemoCard[] = [
     },
   },
   {
-    id: 'moisson_sombre', name: 'Moisson sombre', type: 'Sort', rarity: 'rare', cost: 2, needsTarget: false, icon: 'sang',
-    text: (up) => `Chaque ennemi : ${up ? 6 : 4} dégâts par DoT ou Malédiction sur lui.`,
+    id: 'moisson_sombre', name: 'Moisson sombre', type: 'Sort', rarity: 'rare', cost: 0, shardCost: 3, needsTarget: false, icon: 'sang',
+    text: (up) => `Chaque ennemi : ${up ? 8 : 6} dégâts par DoT ou Malédiction sur lui.`,
     play: (ctx) => {
       for (const e of livingEnemies(ctx.c)) {
         const n = afflictionCount(e);
-        if (n > 0 && !e.submerged) zap(ctx, (ctx.up ? 6 : 4) * n, e);
+        if (n > 0 && !e.submerged) zap(ctx, (ctx.up ? 8 : 6) * n, e);
       }
     },
   },
@@ -260,7 +260,7 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'tourment', 1, 'Tourment'),
   },
   {
-    id: 'graine_corruption', name: 'Graine de corruption', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 1, needsTarget: true, icon: 'sang',
+    id: 'graine_corruption', name: 'Graine de corruption', type: 'Sort', rarity: 'rare', cost: 0, shardCost: 2, needsTarget: true, icon: 'sang',
     text: (up) => `Graine : à sa mort ou dans 3 tours, ${up ? 6 : 4} dégâts et DoT ${up ? 4 : 3} aux autres.`,
     play: (ctx) => {
       if (!ctx.target || ctx.target.dead) return;

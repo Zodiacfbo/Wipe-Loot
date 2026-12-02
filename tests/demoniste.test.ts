@@ -175,7 +175,7 @@ describe('DoT, Malédictions et éclats', () => {
   });
 
   it('Graine de corruption : elle éclate à la mort de l\'ennemi, dégâts et DoT aux autres', () => {
-    const c = fight(['lieutenant', 'lieutenant'], ['graine_corruption', 'trait_ombre'], { shards: 1 });
+    const c = fight(['lieutenant', 'lieutenant'], ['graine_corruption', 'trait_ombre'], { shards: 2 });
     const [a, b] = c.enemies;
     play(c, 'graine_corruption', a.uid);
     expect(c.shards).toBe(0);
@@ -189,7 +189,7 @@ describe('DoT, Malédictions et éclats', () => {
   });
 
   it('Graine de corruption : elle éclate à la fin du 3e tour de l\'ennemi', () => {
-    const c = fight(['kragg', 'kragg'], ['graine_corruption'], { shards: 1 });
+    const c = fight(['kragg', 'kragg'], ['graine_corruption'], { shards: 2 });
     const [a, b] = c.enemies;
     play(c, 'graine_corruption', a.uid);
     c.player.block = 999;
@@ -201,6 +201,21 @@ describe('DoT, Malédictions et éclats', () => {
     endTurn(c);
     expect(a.seed).toBeUndefined();
     expect(b.dots!.some((d) => d.id === 'graine')).toBe(true);
+  });
+
+  it('Moisson sombre : 0 énergie, 3 éclats, 6 dégâts par effet à chaque ennemi', () => {
+    const c = fight(['kragg', 'kragg'], ['moisson_sombre'], { shards: 3 });
+    const [a, b] = c.enemies;
+    a.dots = [{ id: 'corruption', dmg: 4, turns: 3 }, { id: 'pacte', dmg: 4, turns: 3 }];
+    b.curses = ['faiblesse'];
+    c.player.energy = 0;
+    const hp = [a.hp, b.hp];
+    expect(canPlayCard(c, 0)).toBe(true);
+    play(c, 'moisson_sombre');
+    expect(hp[0] - a.hp).toBe(12);
+    expect(hp[1] - b.hp).toBe(6);
+    expect(c.shards).toBe(0);
+    expect(c.player.energy).toBe(0);
   });
 
   it('Grimoire de sacrifice : plus de familier, et pas de choix en début de combat', () => {
