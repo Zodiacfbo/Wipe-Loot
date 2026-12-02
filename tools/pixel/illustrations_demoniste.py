@@ -459,12 +459,6 @@ def contrecoup():
     return s.render()
 
 
-def feu_ame():
-    s = nouveau()
-    flamme_fel(s, 4, 2, 24, 28)
-    eclat_ame(s, 16, 20, 5)
-    return s.render()
-
 
 def trait_chaos():
     s = nouveau()
@@ -515,6 +509,6 @@ ILLUSTRATIONS_DEMONISTE = {
     'maitre_pactes': maitre_pactes, 'seigneur_infernal': seigneur_infernal,
     'trait_ombre': trait_ombre, 'incinerer': incinerer, 'immolation': immolation, 'deflagration_ombre': deflagration_ombre,
     'conflagration': conflagration, 'embrasement_ame': embrasement_ame,
-    'ombre_et_flammes': ombre_et_flammes, 'contrecoup': contrecoup, 'feu_ame': feu_ame, 'trait_chaos': trait_chaos,
+    'ombre_et_flammes': ombre_et_flammes, 'contrecoup': contrecoup, 'trait_chaos': trait_chaos,
     'pacte_destruction': pacte_destruction, 'ruine': ruine, 
 }

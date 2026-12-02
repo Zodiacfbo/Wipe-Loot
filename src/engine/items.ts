@@ -103,7 +103,7 @@ export interface ItemEffects {
   immolationBonus?: number; // Immolation +X dégâts par tour
   pyroclasm?: number; // Pluie de feu et Déflagration d'ombre démoralisent
   bloodPactCost?: number; // Pacte de sang coûte X PV de moins
-  soulFireFree?: number; // Feu de l'âme coûte 0 énergie
+  soulFireFree?: number; // Trait du chaos coûte 0 énergie
   keepImmolation?: number; // Conflagration ne consomme plus l'Immolation
   dotDuration?: number; // tes DoT durent X tours de plus (Bâton du Veilleur)
   noFamiliar?: number; // Grimoire de sacrifice : plus de familier ; chaque tick de DoT a X % de rendre le prochain Trait de l'ombre gratuit

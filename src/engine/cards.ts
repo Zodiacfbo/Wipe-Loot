@@ -826,7 +826,7 @@ export function energyCost(c: CombatState, id: string, up: boolean): number {
   if (!def.unplayable && (c.freeNext || (c.freeNextSpell && def.type === 'Sort'))) return 0;
   // Démoniste : Contrecoup (Trait de l'ombre gratuit), Ruine améliorée (Feu de l'âme gratuit).
   if (id === 'trait_ombre' && c.shadowFree) return 0;
-  if (id === 'feu_ame' && c.gear?.soulFireFree) return 0;
+  if (id === 'trait_chaos' && c.gear?.soulFireFree) return 0;
   // Bague du tisseur : la première carte du combat est gratuite.
   if (c.gear?.firstCardFree && !c.firstCardDone && !def.unplayable) return 0;
   // Plan parfait : les Ouvertures coûtent 0 ce tour-ci.

@@ -443,17 +443,12 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'contrecoup', 1, 'Contrecoup'),
   },
   {
-    id: 'feu_ame', name: 'Trait démoniaque', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 3, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 48 : 36} dégâts, +${up ? 15 : 12} si la cible est sous Immolation.`,
+    id: 'trait_chaos', name: 'Trait du chaos', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 3, needsTarget: true, icon: 'feu',
+    text: (up) => `${up ? 40 : 30} dégâts, +${up ? 12 : 10} sous Immolation. Ignore le blocage.`,
     play: (ctx) => {
       const immo = !!ctx.target?.dots?.some((d) => d.id === 'immolation');
-      zap(ctx, (ctx.up ? 48 : 36) + (immo ? (ctx.up ? 15 : 12) : 0));
+      zap(ctx, (ctx.up ? 40 : 30) + (immo ? (ctx.up ? 12 : 10) : 0), ctx.target, true);
     },
-  },
-  {
-    id: 'trait_chaos', name: 'Trait du chaos', type: 'Sort', rarity: 'rare', cost: 2, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 24 : 18} dégâts. Ignore le blocage.`,
-    play: (ctx) => zap(ctx, ctx.up ? 24 : 18, ctx.target, true),
   },
   {
     id: 'pacte_destruction', name: 'Pacte de destruction', type: 'Compétence', rarity: 'rare', cost: 1, needsTarget: false, icon: 'sang',

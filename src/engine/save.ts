@@ -188,7 +188,7 @@ export function migrate(raw: unknown): RunState | null {
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
   // Cartes converties : Forme d'Ombre (ancienne carte) → Ombrefiel (1er décembre 2026) ; Éveil du vide et Folie grandissante disparaissent (Triangle de la grâce, 2 décembre 2026).
-  const CONVERTED_CARDS: Record<string, string> = { forme_ombre: 'ombrefiel', eveil_vide: 'murmures_neant', folie_grandissante: 'esprit_tourmente', tempete_afflictions: 'recolte_ames', cataclysme: 'pluie_feu_infernale', chaos_instable: 'incinerer', lien_vital: 'ordre_assaut', festin_demoniaque: 'pacte_ombres', sacrifice_demoniaque: 'frenesie_legion', invocation_diablotins: 'main_abime' };
+  const CONVERTED_CARDS: Record<string, string> = { forme_ombre: 'ombrefiel', eveil_vide: 'murmures_neant', folie_grandissante: 'esprit_tourmente', tempete_afflictions: 'recolte_ames', cataclysme: 'pluie_feu_infernale', chaos_instable: 'incinerer', lien_vital: 'ordre_assaut', festin_demoniaque: 'pacte_ombres', sacrifice_demoniaque: 'frenesie_legion', invocation_diablotins: 'main_abime', feu_ame: 'trait_chaos' };
   const swap = (cards: unknown): void => { if (Array.isArray(cards)) for (const k of cards as { id: string }[]) if (CONVERTED_CARDS[k.id]) k.id = CONVERTED_CARDS[k.id]; };
   swap(run.deck);
   const piles = run.combat as { hand?: unknown; draw?: unknown; discard?: unknown; exhaust?: unknown } | null | undefined;

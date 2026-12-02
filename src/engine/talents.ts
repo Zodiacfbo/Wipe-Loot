@@ -186,12 +186,12 @@ export const DEMONISTE_TREES: TreeDef[] = [
         t('intensite', 'Intensité', 'Pacte de sang ne coûte que 3 PV.', { fx: { bloodPactCost: 2 } })],
       [t('t_brulure_ombre', 'Brûlure de l\'ombre', 'Ajoute ce sort à ta barre : 10 dégâts, +1 éclat si la cible meurt.', { spell: 'brulure_ombre' }),
         t('t_rempart_ombre', 'Rempart d\'ombre', 'Ajoute ce sort à ta barre : 10 blocage.', { spell: 'rempart_ombre' })],
-      [t('ruine_amelioree', 'Maître du chaos', 'Trait démoniaque coûte 0 énergie (il coûte toujours 3 éclats).', { fx: { soulFireFree: 1 } }),
+      [t('ruine_amelioree', 'Maître du chaos', 'Trait du chaos coûte 0 énergie (il coûte toujours 3 éclats).', { fx: { soulFireFree: 1 } }),
         t('embrasement_durable', 'Embrasement durable', 'Conflagration ne consomme plus l\'Immolation.', { fx: { keepImmolation: 1 } })],
       [t('t_seigneur_infernal', 'Seigneur infernal', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'seigneur_infernal' })],
     ],
     cards: ['trait_ombre', 'incinerer', 'immolation', 'deflagration_ombre', 'conflagration', 'embrasement_ame',
-      'ombre_et_flammes', 'contrecoup', 'feu_ame', 'pluie_feu_infernale', 'trait_chaos', 'pacte_destruction', 'ruine', 'seigneur_infernal'],
+      'ombre_et_flammes', 'contrecoup', 'pluie_feu_infernale', 'trait_chaos', 'pacte_destruction', 'ruine', 'seigneur_infernal'],
   },
 ];
 

@@ -39,7 +39,7 @@ export const TALENT_ICONS: Record<string, string> = {
   chasse_demon: 'carte_lien_ame',   trait_ombre_ameliore: 'carte_trait_ombre', devastation: 'carte_immolation',
   intensite: 'carte_pacte_noir',
   t_brulure_ombre: 'carte_ombre_et_flammes', t_rempart_ombre: 'carte_garde_sombre',
-  ruine_amelioree: 'carte_feu_ame', embrasement_durable: 'carte_conflagration',
+  ruine_amelioree: 'carte_trait_chaos', embrasement_durable: 'carte_conflagration',
   // Prêtre
   egide_amelioree: 'carte_egide_renforcee', volonte: 'carte_ame_inebranlable',
   meditation_profonde: 'carte_meditation_sacree', esprit_martyr: 'carte_sacrifice_soi',
@@ -138,7 +138,7 @@ export const TALENT_REFS: Record<string, { cards?: string[]; spells?: string[] }
   trait_ombre_ameliore: { cards: ['trait_ombre'] },
   devastation: { cards: ['immolation'] },
   intensite: { spells: ['pacte_de_sang'] },
-  ruine_amelioree: { cards: ['feu_ame'] },
+  ruine_amelioree: { cards: ['trait_chaos'] },
   embrasement_durable: { cards: ['conflagration', 'immolation'] },
   // Prêtre
   chatiment_ameliore: { cards: ['chatiment', 'chatiment_ardent'] },

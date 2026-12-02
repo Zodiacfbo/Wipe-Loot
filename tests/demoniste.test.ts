@@ -29,10 +29,10 @@ describe('le Démoniste : la run', () => {
     expect(run.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(4);
   });
 
-  it('52 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction et 14 pour les autres arbres', () => {
-    expect(rewardPool('demoniste')).toHaveLength(52);
+  it('51 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction, 14 pour la Démonologie et 13 pour la Destruction', () => {
+    expect(rewardPool('demoniste')).toHaveLength(51);
     expect(starterCards('demoniste')).toEqual(['garde_sombre']);
-    for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(tree.id === 'affliction' ? 15 : 14);
+    for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(tree.id === 'affliction' ? 15 : tree.id === 'destruction' ? 13 : 14);
     for (const id of rewardPool('demoniste')) expect(CARDS[id].classId).toBe('demoniste');
   });
 
@@ -354,19 +354,21 @@ describe('la Légion (Démonologie)', () => {
     expect(c.legion).toBe(1);
   });
 
-  it('Trait démoniaque : 3 éclats, 36 dégâts, +12 sous Immolation', () => {
-    const c = fight(['kragg'], ['feu_ame', 'feu_ame'], { shards: 5 });
+  it('Trait du chaos : 3 éclats, 30 dégâts, +10 sous Immolation, ignore le blocage', () => {
+    const c = fight(['kragg'], ['trait_chaos', 'trait_chaos'], { shards: 5 });
     const e = c.enemies[0];
+    e.block = 50;
     const hp = e.hp;
-    play(c, 'feu_ame', e.uid);
-    expect(hp - e.hp).toBe(36);
+    play(c, 'trait_chaos', e.uid);
+    expect(hp - e.hp).toBe(30);
+    expect(e.block).toBe(50);
     expect(c.shards).toBe(2);
     expect(canPlayCard(c, 0)).toBe(false); // il ne reste que 2 éclats
     c.shards = 3;
     e.dots = [{ id: 'immolation', dmg: 4, turns: 3 }];
     const hp2 = e.hp;
-    play(c, 'feu_ame', e.uid);
-    expect(hp2 - e.hp).toBe(48);
+    play(c, 'trait_chaos', e.uid);
+    expect(hp2 - e.hp).toBe(40);
     expect(c.shards).toBe(0);
   });
 
