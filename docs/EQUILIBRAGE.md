@@ -791,3 +791,18 @@ La refonte supprime la Foi, l'Insanité et les ponts (fiche `docs/classes/PRETRE
 - **Hybrides** : Sacré + Discipline, Ombre + Sacré (la chaîne vampirisme → soin → dégâts), Ombre + Discipline.
 - Le bot ne sait pas encore jouer le Sacrement ni la Forme d'Ombre en connaissance de cause (`evaluate()` donne une valeur générique aux Pouvoirs) : à vérifier qu'il les joue.
 
+## 30. Le Démoniste « trois voies » (2 décembre 2026)
+
+Première mesure du bot après la refonte (fiche `docs/classes/DEMONISTE.md` v0.3), difficulté 0, **40 runs par profil (± 15 points)**, sauf mention contraire. Rien n'est réglé finement : à refaire à 200 runs.
+
+| Profil | Victoires | Défaites contre Yzhar (par combat) |
+|---|---|---|
+| Niveau 5 : Affliction 3 + Destruction 2 | 53 % | 52 % |
+| Affliction 7 + Destruction 3 | 63 % | 61 % |
+| Démonologie 7 + Destruction 3 | 55 % | 48 % |
+| Destruction 7 + Affliction 3 | 73 % | 27 % |
+| Affliction **sans familier** 7 + Destruction 3, Grimoire à 20 % | **15 %** | 83 % |
+| même profil, Grimoire à 40 %, DoT +1, **+1 énergie par tour** (60 runs) | **52 %** | 64 % |
+
+- **Le Grimoire de sacrifice était trop faible** : sans familier, le Démoniste perd 4 dégâts ou 5 blocage par tour, et un Trait de l'ombre gratuit de temps en temps ne le compense pas. D'où +1 énergie par tour.
+- **À surveiller :** la Destruction (73 %) est un peu au-dessus des autres ; la Démonologie (55 %) est dans la marge. Le bot ne sait pas planifier un Tyran ou une Implosion (il les juge par la valeur en `evaluate`), donc la Démonologie est probablement sous-estimée.
