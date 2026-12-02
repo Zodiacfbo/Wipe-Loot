@@ -89,7 +89,6 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Poison', words: ['Poison'], text: 'Chaque Attaque qui touche la cible lui inflige ce nombre de dégâts en plus. Baisse de 1 à la fin de son tour.' },
   // Prêtre
   { name: 'Égide', words: ['Égide'], text: 'Un bouclier qui absorbe les dégâts après le blocage et ne disparaît pas d\'un tour à l\'autre. 30 au plus.' },
-  { name: 'Foi', words: ['Foi'], text: 'De 0 à 10, remise à 0 à chaque combat. +1 quand une de tes cartes te soigne (le vampirisme aussi, une fois par tour). Certaines cartes la dépensent.' },
   // Démoniste
   { name: 'Éclats d\'âme', words: ['éclats d\'âme', 'éclat d\'âme', 'Éclats d\'âme'], text: 'De 0 à 5, gardés d\'un combat à l\'autre. +1 quand un ennemi meurt avec un de tes DoT ou une de tes Malédictions. Certaines cartes les dépensent.' },
   // Paladin
@@ -98,8 +97,7 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Jugement', words: ['Jugement'], text: 'Sort de barre du Paladin : 5 dégâts et 2 Puissance sacrée.' },
   { name: 'Mouton', words: ['mouton'], text: 'Ne fait rien pendant le nombre de tours indiqué, et reprend sa forme dès qu\'il est blessé.' },
   { name: 'Invocation', words: ['Invoque'], text: 'Ton familier est remplacé par celui-ci pour le reste du combat, et il agit tout de suite.' },
-  { name: 'Forme d\'Ombre', words: ['Forme d\'Ombre'], text: 'À 40 d\'Insanité : Sorts d\'Ombre +50 %, DoT +2, vampirisme de 2 PV. Tu subis +20 % de dégâts, et l\'Insanité fond chaque tour. À 0, elle s\'arrête.' },
-  { name: 'Insanité', words: ['Insanité'], text: 'De 0 à 40, elle monte avec tes Sorts d\'Ombre et les ticks de tes DoT, et ne baisse pas hors de la Forme d\'Ombre. À 40, la Forme d\'Ombre s\'enclenche.' },
+  { name: 'Forme d\'Ombre', words: ['Forme d\'Ombre'], text: 'Jusqu\'à la fin du combat : Sorts d\'Ombre +50 %, DoT +2, chaque Sort d\'Ombre et chaque tick te soigne de 2 PV. Tu subis +20 % de dégâts.' },
   { name: 'Poison d\'arme', words: ['Poison d\'arme'], text: 'Tes Attaques appliquent cet effet jusqu\'à la fin du combat. Un seul Poison d\'arme à la fois : le nouveau remplace l\'ancien.' },
   { name: 'Aura', words: ['Aura', 'Auras'], text: 'Le Paladin a toujours une Aura : Dévotion (blocage), Vindicte (dégâts) ou Concentration (soin). Elle renforce ses Dépenses. Le 1er changement du tour est gratuit, puis 1 énergie.' },
   // Chaman

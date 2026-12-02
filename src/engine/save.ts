@@ -187,20 +187,18 @@ export function migrate(raw: unknown): RunState | null {
   }
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
-  // La carte Forme d'Ombre devient l'Ombrefiel (1er décembre 2026) : paquet et piles du combat en cours.
-  const swap = (cards: unknown): void => { if (Array.isArray(cards)) for (const k of cards as { id: string }[]) if (k.id === 'forme_ombre') k.id = 'ombrefiel'; };
+  // Cartes converties : Forme d'Ombre (ancienne carte) → Ombrefiel (1er décembre 2026) ; Éveil du vide et Folie grandissante disparaissent (Triangle de la grâce, 2 décembre 2026).
+  const CONVERTED_CARDS: Record<string, string> = { forme_ombre: 'ombrefiel', eveil_vide: 'murmures_neant', folie_grandissante: 'esprit_tourmente' };
+  const swap = (cards: unknown): void => { if (Array.isArray(cards)) for (const k of cards as { id: string }[]) if (CONVERTED_CARDS[k.id]) k.id = CONVERTED_CARDS[k.id]; };
   swap(run.deck);
   const piles = run.combat as { hand?: unknown; draw?: unknown; discard?: unknown; exhaust?: unknown } | null | undefined;
   if (piles) { swap(piles.hand); swap(piles.draw); swap(piles.discard); swap(piles.exhaust); }
-  // Un combat de Prêtre commencé avant l'Insanité (1er décembre 2026) : une Forme d'Ombre en cours fond depuis 40.
-  const cb = run.combat as { faith?: number; insanity?: number; shadowForm?: boolean } | null | undefined;
-  if (cb && cb.faith !== undefined && cb.insanity === undefined) cb.insanity = cb.shadowForm ? 40 : 0;
-  // L'Insanité va de 0 à 40 depuis le 1er décembre 2026 (avant : 100) : un combat en cours ne dépasse pas le maximum.
-  if (cb && cb.insanity !== undefined) cb.insanity = Math.min(cb.insanity, cb.shadowForm ? 40 : 39);
+  // Un combat de Prêtre commencé avant le Triangle : plus de Foi ni d'Insanité.
+  if (run.combat) for (const k of ['faith', 'maxFaith', 'healedFlag', 'vampFaith', 'insanity', 'formTurns', 'tickInsanity', 'aegisInsanity']) delete (run.combat as Record<string, unknown>)[k];
   return run.version === 30 ? (run as unknown as RunState) : null;
 }
 
-const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'emprise_vide', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_ombrefiel', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison' };
+const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'sang_noir', foi_ardente: 'lumiere_vive', emprise_vide: 'sang_noir', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_ombrefiel', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison' };
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */
 const OLD_PALADIN_TALENTS: Record<string, string> = {
@@ -310,10 +308,10 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 11;
+  version: 12;
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
-  /** Refonte du Prêtre (1er décembre 2026) : idem. */
+  /** Refontes du Prêtre (1er décembre 2026, puis le Triangle de la grâce le 2 décembre) : ses points de talent ont été rendus, un message le dit une fois. */
   pretreRework?: boolean;
   /** Règle des deux arbres (1er décembre 2026) : des talents ont été retirés (trois arbres ou 4 + 4), un message le dit une fois. */
   talentRule?: boolean;
@@ -408,7 +406,16 @@ export function loadProfile(): Profile {
         }
         p.version = 11;
       }
-      if (p.version === 11 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 11) {
+        // Le Triangle de la grâce (2 décembre 2026) : les talents du Prêtre ont changé encore, ses points sont rendus.
+        const talents = (p.talents ?? {}) as Record<string, Record<string, unknown[]>>;
+        if (talents.pretre && Object.values(talents.pretre).some((picks) => picks.length > 0)) {
+          delete talents.pretre;
+          p.pretreRework = true;
+        }
+        p.version = 12;
+      }
+      if (p.version === 12 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -418,7 +425,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 11, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 12, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

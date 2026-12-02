@@ -3,7 +3,7 @@
 import { ENEMIES, TUNING, hasTag, intentAt } from './enemies';
 import { random, shuffle } from './rng';
 import { demonOnDeath, soulstoneRise } from './demoniste';
-import { absorbAegis, gainAegis, gainFaith } from './pretre';
+import { absorbAegis, gainAegis, onPriestHealed } from './pretre';
 import { onRogueHit, rogueOnDeath } from './voleur';
 import { afterEnemyDamaged, immuneTo, onIremDeath, slimeDamage } from './irem';
 import { carapaceDamage, yzharAwakens } from './yzhar';
@@ -110,13 +110,13 @@ export function healPlayer(c: CombatState, amount: number): number {
   if (druid) druidOnHeal(c, healed);
   if (shaman) shamanOnHeal(c, healed);
   if (priest && heal > 0) {
-    c.healedFlag = true;
     // Rien n'est perdu : le soin en trop devient de l'Égide (la moitié, ou tout avec Esprit de guérison).
     const excess = heal - healed;
     if (excess > 0) {
       gainAegis(c, Math.floor(excess * (power(c, 'esprit_guerison') ? 1 : c.gear?.overflowHeal ? 0.75 : 0.5)), false);
     }
-    if (c.gear?.equinoxe && !c.shadowForm) gainFaith(c, 1);
+    // Les conversions du Sacré : soin → dégâts (Sacrement, Lumière vive), soin → Égide (Chant de lumière).
+    onPriestHealed(c, heal);
     // Ascension lumineuse : chaque soin frappe un ennemi.
     if (power(c, 'ascension')) {
       const pool = livingEnemies(c).filter((e) => !e.submerged);

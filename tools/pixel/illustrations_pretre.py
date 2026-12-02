@@ -450,26 +450,24 @@ def ombrefiel():
     return s.render()
 
 
-def eveil_vide():
-    """Un œil qui s'ouvre sur le vide : l'Insanité qui monte d'un coup, au prix du sang."""
+def sacrement():
+    """Un cœur de lumière dont les rayons frappent : le soin qui devient dégâts."""
     s = nouveau()
-    oeil(s, 16, 15, OMBRE)
-    s.ellipse(11, 12, 21, 18, '#1E1424')
-    s.ellipse(14, 13, 18, 17, OMBRE, glow=True)
-    s.ellipse(15, 14, 17, 16, OMBRE_C, glow=True)
-    rayons(s, 16, 15, 14, OMBRE, 8)
-    goutte_de(s, 26, 3, 6, '#B8202A')
+    coeur(s, 11, 12, 10, '#E8506A')
+    rayons(s, 16, 17, 14, LUM, 8)
+    eclat(s, 25, 6, 4, LUM, LUM_C)
     return s.render()
 
 
-def folie_grandissante():
-    """Des spirales d'ombre qui s'enroulent et grandissent à chaque pulsation."""
+def forme_noire():
+    """Le Prêtre enveloppé d'ombre : silhouette sombre, yeux violets, volutes."""
     s = nouveau()
-    for i, r in enumerate((4, 8, 12)):
-        arc(s, 16, 16, r, 20 + i * 40, 300 + i * 40, OMBRE if i != 2 else OMBRE_C, width=2)
-    s.rect(15, 15, 16, 16, OMBRE_C, glow=True)
-    for dx, dy in ((26, 6), (5, 25)):
-        s.rect(dx, dy, dx + 1, dy + 1, OMBRE_C, glow=True)
+    s.ellipse(10, 2, 22, 14, '#2A1A3A')
+    s.poly([(8, 12), (24, 12), (28, 30), (4, 30)], '#2A1A3A')
+    s.rect(13, 7, 14, 8, OMBRE_C, glow=True)
+    s.rect(18, 7, 19, 8, OMBRE_C, glow=True)
+    for x in (4, 28):
+        s.line([(x, 30), (x + (4 if x < 16 else -4), 18)], OMBRE, width=2, glow=True)
     return s.render()
 
 
@@ -499,6 +497,6 @@ ILLUSTRATIONS_PRETRE = {
     'toucher_vampirique': toucher_vampirique, 'murmure_mort': murmure_mort, 'etreinte_vampirique': etreinte_vampirique,
     'esprit_tourmente': esprit_tourmente, 'peste_mentale': peste_mentale, 'controle_mental': controle_mental,
     'tenebres_interieures': tenebres_interieures, 'ombrefiel': ombrefiel,
-    'eveil_vide': eveil_vide, 'folie_grandissante': folie_grandissante,
+    'sacrement': sacrement, 'forme_noire': forme_noire,
     'bouclier_discipline': bouclier_discipline,
 }

@@ -1,6 +1,6 @@
 # Classe : le Prêtre (« Le Triangle de la grâce »)
 
-> Wipe & Loot · Fiche de classe · **Version 1.0, concept** (2 décembre 2026)
+> Wipe & Loot · Fiche de classe · **Version 1.0, mise en jeu sur la branche de session** (2 décembre 2026, pas encore publiée sur `dev`)
 > Elle remplace la version « trois moteurs » (Foi, Égide, Insanité, ponts), gardée dans `PRETRE_V0_TROIS_MOTEURS.md`, et l'ancienne `PRETRE_V1_FOI.md`.
 > Les chiffres sont **indicatifs** : le bot les réglera quand on le relancera.
 
@@ -140,3 +140,11 @@ Dissipation : la meilleure classe. Survie : Égide persistante, vampirisme, Ange
 3. **Interface** : plus que la jauge d'Égide, tuto et mots-clés, deux illustrations (*Sacrement*, *Forme d'Ombre*).
 4. **Migration** : cartes converties, talents renommés, profil en version 12 (points rendus, message), combats en cours nettoyés.
 5. **Tests, build, parcours navigateur, test en ligne.**
+
+## 12. Écarts à la mise en jeu (2 décembre 2026)
+- **Forme d'Ombre** : la carte a l'id `forme_noire` (l'id `forme_ombre` est converti en `ombrefiel` dans les anciennes sauvegardes) ; 2 énergie, 1 améliorée.
+- **Conversions** : le Sacrement est stocké en pourcentage (`power(c, 'sacrement')` = 50 ou 75) ; l'Expiation donne de l'Égide à chaque Sort qui blesse ; *Lumière vive* et *Sang noir* sont des talents (`firstHealHit`, `tickHeal`).
+- **Mémoire du Sacré** : `healedThisTurn`, `healsTaken`, `firstHealUsed` dans l'état du combat, remis à zéro par `priestTurnStart` (sauf `healsTaken`, qui compte le combat).
+- **Sauvegardes** : profil en version 12 (points de talent du Prêtre rendus, message au hall) ; `eveil_vide` devient `murmures_neant`, `folie_grandissante` devient `esprit_tourmente` dans le paquet et les piles du combat en cours ; la Foi et l'Insanité sont effacées des combats en cours ; `foi_ardente` devient `lumiere_vive`, `emprise_vide` et `esprit_sombre` deviennent `sang_noir`.
+- **Pas fait (idées)** : paquet fermé par arbre (§10), pas de relance du bot (aucun chiffre mesuré).
+

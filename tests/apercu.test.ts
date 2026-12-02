@@ -82,7 +82,7 @@ describe('lexique des infobulles', () => {
   it('respecte la casse et les mots entiers', () => {
     expect(keywordsIn('Charge : fonce sur la cible.')).toEqual([]); // le sort, pas les charges du Mage
     expect(keywordsIn('Gagne 1 charge.').map((k) => k.name)).toEqual(['Charges arcaniques']);
-    expect(keywordsIn('Ta Foi et ta foire.').map((k) => k.name)).toEqual(['Foi']);
+    expect(keywordsIn('Ton Égide et ton égalité.').map((k) => k.name)).toEqual(['Égide']);
   });
 
   it('reconnaît le mot-clé d\'une pastille', () => {

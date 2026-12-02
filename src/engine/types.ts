@@ -474,21 +474,13 @@ export interface CombatState {
   /** Prêtre — l'Égide (bouclier qui reste d'un tour à l'autre), son plafond, et la Foi. */
   aegis?: number;
   maxAegis?: number;
-  faith?: number;
-  maxFaith?: number;
   /** La carte jouée a soigné ou donné de l'Égide (pour la Foi). */
-  healedFlag?: boolean;
-  /** Prêtre : le pont vampirisme → Foi a déjà servi ce tour. */
-  vampFaith?: boolean;
+  /** Prêtre : mémoire du Sacré (soin reçu ce tour, nombre de soins reçus ce combat, premier soin du tour déjà converti). */
+  healedThisTurn?: boolean;
+  healsTaken?: number;
+  firstHealUsed?: boolean;
   /** Prêtre : un soin de vampirisme est en cours (la Malédiction de lignée ne le blesse pas). */
   vampHealing?: boolean;
-  /** Prêtre : l'Insanité (0 à 100) ; à 100, la Forme d'Ombre s'enclenche toute seule. */
-  insanity?: number;
-  /** Prêtre : tours passés en Forme d'Ombre (l'Insanité fond de plus en plus vite). */
-  formTurns?: number;
-  /** Prêtre : Insanité gagnée ce tour avec les ticks de DoT (10 au plus), et pont Égide → Insanité déjà servi ce tour. */
-  tickInsanity?: number;
-  aegisInsanity?: boolean;
   /** Prêtre — en Forme d'Ombre jusqu'à la fin du combat. */
   shadowForm?: boolean;
   /** Grâce : PV rendus au début des prochains tours. */

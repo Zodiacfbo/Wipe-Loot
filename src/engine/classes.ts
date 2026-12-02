@@ -88,9 +88,10 @@ export const CLASSES: ClassInfo[] = [
     // 27 novembre 2026 : un peu de chaque arbre au départ (de l'Égide et de la Foi dès le premier combat) ; l'arbre principal renforce le sien.
     starterDeck: ['chatiment', 'chatiment', 'colere_divine', 'priere_garde', 'priere_garde', 'priere_garde', 'soins_rapides', 'egide_renforcee', 'chatiment_ardent', 'murmure_douleur'],
     starterSwaps: {
-      discipline: { from: 'priere_garde', to: 'egide_renforcee', count: 1 },
-      sacre: { from: 'chatiment', to: 'chatiment_ardent', count: 1 },
-      ombre: [{ from: 'chatiment', to: 'attaque_mentale', count: 1 }, { from: 'priere_garde', to: 'voile_ombre', count: 1 }],
+      // Triangle de la grâce (2 décembre 2026) : l'arbre principal donne sa carte-signature (la conversion) et renforce le paquet.
+      discipline: [{ from: 'priere_garde', to: 'egide_renforcee', count: 1 }, { from: 'colere_divine', to: 'expiation', count: 1 }],
+      sacre: [{ from: 'priere_garde', to: 'sacrement', count: 1 }, { from: 'chatiment', to: 'chatiment_ardent', count: 1 }],
+      ombre: [{ from: 'chatiment', to: 'attaque_mentale', count: 1 }, { from: 'priere_garde', to: 'voile_ombre', count: 1 }, { from: 'colere_divine', to: 'etreinte_vampirique', count: 1 }],
     },
     startSpell: 'egide_sacree', sprite: 'pretre.png',
     quote: 'La lumière protège. L\'ombre dévore. Je porte les deux.',

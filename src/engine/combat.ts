@@ -25,7 +25,7 @@ import {
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
 import { decayCurses, felhunterLock, felhunterStart, petAct, triggerDots } from './demoniste';
-import { BASE_AEGIS, BASE_FAITH, MAX_INSANITY, formTurnStart, gainAegis, gainFaith, gainInsanity, vampiricHeal } from './pretre';
+import { BASE_AEGIS, gainAegis, priestTurnStart, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
 import { checkDebuffs, dominatedAttack, dreamEnergy, iremEnemyEnd, iremEnemyStart, iremPlayerTurn } from './irem';
@@ -74,7 +74,7 @@ export function createCombat(
     },
     classId,
     ...(classId === 'demoniste' ? { shards: demon?.shards ?? 0, pet: demon?.pet ?? 'diablotin', soulSiphon: {} } : {}),
-    ...(classId === 'pretre' ? { aegis: 0, maxAegis: gear.maxAegis ?? BASE_AEGIS, faith: 0, maxFaith: gear.maxFaith ?? BASE_FAITH, insanity: Math.min(MAX_INSANITY - 1, gear.startInsanity ?? 0) } : {}),
+    ...(classId === 'pretre' ? { aegis: 0, maxAegis: gear.maxAegis ?? BASE_AEGIS } : {}),
     // Le Voleur commence chaque combat Camouflé (2 tours avec Ombres profondes ou Ténèbres).
     ...(classId === 'voleur' ? { combo: Math.min(5, gear.startCombo ?? 0), stealth: true, stealthTurns: gear.longStealth ? 2 : 1, stormCount: 0 } : {}),
     // Le Paladin commence sans Puissance sacrée (Élan sacré : 1), en Aura de dévotion (l'arbre principal la change, run.ts).
@@ -269,8 +269,7 @@ export function startPlayerTurn(c: CombatState): void {
   if (c.petSacrificed) p.energy += 1;
   c.soulSiphon = c.shards !== undefined ? {} : undefined;
   c.freePactUsed = false;
-  c.vampFaith = false;
-  formTurnStart(c);
+  priestTurnStart(c);
   if (power(c, 'armure_demoniaque')) healPlayer(c, 1);
   // Prêtre : Grâce, Égide des anciens, Transfusion, et ses Pouvoirs de début de tour.
   c.costDown = false;
@@ -290,7 +289,6 @@ export function startPlayerTurn(c: CombatState): void {
   }
   if (power(c, 'lumiere_persistante')) gainAegis(c, power(c, 'lumiere_persistante'), false);
   if (power(c, 'ame_inebranlable')) gainAegis(c, 2, false);
-  if (power(c, 'ascension')) gainFaith(c, 1);
   if (power(c, 'sol_sacre')) {
     for (const e of livingEnemies(c)) {
       if (e.submerged) continue;
@@ -505,8 +503,6 @@ export function canPlayCard(c: CombatState, handIndex: number): boolean {
   if (def.rageCost === 'all' && c.player.rage === 0) return false;
   const shards = shardCost(c, card.id, card.upgraded);
   if (shards === 'all' ? (c.shards ?? 0) === 0 : shards > (c.shards ?? 0)) return false;
-  // Prêtre : le coût en Foi.
-  if (def.faithCost === 'all' ? (c.faith ?? 0) === 0 : (def.faithCost ?? 0) > (c.faith ?? 0)) return false;
   // Paladin : le coût en Puissance sacrée d'une Dépense.
   if (def.holyCost !== undefined && holyCostOf(c, card.id, def.holyCost) > (c.holy ?? 0)) return false;
   // Voleur : une Ouverture ne se joue qu'en Camouflage.
@@ -531,7 +527,6 @@ export function cardBlockReason(c: CombatState, handIndex: number): string | nul
   if (def.rageCost === 'all' && c.player.rage === 0) return 'Il te faut de la rage.';
   const shards = shardCost(c, card.id, card.upgraded);
   if (shards === 'all' ? (c.shards ?? 0) === 0 : shards > (c.shards ?? 0)) return shards === 'all' ? 'Il te faut au moins 1 éclat d\'âme.' : `Pas assez d'éclats d'âme : il en faut ${shards}.`;
-  if (def.faithCost === 'all' ? (c.faith ?? 0) === 0 : (def.faithCost ?? 0) > (c.faith ?? 0)) return def.faithCost === 'all' ? 'Il te faut de la Foi.' : `Pas assez de Foi : il en faut ${def.faithCost}.`;
   if (def.holyCost !== undefined && holyCostOf(c, card.id, def.holyCost) > (c.holy ?? 0)) return `Pas assez de Puissance sacrée : il en faut ${holyCostOf(c, card.id, def.holyCost)}, tu en as ${c.holy ?? 0}.`;
   if (def.opener && !stealthed(c, def.type === 'Attaque')) return 'Une Ouverture ne se joue que Camouflé.';
   const trap = trapCardBlock(c, card.id);
@@ -570,9 +565,6 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   if (c.shards !== undefined) c.shards -= shardsSpent;
   if (target) c.lastTarget = target.uid;
   if (card.id === 'trait_ombre' && c.shadowFree) c.shadowFree = false;
-  // Prêtre : la Foi dépensée.
-  const faithSpent = look.faithCost === 'all' ? c.faith ?? 0 : look.faithCost ?? 0;
-  if (c.faith !== undefined) c.faith -= faithSpent;
   // Paladin : une Dépense prend sa Puissance sacrée (toute, avec Fin de l'ère à 5) ; Faveur divine attend si Fin de l'ère double déjà.
   const spend = def.holyCost !== undefined && isPaladin(c) ? spendPlan(c) : null;
   if (spend) {
@@ -581,7 +573,6 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
     c.spendsThisTurn = (c.spendsThisTurn ?? 0) + 1;
     if (spend.double) fx(c, { kind: 'banner', text: spend.endOfEra ? 'Fin de l\'ère : effet doublé' : 'Faveur divine : effet doublé' });
   }
-  c.healedFlag = false;
   // Inspiration et Présence d'esprit ne servent qu'une fois.
   if (c.freeNext) c.freeNext = false;
   else if (c.freeNextSpell && look.type === 'Sort') c.freeNextSpell = false;
@@ -617,7 +608,7 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   // Domination mentale (Méhkar) : cette Attaque te frappe toi-même.
   if (c.dominated && def.type === 'Attaque') {
     c.dominated = false;
-    const ctx0: PlayContext = { c, target, up: card.upgraded, rageSpent, dealt: false, shardsSpent, faithSpent, comboSpent };
+    const ctx0: PlayContext = { c, target, up: card.upgraded, rageSpent, dealt: false, shardsSpent, comboSpent };
     const exhaust0 = card.upgraded && def.exhaustUp !== undefined ? def.exhaustUp : def.exhaust;
     dominatedAttack(c, card, () => {
       c.playing = { cost, type: def.type, id: card.id, school: def.school, aoe: !def.needsTarget, opener: def.opener };
@@ -628,7 +619,7 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   }
   if (card.id === 'hallucination') dreamEnergy(c);
   if (releasing) c.fullRage = { posture: p.posture, bonus: p.posture === 'combat' ? FULL_RAGE.combat : p.posture === 'berserker' ? FULL_RAGE.berserker : 0 };
-  const ctx: PlayContext = { c, target, up: card.upgraded, rageSpent, dealt: false, shardsSpent, faithSpent, comboSpent };
+  const ctx: PlayContext = { c, target, up: card.upgraded, rageSpent, dealt: false, shardsSpent, comboSpent };
   const attack = def.type === 'Attaque';
   c.cleaving = attack && (c.cleave ?? 0) > 0;
   const blockBefore = p.block;
@@ -656,9 +647,8 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   // Butin : Masse des flammes, Croc des trois souffles, Croc de Prismagor.
   if (ctx.dealt && target && !target.dead && !target.submerged) onHitItems(c, target, def.type);
   if (def.type === 'Sort' && ctx.dealt) p.enrageReady = 0;
-  // Prêtre : une carte qui soigne ou donne de l'Égide rapporte 1 Foi ; Expiation, Étreinte vampirique.
-  if (c.faith !== undefined) {
-    if (def.insanity) gainInsanity(c, def.insanity);
+  // Prêtre : les conversions des cartes jouées (dégâts → Égide, dégâts → soin).
+  if (c.aegis !== undefined) {
     // Discipline : Bouclier de discipline (ce tour-ci), Égide des anciens (jusqu'à la fin du combat), Expiation appliquée (le premier de chaque tour).
     if (def.type === 'Sort' && ctx.dealt) {
       if (c.disciplineShield) gainAegis(c, 2, false);
@@ -668,11 +658,10 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
         gainAegis(c, c.gear.expiationAegis, false);
       }
     }
-    if (c.healedFlag) gainFaith(c, 1);
-    c.healedFlag = false;
-    // Forme d'Ombre : vampirisme, chaque Sort d'Ombre qui blesse te soigne de 2 PV (1 Foi par tour au plus, pont Ombre + Sacré).
+    // Expiation : chaque Sort qui blesse te donne de l'Égide.
+    if (def.type === 'Sort' && ctx.dealt && power(c, 'expiation')) gainAegis(c, power(c, 'expiation'), false);
+    // Forme d'Ombre : vampirisme, chaque Sort d'Ombre qui blesse te soigne de 2 PV.
     if (c.shadowForm && def.school === 'ombre' && ctx.dealt) vampiricHeal(c, 2);
-    if (def.type === 'Sort' && ctx.dealt && power(c, 'expiation')) healPlayer(c, power(c, 'expiation'));
     if (def.school === 'ombre' && ctx.dealt && power(c, 'etreinte_vampirique')) vampiricHeal(c, power(c, 'etreinte_vampirique') + (c.gear?.vampHunger ?? 0));
   }
   // Mur de boucliers (Guerrier, Protection) : chaque Cri te donne du blocage.
@@ -940,8 +929,8 @@ export function endTurn(c: CombatState): void {
   if (c.phase !== 'player') return;
   // Le familier agit, puis le Seigneur infernal ; le Molosse guette les incantations.
   petAct(c, 1, true);
-  // Prêtre : l'Ombrefiel, présent seulement en Forme d'Ombre, frappe un ennemi au hasard et te soigne (vampirisme).
-  if (c.shadowForm && power(c, 'ombrefiel')) {
+  // Prêtre : l'Ombrefiel frappe un ennemi au hasard et te soigne (vampirisme), tout le combat.
+  if (power(c, 'ombrefiel')) {
     const pool = livingEnemies(c).filter((e) => !e.submerged);
     if (pool.length > 0) {
       const t = pool[Math.floor(random(c) * pool.length)];
