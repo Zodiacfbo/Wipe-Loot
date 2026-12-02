@@ -243,7 +243,7 @@ describe('la Légion (Démonologie)', () => {
     expect(c.legion).toBe(6);
   });
 
-  it('chaque diablotin frappe pour 2 à la fin du tour, et la Légion ne se garde pas d\'un combat à l\'autre', () => {
+  it('chaque diablotin frappe pour 1 à la fin du tour, et la Légion ne se garde pas d\'un combat à l\'autre', () => {
     const c = fight(['kragg'], ['pacte_ombres', 'pacte_ombres']);
     play(c, 'pacte_ombres');
     play(c, 'pacte_ombres');
@@ -252,12 +252,12 @@ describe('la Légion (Démonologie)', () => {
     const e = c.enemies[0];
     const hp = e.hp;
     endTurn(c);
-    expect(hp - e.hp).toBe(2 * 2 + 4); // 2 diablotins + le familier
+    expect(hp - e.hp).toBe(2 * 1 + 4); // 2 diablotins + le familier
     const c2 = fight(['kragg'], []);
     expect(c2.legion).toBe(0);
   });
 
-  it('Frénésie de la Légion : +2 dégâts par diablotin, pour ce tour seulement', () => {
+  it('Frénésie de la Légion : +2 dégâts par diablotin (1 + 2 = 3), pour ce tour seulement', () => {
     const c = fight(['kragg'], ['frenesie_legion'], { pet: 'rodeur' });
     c.legion = 3;
     play(c, 'frenesie_legion');
@@ -265,7 +265,7 @@ describe('la Légion (Démonologie)', () => {
     const e = c.enemies[0];
     const hp = e.hp;
     endTurn(c);
-    expect(hp - e.hp).toBe(3 * 4);
+    expect(hp - e.hp).toBe(3 * 3);
     expect(c.impFrenzy).toBe(0);
   });
 

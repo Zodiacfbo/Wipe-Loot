@@ -384,7 +384,7 @@ export function addImps(c: CombatState, n: number): void {
 
 /** Les dégâts d'un diablotin. */
 export function impDamage(c: CombatState): number {
-  const base = 2 + (c.gear?.impBonus ?? 0) + (c.impFrenzy ?? 0);
+  const base = 1 + (c.gear?.impBonus ?? 0) + (c.impFrenzy ?? 0);
   return Math.floor(base * (power(c, 'liens_demoniaques') ? 1.5 : 1));
 }
 

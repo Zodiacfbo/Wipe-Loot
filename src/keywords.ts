@@ -91,7 +91,7 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Égide', words: ['Égide'], text: 'Un bouclier qui absorbe les dégâts après le blocage et ne disparaît pas d\'un tour à l\'autre. 30 au plus.' },
   // Démoniste
   { name: 'Éclats d\'âme', words: ['éclats d\'âme', 'éclat d\'âme', 'Éclats d\'âme'], text: 'De 0 à 5, gardés d\'un combat à l\'autre. +1 quand un ennemi meurt avec un de tes DoT ou une de tes Malédictions. Certaines cartes les dépensent.' },
-  { name: 'Légion', words: ['Légion', 'diablotin', 'diablotins'], text: 'Les diablotins de la Démonologie (6 au plus, vidés à chaque combat). Chacun inflige 2 dégâts à un ennemi au hasard à la fin de ton tour.' },
+  { name: 'Légion', words: ['Légion', 'diablotin', 'diablotins'], text: 'Les diablotins de la Démonologie (6 au plus, vidés à chaque combat). Chacun inflige 1 dégât à un ennemi au hasard à la fin de ton tour.' },
   { name: 'Sacrifie', words: ['Sacrifie'], text: 'Détruit toute ta Légion pour un effet plus fort : Implosion (dégâts de zone) ou Tyran (un gros démon pendant 3 tours).' },
   { name: 'Graine', words: ['Graine'], text: 'Posée sur un ennemi : elle éclate à sa mort ou après 3 de ses tours, et inflige dégâts et DoT à tous les autres ennemis.' },
   { name: 'Consomme', words: ['Consomme'], text: 'Retire l\'effet de la cible et lui inflige d\'un coup tous les dégâts qu\'il lui restait à subir.' },

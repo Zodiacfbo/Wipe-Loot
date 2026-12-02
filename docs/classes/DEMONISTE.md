@@ -336,7 +336,7 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 
 ## 13. Écarts à la fiche, à la mise en jeu (2 décembre 2026)
 
-- **La Légion** (`c.legion`, `demoniste.ts`) : 6 diablotins au plus (8 avec Légion nombreuse), vidée à chaque combat, 2 dégâts chacun à la fin du tour. Pas d'effet de lignée sur les diablotins.
+- **La Légion** (`c.legion`, `demoniste.ts`) : 6 diablotins au plus (8 avec Légion nombreuse), vidée à chaque combat, **1 dégât chacun** à la fin du tour (2 à la première mise en jeu, baissé le 2 décembre à la demande de l'organisateur : trop fort ; Diablotins voraces +1 et Frénésie +2/+3 s'y ajoutent). Pas d'effet de lignée sur les diablotins.
 - **Éclat partagé** : « quand un de tes démons tue un ennemi : +1 éclat », **sans** la limite d'une fois par tour (non codée).
 - **Graine de corruption** : elle éclate à la mort de l'ennemi ou à la fin de son 3ᵉ tour (compteur dans `seedTick`). Sur un boss seul, sans autre ennemi à toucher, elle pose le DoT sur lui-même.
 - **Récolte des âmes** : calcul avec `dotsLeft` (chaque tick compte les bonus de DoT : Étreinte, Corruption améliorée…), puis les dégâts passent par la voie des Sorts. 1 éclat par effet (DoT + Malédiction, comme `afflictionCount`).
