@@ -222,8 +222,8 @@ const LIST: DemoCard[] = [
   },
   {
     id: 'etreinte_ombre', name: 'Étreinte de l\'ombre', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Tes DoT infligent +${up ? 2 : 1} dégât${up ? 's' : ''}.`,
-    play: (ctx) => powerCard(ctx, 'etreinte', ctx.up ? 2 : 1, 'Étreinte de l\'ombre'),
+    text: (up) => `Tes DoT infligent +${up ? 3 : 2} dégâts.`,
+    play: (ctx) => powerCard(ctx, 'etreinte', ctx.up ? 3 : 2, 'Étreinte de l\'ombre'),
   },
   {
     id: 'contagion', name: 'Contagion', type: 'Compétence', rarity: 'rare', cost: 1, needsTarget: true, icon: 'sang',
@@ -255,7 +255,7 @@ const LIST: DemoCard[] = [
     },
   },
   {
-    id: 'tourment', name: 'Tourment', type: 'Pouvoir', rarity: 'rare', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
+    id: 'tourment', name: 'Tourment', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
     text: () => `Chaque fois qu'un de tes DoT frappe, soigne 1 PV.`,
     play: (ctx) => powerCard(ctx, 'tourment', 1, 'Tourment'),
   },
@@ -270,10 +270,10 @@ const LIST: DemoCard[] = [
   },
   {
     id: 'recolte_ames', name: 'Récolte des âmes', type: 'Sort', rarity: 'epique', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `Consomme ses DoT et Malédictions : ${up ? '2' : '1,5'}× leurs dégâts. +1 éclat chacun.`,
+    text: (up) => `Consomme ses DoT et Malédictions : ${up ? '2,5' : '2'}× leurs dégâts. +1 éclat chacun.`,
     play: (ctx) => {
       if (!ctx.target || ctx.target.dead) return;
-      if (reap(ctx.c, ctx.target, ctx.up ? 2 : 1.5) > 0) ctx.dealt = true;
+      if (reap(ctx.c, ctx.target, ctx.up ? 2.5 : 2) > 0) ctx.dealt = true;
     },
   },
 

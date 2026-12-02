@@ -190,7 +190,7 @@ describe('DoT, Malédictions et éclats', () => {
     expect(e.hp).toBe(hp - Math.floor(7 * 1.3));
   });
 
-  it('Récolte des âmes : consomme les DoT et Malédictions, 1,5 fois leurs dégâts restants, +1 éclat par effet', () => {
+  it('Récolte des âmes : consomme les DoT et Malédictions, 2 fois leurs dégâts restants, +1 éclat par effet', () => {
     const c = fight(['kragg'], ['recolte_ames']);
     const e = c.enemies[0];
     e.dots = [{ id: 'corruption', dmg: 4, turns: 2 }, { id: 'immolation', dmg: 2, turns: 3 }];
@@ -198,7 +198,7 @@ describe('DoT, Malédictions et éclats', () => {
     const hp = e.hp;
     expect(CARDS.recolte_ames.cost).toBe(1);
     play(c, 'recolte_ames', e.uid);
-    expect(hp - e.hp).toBe(Math.floor((8 + 6) * 1.5));
+    expect(hp - e.hp).toBe((8 + 6) * 2);
     expect(e.dots).toEqual([]);
     expect(e.curses).toEqual([]);
     expect(c.shards).toBe(3);
@@ -218,7 +218,7 @@ describe('DoT, Malédictions et éclats', () => {
     e.dots = [{ id: 'corruption', dmg: 4, turns: 2 }];
     const hp = e.hp;
     play(c, 'recolte_ames', e.uid);
-    expect(hp - e.hp).toBe(Math.floor(12 * 1.5));
+    expect(hp - e.hp).toBe(12 * 2);
   });
 
   it('Graine de corruption : elle éclate à la mort de l\'ennemi, dégâts et DoT aux autres', () => {
