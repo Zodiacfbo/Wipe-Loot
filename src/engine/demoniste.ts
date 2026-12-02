@@ -4,15 +4,13 @@ import { vampiricHeal } from './pretre';
 import { damageEnemy, damagePlayer, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, onHpLost, playerAttack, power } from './actions';
 import { isInterruptible } from './enemies';
 import { random } from './rng';
-import type { CombatState, EnemyState, PetId } from './types';
+import type { CombatState, EnemyState, MajorId, PetId } from './types';
 
 export const MAX_SHARDS = 5;
 
 export const PETS: Record<PetId, { name: string; text: string }> = {
   diablotin: { name: 'Diablotin', text: 'À la fin de ton tour : 4 dégâts à un ennemi au hasard.' },
   rodeur: { name: 'Rôdeur du néant', text: 'À la fin de ton tour : 5 blocage.' },
-  succube: { name: 'Succube', text: 'À la fin de ton tour : 2 dégâts à ta cible. Tous les 3 tours, Séduction : un ennemi (sauf boss) ne fait rien à son prochain tour.' },
-  molosse: { name: 'Molosse infernal', text: 'À la fin de ton tour : 2 dégâts à ta cible. Au début de ton tour, dévore une malédiction. Tous les 3 tours, Verrou magique : interrompt une Incantation.' },
 };
 
 // --- Éclats d'âme ---
@@ -21,7 +19,14 @@ export function gainShards(c: CombatState, n: number): void {
   if (c.shards === undefined || n <= 0) return;
   const before = c.shards;
   c.shards = Math.min(MAX_SHARDS, c.shards + n);
-  if (c.shards > before) fx(c, { kind: 'buff', who: 'player', label: `+${c.shards - before} éclat${c.shards - before > 1 ? 's' : ''} d'âme` });
+  const gained = c.shards - before;
+  if (gained > 0) fx(c, { kind: 'buff', who: 'player', label: `+${gained} éclat${gained > 1 ? 's' : ''} d'âme` });
+  // Éclats au plafond : chaque éclat en trop donne 1 blocage.
+  const wasted = n - gained;
+  if (wasted > 0) {
+    gainBlock(c, wasted, false);
+    fx(c, { kind: 'buff', who: 'player', label: `Éclat en trop : +${wasted} blocage` });
+  }
 }
 
 // --- Le prix du sang ---
@@ -261,45 +266,82 @@ export function petAct(c: CombatState, times = 1, endOfTurn = false): void {
           c.petActing = false;
         }
       }
-      // Succube : Séduction tous les 3 tours.
-      if (c.pet === 'succube' && c.turn % (c.gear?.majorFast ? 2 : 3) === 0) {
-        const charmed = livingEnemies(c).find((e) => !isBossEnemy(e) && !e.submerged && !(e.buffs.peur ?? 0));
-        if (charmed) {
-          charmed.buffs.peur = 1;
-          fx(c, { kind: 'buff', who: charmed.uid, label: 'Séduction' });
-        }
-      }
     }
     if (c.gear?.petBlock) gainBlock(c, c.gear.petBlock, false);
   }
 }
 
-/** Le Molosse infernal au début de ton tour : il dévore une malédiction, et son Verrou magique se recharge. */
-export function felhunterStart(c: CombatState, purify: () => void): void {
-  if (c.pet !== 'molosse' || c.petSacrificed) return;
-  purify();
-  c.felhunterLock = Math.max(0, (c.felhunterLock ?? 0) - 1);
+// --- Les démons majeurs (Démonologie) : temporaires, en plus du familier ---
+
+export const MAJORS: Record<MajorId, { name: string; sprite: string; text: string }> = {
+  succube: { name: 'Succube', sprite: 'familier_succube.png', text: 'À la fin de ton tour : les ennemis sont Apeurés, 3 dégâts à ta cible.' },
+  molosse: { name: 'Molosse infernal', sprite: 'familier_molosse.png', text: 'Dévore tes malédictions magiques, Verrou magique et 3 dégâts à chaque tour.' },
+  rodeur: { name: 'Rôdeur du néant', sprite: 'familier_rodeur.png', text: 'À la fin de ton tour : 8 blocage.' },
+};
+export const MAJOR_TURNS = 3;
+
+/** Les dégâts (ou le blocage) d'un démon majeur. */
+function majorValue(c: CombatState, base: number): number {
+  return Math.floor((base + (c.gear?.allyBonus ?? 0)) * (power(c, 'liens_demoniaques') ? 1.5 : 1));
 }
 
-/** Le Verrou magique du Molosse infernal : interrompt la première Incantation qui peut l'être (tous les 3 tours). */
-export function felhunterLock(c: CombatState): void {
-  if (c.pet !== 'molosse' || c.petSacrificed || (c.felhunterLock ?? 0) > 0) return;
-  const caster = livingEnemies(c).find((e) => isInterruptible(e.intent) && !e.interrupted && !e.submerged);
-  if (!caster) return;
-  caster.interrupted = true;
-  c.felhunterLock = c.gear?.majorFast ? 2 : 3;
-  fx(c, { kind: 'interrupt', who: caster.uid });
-  log(c, `Le Molosse infernal lance Verrou magique sur ${caster.name} !`);
+/** Invoque un démon majeur pour 3 tours (4 si la carte est améliorée, +1 avec Démons majeurs renforcés). Un nouveau remplace l'ancien. */
+export function summonMajor(c: CombatState, id: MajorId, up: boolean): void {
+  const turns = MAJOR_TURNS + (up ? 1 : 0) + (c.gear?.majorFast ? 1 : 0);
+  c.major = { id, turns };
+  fx(c, { kind: 'banner', text: `${MAJORS[id].name} répond à ton appel !` });
+  log(c, `${MAJORS[id].name} t'assiste pendant ${turns} tours.`);
 }
 
-/** Change de familier (Invocation). */
-export function summonPet(c: CombatState, pet: PetId): void {
-  c.pet = pet;
-  c.petSacrificed = false;
-  fx(c, { kind: 'buff', who: 'player', label: PETS[pet].name });
-  petAct(c);
+/** Début de ton tour : le Molosse dévore tes malédictions magiques. */
+export function majorStart(c: CombatState, purify: () => void): void {
+  if (c.major?.id !== 'molosse' || (c.player.debuffs?.lignee ?? 0) > 0) return;
+  for (let i = 0; i < 4; i++) purify();
 }
 
+/** Fin de ton tour : le démon majeur agit, puis un tour de moins. */
+export function majorAct(c: CombatState): void {
+  const m = c.major;
+  if (!m || c.phase !== 'player') return;
+  const name = MAJORS[m.id].name;
+  if ((c.player.debuffs?.lignee ?? 0) > 0) {
+    log(c, `${name} refuse de t'aider (lignée).`);
+  } else if (m.id === 'rodeur') {
+    gainBlock(c, majorValue(c, 8), false);
+  } else {
+    if (m.id === 'succube') {
+      for (const e of livingEnemies(c)) {
+        if (e.submerged) continue;
+        if (isBossEnemy(e)) e.buffs.demoralise = Math.max(e.buffs.demoralise, 1);
+        else e.buffs.peur = Math.max(e.buffs.peur ?? 0, 1);
+        fx(c, { kind: 'buff', who: e.uid, label: 'Séduction' });
+      }
+    } else {
+      const caster = livingEnemies(c).find((e) => isInterruptible(e.intent) && !e.interrupted && !e.submerged);
+      if (caster) {
+        caster.interrupted = true;
+        fx(c, { kind: 'interrupt', who: caster.uid });
+        log(c, `Le Molosse infernal lance Verrou magique sur ${caster.name} !`);
+      }
+    }
+    const t = petTarget(c, false);
+    if (t) {
+      const dmg = majorValue(c, 3);
+      fx(c, { kind: 'tick', who: t.uid, amount: dmg, label: name });
+      c.petActing = true;
+      try {
+        damageEnemy(c, t, dmg);
+      } finally {
+        c.petActing = false;
+      }
+    }
+  }
+  m.turns -= 1;
+  if (m.turns <= 0) {
+    c.major = undefined;
+    log(c, `${name} regagne l'abîme.`);
+  }
+}
 
 // --- Affliction : consommer, et la Graine de corruption ---
 

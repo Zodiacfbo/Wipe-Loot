@@ -793,7 +793,7 @@ export function shardCost(c: CombatState | null, id: string, up: boolean): numbe
   const def = CARDS[id];
   if (def.shardCost === undefined) return 0;
   if (def.shardCost === 'all') return 'all';
-  if (c?.gear?.quickSummon && (id === 'invocation_succube' || id === 'invocation_molosse')) return 0;
+  if (c?.gear?.quickSummon && (id === 'invocation_succube' || id === 'invocation_molosse' || id === 'invocation_rodeur')) return 0;
   return up && def.shardCostUp !== undefined ? def.shardCostUp : def.shardCost;
 }
 

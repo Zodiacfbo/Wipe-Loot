@@ -24,7 +24,7 @@ import {
 } from './actions';
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
-import { decayCurses, felhunterLock, felhunterStart, legionAct, legionCardBlock, legionMax, petAct, seedTick, triggerDots, tyranAct } from './demoniste';
+import { decayCurses, legionAct, legionCardBlock, legionMax, majorAct, majorStart, petAct, seedTick, triggerDots, tyranAct } from './demoniste';
 import { BASE_AEGIS, gainAegis, priestTurnStart, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
@@ -319,7 +319,7 @@ export function startPlayerTurn(c: CombatState): void {
   if (tranquil > 0) healPlayer(c, tranquil);
   // Chaman : Orbes de foudre, Cri des ancêtres (les totems agissent après la pioche).
   const ancestorsDraw = shamanStartTurn(c);
-  felhunterStart(c, () => purifyOne(c));
+  majorStart(c, () => purifyOne(c));
   p.postureChanged = false;
   p.ignorerDouleur = false;
   p.blockGained = 0;
@@ -938,6 +938,7 @@ export function endTurn(c: CombatState): void {
   // Démonologie : la Légion frappe, puis le Tyran.
   legionAct(c, true);
   tyranAct(c);
+  majorAct(c);
   // Prêtre : l'Ombrefiel frappe un ennemi au hasard et te soigne (vampirisme), tout le combat.
   if (power(c, 'ombrefiel')) {
     const pool = livingEnemies(c).filter((e) => !e.submerged);
@@ -960,7 +961,6 @@ export function endTurn(c: CombatState): void {
   hunterEndTurn(c);
   druidEndTurn(c);
   if (c.phase !== 'player') return;
-  felhunterLock(c);
   checkDebuffs(c);
   enemyTurn(c);
   checkDebuffs(c);

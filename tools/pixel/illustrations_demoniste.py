@@ -268,6 +268,14 @@ def ordre_assaut():
     return s.render()
 
 
+def invocation_rodeur():
+    s = nouveau()
+    cercle_invocation(s, 16, 24, 7, OMBRE)
+    bouclier(s, 3, 3, 19, 21, bord=OMBRE, fond=OMBRE_F, centre=False)
+    demon(s, 18, 8, '#5A4A8A')
+    return s.render()
+
+
 def pacte_ombres():
     s = nouveau()
     bouclier(s, 4, 6, 18, 28, bord=OMBRE, fond=OMBRE_F, centre=False)
@@ -502,7 +510,7 @@ ILLUSTRATIONS_DEMONISTE = {
     'contagion': contagion, 'moisson_sombre': moisson_sombre, 'tourment': tourment, 'graine_corruption': graine_corruption, 'recolte_ames': recolte_ames,
     'main_abime': main_abime, 'frenesie_legion': frenesie_legion, 'implosion': implosion, 'tyran': tyran,
     'pluie_feu_infernale': pluie_feu_infernale,
-    'ordre_assaut': ordre_assaut, 'pacte_ombres': pacte_ombres, 'rituel_invocateur': rituel_invocateur,
+    'invocation_rodeur': invocation_rodeur, 'ordre_assaut': ordre_assaut, 'pacte_ombres': pacte_ombres, 'rituel_invocateur': rituel_invocateur,
     'invocation_succube': invocation_succube,
     'invocation_molosse': invocation_molosse, 'liens_demoniaques': liens_demoniaques, 'eclat_partage': eclat_partage,
     'lien_ame': lien_ame, 'asservissement': asservissement,

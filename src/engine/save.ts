@@ -195,7 +195,9 @@ export function migrate(raw: unknown): RunState | null {
   if (piles) { swap(piles.hand); swap(piles.draw); swap(piles.discard); swap(piles.exhaust); }
   // Refonte du Démoniste (2 décembre 2026) : talents retirés ou remplacés, et un combat en cours reçoit une Légion vide.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).filter((id) => !REMOVED_TALENTS.includes(id));
-  const dc = run.combat as { shards?: number; legion?: number; impFrenzy?: number } | null | undefined;
+  const dc = run.combat as { shards?: number; legion?: number; impFrenzy?: number; pet?: string } | null | undefined;
+  // Succube et Molosse ne remplacent plus le familier (démons majeurs temporaires) : un combat en cours reprend son Diablotin.
+  if (dc && (dc.pet === 'succube' || dc.pet === 'molosse')) dc.pet = 'diablotin';
   if (dc && dc.shards !== undefined && dc.legion === undefined) { dc.legion = 0; dc.impFrenzy = 0; }
   // Un combat de Prêtre commencé avant le Triangle : plus de Foi ni d'Insanité.
   if (run.combat) for (const k of ['faith', 'maxFaith', 'healedFlag', 'vampFaith', 'insanity', 'formTurns', 'tickInsanity', 'aegisInsanity']) delete (run.combat as Record<string, unknown>)[k];

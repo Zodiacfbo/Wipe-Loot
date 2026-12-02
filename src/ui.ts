@@ -1,6 +1,6 @@
 // L'interface : affiche l'état de la run et transmet les actions du joueur au moteur.
 import { CARDS, energyCost, rewardPool, seenId, shardCost, starterCards } from './engine/cards';
-import { DOT_LABEL, legionMax, MAX_SHARDS, PETS } from './engine/demoniste';
+import { DOT_LABEL, legionMax, MAJORS, MAX_SHARDS, PETS } from './engine/demoniste';
 import {
   SPELLS,
   canPlayCard,
@@ -1535,8 +1535,9 @@ function demonResource(c: CombatState): string {
   const max = legionMax(c);
   const legion = imps > 0 || legionInDeck || c.tyran
     ? `<div class="ligne"><span class="rage-label legion-label">LÉGION</span><div class="rage legion" style="grid-template-columns: repeat(${max}, minmax(0, 1fr))" title="Chaque diablotin frappe à la fin de ton tour.">${Array.from({ length: max }, (_, i) => `<i class="${i < imps ? 'plein' : ''}"></i>`).join('')}</div><span class="rage-label" style="width:auto">${imps}/${max}</span></div>
+      ${c.major ? `<div class="aide-posture"><b>${MAJORS[c.major.id].name}</b> : ${MAJORS[c.major.id].text} Encore ${c.major.turns} tour${c.major.turns > 1 ? 's' : ''}.</div>` : ''}
       ${c.tyran ? `<div class="aide-posture"><b>Tyran</b> : ${c.tyran.dmg} dégâts à l'ennemi le plus en forme, encore ${c.tyran.turns} tour${c.tyran.turns > 1 ? 's' : ''}</div>` : ''}`
-    : '';
+    : c.major ? `<div class="aide-posture"><b>${MAJORS[c.major.id].name}</b> : ${MAJORS[c.major.id].text} Encore ${c.major.turns} tour${c.major.turns > 1 ? 's' : ''}.</div>` : '';
   const petHelp = pet ? `<b>${pet.name}</b> : ${pet.text.replace('À la fin de ton tour : ', '')}` : c.gear?.noFamiliar ? '<b>Grimoire de sacrifice</b> : pas de familier ; un tick de DoT peut rendre ton Trait de l\'ombre gratuit.' : '';
   return `<div class="ligne"><span class="rage-label eclats-label">ÉCLATS</span><div class="rage eclats">${pips}</div><span class="rage-label" style="width:auto">${n}</span></div>
     ${legion}
@@ -1666,6 +1667,7 @@ function combatScreen(run: RunState, c: CombatState): string {
       ${c.shadowForm && c.powers?.ombrefiel ? `<img class="px familier ombrefiel" ${spriteAttrs('familier_ombrefiel.png', 1)} alt="Ombrefiel" title="Ombrefiel : ${c.powers.ombrefiel} dégâts à un ennemi et 3 PV rendus à la fin de ton tour">` : ''}
       ${c.spectral ? `<img class="px familier loup-spectral" ${spriteAttrs('familier_loup.png', 3)} alt="Loup spectral" title="Loup spectral : ${c.spectral} dégâts à ta cible à la fin de tes tours">` : ''}
       ${(c.legion ?? 0) > 0 ? `<div class="legion-nuee" title="Légion : ${c.legion} diablotin${c.legion! > 1 ? 's' : ''}, 1 dégât chacun à la fin de ton tour">${Array.from({ length: c.legion! }, (_, i) => `<img class="px imp" style="--i:${i};--c:${i % 3};--r:${Math.floor(i / 3)}" ${spriteAttrs('familier_diablotin.png', 1)} alt="Diablotin">`).join('')}</div>` : ''}
+      ${c.major ? `<img class="px major" ${spriteAttrs(MAJORS[c.major.id].sprite, 3)} alt="${MAJORS[c.major.id].name}" title="${MAJORS[c.major.id].name} : ${MAJORS[c.major.id].text} Encore ${c.major.turns} tour${c.major.turns > 1 ? 's' : ''}.">` : ''}
       ${c.tyran ? `<img class="px tyran" ${spriteAttrs('familier_seigneur.png', 2)} alt="Tyran" title="Tyran : ${c.tyran.dmg} dégâts à l'ennemi le plus en forme, encore ${c.tyran.turns} tour${c.tyran.turns > 1 ? 's' : ''}">` : ''}
       ${c.infernal ? `<img class="px seigneur-infernal" ${spriteAttrs('familier_seigneur.png', 2)} alt="Seigneur infernal" title="Seigneur infernal : ${c.infernal} dégâts à tous les ennemis à la fin de ton tour">` : ''}
       <div class="jauges">

@@ -2,7 +2,7 @@
 // Référence : docs/classes/DEMONISTE.md (§4 et §5)
 import { drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, playerAttack, power, addPower } from './actions';
 import {
-  addImps, afflictionCount, applyDot, gainShards, loseHp, petAct, legionAct, placeCurse, plantSeed, reap, sacrificeLegion, summonPet, summonTyran,
+  addImps, afflictionCount, applyDot, gainShards, loseHp, petAct, legionAct, placeCurse, plantSeed, reap, sacrificeLegion, summonMajor, summonTyran,
 } from './demoniste';
 import type { CardDef, PlayContext } from './cards';
 import type { CombatState, EnemyState } from './types';
@@ -317,14 +317,19 @@ const LIST: DemoCard[] = [
     },
   },
   {
-    id: 'invocation_succube', name: 'Invocation : Succube', type: 'Compétence', rarity: 'peu_commune', cost: 1, shardCost: 1, shardCostUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Invoque la Succube : 2 dégâts, Séduction tous les 3 tours.`,
-    play: (ctx) => summonPet(ctx.c, 'succube'),
+    id: 'invocation_succube', name: 'Invocation : Succube', type: 'Compétence', rarity: 'peu_commune', cost: 1, shardCost: 2, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Succube ${up ? 4 : 3} tours : ennemis Apeurés, 3 dégâts par tour.`,
+    play: (ctx) => summonMajor(ctx.c, 'succube', ctx.up),
   },
   {
-    id: 'invocation_molosse', name: 'Invocation : Molosse infernal', type: 'Compétence', rarity: 'peu_commune', cost: 1, shardCost: 1, shardCostUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Invoque le Molosse : 2 dégâts, mange une malédiction, Verrou magique.`,
-    play: (ctx) => summonPet(ctx.c, 'molosse'),
+    id: 'invocation_molosse', name: 'Invocation : Molosse infernal', type: 'Compétence', rarity: 'peu_commune', cost: 1, shardCost: 2, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Molosse ${up ? 4 : 3} tours : mange malédictions, Verrou magique, 3 dégâts.`,
+    play: (ctx) => summonMajor(ctx.c, 'molosse', ctx.up),
+  },
+  {
+    id: 'invocation_rodeur', name: 'Invocation : Rôdeur du néant', type: 'Compétence', rarity: 'peu_commune', cost: 1, shardCost: 2, needsTarget: false, icon: 'bouclier',
+    text: (up) => `Rôdeur ${up ? 4 : 3} tours : 8 blocage à chaque fin de tour.`,
+    play: (ctx) => summonMajor(ctx.c, 'rodeur', ctx.up),
   },
   {
     id: 'liens_demoniaques', name: 'Liens démoniaques', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',

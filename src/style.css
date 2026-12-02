@@ -700,6 +700,7 @@ button.pile:hover { border-color: var(--or); color: var(--texte); }
 .heros .legion-nuee { position: absolute; left: -64px; top: 14px; width: 112px; height: 104px; pointer-events: none; }
 .heros .legion-nuee .imp { position: absolute; width: 36px; height: 36px; left: calc(var(--c) * 36px); top: calc(var(--r) * 34px); animation: legion-bob 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.23s); }
 @keyframes legion-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.heros .major { position: absolute; left: 236px; top: 128px; width: 84px; height: 84px; filter: drop-shadow(0 0 6px #a066e8); }
 .heros .tyran { position: absolute; left: 236px; top: 24px; width: 120px; height: 120px; filter: hue-rotate(-60deg) saturate(1.4) drop-shadow(0 0 8px #e8602a); }
 
 /* --- Prêtre --- */

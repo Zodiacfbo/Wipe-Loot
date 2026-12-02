@@ -129,7 +129,7 @@ export const TALENT_REFS: Record<string, { cards?: string[]; spells?: string[] }
   hiver_sans_fin: { spells: ['carapace_de_glace'] },
   // Démoniste
   corruption_amelioree: { cards: ['corruption'] },
-  demons_majeurs: { cards: ['invocation_succube', 'invocation_molosse'] },
+  demons_majeurs: { cards: ['invocation_succube', 'invocation_molosse', 'invocation_rodeur'] },
   grimoire_sacrifice: { cards: ['trait_ombre'] },
   premier_appel: { cards: ['main_abime'] },
   diablotins_voraces: { cards: ['main_abime', 'frenesie_legion'] },

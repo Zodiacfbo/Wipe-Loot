@@ -78,9 +78,9 @@ export const CLASS_STEPS: Record<string, TutoStep[]> = {
     { cible: ['.main'], icone: 'soins_rapides', texte: 'Mélanger deux arbres enchaîne leurs conversions : par exemple, un vampirisme qui te soigne et un Sacrement qui frappe à chaque soin.' },
   ],
   demoniste: [
-    { cible: ['.heros .familier', '.heros'], icone: 'invocation_succube', texte: 'Ton **familier** démoniaque agit seul à la fin de chacun de tes tours (sauf avec le talent Grimoire de sacrifice). Certaines cartes en invoquent un plus fort.' },
+    { cible: ['.heros .familier', '.heros'], icone: 'invocation_succube', texte: 'Ton **familier** démoniaque agit seul à la fin de chacun de tes tours (sauf avec le talent Grimoire de sacrifice). Des cartes invoquent aussi un **démon majeur** pour 3 tours, en plus de lui.' },
     { cible: ['.ennemis'], icone: 'corruption', texte: 'Tes **DoT** et **Malédictions** blessent à chaque tour. Une seule de tes Malédictions par ennemi.' },
-    { cible: ['.jauges .eclats'], ligne: true, icone: 'siphon_ame', texte: 'Un ennemi qui meurt avec un de tes DoT te donne un **éclat d\'âme** (5 au plus, gardés d\'un combat à l\'autre). Trois voies : **Affliction** (consommer les DoT), **Démonologie** (une Légion de diablotins à sacrifier), **Destruction** (gros sorts de feu).' },
+    { cible: ['.jauges .eclats'], ligne: true, icone: 'siphon_ame', texte: 'Un ennemi qui meurt avec un de tes DoT te donne un **éclat d\'âme** (5 au plus, gardés d\'un combat à l\'autre ; l\'éclat en trop donne 1 blocage). Trois voies : **Affliction** (consommer les DoT), **Démonologie** (une Légion de diablotins à sacrifier), **Destruction** (gros sorts de feu).' },
     { cible: ['.main'], icone: 'pacte_noir', texte: 'Certaines cartes coûtent des **PV** : ta vie est aussi une ressource.' },
   ],
   chaman: [

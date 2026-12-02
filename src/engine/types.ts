@@ -9,7 +9,9 @@ export type Rarity = 'depart' | 'commune' | 'peu_commune' | 'rare' | 'epique' | 
 export type CardType = 'Attaque' | 'Compétence' | 'Pouvoir' | 'Sort' | 'Malédiction' | 'Statut';
 
 /** Les familiers du Démoniste. */
-export type PetId = 'diablotin' | 'rodeur' | 'succube' | 'molosse';
+export type PetId = 'diablotin' | 'rodeur';
+/** Les démons majeurs (Démonologie) : temporaires, en plus du familier. */
+export type MajorId = 'succube' | 'molosse' | 'rodeur';
 
 /** Un effet de dégâts sur la durée du Démoniste (Corruption, Immolation, Malédiction de souffrance…). */
 export interface Dot {
@@ -459,6 +461,8 @@ export interface CombatState {
   petSacrificed?: boolean;
   /** Le Seigneur infernal : dégâts à tous les ennemis à la fin de chacun de tes tours. */
   infernal?: number;
+  /** Démonologie : le démon majeur invoqué (Succube, Molosse, Rôdeur) et ses tours restants. */
+  major?: { id: MajorId; turns: number };
   /** Démonologie : la Légion (diablotins, 0 au début de chaque combat), la Frénésie du tour, et le Tyran invoqué. */
   legion?: number;
   impFrenzy?: number;

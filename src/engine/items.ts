@@ -110,7 +110,7 @@ export interface ItemEffects {
   pyromane?: number; // Pyromane : Incinérer, Immolation et Déflagration d'ombre donnent X éclat (une fois par tour)
   impBonus?: number; // Diablotins voraces : tes diablotins infligent +X dégâts
   impLeech?: number; // Diablotins voraces : un diablotin sur 3 vole X PV
-  majorFast?: number; // Démons majeurs renforcés : Séduction et Verrou magique tous les 2 tours
+  majorFast?: number; // Démons majeurs renforcés : les démons majeurs durent X tour de plus
   legionPlus?: number; // Légion nombreuse : la Légion monte de X de plus
   legionStart?: number; // Premier appel, Légion nombreuse : X diablotins au début de chaque combat
   freePact?: number; // une fois par tour, Pacte de sang ne coûte pas de PV

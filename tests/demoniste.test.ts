@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
 import { canPlayCard, choosePet, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
+import { majorAct } from '../src/engine/demoniste';
 import { afterCombatAction, campfireBindStaff, canBindStaff, chooseNode, newRun } from '../src/engine/run';
 import { lootSpells } from '../src/engine/spells';
 import { DEMONISTE_TREES, emptyAlloc, talentIds, toggleTalent } from '../src/engine/talents';
@@ -29,10 +30,10 @@ describe('le Démoniste : la run', () => {
     expect(run.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(4);
   });
 
-  it('51 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction, 14 pour la Démonologie et 13 pour la Destruction', () => {
-    expect(rewardPool('demoniste')).toHaveLength(51);
+  it('52 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction, 15 pour la Démonologie et 13 pour la Destruction', () => {
+    expect(rewardPool('demoniste')).toHaveLength(52);
     expect(starterCards('demoniste')).toEqual(['garde_sombre']);
-    for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(tree.id === 'affliction' ? 15 : tree.id === 'destruction' ? 13 : 14);
+    for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(tree.id === 'destruction' ? 13 : 15);
     for (const id of rewardPool('demoniste')) expect(CARDS[id].classId).toBe('demoniste');
   });
 
@@ -85,14 +86,60 @@ describe('le familier', () => {
     expect(choosePet(c, 'diablotin')).toBe(false);
   });
 
-  it('Invocation : Succube coûte 1 éclat (0 une fois améliorée)', () => {
+  it('Démons majeurs : 1 énergie + 2 éclats, 3 tours, en plus du familier', () => {
     const c = fight(['lieutenant'], ['invocation_succube']);
     expect(canPlayCard(c, 0)).toBe(false);
-    c.shards = 1;
+    c.shards = 2;
     expect(play(c, 'invocation_succube')).toBe(true);
-    expect(c.pet).toBe('succube');
     expect(c.shards).toBe(0);
+    expect(c.pet).toBe('diablotin'); // le familier reste
+    expect(c.major).toEqual({ id: 'succube', turns: 3 });
   });
+
+  it('Succube : à la fin du tour, les ennemis sont Apeurés (sauf les boss, Démoralisés) et la cible prend 3 dégâts ; elle repart après 3 tours', () => {
+    const c = fight(['lieutenant', 'lieutenant'], ['invocation_succube'], { shards: 2, pet: 'rodeur' });
+    const [a, b] = c.enemies;
+    play(c, 'invocation_succube');
+    c.lastTarget = a.uid;
+    c.player.block = 999;
+    const hp = a.hp;
+    endTurn(c);
+    expect(hp - a.hp).toBe(3);
+    expect(c.major!.turns).toBe(2);
+    expect(b.dead).toBe(false);
+    endTurn(c);
+    endTurn(c);
+    expect(c.major).toBeUndefined();
+  });
+
+  it('Rôdeur du néant majeur : 8 blocage à chaque fin de tour', () => {
+    const c = fight(['kragg'], ['invocation_rodeur'], { shards: 2 });
+    play(c, 'invocation_rodeur');
+    expect(c.major).toEqual({ id: 'rodeur', turns: 3 });
+    c.player.block = 0;
+    majorAct(c);
+    expect(c.player.block).toBe(8);
+    expect(c.major!.turns).toBe(2);
+  });
+
+  it('Démons majeurs renforcés : sans éclat, 1 tour de plus ; amélioré : 4 tours', () => {
+    const c = fight(['kragg'], ['invocation_molosse'], { gear: { quickSummon: 1, majorFast: 1 } });
+    play(c, 'invocation_molosse');
+    expect(c.shards).toBe(0);
+    expect(c.major).toEqual({ id: 'molosse', turns: 4 });
+  });
+
+  it('Éclats au plafond : chaque éclat en trop donne 1 blocage', () => {
+    const c = fight(['kragg'], ['trait_ombre', 'pacte_ombres'], { shards: 5 });
+    c.player.block = 0;
+    play(c, 'trait_ombre');
+    expect(c.shards).toBe(5);
+    expect(c.player.block).toBe(1);
+    c.player.block = 0;
+    play(c, 'pacte_ombres'); // 7 blocage + 1 éclat en trop (1 blocage)
+    expect(c.player.block).toBe(7 + 1);
+  });
+
 });
 
 describe('DoT, Malédictions et éclats', () => {
