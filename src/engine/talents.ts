@@ -150,7 +150,7 @@ export const DEMONISTE_TREES: TreeDef[] = [
     tiers: [
       [t('corruption_amelioree', 'Corruption améliorée', 'Tes DoT infligent +1 dégât par tour.', { fx: { dotBonus: 1 } }),
         t('malediction_durable', 'Malédictions durables', 'Tes Malédictions durent 2 tours de plus.', { fx: { curseDuration: 2 } })],
-      [t('grimoire_sacrifice', 'Grimoire de sacrifice', 'Plus de familier. Tes DoT infligent +3 dégâts, tu gagnes 2 Robustesse, et chaque tick a 40 % de chances de rendre ton prochain Trait de l\'ombre gratuit.', { fx: { noFamiliar: 40, dotBonus: 3, startRobustesse: 2 } }),
+      [t('grimoire_sacrifice', 'Grimoire de sacrifice', 'Plus de familier. DoT et Sorts +1 dégât, 1 Robustesse, 1 carte piochée de plus par tour, et chaque tick de DoT a 40 % de chances de rendre ton prochain Trait de l\'ombre gratuit.', { fx: { noFamiliar: 40, dotBonus: 1, startRobustesse: 1, spellBonus: 1, turnDraw: 1 } }),
         t('double_malediction', 'Double malédiction', 'Chaque ennemi peut porter 2 de tes Malédictions au lieu d\'une.', { fx: { doubleCurse: 1 } })],
       [t('t_amplifier', 'Amplifier la malédiction', 'Ajoute ce sort à ta barre : l\'effet de ta prochaine Malédiction est doublé.', { spell: 'amplifier' }),
         t('t_spirale_mortelle', 'Spirale mortelle', 'Ajoute ce sort à ta barre : 8 dégâts, soigne 8 PV, Apeuré.', { spell: 'spirale_mortelle' })],

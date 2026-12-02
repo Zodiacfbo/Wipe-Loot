@@ -244,7 +244,7 @@ Plusieurs cartes et sorts coûtent des **PV** au lieu de l'énergie. Le Démonis
 | Palier | Choix A | Choix B |
 |---|---|---|
 | **1** | **Corruption améliorée** : tes DoT infligent +1 dégât par tour. | **Malédictions durables** : tes Malédictions durent 2 tours de plus. |
-| **2** | **Grimoire de sacrifice** : plus de familier. À chaque tick de DoT, 40 % de chances que ton prochain Trait de l'ombre coûte 0 ; DoT +3, 2 Robustesse. | **Double malédiction** : chaque ennemi peut porter 2 de tes Malédictions. |
+| **2** | **Grimoire de sacrifice** : plus de familier. À chaque tick de DoT, 40 % de chances que ton prochain Trait de l'ombre coûte 0 ; DoT +1, Sorts +1, 1 Robustesse, 1 carte de plus par tour. | **Double malédiction** : chaque ennemi peut porter 2 de tes Malédictions. |
 | **3** | **Amplifier la malédiction** : ajoute ce sort à ta barre. | **Spirale mortelle** : ajoute ce sort à ta barre. |
 | **4** | **Contagion naturelle** : tes DoT durent 1 tour de plus ; quand un ennemi meurt, ses DoT passent à un autre. | **Quatrième emplacement** : ta barre gagne un 4ᵉ emplacement. |
 | **5** | **Récolte des âmes** (carte épique) | — |
@@ -340,7 +340,7 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 - **Éclat partagé** : « quand un de tes démons tue un ennemi : +1 éclat », **sans** la limite d'une fois par tour (non codée).
 - **Graine de corruption** : elle éclate à la mort de l'ennemi ou à la fin de son 3ᵉ tour (compteur dans `seedTick`). Sur un boss seul, sans autre ennemi à toucher, elle pose le DoT sur lui-même.
 - **Récolte des âmes** : calcul avec `dotsLeft` (chaque tick compte les bonus de DoT : Étreinte, Corruption améliorée…), puis les dégâts passent par la voie des Sorts. 1 éclat par effet (DoT + Malédiction, comme `afflictionCount`).
-- **Grimoire de sacrifice** : implémenté comme `petSacrificed` dès le début du combat (une Invocation remet un familier). **Renforcé par la mesure** : 40 % de chances par tick de DoT (`gear.noFamiliar` = 40), **DoT +3** et **2 Robustesse** au départ de chaque combat. Le +1 énergie par tour, essayé d'abord (52 %), a été retiré le 2 décembre : trop fort, il écrasait Double malédiction ; sans compensation le profil tombait à 23 % (100 runs), avec DoT +3 et 2 Robustesse il est à 49 % contre 56 % pour Double malédiction.
+- **Grimoire de sacrifice** : implémenté comme `petSacrificed` dès le début du combat (une Invocation remet un familier). **Renforcé par la mesure** : 40 % de chances par tick de DoT (`gear.noFamiliar` = 40), **DoT +1, Sorts +1, 1 Robustesse au départ de chaque combat et 1 carte piochée de plus par tour** (idée de l'organisateur : le talent prend la place des bonus des deux familiers, et la carte en plus sert le Trait de l'ombre gratuit). Le +1 énergie par tour, essayé d'abord (52 %), a été retiré le 2 décembre : trop fort, il écrasait Double malédiction ; sans compensation le profil tombait à 23 % (100 runs), avec cette version polyvalente il est à 43 % (100 runs) contre 56 % pour Double malédiction.
 - **Tyran** : démon temporaire de 3 tours, frappe l'ennemi qui a le plus de PV à la fin du tour, après la Légion. Affiché avec le sprite du Seigneur infernal teinté.
 - **Peau de démon** : garde l'identifiant `armure_demoniaque` (même carte, nouvel effet).
 - **Identifiants gardés** pour éviter des conversions : `siphon_ame` (Succion d'âme), `feu_ame` (Trait démoniaque), `seigneur_infernal` (maintenant Destruction).
