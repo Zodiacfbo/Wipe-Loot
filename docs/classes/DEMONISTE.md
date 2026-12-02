@@ -1,7 +1,39 @@
-# Classe : le Démoniste
+# Classe : le Démoniste (refonte « trois voies »)
 
-> Wipe & Loot · Fiche de classe · Version 0.1
-> Les chiffres ont été réglés par une première passe d'équilibrage (voir [l'équilibrage](../EQUILIBRAGE.md), §10).
+> Wipe & Loot · Fiche de classe · **Version 0.2, proposition** (2 décembre 2026)
+> Elle remplace la version 0.1 (familier + éclats + DoT pour tous les arbres), gardée dans [`DEMONISTE_V1_FAMILIER.md`](DEMONISTE_V1_FAMILIER.md).
+> **Rien n'est codé.** Les chiffres sont **indicatifs** : le bot les réglera après la mise en jeu.
+> Même démarche que la refonte du Prêtre ([PRETRE.md](PRETRE.md)) : chaque arbre a sa propre boucle, et aucune ressource n'en coupe une autre.
+
+---
+
+## 0. Pourquoi une refonte
+
+Dans la version 0.1, les trois arbres se ressemblent : tous jouent « éclats + familier + DoT ».
+
+- **Les trois arbres tournent sur le même moteur.** Seule la couleur des cartes change.
+- **Seule la Démonologie est jouée** (export du 27 novembre, issue #6). Les Invocations (Succube, Molosse) ne sont jamais prises : elles sont plus faibles que le Diablotin gratuit.
+- **Les cartes épiques sont faibles** (mesure du bot, novembre 2026) : Tempête d'afflictions multiplie des DoT trop petits, Cataclysme de l'âme coûte trop cher en éclats conservés. Tout l'arbre Destruction est en retrait.
+- **Les éclats et les Pactes en PV sont peu utilisés** : la classe n'a pas de « moment fort » où l'on dépense.
+
+La version 0.2 donne à chaque arbre **un seul dépensier** (ce qui le définit) et **sa propre mécanique** :
+
+| Arbre | Il génère… | Il dépense ses éclats pour… | Sa mécanique propre | Épique |
+|---|---|---|---|---|
+| **Affliction** | …des DoT et des Malédictions sur les ennemis | **consommer** les DoT d'un coup | les DoT (et un talent pour jouer **sans familier**) | **Récolte des âmes** |
+| **Démonologie** | …des diablotins | invoquer des démons, **sacrifier** la Légion | la **Légion** (barre de diablotins) | **Tyran** |
+| **Destruction** | …des éclats par le feu | des **pluies de feu** (AoE) ou un **trait démoniaque** (monocible) | l'Immolation (déjà en jeu) | **Seigneur infernal** |
+
+> *Affliction pose et récolte. Démonologie élève une légion et la sacrifie. Destruction brûle.*
+
+### Ce qui est commun, et ce qui est propre
+
+| | Commun à toute la classe | Propre à l'arbre |
+|---|---|---|
+| **Éclats d'âme** | 0 à 5, **conservés d'un combat à l'autre** | quelle action en donne, et à quoi ils servent |
+| **Prix du sang** | Pactes en PV, Siphons | — |
+| **Familier** | Diablotin ou Rôdeur du néant, **gratuit** au départ | le talent **Grimoire de sacrifice** (Affliction) le retire |
+| **Légion** | — | **Démonologie seulement** |
 
 ---
 
@@ -9,75 +41,90 @@
 
 > *« Ma vie est un prix. Ta mort est un gain. »*
 
-Le Démoniste manipule les ombres et les flammes de l'abîme. Il **paie de sa propre vie** pour gagner en puissance, **asservit des démons** qui combattent à ses côtés et **ronge** ses ennemis avec des malédictions et des maux qui durent.
+Le Démoniste manipule les ombres et les flammes de l'abîme. Il **paie de sa propre vie** pour gagner en puissance. Selon son arbre, il **ronge** ses ennemis avec des maux qui durent, **lève une légion** de démons ou **embrase** le champ de bataille.
 
-- **Rôle :** dégâts dans la durée, invocations, contrôle.
+- **Rôle :** dégâts (durée, AoE, monocible), invocations, contrôle.
 - **Richesse du jeu :** ⭐⭐⭐ Riche.
 - **Déblocage :** par l'expérience.
-- **Fantasme de jeu :** couvrir un boss de malédictions, puis regarder ses PV fondre pendant que son démon le harcèle.
+- **Fantasmes de jeu :**
+  - **Affliction :** couvrir un boss de maux, puis tout récolter d'un coup.
+  - **Démonologie :** remplir la barre de diablotins, puis la sacrifier pour un Tyran ou une implosion.
+  - **Destruction :** jeter une pluie de feu sur tout un groupe, ou un trait unique sur le boss.
 
 | Statistique | Valeur |
 |---|---|
 | **PV max** | 74 |
 | **Énergie** | 3 par tour |
 | **Ressource de classe** | Éclats d'âme (0 à 5), conservés d'un combat à l'autre |
-| **Familier** | Un démon permanent (voir §3) |
+| **Familier** | Diablotin ou Rôdeur du néant, au choix au début du combat (**sauf avec le Grimoire de sacrifice**) |
 | **Sort de barre de départ** | Pacte de sang |
 
 ---
 
-## 2. Mécanique 1 : les Éclats d'âme et le prix du sang
+## 2. Les éclats d'âme
 
-### Les Éclats d'âme
-- De **0 à 5 éclats**.
-- **Ils se conservent d'un combat à l'autre** pendant toute la run. C'est la seule ressource de classe qui fonctionne ainsi.
-- **Gagner des éclats :**
-  - quand un ennemi **meurt avec au moins un de tes DoT ou une de tes Malédictions** sur lui : +1 éclat ;
-  - avec **Siphon d'âme** : si la cible meurt ce tour-ci, +2 éclats (au lieu de 1) ;
-  - avec certaines cartes et certains sorts.
-- **Dépenser des éclats :** certaines cartes ont un **coût en éclats** (affiché en violet). Exemples : Feu de l'âme, les invocations, Cataclysme de l'âme.
+### Gagner des éclats (communs)
+- Un ennemi **meurt avec au moins un de tes DoT ou une de tes Malédictions** : +1 éclat.
+- **Succion d'âme** (ex-Siphon d'âme) : si la cible meurt ce tour-ci, +2 éclats.
+- Certaines cartes et certains sorts.
+
+### Gagner des éclats (propres à un arbre, par talent)
+- **Affliction :** **Récolte des âmes** rend 1 éclat par effet consommé.
+- **Démonologie :** palier 1, **Trait de l'ombre** donne 1 éclat (une fois par tour).
+- **Destruction :** palier 2, **Incinérer, Immolation et Déflagration d'ombre** donnent 1 éclat (une fois par tour).
+
+### Dépenser des éclats
+Un coût en éclats s'affiche en violet. Chaque arbre a ses dépensiers (§5). **Règle d'équilibre** : on ne peut jamais payer plus d'éclats qu'on en possède, et aucune carte n'en demande plus de 2.
 
 ### Le prix du sang
-Plusieurs cartes et sorts coûtent des **PV** au lieu de l'énergie, ou en plus. Le Démoniste gère donc sa vie comme une ressource. Ses Siphons de vie lui permettent de récupérer une partie de ce qu'il dépense.
-
-### Les Malédictions
-- Les cartes de type **Malédiction** (à ne pas confondre avec les cartes Malédiction négatives du deck) sont des débuffs puissants.
-- **Une seule de tes Malédictions par ennemi.** En poser une nouvelle remplace l'ancienne.
-
-**L'intérêt :** le Démoniste construit sa puissance sur la durée, et même sur toute la run, grâce aux éclats. Il doit choisir quand dépenser ses éclats et combien de PV il peut sacrifier.
+Plusieurs cartes et sorts coûtent des **PV** au lieu de l'énergie. Le Démoniste gère sa vie comme une ressource, et ses Siphons de vie lui rendent une partie de ce qu'il dépense. Rien ne change ici par rapport à la v0.1.
 
 ---
 
-## 3. Mécanique 2 : le familier démoniaque
+## 3. Les mécaniques propres
 
-Le Démoniste combat toujours avec **un démon**. Le familier :
-- **agit automatiquement à la fin de chaque tour du joueur** ;
-- **ne peut pas mourir** (pas de PV à gérer) ;
-- peut être **remplacé en cours de combat** par une carte d'Invocation.
+### 3.1 Affliction : les DoT et la consommation
+- **Le même DoT ne se cumule pas** : il garde les meilleures valeurs (comme aujourd'hui, `applyDot`).
+- **Une seule de tes Malédictions par ennemi** (deux avec Double malédiction).
+- **Consommer** un effet, c'est l'enlever de la cible et lui infliger d'un coup **tous les dégâts qu'il lui restait à infliger**. La carte épique et Moisson sombre s'appuient sur cette règle.
+- **Le Grimoire de sacrifice** (talent, palier 2) :
+  - **plus de familier** : l'écran de choix du début de combat disparaît ;
+  - **à chaque tick de DoT, 20 % de chances que ton prochain Trait de l'ombre coûte 0** (le même drapeau que Contrecoup, qui ne se cumule pas).
+  - Les cartes d'Invocation marchent toujours : on peut se faire un familier le temps d'un combat.
 
-**Au début de chaque combat**, le joueur choisit son familier parmi les deux familiers de base :
+### 3.2 Démonologie : la Légion
+- **Une barre de 0 à 6 diablotins**, propre à cet arbre. Elle apparaît seulement si le joueur a des points en Démonologie ou prend une carte qui la touche.
+- **Elle se vide à chaque nouveau combat** (les éclats se conservent, la Légion non).
+- **Chaque diablotin frappe à la fin de ton tour :** 2 dégâts à un ennemi au hasard (chacun son tour, pour que l'animation soit lisible).
+- **Pas de PV :** un diablotin ne peut pas mourir (comme le familier). Il disparaît seulement si tu le sacrifies.
+- **Les deux sacrifices :**
+  - **Implosion** (rare) : détruit toute la Légion. **4 dégâts par diablotin à tous les ennemis.**
+  - **Tyran** (épique) : détruit toute la Légion. Invoque un **gros démon pour 3 tours** (voir §5.3).
+- **Démons majeurs** (Succube, Molosse infernal, Rôdeur du néant) : ils restent des démons uniques qui **remplacent le familier**. Ils servent à l'utilitaire (contrôle, dissipation, blocage) et ils sont **temporaires** : ils tiennent jusqu'à la fin du combat, puis le familier de départ revient au combat suivant.
+- **« Rendre ça plus vivant » :**
+  - un diablotin invoqué arrive avec son animation et un petit cri dans le journal ;
+  - la barre de Légion montre les diablotins un par un, qui s'agitent à l'invocation et se précipitent sur l'ennemi quand ils frappent ;
+  - chaque démon majeur et le Tyran ont un nom, une icône, une réplique d'arrivée et une réplique de départ.
 
-| Familier | Action en fin de tour | Rôle |
-|---|---|---|
-| 😈 **Diablotin** (base) | Inflige 4 dégâts de feu à un ennemi au hasard. | Dégâts |
-| 🛡️ **Rôdeur du néant** (base) | Te donne 5 blocage. | Défense |
-| 💋 **Succube** (par Invocation) | Inflige 2 dégâts à ta cible. Tous les 3 tours, **Séduction** : Contrôle 1 tour sur un ennemi (sauf boss). | Contrôle |
-| 🐺 **Molosse infernal** (par Invocation) | Inflige 2 dégâts à ta cible. Au début de ton tour, **dévore 1 débuff Magie** sur toi (Dissipation). Une fois tous les 3 tours, tu peux lui ordonner un **Verrou magique** gratuit (Interruption). | Utilitaire |
-
-**L'intérêt :** le familier donne au Démoniste une source de dégâts ou de défense permanente, et une décision au début de chaque combat. Le Molosse est sa seule réponse fiable aux sorts magiques.
+### 3.3 Destruction : l'Immolation et les gros sorts
+- **L'Immolation sert de « Brûlure »** (pas de nouvel état) : DoT de feu posé par Immolation et par la Pluie de feu infernale.
+- **Deux dépensiers, deux rôles :**
+  - **Pluie de feu infernale** (AoE) : cher en éclats, pose l'Immolation sur tous les ennemis.
+  - **Trait démoniaque** (monocible) : plus fort sur une cible qui brûle.
+- Rien d'autre à apprendre : l'arbre est le plus simple des trois.
 
 ---
 
 ## 4. Deck de départ et barre de sorts
 
-### 4.1 Deck de départ (10 cartes)
+### 4.1 Deck de départ (10 cartes, inchangé sauf un nom)
 
 | Carte | Qté | Coût | Type | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Trait de l'ombre** | 4 | 1 | Sort | Inflige 7 dégâts. | 10 dégâts |
 | **Garde sombre** | 4 | 1 | Compétence | Gagne 6 blocage. | 9 blocage |
 | **Corruption** | 1 | 1 | Sort | Applique **DoT 4** pendant 4 tours. | DoT 5 |
-| **Siphon d'âme** | 1 | 1 | Sort | Inflige 7 dégâts. Si la cible meurt ce tour-ci, gagne 2 éclats d'âme. | 10 dégâts |
+| **Succion d'âme** *(ex-Siphon d'âme)* | 1 | 1 | Sort | Inflige 7 dégâts. Si la cible meurt ce tour-ci, gagne 2 éclats d'âme. | 10 dégâts |
 
 ### 4.2 Sort de barre de départ
 
@@ -87,80 +134,92 @@ Le Démoniste combat toujours avec **un démon**. Le familier :
 
 ---
 
-## 5. Les cartes (51)
+## 5. Les cartes (environ 52)
 
-**Légende des raretés :** C = Commune · PC = Peu commune · R = Rare · É = Épique (débloquée par le dernier palier de talent de son arbre).
+**Légende :** C = Commune · PC = Peu commune · R = Rare · É = Épique (dernier palier de talent de son arbre). **Nouveau** = carte nouvelle, **Change** = carte existante modifiée.
 
 ### 5.1 Tronc commun (9 cartes)
 
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Siphon d'âme** | 1 | Sort | C | Inflige 7 dégâts. Si la cible meurt ce tour-ci, gagne 2 éclats d'âme. | 10 dégâts |
-| **Siphon de vie** | 1 | Sort | C | Inflige 5 dégâts. Te soigne de 5 PV. | 7 / 7 |
-| **Peur** | 1 | Compétence | C | La cible (sauf boss) est **Apeurée** 1 tour. Un boss est Démoralisé 2 tours. | Coûte 0 |
-| **Pacte noir** | 0 | Compétence | C | Perds 3 PV. Pioche 2 cartes. | Pioche 3 cartes |
-| **Malédiction des langages** | 0 | Malédiction | PC | La prochaine Incantation de la cible met **1 tour de plus** à se terminer. | Dure pour 2 Incantations |
-| **Pluie de feu** | 2 | Sort | PC | Inflige 5 dégâts à tous les ennemis, 2 fois. | 7 × 2 |
-| **Armure démoniaque** | 1 | Pouvoir | PC | Gagne 1 Robustesse. Au début de ton tour, soigne 1 PV. | 2 Robustesse |
-| **Hurlement de terreur** | 2 | Compétence | R | Tous les ennemis (sauf boss) sont Apeurés 1 tour. **Épuisé.** | Coûte 1 |
-| **Création de pierre de vie** | 1 | Compétence | R | Ajoute une **Pierre de vie** (potion : soigne 15 PV) dans un emplacement de potion libre. **Épuisé.** | Coûte 0 |
+| Carte | Coût | Type | Rareté | Effet | Amélioration (+) | |
+|---|---|---|---|---|---|---|
+| **Succion d'âme** | 1 | Sort | C | Inflige 7 dégâts. Si la cible meurt ce tour-ci, gagne 2 éclats d'âme. | 10 dégâts | Renommé |
+| **Siphon de vie** | 1 | Sort | C | Inflige 5 dégâts. Te soigne de 5 PV. | 7 / 7 | |
+| **Peur** | 1 | Compétence | C | La cible (sauf boss) est **Apeurée** 1 tour. Un boss est Démoralisé 2 tours. | Coûte 0 | |
+| **Pacte noir** | 0 | Compétence | C | Perds 3 PV. Pioche 2 cartes. | Pioche 3 cartes | |
+| **Malédiction des langages** | 0 | Malédiction | PC | La prochaine Incantation de la cible met **1 tour de plus** à se terminer. | Dure pour 2 Incantations | |
+| **Pluie de feu** | 2 | Sort | PC | Inflige 5 dégâts à tous les ennemis, 2 fois. | 7 × 2 | |
+| **Peau de démon** | 1 | Pouvoir | PC | Gagne 1 Robustesse. Chaque fois que tu perds des PV (pacte), gagne 3 blocage. | 2 Robustesse | **Change** (ex-Armure démoniaque) |
+| **Hurlement de terreur** | 2 | Compétence | R | Tous les ennemis (sauf boss) sont Apeurés 1 tour. **Épuisé.** | Coûte 1 | |
+| **Création de pierre de vie** | 1 | Compétence | R | Ajoute une **Pierre de vie** (potion : soigne 15 PV) dans un emplacement libre. **Épuisé.** | Coûte 0 | |
 
-### 5.2 Arbre Affliction (14 cartes) : DoT et malédictions
+> La Peau de démon remplace l'Armure démoniaque (soin de 1 PV par tour). Elle donne au prix du sang un petit retour défensif ; elle ne se cumule pas avec le soin continu de Tourment.
 
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Corruption** | 1 | Sort | C | Applique DoT 4 pendant 4 tours. | DoT 5 |
-| **Malédiction de souffrance** | 1 | Malédiction | C | Pendant 6 tours, la cible subit des dégâts croissants : 1, 2, 3, 4, 5 puis 6. | 2 à 7 |
-| **Malédiction de faiblesse** | 1 | Malédiction | C | La cible est Démoralisée pendant 5 tours. | Coûte 0 |
-| **Malédiction de fatigue** | 1 | Malédiction | C | La cible est Ralentie pendant 5 tours, et ses Attaques infligent 2 dégâts de moins. | 3 de moins |
-| **Pacte de souffrance** | 0 | Sort | C | Perds 4 PV. Applique DoT 4 pendant 4 tours. | DoT 6 |
-| **Ombre persistante** | 0 | Compétence | C | Tous tes DoT sur la cible durent 2 tours de plus. | 3 tours |
-| **Malédiction des éléments** | 1 | Malédiction | PC | Pendant 5 tours, la cible subit 30 % de dégâts en plus de tes Sorts. | 50 % |
-| **Fléau rampant** | 2 | Sort | PC | Applique DoT 2 à **tous les ennemis** pendant 4 tours. | DoT 3 |
-| **Hantise** | 1 | Sort | PC | Inflige 8 dégâts. Pendant 2 tours, tes DoT sur la cible infligent 50 % de dégâts en plus. | 11 dégâts |
-| **Étreinte de l'ombre** | 1 | Pouvoir | PC | Tes DoT infligent +1 dégât. | +2 dégâts |
-| **Contagion** | 1 | Compétence | R | Copie tous tes DoT et ta Malédiction de la cible sur un autre ennemi. | Sur tous les autres ennemis |
-| **Moisson sombre** | 2 | Sort | R | Inflige à chaque ennemi 4 dégâts par DoT et Malédiction actifs sur lui. | 6 par effet |
-| **Tourment** | 1 | Pouvoir | R | Chaque fois qu'un de tes DoT inflige des dégâts, soigne 1 PV. | Coûte 0 |
-| **Tempête d'afflictions** | 1 | Sort | É | **Déclenche immédiatement deux fois** tous tes DoT sur tous les ennemis (sans réduire leur durée), puis les **prolonge de 1 tour**. | Trois fois |
+### 5.2 Arbre Affliction (15 cartes) : poser, puis récolter
 
-### 5.3 Arbre Démonologie (14 cartes) : le familier
+| Carte | Coût | Type | Rareté | Effet | Amélioration (+) | |
+|---|---|---|---|---|---|---|
+| **Corruption** | 1 | Sort | C | Applique DoT 4 pendant 4 tours. | DoT 5 | |
+| **Malédiction de souffrance** | 1 | Malédiction | C | Pendant 6 tours, dégâts croissants : 1, 2, 3, 4, 5, 6. | 2 à 7 | |
+| **Malédiction de faiblesse** | 1 | Malédiction | C | La cible est Démoralisée pendant 5 tours. | Coûte 0 | |
+| **Malédiction de fatigue** | 1 | Malédiction | C | La cible est Ralentie pendant 5 tours, ses Attaques infligent 2 dégâts de moins. | 3 de moins | |
+| **Pacte de souffrance** | 0 | Sort | C | Perds 4 PV. Applique DoT 4 pendant 4 tours. | DoT 6 | |
+| **Ombre persistante** | 0 | Compétence | C | Tous tes DoT sur la cible durent 2 tours de plus. | 3 tours | |
+| **Malédiction des éléments** | 1 | Malédiction | PC | Pendant 5 tours, la cible subit 30 % de dégâts en plus de tes Sorts. | 50 % | |
+| **Fléau rampant** | 2 | Sort | PC | Applique DoT 2 à **tous les ennemis** pendant 4 tours. | DoT 3 | |
+| **Hantise** | 1 | Sort | PC | Inflige 8 dégâts. Pendant 2 tours, tes DoT sur la cible infligent 50 % de plus. | 11 dégâts | |
+| **Étreinte de l'ombre** | 1 | Pouvoir | PC | Tes DoT infligent +1 dégât. | +2 dégâts | |
+| **Contagion** | 1 | Compétence | R | Copie tous tes DoT et ta Malédiction de la cible sur un autre ennemi. | Sur tous les autres | |
+| **Moisson sombre** | 2 | Sort | R | Inflige à chaque ennemi 4 dégâts par DoT et Malédiction actifs sur lui. | 6 par effet | |
+| **Tourment** | 1 | Pouvoir | R | Chaque fois qu'un de tes DoT inflige des dégâts, soigne 1 PV. | Coûte 0 | |
+| **Graine de corruption** | 1 + 1 éclat | Sort | R | Pose une **Graine** sur un ennemi. Elle explose quand il **meurt** ou à la **fin de son 3ᵉ tour** : 4 dégâts et DoT 3 (3 tours) à tous les autres ennemis. | DoT 4, 6 dégâts | **Nouveau** |
+| **Récolte des âmes** | 1 | Sort | É | **Consomme** tous tes DoT et Malédictions sur la cible : lui inflige **1,5 fois** les dégâts qu'ils lui auraient encore faits, et gagne **1 éclat par effet consommé**. | ×2 | **Change** (remplace Tempête d'afflictions) |
 
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Ordre : Assaut** | 0 | Compétence | C | Ton familier agit immédiatement une fois de plus. | Pioche 1 carte |
-| **Pacte des ombres** | 1 | Compétence | C | Gagne 7 blocage. Ton familier inflige +2 dégâts pour ce combat. | 10 blocage |
-| **Rituel de l'invocateur** | 1 | Compétence | C | Pioche 2 cartes. Si tu as 3 éclats ou plus, gagne 1 énergie. | Pioche 3 cartes |
-| **Festin démoniaque** | 1 | Compétence | C | Soigne 6 PV. La prochaine action de ton familier est doublée. | Soigne 9 PV |
-| **Lien vital** | 0 | Compétence | C | Ton familier te soigne de 3 PV. | 5 PV |
-| **Invocation : Succube** | 1 + 1 éclat | Compétence | PC | Ton familier devient la **Succube** jusqu'à la fin du combat. Elle agit immédiatement. | Ne coûte plus d'éclat |
-| **Invocation : Molosse infernal** | 1 + 1 éclat | Compétence | PC | Ton familier devient le **Molosse infernal** jusqu'à la fin du combat. Il agit immédiatement. | Ne coûte plus d'éclat |
-| **Liens démoniaques** | 1 | Pouvoir | PC | Les effets de ton familier sont augmentés de 50 % (dégâts, blocage, soins). | Coûte 0 |
-| **Éclat partagé** | 1 | Pouvoir | PC | Quand ton familier tue un ennemi, gagne 1 éclat d'âme. | Inné |
-| **Lien de l'âme** | 2 | Pouvoir | R | Chaque fois que ton familier inflige des dégâts, gagne autant de blocage. | Coûte 1 |
-| **Sacrifice démoniaque** | 0 | Compétence | R | Sacrifie ton familier pour le reste du combat. Gagne 2 Puissance et 1 énergie de plus à chaque tour. **Épuisé.** | 3 Puissance |
-| **Asservissement** | 1 | Compétence | R | Un ennemi (sauf boss) combat **pour toi** pendant 2 tours : il attaque les autres ennemis. **Épuisé.** | 3 tours |
-| **Maître des pactes** | 1 | Pouvoir | R | Pacte de sang, Pacte noir et Pacte de souffrance coûtent 2 PV de moins. | 4 PV de moins |
-| **Invocation : Seigneur infernal** | 2 + 2 éclats | Compétence | É | Invoque un **Seigneur infernal** pour ce combat, **en plus** de ton familier. À la fin de chacun de tes tours, il inflige 12 dégâts à tous les ennemis. **Épuisé.** | 16 dégâts |
+> **Récolte des âmes** garde l'idée de Tempête (« tout déclencher ») mais en fait un coup de finition : on pose, on attend, on récolte. L'éclat rendu par effet consommé nourrit la Graine et les autres dépensiers.
+> **Graine de corruption** donne de l'AoE à la branche sans que l'arbre devienne un arbre d'AoE : elle se déclenche sur un ennemi marqué, pas sur tout le champ de bataille d'un coup.
 
-### 5.4 Arbre Destruction (14 cartes) : ombre et flammes
+### 5.3 Arbre Démonologie (14 cartes) : la Légion
 
-| Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
-|---|---|---|---|---|---|
-| **Trait de l'ombre** | 1 | Sort | C | Inflige 7 dégâts. | 10 dégâts |
-| **Incinérer** | 1 | Sort | C | Inflige 7 dégâts, +4 si la cible est sous Immolation. | 10 / +5 |
-| **Immolation** | 2 | Sort | C | Inflige 8 dégâts. Applique **Immolation** (DoT 4 pendant 3 tours). | 11 / DoT 5 |
-| **Déflagration d'ombre** | 1 | Sort | C | Inflige 5 dégâts à tous les ennemis. | 8 dégâts |
-| **Chaos instable** | 1 | Sort | C | Inflige entre 4 et 16 dégâts (au hasard). | 8 à 20 |
-| **Conflagration** | 1 | Sort | PC | Consomme l'Immolation de la cible. Inflige 3 fois les dégâts qu'il lui restait à infliger. | 4 fois |
-| **Embrasement de l'âme** | 0 + 1 éclat | Compétence | PC | Gagne 2 énergie. | Pioche 1 carte |
-| **Ombre et flammes** | 1 | Pouvoir | PC | Trait de l'ombre, Incinérer et Immolation infligent +3 dégâts. | +5 dégâts |
-| **Contrecoup** | 1 | Pouvoir | PC | Chaque fois que tu perds des PV, ton prochain Trait de l'ombre coûte 0. | Inné |
-| **Feu de l'âme** | 1 + 1 éclat | Sort | R | Inflige 22 dégâts. | 30 dégâts |
-| **Trait du chaos** | 2 | Sort | R | Inflige 18 dégâts. **Ignore le blocage.** | 24 dégâts |
-| **Pacte de destruction** | 1 | Compétence | R | Perds 6 PV. Ton prochain Sort inflige double dégâts. | Perds 3 PV |
-| **Ruine** | 1 | Pouvoir | R | Tes Sorts qui coûtent 2 énergie ou plus infligent +6 dégâts. | +9 dégâts |
-| **Cataclysme de l'âme** | 2 | Sort | É | Inflige 5 dégâts à **tous les ennemis** par éclat que tu possèdes, **sans les dépenser**. | 7 par éclat |
+| Carte | Coût | Type | Rareté | Effet | Amélioration (+) | |
+|---|---|---|---|---|---|---|
+| **Invocation de diablotins** | 1 + 1 éclat | Compétence | C | Ajoute **2 diablotins** à la Légion. | 3 diablotins | **Nouveau** |
+| **Pacte des ombres** | 1 | Compétence | C | Gagne 7 blocage. Ajoute **1 diablotin** à la Légion. | 10 blocage | **Change** |
+| **Rituel de l'invocateur** | 1 | Compétence | C | Pioche 2 cartes. Si tu as 3 éclats ou plus, gagne 1 énergie. | Pioche 3 cartes | |
+| **Ordre : Assaut** | 0 | Compétence | C | Ton familier **et** ta Légion agissent immédiatement une fois de plus. | Pioche 1 carte | **Change** |
+| **Frénésie de la Légion** | 1 | Compétence | C | Pendant ce tour, tes diablotins infligent +2 dégâts. | +3 | **Nouveau** |
+| **Invocation : Succube** | 1 + 1 éclat | Compétence | PC | Ton familier devient la **Succube** pour ce combat. Elle agit immédiatement. | Pas d'éclat | |
+| **Invocation : Molosse infernal** | 1 + 1 éclat | Compétence | PC | Ton familier devient le **Molosse infernal** pour ce combat. Il agit immédiatement. | Pas d'éclat | |
+| **Liens démoniaques** | 1 | Pouvoir | PC | Les effets de ton familier, de ta Légion et de tes démons sont augmentés de 50 %. | Coûte 0 | **Change** |
+| **Éclat partagé** | 1 | Pouvoir | PC | Quand un de tes démons tue un ennemi, gagne 1 éclat (une fois par tour). | Inné | **Change** |
+| **Lien de l'âme** | 2 | Pouvoir | R | À la fin de ton tour, gagne **1 blocage par diablotin**. | Coûte 1 | **Change** |
+| **Implosion** | 2 | Sort | R | **Sacrifie** toute la Légion : **4 dégâts par diablotin** à tous les ennemis. | 6 par diablotin | **Nouveau** |
+| **Asservissement** | 1 | Compétence | R | Un ennemi (sauf boss) combat **pour toi** pendant 2 tours. **Épuisé.** | 3 tours | |
+| **Maître des pactes** | 1 | Pouvoir | R | Pacte de sang, Pacte noir et Pacte de souffrance coûtent 2 PV de moins. | 4 PV de moins | |
+| **Tyran** | 2 + 2 éclats | Compétence | É | **Sacrifie** toute la Légion et invoque un **Tyran** pour **3 tours**, **en plus** de ton familier. À la fin de chacun de tes tours, il frappe l'ennemi qui a le plus de PV : **8 dégâts, +2 par diablotin sacrifié**. **Épuisé.** | 10 / +3 | **Nouveau** (remplace le Seigneur infernal dans cet arbre) |
+
+> **Retirées :** Lien vital (le familier te soigne) et Sacrifice démoniaque (sacrifier le familier), qui font double emploi avec la Légion et le Grimoire de sacrifice.
+> **Le Tyran** est le grand moment de l'arbre : monter la Légion, payer 2 éclats, tout sacrifier. À 6 diablotins sacrifiés : 20 dégâts par tour pendant 3 tours. À 0 diablotin, il frappe encore pour 8 : la carte n'est jamais morte.
+
+### 5.4 Arbre Destruction (14 cartes) : le feu
+
+| Carte | Coût | Type | Rareté | Effet | Amélioration (+) | |
+|---|---|---|---|---|---|---|
+| **Trait de l'ombre** | 1 | Sort | C | Inflige 7 dégâts. | 10 dégâts | |
+| **Incinérer** | 1 | Sort | C | Inflige 7 dégâts, +4 si la cible est sous Immolation. | 10 / +5 | |
+| **Immolation** | 2 | Sort | C | Inflige 8 dégâts. Applique **Immolation** (DoT 4 pendant 3 tours). | 11 / DoT 5 | |
+| **Déflagration d'ombre** | 1 | Sort | C | Inflige 5 dégâts à tous les ennemis. | 8 dégâts | |
+| **Conflagration** | 1 | Sort | PC | Consomme l'Immolation de la cible. Inflige 3 fois les dégâts qu'il lui restait. | 4 fois | |
+| **Embrasement de l'âme** | 0 + 1 éclat | Compétence | PC | Gagne 2 énergie. | Pioche 1 carte | |
+| **Ombre et flammes** | 1 | Pouvoir | PC | Trait de l'ombre, Incinérer et Immolation infligent +3 dégâts. | +5 | |
+| **Contrecoup** | 1 | Pouvoir | PC | Chaque fois que tu perds des PV, ton prochain Trait de l'ombre coûte 0. | Inné | |
+| **Trait démoniaque** | 1 + 1 éclat | Sort | R | Inflige 24 dégâts, **+8 si la cible est sous Immolation**. | 32 / +10 | **Change** (ex-Feu de l'âme) |
+| **Pluie de feu infernale** | 2 + 2 éclats | Sort | R | Inflige **12 dégâts à tous les ennemis** et leur applique **Immolation** (DoT 3 pendant 3 tours). | 16 / DoT 4 | **Nouveau** |
+| **Trait du chaos** | 2 | Sort | R | Inflige 18 dégâts. **Ignore le blocage.** | 24 dégâts | |
+| **Pacte de destruction** | 1 | Compétence | R | Perds 6 PV. Ton prochain Sort inflige double dégâts. | Perds 3 PV | |
+| **Ruine** | 1 | Pouvoir | R | Tes Sorts qui coûtent 2 énergie ou plus infligent +6 dégâts. | +9 | |
+| **Seigneur infernal** | 2 + 2 éclats | Compétence | É | Invoque un **Seigneur infernal** pour ce combat, **en plus** de ton familier. À la fin de chacun de tes tours, il inflige **12 dégâts à tous les ennemis**. **Épuisé.** | 16 dégâts | **Change** (déplacé depuis la Démonologie) |
+
+> **Retirées :** Chaos instable (dégâts au hasard, ne dit rien de l'arbre) et Cataclysme de l'âme (devenu inutile avec la Pluie de feu infernale, qui joue le même rôle AoE sans la contrainte « garder ses éclats »).
+> **Le Seigneur infernal** passe du Démoniste « invocateur » au Démoniste « feu » : il n'invoque pas une légion, il bombarde. La Démonologie a maintenant son propre épique, le Tyran.
 
 ---
 
@@ -169,14 +228,12 @@ Le Démoniste combat toujours avec **un démon**. Le familier :
 | Sort | Coût | Recharge | Effet | Source principale |
 |---|---|---|---|---|
 | **Pacte de sang** | 0 | 2 tours | Perds 5 PV. Gagne 1 énergie et pioche 1 carte. | Départ |
-| **Amplifier la malédiction** | 0 | 4 tours | L'effet de ta prochaine Malédiction est doublé. | Talent Affliction, palier 3 |
-| **Spirale mortelle** | 1 | 4 tours | Inflige 8 dégâts et te soigne de 8 PV. La cible (sauf boss) est Apeurée 1 tour. | Talent Affliction, palier 3 |
-| **Pacte démoniaque** | 0 | 4 tours | Ton familier agit deux fois de plus immédiatement. | Talent Démonologie, palier 3 |
-| **Pierre d'âme** | 0 + 1 éclat | 1 fois par combat | Si tu tombes à 0 PV avant la fin du combat, reviens à 30 % de tes PV max au lieu de wiper. | Talent Démonologie, palier 3 |
-| **Brûlure de l'ombre** | 1 | 3 tours | Inflige 10 dégâts. Si la cible meurt ce tour-ci, gagne 1 éclat d'âme. | Talent Destruction, palier 3 |
-| **Rempart d'ombre** | 0 | 3 tours | Gagne 10 blocage. | Talent Destruction, palier 3 |
-
-**Sorts de barre dans les tables de loot** (exemples) : *Cercle de téléportation* (retire toutes les cartes-statut de ta main, recharge 4), *Œil de l'abîme* (révèle les deux prochaines intentions des ennemis, recharge 3).
+| **Amplifier la malédiction** | 0 | 4 tours | L'effet de ta prochaine Malédiction est doublé. | Affliction, palier 3 |
+| **Spirale mortelle** | 1 | 4 tours | Inflige 8 dégâts et te soigne de 8 PV. La cible (sauf boss) est Apeurée 1 tour. | Affliction, palier 3 |
+| **Pacte démoniaque** | 0 | 4 tours | Ton familier et ta Légion agissent immédiatement une fois de plus. | Démonologie, palier 3 |
+| **Pierre d'âme** | 0 + 1 éclat | 1 fois par combat | Si tu tombes à 0 PV, reviens à 30 % de tes PV max au lieu de wiper. | Démonologie, palier 3 |
+| **Brûlure de l'ombre** | 1 | 3 tours | Inflige 10 dégâts. Si la cible meurt ce tour-ci, gagne 1 éclat. | Destruction, palier 3 |
+| **Rempart d'ombre** | 0 | 3 tours | Gagne 10 blocage. | Destruction, palier 3 |
 
 ---
 
@@ -187,45 +244,40 @@ Le Démoniste combat toujours avec **un démon**. Le familier :
 | Palier | Choix A | Choix B |
 |---|---|---|
 | **1** | **Corruption améliorée** : tes DoT infligent +1 dégât par tour. | **Malédictions durables** : tes Malédictions durent 2 tours de plus. |
-| **2** | **Moisson d'âmes** : quand un ennemi meurt avec un de tes DoT, gagne 1 éclat supplémentaire. | **Double malédiction** : chaque ennemi peut porter 2 de tes Malédictions au lieu d'une. |
+| **2** | **Grimoire de sacrifice** : plus de familier. À chaque tick de DoT, 20 % de chances que ton prochain Trait de l'ombre coûte 0. | **Double malédiction** : chaque ennemi peut porter 2 de tes Malédictions. |
 | **3** | **Amplifier la malédiction** : ajoute ce sort à ta barre. | **Spirale mortelle** : ajoute ce sort à ta barre. |
-| **4** | **Contagion naturelle** : tes DoT durent 1 tour de plus, et quand un ennemi meurt, ses DoT passent à un autre ennemi. | **Quatrième emplacement** : ta barre de sorts gagne un 4ᵉ emplacement. |
-| **5** | **Tempête d'afflictions** (carte épique) | — |
+| **4** | **Contagion naturelle** : tes DoT durent 1 tour de plus ; quand un ennemi meurt, ses DoT passent à un autre. | **Quatrième emplacement** : ta barre gagne un 4ᵉ emplacement. |
+| **5** | **Récolte des âmes** (carte épique) | — |
+
+> **Moisson d'âmes** (ancien palier 2 A, +1 éclat sur mort avec DoT) disparaît : la Récolte des âmes rend déjà des éclats.
 
 ### 7.2 Arbre Démonologie
 
 | Palier | Choix A | Choix B |
 |---|---|---|
-| **1** | **Démon robuste** : ton familier inflige +2 dégâts et donne +2 blocage. | **Peau démoniaque** : +10 PV max. |
-| **2** | **Invocation rapide** : les cartes d'Invocation (sauf le Seigneur infernal) ne coûtent plus d'éclat. | **Lien du maître** : chaque fois que ton familier agit, gagne 3 blocage. |
+| **1** | **Âme rapace** : ton premier **Trait de l'ombre** de chaque tour donne 1 éclat. | **Peau démoniaque** : +10 PV max. |
+| **2** | **Diablotins voraces** : tes diablotins infligent +1 dégât, et 1 diablotin sur 3 vole 1 PV à sa cible. | **Démons majeurs renforcés** : les Invocations ne coûtent plus d'éclat ; Séduction de la Succube et Verrou du Molosse tous les 2 tours au lieu de 3. |
 | **3** | **Pacte démoniaque** : ajoute ce sort à ta barre. | **Pierre d'âme** : ajoute ce sort à ta barre. |
-| **4** | **Maître invocateur** : ton familier agit deux fois au tout début de chaque combat. | **Quatrième emplacement** : ta barre de sorts gagne un 4ᵉ emplacement. |
-| **5** | **Invocation : Seigneur infernal** (carte épique) | — |
+| **4** | **Légion nombreuse** : la Légion monte à 8, et tu commences chaque combat avec 2 diablotins. | **Quatrième emplacement** : ta barre gagne un 4ᵉ emplacement. |
+| **5** | **Tyran** (carte épique) | — |
 
 ### 7.3 Arbre Destruction
 
 | Palier | Choix A | Choix B |
 |---|---|---|
-| **1** | **Trait de l'ombre amélioré** : Trait de l'ombre inflige +3 dégâts. | **Dévastation** : Immolation inflige +3 dégâts par tour. |
-| **2** | **Pyroclasme** : Pluie de feu et Déflagration d'ombre appliquent Démoralisé (1 tour). | **Intensité** : Pacte de sang ne coûte que 3 PV. |
+| **1** | **Trait de l'ombre amélioré** : Trait de l'ombre inflige +5 dégâts. | **Dévastation** : Immolation inflige +3 dégâts par tour. |
+| **2** | **Pyromane** : Incinérer, Immolation et Déflagration d'ombre donnent 1 éclat (une fois par tour). | **Intensité** : Pacte de sang ne coûte que 3 PV. |
 | **3** | **Brûlure de l'ombre** : ajoute ce sort à ta barre. | **Rempart d'ombre** : ajoute ce sort à ta barre. |
-| **4** | **Ruine améliorée** : Feu de l'âme coûte 0 énergie (il coûte toujours 1 éclat). | **Embrasement durable** : Conflagration ne consomme plus l'Immolation. |
-| **5** | **Cataclysme de l'âme** (carte épique) | — |
+| **4** | **Maître du chaos** : Trait démoniaque coûte 0 énergie (il coûte toujours 1 éclat). | **Embrasement durable** : Conflagration ne consomme plus l'Immolation. |
+| **5** | **Seigneur infernal** (carte épique) | — |
+
+> **Le palier 5 coûte 3 points** (CONCEPT.md §9). Une carte épique doit valoir environ **+15 à +25 points** de victoire du bot : c'est le critère de réglage des trois épiques.
 
 ---
 
 ## 8. Le légendaire : le Bâton du Veilleur (version Démoniste)
 
-> *Même le Veilleur avait étudié les ombres. Entre les mains d'un démoniste, le bâton se souvient de cette part sombre.*
-
-| Emplacement | Effet |
-|---|---|
-| **Arme** (légendaire) | Une fois par tour, **Pacte de sang ne coûte pas de PV**. Tes DoT durent **1 tour de plus**. |
-
-**La quête (actes 1 et 2, 3 étapes)** — commune au Mage, au Démoniste et au Druide :
-1. **Vaincre Zhaal le Tisseur d'arcanes** (boss secondaire, acte 1) : il fait tomber le **Fragment du Veilleur**.
-2. **Événement « L'observatoire en ruine »** (acte 2) : l'esprit du Veilleur demande une preuve de sagesse. Le joueur accepte de perdre 8 PV max pour obtenir la **Tête du bâton**.
-3. **Étape du Démoniste :** au feu de camp suivant, option **« Lier par l'âme »**. Le Démoniste dépense **3 éclats d'âme** pour sceller le bâton.
+Inchangé : voir [`DEMONISTE_V1_FAMILIER.md`](DEMONISTE_V1_FAMILIER.md), §8. À vérifier : *« tes DoT durent 1 tour de plus »* reste bon pour l'Affliction et la Récolte des âmes. *« Pacte de sang ne coûte pas de PV, une fois par tour »* vaut pour les trois arbres.
 
 ---
 
@@ -233,10 +285,11 @@ Le Démoniste combat toujours avec **un démon**. Le familier :
 
 | Build | Arbres | Cartes clés | Plan de jeu |
 |---|---|---|---|
-| **Le Fléau** | Affliction | Corruption, Malédiction de souffrance, Étreinte de l'ombre, Contagion, Tempête d'afflictions | Couvrir tous les ennemis de DoT, puis les déclencher tous d'un coup. |
-| **L'Invocateur** | Démonologie | Liens démoniaques, Ordre : Assaut, Lien de l'âme, Seigneur infernal | Laisser les démons faire le travail et se protéger grâce à eux. |
-| **Le Pyromancien noir** | Destruction | Immolation, Conflagration, Ruine, Feu de l'âme, Cataclysme de l'âme | Accumuler les éclats pendant la run, puis les dépenser en sorts dévastateurs. |
-| **Le Siphonneur** | Affliction + Démonologie | Siphon de vie, Tourment, Rôdeur du néant, Lien vital | Un build d'endurance qui se soigne en continu et use les boss. |
+| **Le Moissonneur** | Affliction | Corruption, Malédiction de souffrance, Graine de corruption, Étreinte de l'ombre, Récolte des âmes | Poser des maux partout, attendre, tout récolter sur le boss. |
+| **L'Invocateur** | Démonologie | Invocation de diablotins, Frénésie, Lien de l'âme, Implosion, Tyran | Remplir la Légion, puis la sacrifier : Implosion contre les groupes, Tyran contre un boss. |
+| **Le Pyromancien noir** | Destruction | Immolation, Conflagration, Trait démoniaque, Pluie de feu infernale, Seigneur infernal | Brûler tout le monde, puis dépenser ses éclats en gros sorts. |
+| **Le Sans-familier** | Affliction + Destruction | Grimoire de sacrifice, Corruption, Trait de l'ombre, Contrecoup | Plus de familier : des Traits de l'ombre gratuits, nourris par les ticks. |
+| **Le Siphonneur** | Affliction + Démonologie | Siphon de vie, Tourment, Peau de démon, Lien de l'âme | Un build d'endurance qui se soigne en continu et use les boss. |
 
 ---
 
@@ -244,37 +297,37 @@ Le Démoniste combat toujours avec **un démon**. Le familier :
 
 | Mécanique | Le Démoniste… |
 |---|---|
-| **Interruption** | ➖ Pas d'interruption directe au départ. Malédiction des langages retarde les incantations. Le **Molosse infernal** apporte un Verrou magique. |
-| **Dissipation** | ➖ Seulement la **Magie**, et seulement avec le Molosse infernal. |
-| **Adds** | ✅ Pluie de feu, Fléau rampant, Hurlement de terreur, Contagion. |
-| **Enrage timer** | ➖ Les DoT sont lents au départ. Le build Destruction compense avec Feu de l'âme. |
-| **Combats longs** | ✅✅ Excellent : les DoT et les Siphons de vie usent les boss. |
-| **PV** | ❌ Le Démoniste **se fait mal à lui-même**. Une mauvaise gestion des pactes peut coûter un wipe. |
+| **Interruption** | ➖ Pas d'interruption directe au départ. Malédiction des langages retarde les incantations. Le Molosse infernal apporte un Verrou magique. |
+| **Dissipation** | ➖ Seulement la Magie, et seulement avec le Molosse infernal. |
+| **Adds** | ✅ Pluie de feu, Fléau rampant, Graine de corruption, Implosion, Pluie de feu infernale. |
+| **Enrage timer** | ✅ Le Tyran et le Seigneur infernal donnent un gros dégât stable ; Récolte des âmes finit un boss. |
+| **Combats longs** | ✅✅ Excellent : DoT, Siphons de vie, Légion qui grandit. |
+| **PV** | ❌ Le Démoniste se fait mal à lui-même. Une mauvaise gestion des pactes peut coûter un wipe. |
 
 ---
 
-## 11. Notes de conception
+## 11. Questions ouvertes et choix à confirmer
 
-- **Les éclats conservés entre les combats** sont l'identité unique du Démoniste : ils récompensent le jeu sur toute la run.
-- **À surveiller à l'équilibrage :**
-  - Tempête d'afflictions avec beaucoup de DoT et Étreinte de l'ombre peut tuer un boss d'un coup.
-  - Cataclysme de l'âme à 5 éclats : 40 dégâts à tous les ennemis (55 amélioré).
-  - Le cumul Tourment + Siphon de vie + Armure démoniaque pourrait rendre le Démoniste presque immortel dans les combats longs.
-- **Complexité :** familier, éclats, DoT et malédictions, c'est beaucoup. Le tutoriel de la classe devra présenter le familier en premier.
-- **Carte épique à revoir (mesure du bot, novembre 2026).** Contexte : le palier 5 coûte **3 points** (CONCEPT.md §9, en jeu depuis novembre 2026). Une carte épique doit alors valoir environ 3 talents des paliers 1 à 4, soit **+15 à +25 points** de victoire du bot. Build mesuré : paliers 1 à 4 de l'arbre + 3 paliers d'un autre, 200 runs, difficulté 0.
-  - **Tempête d'afflictions : −4 points** (contre +14 pour 3 talents). Le bot la joue bien, mais tard (tour 5,5 en moyenne), et les DoT posés ne font alors que **6,7 dégâts par tick** au total : environ 13 dégâts pour 2 énergie, le niveau d'une commune. **C'est la carte :** elle multiplie des DoT trop petits. La crainte notée plus haut (tuer un boss d'un coup) ne se voit pas en jeu.
-  - **Piste :** 1 énergie, ou en plus « prolonge tous tes DoT de 1 tour », pour qu'elle soit à la fois un déclencheur et un amplificateur.
-  - **Cataclysme de l'âme : −3 points** (contre +4 pour 3 talents). Bien jouée : 36 dégâts répartis sur 2,2 ennemis pour 2 énergie et 2,7 éclats. Mais les éclats se gardent d'un combat à l'autre : les dépenser tous coûte cher pour la suite de la run. **Tout l'arbre Destruction est faible** (3 talents n'y valent que +4) : le problème dépasse la carte.
-  - **Piste :** revoir l'arbre Destruction en premier. Pour la carte : « dépense jusqu'à 3 éclats », ou rend 1 éclat par ennemi tué.
-  - **Fait (novembre 2026), arbres à peu près équivalents :** Tempête d'afflictions coûte 1 et prolonge les DoT de 1 tour ; Cataclysme de l'âme ne dépense plus les éclats (5 dégâts par éclat possédé ; en les dépensant, il faisait perdre 16 points à la Destruction) ; Corruption améliorée vaut pour tous les DoT ; Contagion naturelle allonge aussi les DoT de 1 tour ; Trait de l'ombre amélioré passe à +5.
-  - **Attention aux mesures :** le bot ne sait pas utiliser Amplifier la malédiction (palier 3 A d'Affliction). Avec Spirale mortelle (palier 3 B), l'Affliction est bien plus forte : on mesure donc avec B.
-  - **Résultat (150 runs, meilleur complément) :** Affliction 7 + Démonologie 3 **66 %**, Démonologie 7 + Destruction 3 **59 %**, Destruction 7 + Démonologie 3 **65 %** (avant, avec l'option A partout : 9, 48 et 19 %).
+1. **Les éclats restent conservés** d'un combat à l'autre. À vérifier au bot : avec 3 dépensiers, 5 éclats suffisent-ils ? Si non, passer le plafond à 6, ou donner 2 éclats au début de chaque combat.
+2. **Le Tyran dure 3 tours.** Alternative : « jusqu'à la fin du combat, mais il ne revient qu'après une nouvelle Légion ». Le choix se fera au bot.
+3. **Le Grimoire de sacrifice au palier 2** (pas au 1) : on se prive du familier après avoir pris un talent de base, pas avant.
+4. **Les 20 % de chance** : un hasard de plus. Alternative sans hasard : « tous les 5 ticks de DoT ». À jouer avant de décider.
+5. **Faut-il « payer 2 éclats de plus » sur la Récolte** pour passer de ×1,5 à ×2,5 ? Je ne l'ai pas mis : un coût facultatif complique l'interface.
+6. **La Graine sur un boss seul :** elle explose à la fin de son 3ᵉ tour sans autre ennemi à toucher. On peut lui donner un effet de repli (DoT sur le boss lui-même), à voir à l'écriture du code.
+7. **Les diablotins « plus vivants » :** pour l'instant, vivants = animés et nommés. Aller plus loin (des ennemis qui les visent, une Légion qui perd des membres) ajoute une couche de règles : non retenu, à rediscuter après le bot.
+8. **Données à surveiller :** les Pactes en PV doivent être pris plus souvent qu'aujourd'hui ; la Démonologie ne doit plus être le seul arbre joué.
 
 ---
 
-## 12. Ce qui est en jeu dans le prototype
+## 12. Plan de mise en jeu (rien n'est fait)
 
-- **Le familier** se choisit au premier tour de chaque combat, avant de jouer une carte (Diablotin ou Rôdeur du néant). Le jeu retient le dernier choix.
-- **Le Verrou magique** du Molosse infernal est automatique : il interrompt la première Incantation interruptible, tous les 3 tours.
-- **La Malédiction de lignée** de Vhaeryx (2 tours) : le Diablotin, la Succube ou le Molosse t'attaquent (sans les bonus que tu leur donnes), et le Rôdeur cesse de te protéger.
-- **Le Bâton du Veilleur** : le Fragment tombe sur Zhaal, la Tête s'obtient à l'observatoire en ruine (−8 PV max), et le Démoniste le scelle au feu de camp avec **3 éclats d'âme**.
+Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`, `types.ts`, `ui.ts`, `cards.ts`). **Ordre conseillé : coder après la fusion de la refonte du Prêtre**, ou rebaser dessus.
+
+| Lot | Contenu | Fichiers principaux |
+|---|---|---|
+| **1** | La Légion : état, frappe de fin de tour, remise à zéro à chaque combat | `demoniste.ts`, `types.ts`, `combat.ts` |
+| **2** | Affliction : Graine de corruption, Récolte des âmes (consommation), Grimoire de sacrifice | `cards_demoniste.ts`, `demoniste.ts`, `talents.ts` |
+| **3** | Démonologie : cartes de Légion, Implosion, Tyran (démon temporaire de 3 tours), talents | `cards_demoniste.ts`, `demoniste.ts`, `talents.ts` |
+| **4** | Destruction : Trait démoniaque, Pluie de feu infernale, Seigneur infernal déplacé, retraits | `cards_demoniste.ts`, `talents.ts` |
+| **5** | Interface : barre de Légion, textes de cartes, infobulles, mots-clés, tutoriel | `ui.ts`, `keywords.ts`, `tuto.ts`, `cardtext.ts` |
+| **6** | Le bot, les passes de 200 runs par arbre, `EQUILIBRAGE.md` | `tests/`, `docs/EQUILIBRAGE.md` |
