@@ -1,7 +1,7 @@
 // Les mécaniques du Démoniste : le familier, les DoT, les Malédictions, les éclats d'âme et le prix du sang.
 // Référence : docs/classes/DEMONISTE.md (§2 et §3)
 import { vampiricHeal } from './pretre';
-import { damageEnemy, damagePlayer, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, onHpLost, power } from './actions';
+import { damageEnemy, damagePlayer, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, onHpLost, playerAttack, power } from './actions';
 import { isInterruptible } from './enemies';
 import { random } from './rng';
 import type { CombatState, EnemyState, PetId } from './types';
@@ -34,6 +34,8 @@ export function loseHp(c: CombatState, n: number, label = 'Pacte'): void {
   fx(c, { kind: 'tick', who: 'player', amount: n, label });
   onHpLost(c);
   if (power(c, 'contrecoup')) c.shadowFree = true;
+  // Peau de démon : payer de son sang protège.
+  if (power(c, 'armure_demoniaque') && label !== 'Sacrifice') gainBlock(c, 3, false);
   if (p.hp <= 0) {
     if (c.soulstone) {
       soulstoneRise(c);
@@ -100,6 +102,8 @@ export function triggerDots(c: CombatState, e: EnemyState, consume: boolean): vo
       drawCards(c, 2);
       c.player.energy += power(c, 'esprit_tourmente') - 1;
     }
+    // Grimoire de sacrifice : un tick de DoT peut rendre le prochain Trait de l'ombre gratuit.
+    if (c.gear?.noFamiliar && random(c) * 100 < c.gear.noFamiliar) c.shadowFree = true;
     if (consume) {
       d.turns -= 1;
       if (d.grow) d.dmg += d.grow;
@@ -128,6 +132,7 @@ export const DOT_LABEL: Record<string, string> = {
   feu_de_lune: 'Feu de lune',
   nuee_insectes: 'Nuée d\'insectes',
   choc_flammes: 'Choc de flammes',
+  graine: 'Graine de corruption',
 };
 
 /** Le nombre de tes DoT et Malédictions sur un ennemi. */
@@ -181,11 +186,13 @@ export function decayCurses(e: EnemyState): void {
 /** Éclats d'âme, Contagion naturelle. */
 export function demonOnDeath(c: CombatState, e: EnemyState, byPet: boolean): void {
   if (c.shards === undefined) return;
+  // (une Graine de corruption explose ci-dessous, même sans éclats)
   const siphon = c.soulSiphon?.[e.uid];
   if (siphon) gainShards(c, siphon);
   else if (afflictionCount(e) > 0) gainShards(c, 1 + (e.dots?.length ? c.gear?.harvestShard ?? 0 : 0));
   if (byPet && power(c, 'eclat_partage')) gainShards(c, 1);
   if (byPet && c.gear?.demonHunt) gainShards(c, c.gear.demonHunt); // Chasse du démon
+  seedExplode(c, e);
   // Contagion naturelle : les DoT passent à un autre ennemi.
   if (c.gear?.naturalContagion && e.dots?.length) {
     const next = livingEnemies(c).find((o) => o !== e && !o.submerged);
@@ -253,11 +260,9 @@ export function petAct(c: CombatState, times = 1, endOfTurn = false): void {
         } finally {
           c.petActing = false;
         }
-        // Lien de l'âme : les dégâts du familier deviennent du blocage.
-        if (power(c, 'lien_ame')) gainBlock(c, dmg, false);
       }
       // Succube : Séduction tous les 3 tours.
-      if (c.pet === 'succube' && c.turn % 3 === 0) {
+      if (c.pet === 'succube' && c.turn % (c.gear?.majorFast ? 2 : 3) === 0) {
         const charmed = livingEnemies(c).find((e) => !isBossEnemy(e) && !e.submerged && !(e.buffs.peur ?? 0));
         if (charmed) {
           charmed.buffs.peur = 1;
@@ -282,7 +287,7 @@ export function felhunterLock(c: CombatState): void {
   const caster = livingEnemies(c).find((e) => isInterruptible(e.intent) && !e.interrupted && !e.submerged);
   if (!caster) return;
   caster.interrupted = true;
-  c.felhunterLock = 3;
+  c.felhunterLock = c.gear?.majorFast ? 2 : 3;
   fx(c, { kind: 'interrupt', who: caster.uid });
   log(c, `Le Molosse infernal lance Verrou magique sur ${caster.name} !`);
 }
@@ -293,4 +298,151 @@ export function summonPet(c: CombatState, pet: PetId): void {
   c.petSacrificed = false;
   fx(c, { kind: 'buff', who: 'player', label: PETS[pet].name });
   petAct(c);
+}
+
+
+// --- Affliction : consommer, et la Graine de corruption ---
+
+/** Les dégâts qu'il reste à infliger à un ennemi par tous ses DoT. */
+export function dotsLeft(c: CombatState, e: EnemyState): number {
+  let total = 0;
+  for (const d of e.dots ?? []) for (let k = 0; k < d.turns; k++) total += dotTick(c, e, d.dmg + (d.grow ?? 0) * k);
+  return total;
+}
+
+/** Consomme tous les DoT et Malédictions d'un ennemi : renvoie les dégâts restants et le nombre d'effets consommés. */
+export function reapAfflictions(c: CombatState, e: EnemyState): { left: number; count: number } {
+  const count = afflictionCount(e);
+  const left = dotsLeft(c, e);
+  e.dots = [];
+  for (const id of [...(e.curses ?? [])]) removeCurse(e, id);
+  e.curses = [];
+  e.haunted = 0;
+  return { left, count };
+}
+
+/** Pose une Graine de corruption : elle explose à la mort de l'ennemi ou à la fin de son 3ᵉ tour. */
+export function plantSeed(e: EnemyState, dmg: number, dot: number): void {
+  e.seed = { turns: 3, dmg, dot, dotTurns: 3 };
+}
+
+/** La Graine explose : dégâts et DoT à tous les autres ennemis (à défaut, un DoT sur son porteur). */
+export function seedExplode(c: CombatState, e: EnemyState): void {
+  const seed = e.seed;
+  if (!seed) return;
+  e.seed = undefined;
+  const others = livingEnemies(c).filter((o) => o !== e && !o.submerged);
+  fx(c, { kind: 'buff', who: e.uid, label: 'Graine de corruption' });
+  log(c, 'La Graine de corruption éclate !');
+  if (others.length === 0) {
+    if (!e.dead) applyDot(c, e, 'graine', seed.dot, seed.dotTurns);
+    return;
+  }
+  for (const o of others) {
+    if (o.dead) continue;
+    fx(c, { kind: 'tick', who: o.uid, amount: seed.dmg, label: 'Graine de corruption' });
+    damageEnemy(c, o, seed.dmg);
+    if (!o.dead) applyDot(c, o, 'graine', seed.dot, seed.dotTurns);
+  }
+}
+
+/** À la fin du tour d'un ennemi : sa Graine mûrit. */
+export function seedTick(c: CombatState, e: EnemyState): void {
+  if (!e.seed || e.dead) return;
+  e.seed.turns -= 1;
+  if (e.seed.turns <= 0) seedExplode(c, e);
+}
+
+/** Les sorts de la Récolte des âmes : dégâts (par la voie des Sorts) et éclats. */
+export function reap(c: CombatState, e: EnemyState, mult: number): number {
+  const { left, count } = reapAfflictions(c, e);
+  if (count === 0) return 0;
+  const dmg = playerAttack(c, e, Math.floor(left * mult));
+  gainShards(c, count);
+  return dmg;
+}
+
+// --- Démonologie : la Légion ---
+
+export const LEGION_MAX = 6;
+
+export function legionMax(c: CombatState): number {
+  return LEGION_MAX + (c.gear?.legionPlus ?? 0);
+}
+
+/** Ajoute des diablotins à la Légion (jusqu'au maximum). */
+export function addImps(c: CombatState, n: number): void {
+  if (c.legion === undefined || n <= 0) return;
+  const before = c.legion;
+  c.legion = Math.min(legionMax(c), before + n);
+  const gained = c.legion - before;
+  if (gained > 0) {
+    fx(c, { kind: 'buff', who: 'player', label: `+${gained} diablotin${gained > 1 ? 's' : ''}` });
+    log(c, gained > 1 ? `${gained} diablotins surgissent des ombres.` : 'Un diablotin surgit des ombres.');
+  }
+}
+
+/** Les dégâts d'un diablotin. */
+export function impDamage(c: CombatState): number {
+  const base = 2 + (c.gear?.impBonus ?? 0) + (c.impFrenzy ?? 0);
+  return Math.floor(base * (power(c, 'liens_demoniaques') ? 1.5 : 1));
+}
+
+/** La Légion frappe : chaque diablotin attaque un ennemi au hasard. */
+export function legionAct(c: CombatState, endOfTurn = false): void {
+  const n = c.legion ?? 0;
+  if (n <= 0 || c.phase !== 'player') return;
+  for (let i = 0; i < n && c.phase === 'player'; i++) {
+    const pool = livingEnemies(c).filter((e) => !e.submerged);
+    if (pool.length === 0) break;
+    const t = pool[Math.floor(random(c) * pool.length)];
+    const dmg = impDamage(c);
+    fx(c, { kind: 'tick', who: t.uid, amount: dmg, label: 'Diablotin' });
+    c.petActing = true;
+    try {
+      damageEnemy(c, t, dmg);
+    } finally {
+      c.petActing = false;
+    }
+    if (c.gear?.impLeech && i % 3 === 2) healPlayer(c, c.gear.impLeech);
+  }
+  // Lien de l'âme : 1 blocage par diablotin.
+  if (endOfTurn && power(c, 'lien_ame')) gainBlock(c, n, false);
+}
+
+/** Sacrifie toute la Légion : renvoie le nombre de diablotins détruits. */
+export function sacrificeLegion(c: CombatState): number {
+  const n = c.legion ?? 0;
+  c.legion = 0;
+  if (n > 0) fx(c, { kind: 'buff', who: 'player', label: `${n} diablotin${n > 1 ? 's' : ''} sacrifié${n > 1 ? 's' : ''}` });
+  return n;
+}
+
+/** Invoque le Tyran pour 3 tours. */
+export function summonTyran(c: CombatState, dmg: number): void {
+  c.tyran = { turns: 3, dmg };
+  fx(c, { kind: 'banner', text: 'Le Tyran se dresse devant toi !' });
+  log(c, `Le Tyran est invoqué (${dmg} dégâts par tour, 3 tours).`);
+}
+
+/** Le Tyran frappe l'ennemi qui a le plus de PV, à la fin de ton tour. */
+export function tyranAct(c: CombatState): void {
+  const ty = c.tyran;
+  if (!ty || c.phase !== 'player') return;
+  const pool = livingEnemies(c).filter((e) => !e.submerged);
+  if (pool.length === 0) return;
+  const t = pool.reduce((a, b) => (b.hp > a.hp ? b : a));
+  const dmg = Math.floor(ty.dmg * (power(c, 'liens_demoniaques') ? 1.5 : 1));
+  fx(c, { kind: 'tick', who: t.uid, amount: dmg, label: 'Tyran' });
+  c.petActing = true;
+  try {
+    damageEnemy(c, t, dmg);
+  } finally {
+    c.petActing = false;
+  }
+  ty.turns -= 1;
+  if (ty.turns <= 0) {
+    c.tyran = undefined;
+    log(c, 'Le Tyran regagne l\'abîme.');
+  }
 }

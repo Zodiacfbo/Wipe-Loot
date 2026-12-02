@@ -58,10 +58,10 @@ describe('aperçu des dégâts', () => {
     expect(cardHitValue(c, idx(c, 'frappe'))).toBe(12);
   });
 
-  it('les dégâts au hasard (Chaos instable) ne sont pas corrigés', () => {
-    const c = combat(['lieutenant'], Array(5).fill('chaos_instable'), 'demoniste');
+  it('les dégâts au hasard (Ruée sanguinaire) ne sont pas corrigés', () => {
+    const c = combat(['lieutenant', 'lieutenant'], Array(5).fill('ruee_sanguinaire'));
     expect(canPlayCard(c, 0)).toBe(true);
-    expect(cardHitValue(c, 0)).toBeNull();
+    expect(previewCard(c, 0)).toBeNull();
   });
 
   it('une carte sans dégâts n\'a pas d\'aperçu', () => {

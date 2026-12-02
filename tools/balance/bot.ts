@@ -91,7 +91,10 @@ function evaluate(c: CombatState): number {
   const charges = (p.charges ?? 0) >= 4 && !c.gear?.noOverload ? 4 * 1.5 - 3 : (p.charges ?? 0) * 1.5;
   // La Pierre d'âme ne vaut le coup (1 éclat) que contre un boss.
   const big = c.enemies.some((e) => !e.dead && (ENEMIES[e.defId].elite || ENEMIES[e.defId].boss));
-  const shards = (c.shards ?? 0) * 3 + (c.infernal ?? 0) * 2 + (c.soulstone && big ? 10 : 0)
+  // Démonologie : chaque diablotin frappe à chaque fin de tour (≈ 3 tours restants), le Tyran frappe encore `turns` fois ; une Graine vaut ses dégâts aux autres.
+  const legion = (c.legion ?? 0) * 5 + (c.tyran ? c.tyran.dmg * c.tyran.turns * 0.8 : 0)
+    + c.enemies.reduce((n, e) => n + (!e.dead && e.seed ? e.seed.dmg + e.seed.dot * e.seed.dotTurns : 0), 0) * 0.5;
+  const shards = legion + (c.shards ?? 0) * 3 + (c.infernal ?? 0) * 2 + (c.soulstone && big ? 10 : 0)
     + (c.aegis ?? 0) * 0.6 + (c.renew ? c.renew.amount * c.renew.turns : 0)
     // Voleur : les points de combo, le Camouflage (s'il reste une Ouverture en main), le Poison d'arme, Danse des lames.
     + rogueValue(c) + paladinValue(c, incoming) + hunterValue(c) + druidValue(c) + shamanValue(c) + warriorValue(c, incoming)
@@ -285,7 +288,7 @@ export function playTurn(run: RunState): void {
     if ((heal && c.player.hp < c.player.maxHp * 0.4) || (!heal && big && c.turn <= 2)) drinkPotion(run, slot);
   });
   // Démoniste : le Rôdeur du néant contre les boss, le Diablotin ailleurs.
-  if (c.turn === 1 && c.pet) choosePet(c, big ? 'rodeur' : 'diablotin');
+  if (c.turn === 1 && c.pet && !c.gear?.noFamiliar) choosePet(c, big ? 'rodeur' : 'diablotin');
   for (let guard = 0; guard < 25 && c.phase === 'player'; guard++) {
     const base = evaluate(c);
     let best: Action | null = null;

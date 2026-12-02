@@ -1,6 +1,6 @@
 // L'interface : affiche l'état de la run et transmet les actions du joueur au moteur.
 import { CARDS, energyCost, rewardPool, seenId, shardCost, starterCards } from './engine/cards';
-import { DOT_LABEL, MAX_SHARDS, PETS } from './engine/demoniste';
+import { DOT_LABEL, legionMax, MAX_SHARDS, PETS } from './engine/demoniste';
 import {
   SPELLS,
   canPlayCard,
@@ -965,6 +965,7 @@ function enemyChips(e: EnemyState): string {
   if (e.curses?.includes('elements')) chips.push(`<span class="chip ombre">Éléments : Sorts +${e.elements} % (${e.elementsTurns}t)</span>`);
   if (e.tongues) chips.push(`<span class="chip ombre" title="Ses prochaines Incantations prennent un tour de plus">Langages ${e.tongues}</span>`);
   if (e.curses?.includes('faiblesse')) chips.push('<span class="chip ombre">Malédiction de faiblesse</span>');
+  if (e.seed) chips.push(`<span class="chip ombre" title="Elle éclate à sa mort ou dans ${e.seed.turns} tour${e.seed.turns > 1 ? 's' : ''} : ${e.seed.dmg} dégâts et DoT ${e.seed.dot} aux autres ennemis">Graine · ${e.seed.turns}t</span>`);
   if (e.haunted) chips.push(`<span class="chip ombre">Hanté : DoT +50 % (${e.haunted}t)</span>`);
   if (e.enslaved) chips.push(`<span class="chip">Asservi ${e.enslaved} : frappe ses alliés</span>`);
   if (e.flying) chips.push('<span class="chip" title="Tes Attaques à cible unique ne peuvent pas le viser (les Sorts et les zones, si)">En vol</span>');
@@ -1523,13 +1524,24 @@ function demonResource(c: CombatState): string {
   const n = c.shards ?? 0;
   const pips = Array.from({ length: MAX_SHARDS }, (_, i) => `<i class="${i < n ? 'plein' : ''}"></i>`).join('');
   const pet = c.pet && !c.petSacrificed ? PETS[c.pet] : null;
-  const canSwap = c.turn === 1 && (c.cardsThisTurn ?? 0) === 0 && (c.pet === 'diablotin' || c.pet === 'rodeur');
+  const canSwap = !c.gear?.noFamiliar && c.turn === 1 && (c.cardsThisTurn ?? 0) === 0 && (c.pet === 'diablotin' || c.pet === 'rodeur');
   const swap = canSwap
     ? `<div class="postures" role="group" aria-label="Familier">${(['diablotin', 'rodeur'] as const).map((id) => `<button type="button" class="${c.pet === id ? 'actif' : ''}" data-action="familier" data-pet="${id}" aria-pressed="${c.pet === id}">${PETS[id].name}</button>`).join('')}</div>`
     : '';
+  // La Légion (Démonologie) : visible dès qu'elle sert (diablotins présents, ou une carte de Légion dans le paquet).
+  const LEGION_CARDS = ['invocation_diablotins', 'pacte_ombres', 'frenesie_legion', 'implosion', 'tyran', 'lien_ame'];
+  const legionInDeck = [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => LEGION_CARDS.includes(k.id));
+  const imps = c.legion ?? 0;
+  const max = legionMax(c);
+  const legion = imps > 0 || legionInDeck || c.tyran
+    ? `<div class="ligne"><span class="rage-label legion-label">LÉGION</span><div class="rage legion" style="grid-template-columns: repeat(${max}, minmax(0, 1fr))" title="Chaque diablotin frappe à la fin de ton tour.">${Array.from({ length: max }, (_, i) => `<i class="${i < imps ? 'plein' : ''}"></i>`).join('')}</div><span class="rage-label" style="width:auto">${imps}/${max}</span></div>
+      ${c.tyran ? `<div class="aide-posture"><b>Tyran</b> : ${c.tyran.dmg} dégâts à l'ennemi le plus en forme, encore ${c.tyran.turns} tour${c.tyran.turns > 1 ? 's' : ''}</div>` : ''}`
+    : '';
+  const petHelp = pet ? `<b>${pet.name}</b> : ${pet.text.replace('À la fin de ton tour : ', '')}` : c.gear?.noFamiliar ? '<b>Grimoire de sacrifice</b> : pas de familier ; un tick de DoT peut rendre ton Trait de l\'ombre gratuit.' : '';
   return `<div class="ligne"><span class="rage-label eclats-label">ÉCLATS</span><div class="rage eclats">${pips}</div><span class="rage-label" style="width:auto">${n}</span></div>
+    ${legion}
     ${swap}
-    <div class="aide-posture">${pet ? `<b>${pet.name}</b> : ${pet.text.replace('À la fin de ton tour : ', '')}` : c.petSacrificed ? 'Familier sacrifié : +1 énergie par tour.' : ''}${canSwap ? ' · choisis ton familier avant de jouer' : ''}</div>`;
+    <div class="aide-posture">${petHelp}${canSwap ? ' · choisis ton familier avant de jouer' : ''}</div>`;
 }
 
 function combatScreen(run: RunState, c: CombatState): string {
@@ -1653,6 +1665,8 @@ function combatScreen(run: RunState, c: CombatState): string {
       ${c.companion ? `<img class="px familier compagnon ${(c.player.debuffs?.lignee ?? 0) > 0 ? 'enfui' : ''}" ${spriteAttrs(`familier_${c.companion}.png`, 1)} alt="${COMPANIONS[c.companion].name}" title="${COMPANIONS[c.companion].name} : ${COMPANIONS[c.companion].text}">` : ''}
       ${c.shadowForm && c.powers?.ombrefiel ? `<img class="px familier ombrefiel" ${spriteAttrs('familier_ombrefiel.png', 1)} alt="Ombrefiel" title="Ombrefiel : ${c.powers.ombrefiel} dégâts à un ennemi et 3 PV rendus à la fin de ton tour">` : ''}
       ${c.spectral ? `<img class="px familier loup-spectral" ${spriteAttrs('familier_loup.png', 3)} alt="Loup spectral" title="Loup spectral : ${c.spectral} dégâts à ta cible à la fin de tes tours">` : ''}
+      ${(c.legion ?? 0) > 0 ? `<div class="legion-nuee" title="Légion : ${c.legion} diablotin${c.legion! > 1 ? 's' : ''}, 2 dégâts chacun à la fin de ton tour">${Array.from({ length: c.legion! }, (_, i) => `<img class="px imp" style="--i:${i}" ${spriteAttrs('familier_diablotin.png', 1)} alt="Diablotin">`).join('')}</div>` : ''}
+      ${c.tyran ? `<img class="px tyran" ${spriteAttrs('familier_seigneur.png', 2)} alt="Tyran" title="Tyran : ${c.tyran.dmg} dégâts à l'ennemi le plus en forme, encore ${c.tyran.turns} tour${c.tyran.turns > 1 ? 's' : ''}">` : ''}
       ${c.infernal ? `<img class="px seigneur-infernal" ${spriteAttrs('familier_seigneur.png', 2)} alt="Seigneur infernal" title="Seigneur infernal : ${c.infernal} dégâts à tous les ennemis à la fin de ton tour">` : ''}
       <div class="jauges">
         <div class="ligne">
@@ -2857,7 +2871,7 @@ function overlayHtml(run: RunState | null): string {
   // Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, on le dit une fois, hors expédition.
   if (!ui.overlay && !run && !tutoActive()) {
     const prof = loadProfile();
-    if ((prof.paladinRework || prof.pretreRework || prof.talentRule) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
+    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
       cloud.notice = [
         prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
         prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
@@ -3388,9 +3402,10 @@ function handleClick(ev: MouseEvent): void {
       ui.overlay = null;
       // Refonte du Paladin : le message n'est montré qu'une fois.
       const prof = loadProfile();
-      if (prof.paladinRework || prof.pretreRework || prof.talentRule) {
+      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule) {
         delete prof.paladinRework;
         delete prof.pretreRework;
+        delete prof.demonisteRework;
         delete prof.talentRule;
         saveProfile(prof);
       }

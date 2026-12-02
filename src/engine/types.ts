@@ -255,6 +255,8 @@ export interface EnemyState {
   haunted?: number;
   /** Asservissement : combat pour toi pendant ce nombre de tours. */
   enslaved?: number;
+  /** Démoniste : une Graine de corruption (elle explose à sa mort ou quand le compte tombe à 0) et ce qu'elle laisse aux autres. */
+  seed?: { turns: number; dmg: number; dot: number; dotTurns: number };
   /** Mutation (Chimère d'essai) : tirée au début du combat, active sous 50 % de PV. */
   mutations?: string[];
   mutated?: boolean;
@@ -457,6 +459,12 @@ export interface CombatState {
   petSacrificed?: boolean;
   /** Le Seigneur infernal : dégâts à tous les ennemis à la fin de chacun de tes tours. */
   infernal?: number;
+  /** Démonologie : la Légion (diablotins, 0 au début de chaque combat), la Frénésie du tour, et le Tyran invoqué. */
+  legion?: number;
+  impFrenzy?: number;
+  /** Les éclats déjà gagnés ce tour par une source « une fois par tour » (Âme rapace, Pyromane). */
+  shardTurn?: string[];
+  tyran?: { turns: number; dmg: number };
   /** La dernière cible visée (Succube, Molosse infernal). */
   lastTarget?: number;
   /** Ennemis visés par Siphon d'âme ou Brûlure de l'ombre ce tour-ci (uid → éclats gagnés s'il meurt). */

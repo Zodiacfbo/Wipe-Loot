@@ -188,17 +188,24 @@ export function migrate(raw: unknown): RunState | null {
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
   // Cartes converties : Forme d'Ombre (ancienne carte) → Ombrefiel (1er décembre 2026) ; Éveil du vide et Folie grandissante disparaissent (Triangle de la grâce, 2 décembre 2026).
-  const CONVERTED_CARDS: Record<string, string> = { forme_ombre: 'ombrefiel', eveil_vide: 'murmures_neant', folie_grandissante: 'esprit_tourmente' };
+  const CONVERTED_CARDS: Record<string, string> = { forme_ombre: 'ombrefiel', eveil_vide: 'murmures_neant', folie_grandissante: 'esprit_tourmente', tempete_afflictions: 'recolte_ames', cataclysme: 'pluie_feu_infernale', chaos_instable: 'incinerer', lien_vital: 'ordre_assaut', festin_demoniaque: 'pacte_ombres', sacrifice_demoniaque: 'frenesie_legion' };
   const swap = (cards: unknown): void => { if (Array.isArray(cards)) for (const k of cards as { id: string }[]) if (CONVERTED_CARDS[k.id]) k.id = CONVERTED_CARDS[k.id]; };
   swap(run.deck);
   const piles = run.combat as { hand?: unknown; draw?: unknown; discard?: unknown; exhaust?: unknown } | null | undefined;
   if (piles) { swap(piles.hand); swap(piles.draw); swap(piles.discard); swap(piles.exhaust); }
+  // Refonte du Démoniste (2 décembre 2026) : talents retirés ou remplacés, et un combat en cours reçoit une Légion vide.
+  if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).filter((id) => !REMOVED_TALENTS.includes(id));
+  const dc = run.combat as { shards?: number; legion?: number; impFrenzy?: number } | null | undefined;
+  if (dc && dc.shards !== undefined && dc.legion === undefined) { dc.legion = 0; dc.impFrenzy = 0; }
   // Un combat de Prêtre commencé avant le Triangle : plus de Foi ni d'Insanité.
   if (run.combat) for (const k of ['faith', 'maxFaith', 'healedFlag', 'vampFaith', 'insanity', 'formTurns', 'tickInsanity', 'aegisInsanity']) delete (run.combat as Record<string, unknown>)[k];
   return run.version === 30 ? (run as unknown as RunState) : null;
 }
 
-const RENAMED_TALENTS: Record<string, string> = { lumiere_benie: 'soins_debordants', esprit_sombre: 'sang_noir', foi_ardente: 'lumiere_vive', emprise_vide: 'sang_noir', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_ombrefiel', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison' };
+/** Les talents du Démoniste retirés par la refonte « trois voies » (2 décembre 2026). */
+const REMOVED_TALENTS = ['moisson_ames', 'demon_robuste', 'lien_maitre', 'maitre_invocateur', 't_cataclysme'];
+
+const RENAMED_TALENTS: Record<string, string> = { t_tempete_afflictions: 't_recolte_ames', invocation_rapide: 'demons_majeurs', lumiere_benie: 'soins_debordants', esprit_sombre: 'sang_noir', foi_ardente: 'lumiere_vive', emprise_vide: 'sang_noir', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_ombrefiel', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison' };
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */
 const OLD_PALADIN_TALENTS: Record<string, string> = {
@@ -308,11 +315,13 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 12;
+  version: 13;
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
   /** Refontes du Prêtre (1er décembre 2026, puis le Triangle de la grâce le 2 décembre) : ses points de talent ont été rendus, un message le dit une fois. */
   pretreRework?: boolean;
+  /** Refonte « trois voies » du Démoniste (2 décembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
+  demonisteRework?: boolean;
   /** Règle des deux arbres (1er décembre 2026) : des talents ont été retirés (trois arbres ou 4 + 4), un message le dit une fois. */
   talentRule?: boolean;
   /** Le dernier niveau de difficulté choisi dans le hall. */
@@ -415,7 +424,16 @@ export function loadProfile(): Profile {
         }
         p.version = 12;
       }
-      if (p.version === 12 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 12) {
+        // Le Démoniste en trois voies (2 décembre 2026) : ses talents ont changé, ses points sont rendus.
+        const talents = (p.talents ?? {}) as Record<string, Record<string, unknown[]>>;
+        if (talents.demoniste && Object.values(talents.demoniste).some((picks) => picks.length > 0)) {
+          delete talents.demoniste;
+          p.demonisteRework = true;
+        }
+        p.version = 13;
+      }
+      if (p.version === 13 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -425,7 +443,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 12, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 13, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

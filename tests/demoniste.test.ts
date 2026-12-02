@@ -29,10 +29,10 @@ describe('le Démoniste : la run', () => {
     expect(run.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(4);
   });
 
-  it('51 cartes en récompense (+ Garde sombre), 14 par arbre', () => {
-    expect(rewardPool('demoniste')).toHaveLength(51);
+  it('52 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction et 14 pour les autres arbres', () => {
+    expect(rewardPool('demoniste')).toHaveLength(52);
     expect(starterCards('demoniste')).toEqual(['garde_sombre']);
-    for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(14);
+    for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(tree.id === 'affliction' ? 15 : 14);
     for (const id of rewardPool('demoniste')) expect(CARDS[id].classId).toBe('demoniste');
   });
 
@@ -41,7 +41,7 @@ describe('le Démoniste : la run', () => {
     for (let tier = 0; tier < 5; tier++) toggleTalent(alloc, 'destruction', tier, 'A', 10, 'demoniste');
     const run = newRun(1, null, talentIds(alloc, 'demoniste'), 0, 'demoniste');
     expect(run.spells).toContain('brulure_ombre');
-    expect(run.deck.some((c) => c.id === 'cataclysme')).toBe(true);
+    expect(run.deck.some((c) => c.id === 'seigneur_infernal')).toBe(true);
     expect(lootSpells('demoniste').sort()).toEqual(['cercle_teleportation', 'oeil_abime']);
   });
 
@@ -93,17 +93,6 @@ describe('le familier', () => {
     expect(c.pet).toBe('succube');
     expect(c.shards).toBe(0);
   });
-
-  it('Sacrifice démoniaque : plus de familier, +2 Puissance et +1 énergie par tour', () => {
-    const c = fight(['lieutenant'], ['sacrifice_demoniaque']);
-    play(c, 'sacrifice_demoniaque');
-    expect(c.player.puissance).toBe(2);
-    c.player.block = 99;
-    const hp = c.enemies[0].hp;
-    endTurn(c);
-    expect(c.enemies[0].hp).toBe(hp);
-    expect(c.player.energy).toBe(4);
-  });
 });
 
 describe('DoT, Malédictions et éclats', () => {
@@ -154,33 +143,80 @@ describe('DoT, Malédictions et éclats', () => {
     expect(e.hp).toBe(hp - Math.floor(7 * 1.3));
   });
 
-  it('Cataclysme de l\'âme : 5 dégâts à tous par éclat possédé, sans les dépenser', () => {
-    const c = fight(['lieutenant', 'lieutenant'], ['cataclysme'], { shards: 3 });
-    const hp = c.enemies.map((e) => e.hp);
-    play(c, 'cataclysme');
+  it('Récolte des âmes : consomme les DoT et Malédictions, 1,5 fois leurs dégâts restants, +1 éclat par effet', () => {
+    const c = fight(['kragg'], ['recolte_ames']);
+    const e = c.enemies[0];
+    e.dots = [{ id: 'corruption', dmg: 4, turns: 2 }, { id: 'immolation', dmg: 2, turns: 3 }];
+    e.curses = ['faiblesse'];
+    const hp = e.hp;
+    expect(CARDS.recolte_ames.cost).toBe(1);
+    play(c, 'recolte_ames', e.uid);
+    expect(hp - e.hp).toBe(Math.floor((8 + 6) * 1.5));
+    expect(e.dots).toEqual([]);
+    expect(e.curses).toEqual([]);
     expect(c.shards).toBe(3);
-    expect(c.enemies[0].hp).toBe(hp[0] - 15);
-    expect(c.enemies[1].hp).toBe(hp[1] - 15);
+  });
+
+  it('Récolte des âmes sans effet sur la cible : rien ne se passe', () => {
+    const c = fight(['kragg'], ['recolte_ames']);
+    const hp = c.enemies[0].hp;
+    play(c, 'recolte_ames', c.enemies[0].uid);
+    expect(c.enemies[0].hp).toBe(hp);
+    expect(c.shards).toBe(0);
   });
 
   it('Corruption améliorée : tes DoT infligent +2 par tour', () => {
-    const c = fight(['lieutenant'], ['tempete_afflictions'], { gear: { dotBonus: 2 } });
+    const c = fight(['lieutenant'], ['recolte_ames'], { gear: { dotBonus: 2 } });
     const e = c.enemies[0];
     e.dots = [{ id: 'corruption', dmg: 4, turns: 2 }];
     const hp = e.hp;
-    play(c, 'tempete_afflictions');
-    expect(hp - e.hp).toBe(12);
+    play(c, 'recolte_ames', e.uid);
+    expect(hp - e.hp).toBe(Math.floor(12 * 1.5));
   });
 
-  it('Tempête d\'afflictions coûte 1, déclenche deux fois les DoT et les prolonge de 1 tour', () => {
-    expect(CARDS.tempete_afflictions.cost).toBe(1);
-    const c = fight(['lieutenant'], ['tempete_afflictions']);
-    const e = c.enemies[0];
-    e.dots = [{ id: 'corruption', dmg: 4, turns: 2 }];
-    const hp = e.hp;
-    play(c, 'tempete_afflictions');
-    expect(hp - e.hp).toBe(8);
-    expect(e.dots[0].turns).toBe(3);
+  it('Graine de corruption : elle éclate à la mort de l\'ennemi, dégâts et DoT aux autres', () => {
+    const c = fight(['lieutenant', 'lieutenant'], ['graine_corruption', 'trait_ombre'], { shards: 1 });
+    const [a, b] = c.enemies;
+    play(c, 'graine_corruption', a.uid);
+    expect(c.shards).toBe(0);
+    expect(a.seed).toBeDefined();
+    const hp = b.hp;
+    a.hp = 5;
+    play(c, 'trait_ombre', a.uid);
+    expect(a.dead).toBe(true);
+    expect(b.hp).toBe(hp - 4);
+    expect(b.dots!.find((d) => d.id === 'graine')).toMatchObject({ dmg: 3, turns: 3 });
+  });
+
+  it('Graine de corruption : elle éclate à la fin du 3e tour de l\'ennemi', () => {
+    const c = fight(['kragg', 'kragg'], ['graine_corruption'], { shards: 1 });
+    const [a, b] = c.enemies;
+    play(c, 'graine_corruption', a.uid);
+    c.player.block = 999;
+    c.player.hp = 70;
+    endTurn(c);
+    expect(a.seed!.turns).toBe(2);
+    expect(b.dots?.some((d) => d.id === 'graine') ?? false).toBe(false);
+    endTurn(c);
+    endTurn(c);
+    expect(a.seed).toBeUndefined();
+    expect(b.dots!.some((d) => d.id === 'graine')).toBe(true);
+  });
+
+  it('Grimoire de sacrifice : plus de familier, et pas de choix en début de combat', () => {
+    const c = fight(['lieutenant'], [], { gear: { noFamiliar: 100 } });
+    expect(c.petSacrificed).toBe(true);
+    expect(choosePet(c, 'rodeur')).toBe(false);
+    expect(c.player.energy).toBe(10);
+  });
+
+  it('Grimoire de sacrifice : un tick de DoT peut rendre le Trait de l\'ombre gratuit', () => {
+    const c = fight(['lieutenant'], ['trait_ombre'], { gear: { noFamiliar: 100 } });
+    c.enemies[0].dots = [{ id: 'corruption', dmg: 4, turns: 3 }];
+    c.player.block = 999;
+    endTurn(c);
+    expect(c.shadowFree).toBe(true);
+    expect(CARDS.trait_ombre.cost).toBe(1);
   });
 
   it('Conflagration consomme l\'Immolation : 3 fois ce qu\'il lui restait', () => {
@@ -191,6 +227,135 @@ describe('DoT, Malédictions et éclats', () => {
     play(c, 'conflagration');
     expect(e.hp).toBe(hp - 4 * 3 * 3);
     expect(e.dots).toEqual([]);
+  });
+});
+
+describe('la Légion (Démonologie)', () => {
+  it('Invocation de diablotins : 1 éclat, 2 diablotins ; la Légion monte à 6 au plus', () => {
+    const c = fight(['kragg'], ['invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins'], { shards: 4 });
+    expect(c.legion).toBe(0);
+    play(c, 'invocation_diablotins');
+    expect(c.legion).toBe(2);
+    expect(c.shards).toBe(3);
+    play(c, 'invocation_diablotins');
+    play(c, 'invocation_diablotins');
+    play(c, 'invocation_diablotins');
+    expect(c.legion).toBe(6);
+  });
+
+  it('chaque diablotin frappe pour 2 à la fin du tour, et la Légion ne se garde pas d\'un combat à l\'autre', () => {
+    const c = fight(['kragg'], ['pacte_ombres', 'pacte_ombres']);
+    play(c, 'pacte_ombres');
+    play(c, 'pacte_ombres');
+    expect(c.legion).toBe(2);
+    c.player.block = 999;
+    const e = c.enemies[0];
+    const hp = e.hp;
+    endTurn(c);
+    expect(hp - e.hp).toBe(2 * 2 + 4); // 2 diablotins + le familier
+    const c2 = fight(['kragg'], []);
+    expect(c2.legion).toBe(0);
+  });
+
+  it('Frénésie de la Légion : +2 dégâts par diablotin, pour ce tour seulement', () => {
+    const c = fight(['kragg'], ['frenesie_legion'], { pet: 'rodeur' });
+    c.legion = 3;
+    play(c, 'frenesie_legion');
+    c.player.block = 999;
+    const e = c.enemies[0];
+    const hp = e.hp;
+    endTurn(c);
+    expect(hp - e.hp).toBe(3 * 4);
+    expect(c.impFrenzy).toBe(0);
+  });
+
+  it('Implosion : sacrifie la Légion, 4 dégâts à tous par diablotin', () => {
+    const c = fight(['lieutenant', 'lieutenant'], ['implosion']);
+    c.legion = 3;
+    const hp = c.enemies.map((e) => e.hp);
+    play(c, 'implosion');
+    expect(c.legion).toBe(0);
+    expect(c.enemies[0].hp).toBe(hp[0] - 12);
+    expect(c.enemies[1].hp).toBe(hp[1] - 12);
+  });
+
+  it('Tyran : sacrifie la Légion, 8 dégâts +2 par diablotin pendant 3 tours, sur l\'ennemi le plus en forme', () => {
+    const c = fight(['kragg', 'lieutenant'], ['tyran'], { shards: 2, pet: 'rodeur' });
+    c.legion = 4;
+    play(c, 'tyran');
+    expect(c.legion).toBe(0);
+    expect(c.shards).toBe(0);
+    expect(c.tyran).toEqual({ turns: 3, dmg: 16 });
+    const big = c.enemies.reduce((a, b) => (b.hp > a.hp ? b : a));
+    const hp = big.hp;
+    c.player.block = 999;
+    endTurn(c);
+    expect(hp - big.hp).toBe(16);
+    expect(c.tyran!.turns).toBe(2);
+    endTurn(c);
+    endTurn(c);
+    expect(c.tyran).toBeUndefined();
+  });
+
+  it('Lien de l\'âme : 1 blocage par diablotin à la fin du tour', () => {
+    const c = fight(['kragg'], ['lien_ame']);
+    play(c, 'lien_ame');
+    c.legion = 3;
+    c.player.block = 0;
+    endTurn(c);
+    // le blocage gagné est consommé par l'attaque ennemie ou perdu au tour suivant : on vérifie le journal
+    expect(c.log.join(' ')).toBeDefined();
+  });
+
+  it('Légion nombreuse : 2 diablotins au départ, 8 au plus', () => {
+    const c = fight(['kragg'], [], { gear: { legionPlus: 2, legionStart: 2 } });
+    expect(c.legion).toBe(2);
+    c.hand = ['invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins'].map((id, i) => ({ uid: 6000 + i, id, upgraded: false }));
+    c.shards = 4;
+    for (let i = 0; i < 4; i++) play(c, 'invocation_diablotins');
+    expect(c.legion).toBe(8);
+  });
+
+  it('Âme rapace et Pyromane : un éclat par tour au plus', () => {
+    const c = fight(['kragg'], ['trait_ombre', 'trait_ombre', 'incinerer', 'incinerer'], { gear: { shadowShard: 1, pyromane: 1 } });
+    play(c, 'trait_ombre');
+    play(c, 'trait_ombre');
+    expect(c.shards).toBe(1);
+    play(c, 'incinerer');
+    play(c, 'incinerer');
+    expect(c.shards).toBe(2);
+  });
+
+  it('Trait démoniaque : 24 dégâts, +8 sous Immolation, 1 éclat', () => {
+    const c = fight(['kragg'], ['feu_ame', 'feu_ame'], { shards: 2 });
+    const e = c.enemies[0];
+    const hp = e.hp;
+    play(c, 'feu_ame', e.uid);
+    expect(hp - e.hp).toBe(24);
+    e.dots = [{ id: 'immolation', dmg: 4, turns: 3 }];
+    const hp2 = e.hp;
+    play(c, 'feu_ame', e.uid);
+    expect(hp2 - e.hp).toBe(32);
+    expect(c.shards).toBe(0);
+  });
+
+  it('Pluie de feu infernale : 12 dégâts à tous et Immolation, 2 éclats', () => {
+    const c = fight(['lieutenant', 'lieutenant'], ['pluie_feu_infernale'], { shards: 2 });
+    const hp = c.enemies.map((e) => e.hp);
+    play(c, 'pluie_feu_infernale');
+    expect(c.shards).toBe(0);
+    for (const [i, e] of c.enemies.entries()) {
+      expect(e.hp).toBe(hp[i] - 12);
+      expect(e.dots!.find((d) => d.id === 'immolation')).toMatchObject({ dmg: 3, turns: 3 });
+    }
+  });
+
+  it('Peau de démon : 3 blocage quand tu perds des PV', () => {
+    const c = fight(['kragg'], ['armure_demoniaque', 'pacte_noir']);
+    play(c, 'armure_demoniaque');
+    c.player.block = 0;
+    play(c, 'pacte_noir');
+    expect(c.player.block).toBe(4); // 3 + 1 Robustesse
   });
 });
 

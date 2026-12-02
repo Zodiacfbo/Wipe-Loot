@@ -238,11 +238,24 @@ def tourment():
     return s.render()
 
 
-def tempete_afflictions():
+
+def graine_corruption():
     s = nouveau()
-    for i, r in enumerate((13, 9, 5)):
-        arc(s, 16, 16, r, i * 40, 290 + i * 40, FEL if i != 1 else OMBRE, width=2)
-    s.dots([(4, 4), (28, 6), (4, 28), (28, 28)], FEL_C, glow=True)
+    s.ellipse(11, 14, 21, 26, FEL_F, glow=True)
+    s.ellipse(13, 16, 19, 24, FEL)
+    s.rect(15, 18, 16, 20, FEL_C, glow=True)
+    tentacules(s, 6, 12, FEL)
+    s.dots([(4, 4), (28, 6), (6, 28), (27, 27), (16, 3)], FEL_C, glow=True)
+    return s.render()
+
+
+def recolte_ames():
+    s = nouveau()
+    s.line([(5, 28), (26, 5)], '#8A8A94', width=2)
+    arc(s, 16, 12, 11, 200, 340, '#C8C8D4', width=2)
+    eclat_ame(s, 9, 20, 4)
+    eclat_ame(s, 17, 24, 4)
+    eclat_ame(s, 24, 18, 3)
     return s.render()
 
 
@@ -269,23 +282,6 @@ def rituel_invocateur():
     return s.render()
 
 
-def festin_demoniaque():
-    s = nouveau()
-    demon(s, 10, 6)
-    goutte_de(s, 6, 20, 8, SANG)
-    goutte_de(s, 26, 18, 8, SANG)
-    return s.render()
-
-
-def lien_vital():
-    s = nouveau()
-    demon(s, 2, 10)
-    s.line([(14, 16), (20, 16)], FEL, width=2, glow=True)
-    h = 10 * 0.9
-    s.ellipse(20, 10, 26, 10 + h / 2, SANG)
-    s.ellipse(25, 10, 31, 10 + h / 2, SANG)
-    s.poly([(20, 13), (31, 13), (25, 20)], SANG)
-    return s.render()
 
 
 def invocation_succube():
@@ -332,13 +328,6 @@ def lien_ame():
     return s.render()
 
 
-def sacrifice_demoniaque():
-    s = nouveau()
-    demon(s, 10, 10, '#6A3A2A')
-    s.line([(4, 4), (28, 28)], SANG, width=2, glow=True)
-    goutte_de(s, 24, 4, 7, SANG)
-    return s.render()
-
 
 def asservissement():
     s = nouveau()
@@ -367,6 +356,46 @@ def seigneur_infernal():
     s.rect(18, 4, 19, 5, FEL_C, glow=True)
     s.ellipse(0, 6, 6, 12, FEL, glow=True)
     s.ellipse(26, 6, 32, 12, FEL, glow=True)
+    return s.render()
+
+
+def invocation_diablotins():
+    s = nouveau()
+    cercle_invocation(s, 16, 24, 7, FEL)
+    demon(s, 3, 5)
+    demon(s, 17, 5)
+    return s.render()
+
+
+def frenesie_legion():
+    s = nouveau()
+    demon(s, 10, 12)
+    flamme_de(s, 2, 2, 8, 12, '#E8562A', FEU, JAUNE)
+    flamme_de(s, 22, 2, 8, 12, '#E8562A', FEU, JAUNE)
+    vitesse(s, [(2, 26, 10, 26), (22, 26, 30, 26)], FEU)
+    return s.render()
+
+
+def implosion():
+    s = nouveau()
+    eclat(s, 16, 16, 14, '#C8402A', JAUNE)
+    demon(s, 2, 2)
+    demon(s, 18, 2)
+    demon(s, 10, 17)
+    return s.render()
+
+
+def tyran():
+    s = nouveau()
+    s.ellipse(2, 24, 30, 32, '#C8402A', glow=True)
+    s.poly([(7, 8), (25, 8), (27, 25), (5, 25)], '#5A2A22')
+    s.ellipse(10, 1, 22, 11, '#7A2E24')
+    s.poly([(10, 3), (6, -1), (12, 1)], '#2A1C18')
+    s.poly([(22, 3), (26, -1), (20, 1)], '#2A1C18')
+    s.rect(13, 5, 14, 6, JAUNE, glow=True)
+    s.rect(18, 5, 19, 6, JAUNE, glow=True)
+    s.ellipse(0, 8, 6, 15, '#E8602A', glow=True)
+    s.ellipse(26, 8, 32, 15, '#E8602A', glow=True)
     return s.render()
 
 
@@ -400,14 +429,6 @@ def deflagration_ombre():
     eclat(s, 16, 16, 13, OMBRE, OMBRE_C)
     return s.render()
 
-
-def chaos_instable():
-    s = nouveau()
-    orbe(s, 16, 16, 9, FEL, FEL_C)
-    for a in range(0, 360, 45):
-        x, y = 16 + math.cos(math.radians(a)) * 14, 16 + math.sin(math.radians(a)) * 14
-        s.dots([(x, y)], FEL if a % 90 else FEU, glow=True)
-    return s.render()
 
 
 def conflagration():
@@ -467,11 +488,13 @@ def ruine():
     return s.render()
 
 
-def cataclysme():
+
+def pluie_feu_infernale():
     s = nouveau()
-    eclat(s, 16, 18, 14, FEL, FEL_C)
-    for (x, y) in ((4, 4), (16, 2), (28, 4)):
-        eclat_ame(s, x, y + 2, 3)
+    for (x, y) in ((4, 2), (14, 0), (23, 3)):
+        meteore(s, x + 3, y + 7, 4, trainee=7)
+    s.ellipse(0, 25, 32, 32, FEL, glow=True)
+    flamme_fel(s, 6, 16, 20, 14)
     return s.render()
 
 
@@ -482,14 +505,16 @@ ILLUSTRATIONS_DEMONISTE = {
     'corruption': corruption, 'malediction_souffrance': malediction_souffrance, 'malediction_faiblesse': malediction_faiblesse,
     'malediction_fatigue': malediction_fatigue, 'pacte_souffrance': pacte_souffrance, 'ombre_persistante': ombre_persistante,
     'malediction_elements': malediction_elements, 'fleau_rampant': fleau_rampant, 'hantise': hantise, 'etreinte_ombre': etreinte_ombre,
-    'contagion': contagion, 'moisson_sombre': moisson_sombre, 'tourment': tourment, 'tempete_afflictions': tempete_afflictions,
+    'contagion': contagion, 'moisson_sombre': moisson_sombre, 'tourment': tourment, 'graine_corruption': graine_corruption, 'recolte_ames': recolte_ames,
+    'invocation_diablotins': invocation_diablotins, 'frenesie_legion': frenesie_legion, 'implosion': implosion, 'tyran': tyran,
+    'pluie_feu_infernale': pluie_feu_infernale,
     'ordre_assaut': ordre_assaut, 'pacte_ombres': pacte_ombres, 'rituel_invocateur': rituel_invocateur,
-    'festin_demoniaque': festin_demoniaque, 'lien_vital': lien_vital, 'invocation_succube': invocation_succube,
+    'invocation_succube': invocation_succube,
     'invocation_molosse': invocation_molosse, 'liens_demoniaques': liens_demoniaques, 'eclat_partage': eclat_partage,
-    'lien_ame': lien_ame, 'sacrifice_demoniaque': sacrifice_demoniaque, 'asservissement': asservissement,
+    'lien_ame': lien_ame, 'asservissement': asservissement,
     'maitre_pactes': maitre_pactes, 'seigneur_infernal': seigneur_infernal,
     'trait_ombre': trait_ombre, 'incinerer': incinerer, 'immolation': immolation, 'deflagration_ombre': deflagration_ombre,
-    'chaos_instable': chaos_instable, 'conflagration': conflagration, 'embrasement_ame': embrasement_ame,
+    'conflagration': conflagration, 'embrasement_ame': embrasement_ame,
     'ombre_et_flammes': ombre_et_flammes, 'contrecoup': contrecoup, 'feu_ame': feu_ame, 'trait_chaos': trait_chaos,
-    'pacte_destruction': pacte_destruction, 'ruine': ruine, 'cataclysme': cataclysme,
+    'pacte_destruction': pacte_destruction, 'ruine': ruine, 
 }

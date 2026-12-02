@@ -2,9 +2,8 @@
 // Référence : docs/classes/DEMONISTE.md (§4 et §5)
 import { drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, playerAttack, power, addPower } from './actions';
 import {
-  afflictionCount, applyDot, loseHp, petAct, placeCurse, summonPet, triggerDots,
+  addImps, afflictionCount, applyDot, gainShards, loseHp, petAct, legionAct, placeCurse, plantSeed, reap, sacrificeLegion, summonPet, summonTyran,
 } from './demoniste';
-import { random } from './rng';
 import type { CardDef, PlayContext } from './cards';
 import type { CombatState, EnemyState } from './types';
 
@@ -51,6 +50,14 @@ function fear(e: EnemyState, bossTurns = 2): void {
   else e.buffs.peur = Math.max(e.buffs.peur ?? 0, 1);
 }
 
+/** Un éclat de plus, une seule fois par tour pour une même source (Âme rapace, Pyromane). */
+function shardOnce(ctx: PlayContext, key: string): void {
+  const done = (ctx.c.shardTurn ??= []);
+  if (done.includes(key)) return;
+  done.push(key);
+  gainShards(ctx.c, 1);
+}
+
 type DemoCard = Omit<CardDef, 'classId'>;
 
 const LIST: DemoCard[] = [
@@ -63,7 +70,7 @@ const LIST: DemoCard[] = [
 
   // --- Tronc commun ---
   {
-    id: 'siphon_ame', name: 'Siphon d\'âme', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
+    id: 'siphon_ame', name: 'Succion d\'âme', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
     text: (up) => `Inflige ${up ? 10 : 7} dégâts. S'il meurt ce tour-ci : +2 éclats d'âme.`,
     play: (ctx) => {
       if (ctx.target && ctx.c.soulSiphon) ctx.c.soulSiphon[ctx.target.uid] = Math.max(ctx.c.soulSiphon[ctx.target.uid] ?? 0, 2);
@@ -111,11 +118,11 @@ const LIST: DemoCard[] = [
     },
   },
   {
-    id: 'armure_demoniaque', name: 'Armure démoniaque', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Gagne ${up ? 2 : 1} Robustesse. Au début de ton tour, soigne 1 PV.`,
+    id: 'armure_demoniaque', name: 'Peau de démon', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Gagne ${up ? 2 : 1} Robustesse. Chaque fois que tu perds des PV : 3 blocage.`,
     play: (ctx) => {
       ctx.c.player.robustesse += ctx.up ? 2 : 1;
-      powerCard(ctx, 'armure_demoniaque', 1, 'Armure démoniaque');
+      powerCard(ctx, 'armure_demoniaque', 1, 'Peau de démon');
     },
   },
   {
@@ -253,30 +260,44 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'tourment', 1, 'Tourment'),
   },
   {
-    id: 'tempete_afflictions', name: 'Tempête d\'afflictions', type: 'Sort', rarity: 'epique', cost: 1, needsTarget: false, icon: 'sang',
-    text: (up) => `Tes DoT agissent ${up ? 'trois' : 'deux'} fois de suite, puis durent 1 tour de plus.`,
+    id: 'graine_corruption', name: 'Graine de corruption', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 1, needsTarget: true, icon: 'sang',
+    text: (up) => `Graine : à sa mort ou dans 3 tours, ${up ? 6 : 4} dégâts et DoT ${up ? 4 : 3} aux autres.`,
     play: (ctx) => {
-      for (let i = 0; i < (ctx.up ? 3 : 2); i++) for (const e of livingEnemies(ctx.c)) triggerDots(ctx.c, e, false);
-      for (const e of livingEnemies(ctx.c)) for (const d of e.dots ?? []) d.turns += 1;
-      ctx.dealt = true;
+      if (!ctx.target || ctx.target.dead) return;
+      plantSeed(ctx.target, ctx.up ? 6 : 4, ctx.up ? 4 : 3);
+      fx(ctx.c, { kind: 'buff', who: ctx.target.uid, label: 'Graine de corruption' });
+    },
+  },
+  {
+    id: 'recolte_ames', name: 'Récolte des âmes', type: 'Sort', rarity: 'epique', cost: 1, needsTarget: true, icon: 'sang',
+    text: (up) => `Consomme ses DoT et Malédictions : ${up ? '2' : '1,5'}× leurs dégâts. +1 éclat chacun.`,
+    play: (ctx) => {
+      if (!ctx.target || ctx.target.dead) return;
+      if (reap(ctx.c, ctx.target, ctx.up ? 2 : 1.5) > 0) ctx.dealt = true;
     },
   },
 
   // --- Démonologie ---
   {
+    id: 'invocation_diablotins', name: 'Invocation de diablotins', type: 'Compétence', rarity: 'commune', cost: 1, shardCost: 1, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Ajoute ${up ? 3 : 2} diablotins à ta Légion.`,
+    play: (ctx) => addImps(ctx.c, ctx.up ? 3 : 2),
+  },
+  {
     id: 'ordre_assaut', name: 'Ordre : Assaut', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Ton familier agit une fois de plus.${up ? ' Pioche 1 carte.' : ''}`,
+    text: (up) => `Ton familier et ta Légion agissent une fois de plus.${up ? ' Pioche 1 carte.' : ''}`,
     play: (ctx) => {
       petAct(ctx.c);
+      legionAct(ctx.c);
       if (ctx.up) drawCards(ctx.c, 1);
     },
   },
   {
     id: 'pacte_ombres', name: 'Pacte des ombres', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'bouclier',
-    text: (up) => `Gagne ${up ? 10 : 7} blocage. Familier : +2 dégâts pour le combat.`,
+    text: (up) => `Gagne ${up ? 10 : 7} blocage. Ajoute 1 diablotin à ta Légion.`,
     play: (ctx) => {
       gainBlock(ctx.c, ctx.up ? 10 : 7);
-      ctx.c.petBonus = (ctx.c.petBonus ?? 0) + 2;
+      addImps(ctx.c, 1);
     },
   },
   {
@@ -288,21 +309,11 @@ const LIST: DemoCard[] = [
     },
   },
   {
-    id: 'festin_demoniaque', name: 'Festin démoniaque', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'sang',
-    text: (up) => `Soigne ${up ? 9 : 6} PV. La prochaine action du familier est doublée.`,
+    id: 'frenesie_legion', name: 'Frénésie de la Légion', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'feu',
+    text: (up) => `Ce tour-ci, tes diablotins infligent +${up ? 3 : 2} dégâts.`,
     play: (ctx) => {
-      const healed = healPlayer(ctx.c, ctx.up ? 9 : 6);
-      if (healed > 0) fx(ctx.c, { kind: 'heal', from: 'player', to: 'player', amount: healed });
-      ctx.c.petDouble = true;
-    },
-  },
-  {
-    id: 'lien_vital', name: 'Lien vital', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'sang',
-    text: (up) => `Ton familier te soigne de ${up ? 5 : 3} PV.`,
-    play: (ctx) => {
-      if (!ctx.c.pet || ctx.c.petSacrificed) return;
-      const healed = healPlayer(ctx.c, ctx.up ? 5 : 3);
-      if (healed > 0) fx(ctx.c, { kind: 'heal', from: 'player', to: 'player', amount: healed });
+      ctx.c.impFrenzy = (ctx.c.impFrenzy ?? 0) + (ctx.up ? 3 : 2);
+      fx(ctx.c, { kind: 'buff', who: 'player', label: 'Frénésie' });
     },
   },
   {
@@ -317,27 +328,25 @@ const LIST: DemoCard[] = [
   },
   {
     id: 'liens_demoniaques', name: 'Liens démoniaques', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Les effets de ton familier sont augmentés de 50 %.`,
+    text: () => `Familier, Légion et Tyran : effets augmentés de 50 %.`,
     play: (ctx) => powerCard(ctx, 'liens_demoniaques', 1, 'Liens démoniaques'),
   },
   {
     id: 'eclat_partage', name: 'Éclat partagé', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, innateUp: true, icon: 'pouvoir',
-    text: (up) => `Quand ton familier tue un ennemi : +1 éclat d'âme.${up ? ' Inné.' : ''}`,
+    text: (up) => `Quand un de tes démons tue un ennemi : +1 éclat d'âme.${up ? ' Inné.' : ''}`,
     play: (ctx) => powerCard(ctx, 'eclat_partage', 1, 'Éclat partagé'),
   },
   {
     id: 'lien_ame', name: 'Lien de l\'âme', type: 'Pouvoir', rarity: 'rare', cost: 2, costUp: 1, needsTarget: false, icon: 'pouvoir',
-    text: () => `Dégâts de ton familier : tu gagnes autant de blocage.`,
+    text: () => `À la fin de ton tour : 1 blocage par diablotin.`,
     play: (ctx) => powerCard(ctx, 'lien_ame', 1, 'Lien de l\'âme'),
   },
   {
-    id: 'sacrifice_demoniaque', name: 'Sacrifice démoniaque', type: 'Compétence', rarity: 'rare', cost: 0, needsTarget: false, exhaust: true, icon: 'sang',
-    text: (up) => `Sacrifie ton familier : +${up ? 3 : 2} Puissance, +1 énergie par tour. Épuisé.`,
+    id: 'implosion', name: 'Implosion', type: 'Sort', rarity: 'rare', cost: 2, needsTarget: false, icon: 'feu',
+    text: (up) => `Sacrifie ta Légion : ${up ? 6 : 4} dégâts à tous les ennemis par diablotin.`,
     play: (ctx) => {
-      if (!ctx.c.pet || ctx.c.petSacrificed) return;
-      ctx.c.petSacrificed = true;
-      ctx.c.player.puissance += ctx.up ? 3 : 2;
-      fx(ctx.c, { kind: 'buff', who: 'player', label: `Sacrifice : Puissance +${ctx.up ? 3 : 2}` });
+      const n = sacrificeLegion(ctx.c);
+      if (n > 0) nova(ctx, (ctx.up ? 6 : 4) * n);
     },
   },
   {
@@ -360,11 +369,11 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'maitre_pactes', ctx.up ? 4 : 2, 'Maître des pactes'),
   },
   {
-    id: 'seigneur_infernal', name: 'Invocation : Seigneur infernal', type: 'Compétence', rarity: 'epique', cost: 2, shardCost: 2, needsTarget: false, exhaust: true, icon: 'feu',
-    text: (up) => `Un Seigneur infernal : ${up ? 16 : 12} dégâts à tous à chaque fin de tour. Épuisé.`,
+    id: 'tyran', name: 'Tyran', type: 'Compétence', rarity: 'epique', cost: 2, shardCost: 2, needsTarget: false, exhaust: true, icon: 'feu',
+    text: (up) => `Sacrifie la Légion. Tyran, 3 tours : ${up ? 10 : 8} dégâts +${up ? 3 : 2} par diablotin. Épuisé.`,
     play: (ctx) => {
-      ctx.c.infernal = ctx.up ? 16 : 12;
-      fx(ctx.c, { kind: 'banner', text: 'Le Seigneur infernal s\'écrase sur le champ de bataille !' });
+      const n = sacrificeLegion(ctx.c);
+      summonTyran(ctx.c, (ctx.up ? 10 : 8) + (ctx.up ? 3 : 2) * n);
     },
   },
 
@@ -372,7 +381,10 @@ const LIST: DemoCard[] = [
   {
     id: 'trait_ombre', name: 'Trait de l\'ombre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
     text: (up, g) => `Inflige ${(up ? 10 : 7) + (g?.shadowBoltBonus ?? 0)} dégâts.`,
-    play: (ctx) => zap(ctx, ctx.up ? 10 : 7),
+    play: (ctx) => {
+      zap(ctx, ctx.up ? 10 : 7);
+      if (ctx.c.gear?.shadowShard) shardOnce(ctx, 'ame_rapace');
+    },
   },
   {
     id: 'incinerer', name: 'Incinérer', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
@@ -380,6 +392,7 @@ const LIST: DemoCard[] = [
     play: (ctx) => {
       const immo = !!ctx.target?.dots?.some((d) => d.id === 'immolation');
       zap(ctx, (ctx.up ? 10 : 7) + (immo ? (ctx.up ? 5 : 4) : 0));
+      if (ctx.c.gear?.pyromane) shardOnce(ctx, 'pyromane');
     },
   },
   {
@@ -388,20 +401,15 @@ const LIST: DemoCard[] = [
     play: (ctx) => {
       zap(ctx, ctx.up ? 11 : 8);
       if (ctx.target && !ctx.target.dead) applyDot(ctx.c, ctx.target, 'immolation', (ctx.up ? 5 : 4) + (ctx.c.gear?.immolationBonus ?? 0), 3);
+      if (ctx.c.gear?.pyromane) shardOnce(ctx, 'pyromane');
     },
   },
   {
     id: 'deflagration_ombre', name: 'Déflagration d\'ombre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
     text: (up) => `Inflige ${up ? 8 : 5} dégâts à tous les ennemis.`,
-    play: (ctx) => nova(ctx, ctx.up ? 8 : 5, (e) => pyroclasm(ctx, e)),
-  },
-  {
-    id: 'chaos_instable', name: 'Chaos instable', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige entre ${up ? 8 : 4} et ${up ? 20 : 16} dégâts (au hasard).`,
     play: (ctx) => {
-      const [min, max] = ctx.up ? [8, 20] : [4, 16];
-      const roll = ctx.c.gear?.luck && random(ctx.c) < 0.5 ? max : min + Math.floor(random(ctx.c) * (max - min + 1));
-      zap(ctx, roll);
+      nova(ctx, ctx.up ? 8 : 5, (e) => pyroclasm(ctx, e));
+      if (ctx.c.gear?.pyromane) shardOnce(ctx, 'pyromane');
     },
   },
   {
@@ -435,9 +443,12 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'contrecoup', 1, 'Contrecoup'),
   },
   {
-    id: 'feu_ame', name: 'Feu de l\'âme', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 30 : 22} dégâts.`,
-    play: (ctx) => zap(ctx, ctx.up ? 30 : 22),
+    id: 'feu_ame', name: 'Trait démoniaque', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 1, needsTarget: true, icon: 'feu',
+    text: (up) => `Inflige ${up ? 32 : 24} dégâts, +${up ? 10 : 8} si la cible est sous Immolation.`,
+    play: (ctx) => {
+      const immo = !!ctx.target?.dots?.some((d) => d.id === 'immolation');
+      zap(ctx, (ctx.up ? 32 : 24) + (immo ? (ctx.up ? 10 : 8) : 0));
+    },
   },
   {
     id: 'trait_chaos', name: 'Trait du chaos', type: 'Sort', rarity: 'rare', cost: 2, needsTarget: true, icon: 'feu',
@@ -459,11 +470,19 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'ruine', ctx.up ? 9 : 6, 'Ruine'),
   },
   {
-    id: 'cataclysme', name: 'Cataclysme de l\'âme', type: 'Sort', rarity: 'epique', cost: 2, needsTarget: false, icon: 'feu',
-    text: (up) => `${up ? 7 : 5} dégâts à tous les ennemis par éclat d'âme (sans les dépenser).`,
+    id: 'pluie_feu_infernale', name: 'Pluie de feu infernale', type: 'Sort', rarity: 'rare', cost: 2, shardCost: 2, needsTarget: false, icon: 'feu',
+    text: (up) => `${up ? 16 : 12} dégâts à tous les ennemis. Immolation : DoT ${up ? 4 : 3} pendant 3 tours.`,
+    play: (ctx) => nova(ctx, ctx.up ? 16 : 12, (e) => {
+      applyDot(ctx.c, e, 'immolation', ctx.up ? 4 : 3, 3);
+      pyroclasm(ctx, e);
+    }),
+  },
+  {
+    id: 'seigneur_infernal', name: 'Seigneur infernal', type: 'Compétence', rarity: 'epique', cost: 2, shardCost: 2, needsTarget: false, exhaust: true, icon: 'feu',
+    text: (up) => `Un Seigneur infernal : ${up ? 16 : 12} dégâts à tous à chaque fin de tour. Épuisé.`,
     play: (ctx) => {
-      const n = ctx.c.shards ?? 0;
-      if (n > 0) nova(ctx, (ctx.up ? 7 : 5) * n);
+      ctx.c.infernal = ctx.up ? 16 : 12;
+      fx(ctx.c, { kind: 'banner', text: 'Le Seigneur infernal s\'écrase sur le champ de bataille !' });
     },
   },
 ];

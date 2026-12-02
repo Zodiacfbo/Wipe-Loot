@@ -1,8 +1,8 @@
 # Classe : le Démoniste (refonte « trois voies »)
 
-> Wipe & Loot · Fiche de classe · **Version 0.2, proposition** (2 décembre 2026)
+> Wipe & Loot · Fiche de classe · **Version 0.3, mise en jeu** (2 décembre 2026)
 > Elle remplace la version 0.1 (familier + éclats + DoT pour tous les arbres), gardée dans [`DEMONISTE_V1_FAMILIER.md`](DEMONISTE_V1_FAMILIER.md).
-> **Rien n'est codé.** Les chiffres sont **indicatifs** : le bot les réglera après la mise en jeu.
+> **Mise en jeu (2 décembre 2026, branche de session, pas encore publiée) :** lots 1 à 5 codés ; le lot 6 (passes de 200 runs du bot) reste à finir. Écarts à la proposition : voir §13. Les chiffres sont **indicatifs** : le bot les réglera.
 > Même démarche que la refonte du Prêtre ([PRETRE.md](PRETRE.md)) : chaque arbre a sa propre boucle, et aucune ressource n'en coupe une autre.
 
 ---
@@ -331,3 +331,20 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 | **4** | Destruction : Trait démoniaque, Pluie de feu infernale, Seigneur infernal déplacé, retraits | `cards_demoniste.ts`, `talents.ts` |
 | **5** | Interface : barre de Légion, textes de cartes, infobulles, mots-clés, tutoriel | `ui.ts`, `keywords.ts`, `tuto.ts`, `cardtext.ts` |
 | **6** | Le bot, les passes de 200 runs par arbre, `EQUILIBRAGE.md` | `tests/`, `docs/EQUILIBRAGE.md` |
+
+---
+
+## 13. Écarts à la fiche, à la mise en jeu (2 décembre 2026)
+
+- **La Légion** (`c.legion`, `demoniste.ts`) : 6 diablotins au plus (8 avec Légion nombreuse), vidée à chaque combat, 2 dégâts chacun à la fin du tour. Pas d'effet de lignée sur les diablotins.
+- **Éclat partagé** : « quand un de tes démons tue un ennemi : +1 éclat », **sans** la limite d'une fois par tour (non codée).
+- **Graine de corruption** : elle éclate à la mort de l'ennemi ou à la fin de son 3ᵉ tour (compteur dans `seedTick`). Sur un boss seul, sans autre ennemi à toucher, elle pose le DoT sur lui-même.
+- **Récolte des âmes** : calcul avec `dotsLeft` (chaque tick compte les bonus de DoT : Étreinte, Corruption améliorée…), puis les dégâts passent par la voie des Sorts. 1 éclat par effet (DoT + Malédiction, comme `afflictionCount`).
+- **Grimoire de sacrifice** : implémenté comme `petSacrificed` dès le début du combat (une Invocation remet un familier). 20 % de chances par tick de DoT (`gear.noFamiliar` = 20).
+- **Tyran** : démon temporaire de 3 tours, frappe l'ennemi qui a le plus de PV à la fin du tour, après la Légion. Affiché avec le sprite du Seigneur infernal teinté.
+- **Peau de démon** : garde l'identifiant `armure_demoniaque` (même carte, nouvel effet).
+- **Identifiants gardés** pour éviter des conversions : `siphon_ame` (Succion d'âme), `feu_ame` (Trait démoniaque), `seigneur_infernal` (maintenant Destruction).
+- **Sauvegardes** : cartes converties (`tempete_afflictions` → `recolte_ames`, `cataclysme` → `pluie_feu_infernale`, `chaos_instable` → `incinerer`, `lien_vital` → `ordre_assaut`, `festin_demoniaque` → `pacte_ombres`, `sacrifice_demoniaque` → `frenesie_legion`) ; talents retirés enlevés d'une run en cours ; **profil en version 13** : les points de talent du Démoniste sont rendus (message affiché une fois).
+- **Talent « Maître du chaos »** garde l'identifiant `ruine_amelioree` ; **Pyromane** s'appelle `pyromane_noir` (le Mage a déjà `pyromane`).
+- **Talents retirés** : Moisson d'âmes, Démon robuste, Lien du maître, Maître invocateur, Pyroclasme, Invocation rapide (fusionné dans Démons majeurs renforcés).
+- **Illustrations** : 7 nouvelles cartes (`tools/pixel/illustrations_demoniste.py`), 6 anciennes supprimées. Pas de sprite neuf pour le Tyran ni les diablotins de la Légion : ils réutilisent les sprites du Seigneur infernal et du Diablotin.

@@ -24,7 +24,7 @@ import {
 } from './actions';
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
-import { decayCurses, felhunterLock, felhunterStart, petAct, triggerDots } from './demoniste';
+import { decayCurses, felhunterLock, felhunterStart, legionAct, legionMax, petAct, seedTick, triggerDots, tyranAct } from './demoniste';
 import { BASE_AEGIS, gainAegis, priestTurnStart, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
@@ -73,7 +73,7 @@ export function createCombat(
       ...(classId === 'mage' ? { charges: 0, maxCharges: 4 } : {}),
     },
     classId,
-    ...(classId === 'demoniste' ? { shards: demon?.shards ?? 0, pet: demon?.pet ?? 'diablotin', soulSiphon: {} } : {}),
+    ...(classId === 'demoniste' ? { shards: demon?.shards ?? 0, pet: demon?.pet ?? 'diablotin', soulSiphon: {}, legion: 0, impFrenzy: 0, petSacrificed: !!gear.noFamiliar } : {}),
     ...(classId === 'pretre' ? { aegis: 0, maxAegis: gear.maxAegis ?? BASE_AEGIS } : {}),
     // Le Voleur commence chaque combat Camouflé (2 tours avec Ombres profondes ou Ténèbres).
     ...(classId === 'voleur' ? { combo: Math.min(5, gear.startCombo ?? 0), stealth: true, stealthTurns: gear.longStealth ? 2 : 1, stormCount: 0 } : {}),
@@ -192,6 +192,8 @@ export function createCombat(
   if (gear.startAegis) gainAegis(c, gear.startAegis, false);
   // Maître invocateur : le familier agit dès le début du combat.
   if (gear.petOpening) petAct(c, gear.petOpening);
+  // Légion nombreuse : des diablotins dès le début du combat.
+  if (c.legion !== undefined && gear.legionStart) c.legion = Math.min(legionMax(c), gear.legionStart);
   // Chasseur : Esprit animal, Piégeur né.
   hunterStartCombat(c);
   druidStartCombat(c);
@@ -265,12 +267,12 @@ export function startPlayerTurn(c: CombatState): void {
   // Adrénaline ardente (Ysolde) : +3 énergie à chaque tour.
   if (c.adrenaline) p.energy += 3;
   c.killEnergyUsed = false;
-  // Démoniste : Sacrifice démoniaque, Armure démoniaque, Siphon d'âme, Molosse infernal.
-  if (c.petSacrificed) p.energy += 1;
+  // Démoniste : Siphon d'âme, Frénésie de la Légion, Molosse infernal.
+  c.impFrenzy = 0;
+  c.shardTurn = [];
   c.soulSiphon = c.shards !== undefined ? {} : undefined;
   c.freePactUsed = false;
   priestTurnStart(c);
-  if (power(c, 'armure_demoniaque')) healPlayer(c, 1);
   // Prêtre : Grâce, Égide des anciens, Transfusion, et ses Pouvoirs de début de tour.
   c.costDown = false;
   if (c.renew && c.renew.turns > 0) {
@@ -929,6 +931,9 @@ export function endTurn(c: CombatState): void {
   if (c.phase !== 'player') return;
   // Le familier agit, puis le Seigneur infernal ; le Molosse guette les incantations.
   petAct(c, 1, true);
+  // Démonologie : la Légion frappe, puis le Tyran.
+  legionAct(c, true);
+  tyranAct(c);
   // Prêtre : l'Ombrefiel frappe un ennemi au hasard et te soigne (vampirisme), tout le combat.
   if (power(c, 'ombrefiel')) {
     const pool = livingEnemies(c).filter((e) => !e.submerged);
@@ -1355,6 +1360,7 @@ function enemyTurnInner(c: CombatState): void {
     decayPoison(c, e);
     if ((e.buffs.gel ?? 0) > 0 && !c.gear?.gelKeep) e.buffs.gel! -= 1;
     decayCurses(e);
+    seedTick(c, e);
     if ((e.enslaved ?? 0) > 0) e.enslaved! -= 1;
     e.disarmed = false;
     e.step += 1;
@@ -1626,7 +1632,7 @@ function onHitItems(c: CombatState, target: EnemyState, type: string): void {
 
 /** Au début du combat (avant de jouer la moindre carte), on choisit son familier de base. */
 export function choosePet(c: CombatState, pet: PetId): boolean {
-  if (c.pet === undefined || (pet !== 'diablotin' && pet !== 'rodeur')) return false;
+  if (c.pet === undefined || c.gear?.noFamiliar || (pet !== 'diablotin' && pet !== 'rodeur')) return false;
   if (c.turn !== 1 || (c.cardsThisTurn ?? 0) > 0 || c.pet === pet) return false;
   c.pet = pet;
   return true;
