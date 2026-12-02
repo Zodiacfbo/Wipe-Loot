@@ -697,10 +697,10 @@ button.pile:hover { border-color: var(--or); color: var(--texte); }
 .legion-label { width: auto; color: #e8905a; }
 .rage.legion i { width: 12px; height: 12px; justify-self: center; border-radius: 50%; background: #2a1e1a; border: 1px solid #7e4a3a; }
 .rage.legion i.plein { background: #e8602a; box-shadow: 0 0 6px #e8602a; }
-.heros .legion-nuee { position: absolute; left: -92px; top: 40px; width: 90px; height: 120px; pointer-events: none; }
-.heros .legion-nuee .imp { position: absolute; width: 36px; height: 36px; left: calc((var(--i) % 3) * 28px); top: calc(var(--i) / 3 * 0px + (var(--i) - var(--i) % 3) / 3 * 32px); animation: legion-bob 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.23s); }
+.heros .legion-nuee { position: absolute; left: -64px; top: 14px; width: 112px; height: 104px; pointer-events: none; }
+.heros .legion-nuee .imp { position: absolute; width: 36px; height: 36px; left: calc(var(--c) * 36px); top: calc(var(--r) * 34px); animation: legion-bob 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.23s); }
 @keyframes legion-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.heros .tyran { position: absolute; left: 196px; top: 130px; width: 140px; height: 140px; filter: hue-rotate(-60deg) saturate(1.4) drop-shadow(0 0 8px #e8602a); }
+.heros .tyran { position: absolute; left: 236px; top: 24px; width: 120px; height: 120px; filter: hue-rotate(-60deg) saturate(1.4) drop-shadow(0 0 8px #e8602a); }
 
 /* --- Prêtre --- */
 .carte .cout-foi { background: #a8842a; border: 1px solid #ffe08a; border-radius: 50%; text-shadow: none; }
