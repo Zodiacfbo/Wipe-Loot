@@ -104,7 +104,7 @@ export const CLASSES: ClassInfo[] = [
     // L'arbre principal renforce le paquet de départ (2 décembre 2026) : les DoT, la Légion ou le feu dès la première main.
     starterSwaps: {
       affliction: { from: 'trait_ombre', to: 'corruption', count: 1 },
-      demonologie: { from: 'garde_sombre', to: 'pacte_ombres', count: 1 },
+      demonologie: { from: 'garde_sombre', to: 'main_abime', count: 1 },
     },
     startSpell: 'pacte_de_sang', sprite: 'demoniste.png',
     quote: 'Ma vie est un prix. Ta mort est un gain.',
