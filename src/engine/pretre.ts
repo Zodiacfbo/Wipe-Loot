@@ -128,3 +128,18 @@ export function absorbAegis(c: CombatState, amount: number): number {
   if (c.aegis === 0 && c.gear?.martyr) drawCards(c, c.gear.martyr);
   return amount - taken;
 }
+
+/** Sacrifie de l'Égide (Éclat de foi) : ce n'est pas un coup, donc pas d'Esprit martyr. */
+export function sacrificeAegis(c: CombatState, amount: number): void {
+  if (c.aegis === undefined || amount <= 0) return;
+  const lost = Math.min(c.aegis, amount);
+  c.aegis -= lost;
+  fx(c, { kind: 'buff', who: 'player', label: `Égide −${lost}` });
+}
+
+/** Éclat de foi demande au moins 4 Égide à sacrifier (sinon : pourquoi la carte est grisée). */
+export function aegisCardBlock(c: CombatState, cardId: string): string | null {
+  if (cardId !== 'eclat_foi' || c.aegis === undefined) return null;
+  return c.aegis >= 4 ? null : `Il te faut au moins 4 Égide à sacrifier : tu en as ${c.aegis}.`;
+}
+

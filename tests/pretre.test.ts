@@ -22,6 +22,38 @@ function fight(enemies: string[], hand: string[], gear: ItemEffects = {}, spells
 const play = (c: CombatState, id: string, target?: number) => playCard(c, c.hand.findIndex((k) => k.id === id), target);
 const spell = (c: CombatState, id: string, target?: number) => useSpell(c, c.spells.findIndex((s) => s.id === id), target);
 
+describe('Éclat de foi : sacrifier son Égide', () => {
+  it('sacrifie la moitié de l\'Égide et inflige autant de dégâts', () => {
+    const c = fight(['kragg'], ['eclat_foi']);
+    c.aegis = 20;
+    const hp = c.enemies[0].hp;
+    expect(play(c, 'eclat_foi', c.enemies[0].uid)).toBe(true);
+    expect(c.aegis).toBe(10);
+    expect(hp - c.enemies[0].hp).toBe(10);
+  });
+
+  it('améliorée : sacrifie le tiers et inflige la moitié', () => {
+    const c = fight(['kragg'], []);
+    c.hand = [{ uid: 5900, id: 'eclat_foi', upgraded: true }];
+    c.aegis = 18;
+    const hp = c.enemies[0].hp;
+    playCard(c, 0, c.enemies[0].uid);
+    expect(c.aegis).toBe(12);
+    expect(hp - c.enemies[0].hp).toBe(9);
+  });
+
+  it('grisée sous 4 Égide, et ce n\'est pas un coup (pas d\'Esprit martyr)', () => {
+    const c = fight(['kragg'], ['eclat_foi'], { martyr: 2 });
+    c.aegis = 3;
+    expect(play(c, 'eclat_foi', c.enemies[0].uid)).toBe(false);
+    c.aegis = 4;
+    const draw = c.hand.length;
+    expect(play(c, 'eclat_foi', c.enemies[0].uid)).toBe(true);
+    expect(c.aegis).toBe(2);
+    expect(c.hand.length).toBe(draw - 1); // aucune carte piochée
+  });
+});
+
 describe('le Prêtre : la run', () => {
   it('70 PV, son deck de départ et Égide sacrée', () => {
     const run = newRun(1, null, [], 0, 'pretre');

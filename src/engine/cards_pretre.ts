@@ -2,7 +2,7 @@
 // Référence : docs/classes/PRETRE.md (§4 et §5)
 import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, playerAttack } from './actions';
 import { applyDot, loseHp } from './demoniste';
-import { dispelMagic, dispelPoison, enterShadowForm, gainAegis } from './pretre';
+import { dispelMagic, dispelPoison, enterShadowForm, gainAegis, sacrificeAegis } from './pretre';
 import type { CardDef, PlayContext } from './cards';
 import type { EnemyState } from './types';
 
@@ -159,11 +159,13 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'eclat_foi', name: 'Éclat de foi', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 'ton Égide' : 'la moitié de ton Égide'} en dégâts (sans la perdre).`,
+    text: (up) => (up ? 'Sacrifie le tiers de ton Égide : inflige la moitié en dégâts.' : 'Sacrifie la moitié de ton Égide : inflige autant de dégâts.'),
     play: (ctx) => {
       const a = ctx.c.aegis ?? 0;
-      const dmg = ctx.up ? a : Math.floor(a / 2);
-      if (dmg > 0) zap(ctx, dmg);
+      const dmg = Math.floor(a / 2);
+      if (dmg <= 0) return;
+      sacrificeAegis(ctx.c, ctx.up ? Math.floor(a / 3) : dmg);
+      zap(ctx, dmg);
     },
   },
   {
