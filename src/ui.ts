@@ -1529,7 +1529,7 @@ function demonResource(c: CombatState): string {
     ? `<div class="postures" role="group" aria-label="Familier">${(['diablotin', 'rodeur'] as const).map((id) => `<button type="button" class="${c.pet === id ? 'actif' : ''}" data-action="familier" data-pet="${id}" aria-pressed="${c.pet === id}">${PETS[id].name}</button>`).join('')}</div>`
     : '';
   // La Légion (Démonologie) : visible dès qu'elle sert (diablotins présents, ou une carte de Légion dans le paquet).
-  const LEGION_CARDS = ['invocation_diablotins', 'pacte_ombres', 'frenesie_legion', 'implosion', 'tyran', 'lien_ame'];
+  const LEGION_CARDS = ['main_abime', 'frenesie_legion', 'implosion', 'tyran', 'lien_ame', 'ordre_assaut'];
   const legionInDeck = [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => LEGION_CARDS.includes(k.id));
   const imps = c.legion ?? 0;
   const max = legionMax(c);

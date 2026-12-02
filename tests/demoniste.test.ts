@@ -116,11 +116,11 @@ describe('DoT, Malédictions et éclats', () => {
     a.hp = 6;
     play(c, 'trait_ombre', a.uid);
     expect(a.dead).toBe(true);
-    expect(c.shards).toBe(1);
+    expect(c.shards).toBe(2); // 1 pour le Trait de l'ombre (une fois par tour), 1 pour la mort sous un DoT
     b.hp = 4;
     play(c, 'siphon_ame', b.uid);
     expect(b.dead).toBe(true);
-    expect(c.shards).toBe(3);
+    expect(c.shards).toBe(4);
   });
 
   it('une seule Malédiction par ennemi : la nouvelle remplace l\'ancienne', () => {
@@ -231,23 +231,24 @@ describe('DoT, Malédictions et éclats', () => {
 });
 
 describe('la Légion (Démonologie)', () => {
-  it('Invocation de diablotins : 1 éclat, 2 diablotins ; la Légion monte à 6 au plus', () => {
-    const c = fight(['kragg'], ['invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins'], { shards: 4 });
+  it('Main de l\'abîme : 0 énergie, 3 éclats, 3 diablotins ; la Légion monte à 6 au plus', () => {
+    const c = fight(['kragg'], ['main_abime', 'main_abime', 'main_abime'], { shards: 5 });
     expect(c.legion).toBe(0);
-    play(c, 'invocation_diablotins');
-    expect(c.legion).toBe(2);
-    expect(c.shards).toBe(3);
-    play(c, 'invocation_diablotins');
-    play(c, 'invocation_diablotins');
-    play(c, 'invocation_diablotins');
+    c.player.energy = 0;
+    expect(canPlayCard(c, 0)).toBe(true);
+    play(c, 'main_abime');
+    expect(c.legion).toBe(3);
+    expect(c.shards).toBe(2);
+    expect(c.player.energy).toBe(0);
+    expect(play(c, 'main_abime')).toBe(false); // il ne reste que 2 éclats
+    c.shards = 5;
+    play(c, 'main_abime');
     expect(c.legion).toBe(6);
   });
 
   it('chaque diablotin frappe pour 1 à la fin du tour, et la Légion ne se garde pas d\'un combat à l\'autre', () => {
-    const c = fight(['kragg'], ['pacte_ombres', 'pacte_ombres']);
-    play(c, 'pacte_ombres');
-    play(c, 'pacte_ombres');
-    expect(c.legion).toBe(2);
+    const c = fight(['kragg'], []);
+    c.legion = 2;
     c.player.block = 999;
     const e = c.enemies[0];
     const hp = e.hp;
@@ -280,11 +281,11 @@ describe('la Légion (Démonologie)', () => {
   });
 
   it('Tyran : sacrifie la Légion, 8 dégâts +2 par diablotin pendant 3 tours, sur l\'ennemi le plus en forme', () => {
-    const c = fight(['kragg', 'lieutenant'], ['tyran'], { shards: 2, pet: 'rodeur' });
+    const c = fight(['kragg', 'lieutenant'], ['tyran'], { pet: 'rodeur' });
     c.legion = 4;
     play(c, 'tyran');
     expect(c.legion).toBe(0);
-    expect(c.shards).toBe(0);
+    expect(c.shards).toBe(0); // aucun éclat à payer
     expect(c.tyran).toEqual({ turns: 3, dmg: 16 });
     const big = c.enemies.reduce((a, b) => (b.hp > a.hp ? b : a));
     const hp = big.hp;
@@ -310,20 +311,47 @@ describe('la Légion (Démonologie)', () => {
   it('Légion nombreuse : 2 diablotins au départ, 8 au plus', () => {
     const c = fight(['kragg'], [], { gear: { legionPlus: 2, legionStart: 2 } });
     expect(c.legion).toBe(2);
-    c.hand = ['invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins', 'invocation_diablotins'].map((id, i) => ({ uid: 6000 + i, id, upgraded: false }));
-    c.shards = 4;
-    for (let i = 0; i < 4; i++) play(c, 'invocation_diablotins');
+    c.hand = ['main_abime', 'main_abime', 'main_abime', 'main_abime'].map((id, i) => ({ uid: 6000 + i, id, upgraded: false }));
+    c.shards = 5;
+    for (let i = 0; i < 4; i++) { c.shards = 5; play(c, 'main_abime'); }
     expect(c.legion).toBe(8);
   });
 
-  it('Âme rapace et Pyromane : un éclat par tour au plus', () => {
-    const c = fight(['kragg'], ['trait_ombre', 'trait_ombre', 'incinerer', 'incinerer'], { gear: { shadowShard: 1, pyromane: 1 } });
+  it('Trait de l\'ombre : 1 éclat par tour au plus (commun aux trois arbres) ; Pyromane en ajoute un', () => {
+    const c = fight(['kragg'], ['trait_ombre', 'trait_ombre', 'incinerer', 'incinerer'], { gear: { pyromane: 1 } });
     play(c, 'trait_ombre');
     play(c, 'trait_ombre');
     expect(c.shards).toBe(1);
     play(c, 'incinerer');
     play(c, 'incinerer');
     expect(c.shards).toBe(2);
+    endTurn(c);
+    c.hand = [{ uid: 9100, id: 'trait_ombre', upgraded: false }];
+    c.player.energy = 3;
+    play(c, 'trait_ombre');
+    expect(c.shards).toBe(3); // le tour suivant, un nouvel éclat
+  });
+
+  it('Tyran : il faut 3 diablotins au moins, sans éclats', () => {
+    const c = fight(['kragg'], ['tyran']);
+    c.legion = 2;
+    expect(canPlayCard(c, 0)).toBe(false);
+    c.legion = 3;
+    expect(canPlayCard(c, 0)).toBe(true);
+  });
+
+  it('Pacte des ombres et Rituel de l\'invocateur donnent 1 éclat d\'âme', () => {
+    const c = fight(['kragg'], ['pacte_ombres', 'rituel_invocateur']);
+    play(c, 'pacte_ombres');
+    expect(c.shards).toBe(1);
+    expect(c.legion).toBe(0);
+    play(c, 'rituel_invocateur');
+    expect(c.shards).toBe(2);
+  });
+
+  it('Premier appel : 1 diablotin au début de chaque combat', () => {
+    const c = fight(['kragg'], [], { gear: { legionStart: 1 } });
+    expect(c.legion).toBe(1);
   });
 
   it('Trait démoniaque : 24 dégâts, +8 sous Immolation, 1 éclat', () => {

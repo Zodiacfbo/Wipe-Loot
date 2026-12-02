@@ -164,17 +164,17 @@ export const DEMONISTE_TREES: TreeDef[] = [
   {
     id: 'demonologie', name: 'Démonologie', theme: 'La Légion',
     tiers: [
-      [t('ame_rapace', 'Âme rapace', 'Ton premier Trait de l\'ombre de chaque tour donne 1 éclat d\'âme.', { fx: { shadowShard: 1 } }),
+      [t('premier_appel', 'Premier appel', 'Tu commences chaque combat avec 1 diablotin dans ta Légion.', { fx: { legionStart: 1 } }),
         t('peau_demoniaque', 'Peau démoniaque', '+10 PV max.', { maxHp: 10 })],
       [t('diablotins_voraces', 'Diablotins voraces', 'Tes diablotins infligent +1 dégât, et un diablotin sur trois te soigne de 1 PV.', { fx: { impBonus: 1, impLeech: 1 } }),
         t('demons_majeurs', 'Démons majeurs renforcés', 'Les Invocations de la Succube et du Molosse ne coûtent plus d\'éclat ; Séduction et Verrou magique tous les 2 tours.', { fx: { quickSummon: 1, majorFast: 1 } })],
       [t('t_pacte_demoniaque', 'Pacte démoniaque', 'Ajoute ce sort à ta barre : ton familier et ta Légion agissent deux fois de plus.', { spell: 'pacte_demoniaque' }),
         t('t_pierre_ame', 'Pierre d\'âme', 'Ajoute ce sort à ta barre : 1 éclat, tu reviens à 30 % de tes PV si tu tombes à 0.', { spell: 'pierre_ame' })],
-      [t('legion_nombreuse', 'Légion nombreuse', 'Ta Légion monte à 8 diablotins, et tu commences chaque combat avec 2 diablotins.', { fx: { legionPlus: 2, legionStart: 2 } }),
+      [t('legion_nombreuse', 'Légion nombreuse', 'Ta Légion monte à 8 diablotins, et tu commences chaque combat avec 2 diablotins de plus.', { fx: { legionPlus: 2, legionStart: 2 } }),
         t('chasse_demon', 'Chasse du démon', 'Quand un de tes démons achève un ennemi : +1 éclat.', { fx: { demonHunt: 1 } })],
       [t('t_tyran', 'Tyran', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'tyran' })],
     ],
-    cards: ['invocation_diablotins', 'ordre_assaut', 'pacte_ombres', 'rituel_invocateur', 'frenesie_legion', 'invocation_succube', 'invocation_molosse',
+    cards: ['main_abime', 'ordre_assaut', 'pacte_ombres', 'rituel_invocateur', 'frenesie_legion', 'invocation_succube', 'invocation_molosse',
       'liens_demoniaques', 'eclat_partage', 'lien_ame', 'implosion', 'asservissement', 'maitre_pactes', 'tyran'],
   },
   {

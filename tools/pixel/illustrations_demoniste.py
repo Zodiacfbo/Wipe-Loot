@@ -359,7 +359,7 @@ def seigneur_infernal():
     return s.render()
 
 
-def invocation_diablotins():
+def main_abime():
     s = nouveau()
     cercle_invocation(s, 16, 24, 7, FEL)
     demon(s, 3, 5)
@@ -506,7 +506,7 @@ ILLUSTRATIONS_DEMONISTE = {
     'malediction_fatigue': malediction_fatigue, 'pacte_souffrance': pacte_souffrance, 'ombre_persistante': ombre_persistante,
     'malediction_elements': malediction_elements, 'fleau_rampant': fleau_rampant, 'hantise': hantise, 'etreinte_ombre': etreinte_ombre,
     'contagion': contagion, 'moisson_sombre': moisson_sombre, 'tourment': tourment, 'graine_corruption': graine_corruption, 'recolte_ames': recolte_ames,
-    'invocation_diablotins': invocation_diablotins, 'frenesie_legion': frenesie_legion, 'implosion': implosion, 'tyran': tyran,
+    'main_abime': main_abime, 'frenesie_legion': frenesie_legion, 'implosion': implosion, 'tyran': tyran,
     'pluie_feu_infernale': pluie_feu_infernale,
     'ordre_assaut': ordre_assaut, 'pacte_ombres': pacte_ombres, 'rituel_invocateur': rituel_invocateur,
     'invocation_succube': invocation_succube,

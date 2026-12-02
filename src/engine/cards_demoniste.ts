@@ -279,9 +279,9 @@ const LIST: DemoCard[] = [
 
   // --- Démonologie ---
   {
-    id: 'invocation_diablotins', name: 'Invocation de diablotins', type: 'Compétence', rarity: 'commune', cost: 1, shardCost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Ajoute ${up ? 3 : 2} diablotins à ta Légion.`,
-    play: (ctx) => addImps(ctx.c, ctx.up ? 3 : 2),
+    id: 'main_abime', name: 'Main de l\'abîme', type: 'Compétence', rarity: 'commune', cost: 0, shardCost: 3, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Ajoute ${up ? 4 : 3} diablotins à ta Légion.`,
+    play: (ctx) => addImps(ctx.c, ctx.up ? 4 : 3),
   },
   {
     id: 'ordre_assaut', name: 'Ordre : Assaut', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'pouvoir',
@@ -294,18 +294,18 @@ const LIST: DemoCard[] = [
   },
   {
     id: 'pacte_ombres', name: 'Pacte des ombres', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'bouclier',
-    text: (up) => `Gagne ${up ? 10 : 7} blocage. Ajoute 1 diablotin à ta Légion.`,
+    text: (up) => `Gagne ${up ? 10 : 7} blocage et 1 éclat d'âme.`,
     play: (ctx) => {
       gainBlock(ctx.c, ctx.up ? 10 : 7);
-      addImps(ctx.c, 1);
+      gainShards(ctx.c, 1);
     },
   },
   {
     id: 'rituel_invocateur', name: 'Rituel de l\'invocateur', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Pioche ${up ? 3 : 2} cartes. Si tu as 3 éclats ou plus : +1 énergie.`,
+    text: (up) => `Pioche ${up ? 3 : 2} cartes. Gagne 1 éclat d'âme.`,
     play: (ctx) => {
       drawCards(ctx.c, ctx.up ? 3 : 2);
-      if ((ctx.c.shards ?? 0) >= 3) ctx.c.player.energy += 1;
+      gainShards(ctx.c, 1);
     },
   },
   {
@@ -369,8 +369,8 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'maitre_pactes', ctx.up ? 4 : 2, 'Maître des pactes'),
   },
   {
-    id: 'tyran', name: 'Tyran', type: 'Compétence', rarity: 'epique', cost: 2, shardCost: 2, needsTarget: false, exhaust: true, icon: 'feu',
-    text: (up) => `Sacrifie la Légion. Tyran, 3 tours : ${up ? 10 : 8} dégâts +${up ? 3 : 2} par diablotin. Épuisé.`,
+    id: 'tyran', name: 'Tyran', type: 'Compétence', rarity: 'epique', cost: 2, needsTarget: false, exhaust: true, icon: 'feu',
+    text: (up) => `Sacrifie 3+ diablotins. Tyran 3 tours : ${up ? 10 : 8} dégâts +${up ? 3 : 2}/diablotin. Épuisé.`,
     play: (ctx) => {
       const n = sacrificeLegion(ctx.c);
       summonTyran(ctx.c, (ctx.up ? 10 : 8) + (ctx.up ? 3 : 2) * n);
@@ -380,10 +380,10 @@ const LIST: DemoCard[] = [
   // --- Destruction ---
   {
     id: 'trait_ombre', name: 'Trait de l\'ombre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up, g) => `Inflige ${(up ? 10 : 7) + (g?.shadowBoltBonus ?? 0)} dégâts.`,
+    text: (up, g) => `Inflige ${(up ? 10 : 7) + (g?.shadowBoltBonus ?? 0)} dégâts. 1ᵉʳ du tour : +1 éclat.`,
     play: (ctx) => {
       zap(ctx, ctx.up ? 10 : 7);
-      if (ctx.c.gear?.shadowShard) shardOnce(ctx, 'ame_rapace');
+      shardOnce(ctx, 'trait'); // la source commune d'éclats : une fois par tour, pour les trois arbres
     },
   },
   {

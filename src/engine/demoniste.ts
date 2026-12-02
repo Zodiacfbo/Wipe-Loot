@@ -446,3 +446,9 @@ export function tyranAct(c: CombatState): void {
     log(c, 'Le Tyran regagne l\'abîme.');
   }
 }
+
+/** Le Tyran demande au moins 3 diablotins à sacrifier (sinon : pourquoi la carte est grisée). */
+export function legionCardBlock(c: CombatState, cardId: string): string | null {
+  if (cardId !== 'tyran' || c.legion === undefined) return null;
+  return c.legion >= 3 ? null : `Il faut au moins 3 diablotins à sacrifier : tu en as ${c.legion}.`;
+}

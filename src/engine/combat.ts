@@ -24,7 +24,7 @@ import {
 } from './actions';
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
-import { decayCurses, felhunterLock, felhunterStart, legionAct, legionMax, petAct, seedTick, triggerDots, tyranAct } from './demoniste';
+import { decayCurses, felhunterLock, felhunterStart, legionAct, legionCardBlock, legionMax, petAct, seedTick, triggerDots, tyranAct } from './demoniste';
 import { BASE_AEGIS, gainAegis, priestTurnStart, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
@@ -511,6 +511,8 @@ export function canPlayCard(c: CombatState, handIndex: number): boolean {
   if (def.opener && !stealthed(c, def.type === 'Attaque')) return false;
   // Chasseur : une carte Piège sans ennemi libre pour ce type.
   if (trapCardBlock(c, card.id)) return false;
+  // Démoniste : le Tyran demande 3 diablotins.
+  if (legionCardBlock(c, card.id)) return false;
   return true;
 }
 
@@ -533,6 +535,8 @@ export function cardBlockReason(c: CombatState, handIndex: number): string | nul
   if (def.opener && !stealthed(c, def.type === 'Attaque')) return 'Une Ouverture ne se joue que Camouflé.';
   const trap = trapCardBlock(c, card.id);
   if (trap) return trap;
+  const legion = legionCardBlock(c, card.id);
+  if (legion) return legion;
   return 'Cette carte ne peut pas être jouée maintenant.';
 }
 
