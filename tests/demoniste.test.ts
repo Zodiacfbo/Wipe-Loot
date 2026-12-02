@@ -354,16 +354,19 @@ describe('la Légion (Démonologie)', () => {
     expect(c.legion).toBe(1);
   });
 
-  it('Trait démoniaque : 24 dégâts, +8 sous Immolation, 1 éclat', () => {
-    const c = fight(['kragg'], ['feu_ame', 'feu_ame'], { shards: 2 });
+  it('Trait démoniaque : 3 éclats, 36 dégâts, +12 sous Immolation', () => {
+    const c = fight(['kragg'], ['feu_ame', 'feu_ame'], { shards: 5 });
     const e = c.enemies[0];
     const hp = e.hp;
     play(c, 'feu_ame', e.uid);
-    expect(hp - e.hp).toBe(24);
+    expect(hp - e.hp).toBe(36);
+    expect(c.shards).toBe(2);
+    expect(canPlayCard(c, 0)).toBe(false); // il ne reste que 2 éclats
+    c.shards = 3;
     e.dots = [{ id: 'immolation', dmg: 4, turns: 3 }];
     const hp2 = e.hp;
     play(c, 'feu_ame', e.uid);
-    expect(hp2 - e.hp).toBe(32);
+    expect(hp2 - e.hp).toBe(48);
     expect(c.shards).toBe(0);
   });
 

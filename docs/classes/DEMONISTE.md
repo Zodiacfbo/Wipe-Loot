@@ -360,11 +360,12 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 |---|---|---|---|
 | **Affliction** | Trait de l'ombre (1 éclat par tour au plus) | un ennemi meurt sous un DoT ; Récolte des âmes (1 par effet consommé) | Graine de corruption (1 éclat) |
 | **Démonologie** | idem | Pacte des ombres (+1 éclat), Rituel de l'invocateur (+1 éclat) | **Main de l'abîme** : 0 énergie, **3 éclats**, 3 diablotins ; Invocations de démons majeurs |
-| **Destruction** | idem | Brûlure de l'ombre (si la cible meurt) ; talent Pyromane | Trait démoniaque (1), Pluie de feu infernale (2), Seigneur infernal (2) |
+| **Destruction** | idem | Brûlure de l'ombre (si la cible meurt) ; talent Pyromane | Trait démoniaque (**3**), Pluie de feu infernale (2), Seigneur infernal (2) |
 
 - **Trait de l'ombre** : « 1ᵉʳ du tour : +1 éclat », pour les trois arbres (`shardOnce(ctx, 'trait')`). Le talent **Âme rapace** disparaît (même effet) ; il est remplacé par **Premier appel** : 1 diablotin au début de chaque combat.
 - **Main de l'abîme** (id `main_abime`) remplace Invocation de diablotins (convertie dans les sauvegardes) : 0 énergie, 3 éclats, 3 diablotins (améliorée : 4).
 - **Pacte des ombres** : 7 blocage et **1 éclat** (plus de diablotin). **Rituel de l'invocateur** : pioche 2, **1 éclat**.
 - **Tyran** : 2 énergie, **sans éclats**, **3 diablotins au moins** (la carte est grisée sinon, `legionCardBlock`). **Implosion** : inchangée.
+- **Trait démoniaque** coûte **3 éclats** (idée de l'organisateur) et frappe plus fort : **36 dégâts, +12 sous Immolation** (améliorée 48 / +15). Sans effet sur la Destruction au bot (82 à 86 %).
 - **Mesure au bot** (100 runs, ± 10) : Affliction **51 %**, Démonologie **75 %**, Destruction **85 %**. La Destruction est au-dessus de la cible, mais **ni Pyromane (88 % sans lui), ni un Trait démoniaque à 2 éclats (86 %), ni Trait de l'ombre amélioré à +3 (87 %) ne la baissent** : à regarder à part, après avoir joué.
 

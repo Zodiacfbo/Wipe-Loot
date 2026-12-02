@@ -443,11 +443,11 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'contrecoup', 1, 'Contrecoup'),
   },
   {
-    id: 'feu_ame', name: 'Trait démoniaque', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 32 : 24} dégâts, +${up ? 10 : 8} si la cible est sous Immolation.`,
+    id: 'feu_ame', name: 'Trait démoniaque', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 3, needsTarget: true, icon: 'feu',
+    text: (up) => `Inflige ${up ? 48 : 36} dégâts, +${up ? 15 : 12} si la cible est sous Immolation.`,
     play: (ctx) => {
       const immo = !!ctx.target?.dots?.some((d) => d.id === 'immolation');
-      zap(ctx, (ctx.up ? 32 : 24) + (immo ? (ctx.up ? 10 : 8) : 0));
+      zap(ctx, (ctx.up ? 48 : 36) + (immo ? (ctx.up ? 15 : 12) : 0));
     },
   },
   {
