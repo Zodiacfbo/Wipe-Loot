@@ -1,12 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { damagePlayer, healPlayer } from '../src/engine/actions';
+import { healPlayer } from '../src/engine/actions';
 import { triggerDots } from '../src/engine/demoniste';
-import { MAX_INSANITY, formTurnStart } from '../src/engine/pretre';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
-import { canPlayCard, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
+import { createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
 import { loadProfile, migrate } from '../src/engine/save';
-import { bridgeOf, priestBridge, priestTrees } from '../src/ponts';
 import { campfireEquinoxe, canForgeEquinoxe, newRun, resolveEvent, starterDeckFor } from '../src/engine/run';
 import { lootSpells } from '../src/engine/spells';
 import { PRETRE_TREES, emptyAlloc, talentIds, toggleTalent } from '../src/engine/talents';
@@ -42,19 +40,20 @@ describe('le Prêtre : la run', () => {
     };
     const base = starterDeckFor('pretre', []);
     expect(base).toHaveLength(10);
-    expect([count(base, 'egide_renforcee'), count(base, 'chatiment_ardent'), count(base, 'murmure_douleur')]).toEqual([1, 1, 1]);
+    expect([count(base, 'egide_renforcee'), count(base, 'chatiment_ardent'), count(base, 'murmure_douleur'), count(base, 'colere_divine')]).toEqual([1, 1, 1, 1]);
+    // Chaque arbre principal donne sa carte-signature (la conversion) et renforce le paquet.
     const disc = starterDeckFor('pretre', alloc('discipline'));
-    expect([count(disc, 'egide_renforcee'), count(disc, 'priere_garde')]).toEqual([2, 2]);
+    expect([count(disc, 'egide_renforcee'), count(disc, 'priere_garde'), count(disc, 'expiation'), count(disc, 'colere_divine')]).toEqual([2, 2, 1, 0]);
     const sacre = starterDeckFor('pretre', alloc('sacre'));
-    expect([count(sacre, 'chatiment_ardent'), count(sacre, 'chatiment')]).toEqual([2, 1]);
+    expect([count(sacre, 'chatiment_ardent'), count(sacre, 'chatiment'), count(sacre, 'sacrement'), count(sacre, 'colere_divine')]).toEqual([2, 1, 1, 1]);
     const ombre = starterDeckFor('pretre', alloc('ombre'));
-    expect([count(ombre, 'attaque_mentale'), count(ombre, 'chatiment'), count(ombre, 'voile_ombre'), count(ombre, 'priere_garde')]).toEqual([1, 1, 1, 2]);
+    expect([count(ombre, 'attaque_mentale'), count(ombre, 'voile_ombre'), count(ombre, 'etreinte_vampirique'), count(ombre, 'colere_divine')]).toEqual([1, 1, 1, 0]);
   });
 
-  it('55 cartes en récompense (+ Prière de garde) : 15 en Discipline, 14 en Sacré, 16 en Ombre', () => {
+  it('55 cartes en récompense (+ Prière de garde) : 15 par arbre', () => {
     expect(rewardPool('pretre')).toHaveLength(55);
     expect(starterCards('pretre')).toEqual(['priere_garde']);
-    expect(PRETRE_TREES.map((t) => t.cards.length)).toEqual([15, 14, 16]);
+    expect(PRETRE_TREES.map((t) => t.cards.length)).toEqual([15, 15, 15]);
     for (const id of rewardPool('pretre')) expect(CARDS[id].classId).toBe('pretre');
   });
 
@@ -98,34 +97,7 @@ describe('l\'Égide', () => {
   });
 });
 
-describe('la Foi', () => {
-  it('une carte qui soigne rapporte 1 Foi ; l\'Égide n\'en donne plus', () => {
-    const c = fight(['lieutenant'], ['soins_rapides', 'egide_renforcee', 'chatiment']);
-    c.player.hp = 50;
-    play(c, 'soins_rapides');
-    expect(c.faith).toBe(1);
-    play(c, 'egide_renforcee');
-    play(c, 'chatiment');
-    expect(c.faith).toBe(1);
-  });
-
-  it('pont Ombre + Sacré : le vampirisme donne 1 Foi, une seule fois par tour', () => {
-    const c = fight(['kragg'], ['etreinte_vampirique', 'attaque_mentale', 'attaque_mentale']);
-    c.player.block = 99;
-    play(c, 'etreinte_vampirique');
-    c.player.hp = 50;
-    play(c, 'attaque_mentale', c.enemies[0].uid);
-    expect(c.faith).toBe(1);
-    play(c, 'attaque_mentale', c.enemies[0].uid);
-    expect(c.faith).toBe(1); // 1 fois par tour
-    endTurn(c);
-    c.player.hp = 50;
-    c.hand = [{ uid: 9000, id: 'attaque_mentale', upgraded: false }];
-    c.player.energy = 3;
-    play(c, 'attaque_mentale', c.enemies[0].uid);
-    expect(c.faith).toBe(2); // le tour suivant, le pont sert de nouveau
-  });
-
+describe('le Triangle de la grâce : les conversions', () => {
   it('plus de blocage sur les cartes du Prêtre : tout passe par l\'Égide', () => {
     for (const id of ['priere_garde', 'priere_protection', 'cercle_soins', 'voile_ombre']) {
       const c = fight(['lieutenant'], [id]);
@@ -160,126 +132,140 @@ describe('la Foi', () => {
     expect(c.aegis).toBe(6); // 12 de soin, 4 utiles, 8 en trop : les trois quarts font 6 (la moitié : 4)
   });
 
-  it('Courroux céleste dépense toute la Foi : 4 dégâts par point', () => {
+  it('Sacrement : chaque soin inflige la moitié de son montant en dégâts (les trois quarts améliorée)', () => {
+    const c = fight(['kragg'], ['sacrement', 'soins_rapides']);
+    play(c, 'sacrement');
+    c.player.hp = 40;
+    const e = c.enemies[0];
+    const hp = e.hp;
+    play(c, 'soins_rapides'); // 6 PV : 3 dégâts
+    expect(hp - e.hp).toBe(3);
+    const d = fight(['kragg'], []);
+    d.powers = { sacrement: 75 } as never;
+    d.player.hp = 40;
+    const hp2 = d.enemies[0].hp;
+    healPlayer(d, 8);
+    expect(hp2 - d.enemies[0].hp).toBe(6);
+  });
+
+  it('une conversion ne relance pas une autre : les dégâts du Sacrement ne donnent pas d\'Égide par Expiation', () => {
+    const c = fight(['kragg'], []);
+    c.powers = { sacrement: 100, expiation: 2 } as never;
+    c.player.hp = 40;
+    healPlayer(c, 8);
+    expect(c.aegis).toBe(0);
+  });
+
+  it('Lumière vive : le premier soin de chaque tour inflige 3 dégâts, pas les suivants', () => {
+    const c = fight(['kragg'], [], { firstHealHit: 3 });
+    c.player.hp = 40;
+    const e = c.enemies[0];
+    const hp = e.hp;
+    healPlayer(c, 4);
+    healPlayer(c, 4);
+    expect(hp - e.hp).toBe(3);
+    c.player.block = 99;
+    endTurn(c);
+    c.player.hp = 40;
+    const hp2 = e.hp;
+    healPlayer(c, 4);
+    expect(hp2 - e.hp).toBe(3); // le tour suivant, ça sert de nouveau
+  });
+
+  it('Chant de lumière : chaque soin donne de l\'Égide', () => {
+    const c = fight(['kragg'], ['chant_lumiere', 'soins_rapides']);
+    play(c, 'chant_lumiere');
+    c.player.hp = 40;
+    play(c, 'soins_rapides');
+    expect(c.aegis).toBe(2);
+  });
+
+  it('Expiation : chaque Sort qui inflige des dégâts donne 2 Égide', () => {
+    const c = fight(['kragg'], ['expiation', 'chatiment', 'priere_garde']);
+    play(c, 'expiation');
+    play(c, 'chatiment', c.enemies[0].uid);
+    expect(c.aegis).toBe(2);
+    play(c, 'priere_garde'); // pas un Sort qui blesse
+    expect(c.aegis).toBe(2 + 5);
+  });
+
+  it('Étreinte vampirique : un Sort d\'Ombre qui blesse te soigne', () => {
+    const c = fight(['kragg'], ['etreinte_vampirique', 'attaque_mentale']);
+    play(c, 'etreinte_vampirique');
+    c.player.hp = 50;
+    play(c, 'attaque_mentale', c.enemies[0].uid);
+    expect(c.player.hp).toBe(52);
+  });
+
+  it('Colère divine : 9 dégâts, 15 si tu t\'es soigné ce tour', () => {
+    const c = fight(['kragg'], ['colere_divine', 'soins_rapides']);
+    const e = c.enemies[0];
+    let hp = e.hp;
+    play(c, 'colere_divine', e.uid);
+    expect(hp - e.hp).toBe(9);
+    c.hand.push({ uid: 7000, id: 'colere_divine', upgraded: false });
+    c.player.hp = 50;
+    play(c, 'soins_rapides');
+    hp = e.hp;
+    play(c, 'colere_divine', e.uid);
+    expect(hp - e.hp).toBe(15);
+  });
+
+  it('Courroux céleste : 4 dégâts par soin reçu ce combat (6 au plus)', () => {
     const c = fight(['kragg'], ['courroux_celeste']);
-    expect(canPlayCard(c, 0)).toBe(false);
-    c.faith = 5;
-    const hp = c.enemies[0].hp;
-    play(c, 'courroux_celeste');
-    expect(c.faith).toBe(0);
-    expect(c.enemies[0].hp).toBe(hp - 20);
+    expect(c.healsTaken ?? 0).toBe(0);
+    c.player.hp = 30;
+    for (let i = 0; i < 8; i++) healPlayer(c, 1);
+    const e = c.enemies[0];
+    const hp = e.hp;
+    play(c, 'courroux_celeste', e.uid);
+    expect(hp - e.hp).toBe(24); // 6 soins comptés au plus
+  });
+
+  it('Sang noir : chaque tick de DoT te soigne de 1 PV', () => {
+    const c = fight(['kragg'], [], { tickHeal: 1 });
+    c.player.hp = 40;
+    c.enemies[0].dots = [{ id: 'douleur', dmg: 4, turns: 2 }];
+    triggerDots(c, c.enemies[0], false);
+    expect(c.player.hp).toBe(41);
+  });
+
+  it('la mémoire du Sacré : « je me suis soigné ce tour » repart à zéro à chaque tour', () => {
+    const c = fight(['kragg'], []);
+    c.player.hp = 40;
+    healPlayer(c, 4);
+    expect(c.healedThisTurn).toBe(true);
+    c.player.block = 99;
+    endTurn(c);
+    expect(c.healedThisTurn).toBe(false);
+    expect(c.healsTaken).toBe(1); // le nombre de soins du combat, lui, reste
   });
 });
 
-describe('l\'Insanité et la Forme d\'Ombre', () => {
-  it('les Sorts d\'Ombre donnent de l\'Insanité ; elle ne baisse pas hors forme', () => {
-    const c = fight(['kragg'], ['attaque_mentale', 'peste_mentale', 'fouet_psychique'], {}, ['egide_sacree']);
-    expect(c.insanity).toBe(0);
-    play(c, 'attaque_mentale', c.enemies[0].uid);
-    expect(c.insanity).toBe(10);
-    play(c, 'peste_mentale', c.enemies[0].uid);
-    expect(c.insanity).toBe(25);
-    c.player.block = 99;
-    endTurn(c);
-    expect(c.insanity).toBeGreaterThanOrEqual(25); // pas de perte hors forme (les ticks en ajoutent)
-  });
-
-  it('chaque tick de DoT donne +2 Insanité, 10 au plus par tour ; Folie grandissante en ajoute', () => {
-    const c = fight(['kragg'], []);
-    c.enemies[0].dots = Array.from({ length: 8 }, () => ({ id: 'douleur', dmg: 1, turns: 3 }));
-    triggerDots(c, c.enemies[0], false);
-    expect(c.insanity).toBe(10);
-    const d = fight(['kragg'], []);
-    d.powers = { folie_grandissante: 2 } as never;
-    d.enemies[0].dots = [{ id: 'douleur', dmg: 1, turns: 3 }];
-    triggerDots(d, d.enemies[0], false);
-    expect(d.insanity).toBe(4); // 2 du tick + 2 de Folie grandissante
-  });
-
-  it('au maximum (50), la Forme d\'Ombre s\'enclenche toute seule : tes DoT agissent aussitôt', () => {
-    const c = fight(['kragg'], ['attaque_mentale']);
+describe('la Forme d\'Ombre et l\'Ombrefiel', () => {
+  it('Forme d\'Ombre (carte) : tes DoT agissent aussitôt, puis Sorts d\'Ombre +50 %, vampirisme de 2 PV, +20 % de dégâts subis', () => {
+    const c = fight(['kragg'], ['forme_noire', 'attaque_mentale']);
     const e = c.enemies[0];
     e.dots = [{ id: 'douleur', dmg: 4, turns: 2 }];
-    c.insanity = MAX_INSANITY - 10;
-    const hp = e.hp;
-    play(c, 'attaque_mentale', e.uid);
-    expect(c.insanity).toBe(MAX_INSANITY);
+    let hp = e.hp;
+    play(c, 'forme_noire');
     expect(c.shadowForm).toBe(true);
-    expect(hp - e.hp).toBe(9 + 6); // le coup, puis le tick : 4 + 2 (Forme d\'Ombre)
-  });
-
-  it('en forme : Sorts d\'Ombre +50 %, vampirisme de 2 PV, soins non réduits, Foi gagnée, fragilité +20 %', () => {
-    const c = fight(['kragg'], ['attaque_mentale', 'soins_rapides']);
-    c.shadowForm = true;
-    c.insanity = MAX_INSANITY;
-    const e = c.enemies[0];
-    const hp = e.hp;
+    expect(hp - e.hp).toBe(6); // le tick : 4 + 2 (Forme d\'Ombre)
+    hp = e.hp;
     c.player.hp = 50;
     play(c, 'attaque_mentale', e.uid);
-    expect(e.hp).toBe(hp - Math.floor(9 * 1.5));
+    expect(hp - e.hp).toBe(Math.floor(9 * 1.5));
     expect(c.player.hp).toBe(52); // vampirisme
-    expect(c.faith).toBe(1); // le pont vampirisme -> Foi
-    play(c, 'soins_rapides');
-    expect(c.player.hp).toBe(58);
-    expect(c.faith).toBe(2);
   });
 
-  it('l\'Insanité fond de plus en plus vite (10, 15, 20, 25, 30) et la forme s\'arrête à 0', () => {
-    const c = fight(['kragg'], []);
-    c.shadowForm = true;
-    c.insanity = MAX_INSANITY;
-    c.formTurns = 0;
-    const seen: number[] = [];
-    for (let i = 0; i < 3; i++) { formTurnStart(c); seen.push(c.insanity!); }
-    expect(seen).toEqual([30, 15, 0]); // −10, −15, puis −20 (jusqu'à 0)
-    expect(c.shadowForm).toBe(false);
-    expect(c.insanity).toBe(0);
-  });
-
-  it('Emprise du vide : l\'Insanité baisse de 5 de moins par tour', () => {
-    const c = fight(['kragg'], [], { voidGrip: 5 });
-    c.shadowForm = true;
-    c.insanity = MAX_INSANITY;
-    formTurnStart(c);
-    expect(c.insanity).toBe(MAX_INSANITY - 5);
-  });
-
-  it('pont Ombre + Discipline : un coup absorbé par l\'Égide rend 3 Insanité en forme, 1 fois par tour', () => {
-    const c = fight(['kragg'], []);
-    c.shadowForm = true;
-    c.insanity = 20;
-    c.aegis = 30;
-    damagePlayer(c, 5, true);
-    expect(c.insanity).toBe(23);
-    damagePlayer(c, 5, true);
-    expect(c.insanity).toBe(23);
-    formTurnStart(c);
-    damagePlayer(c, 5, true);
-    expect(c.insanity).toBe(23 - 10 + 3);
-  });
-
-  it('Puissance du vide : 20 Insanité au début du combat', () => {
-    expect(fight(['kragg'], [], { startInsanity: 20 }).insanity).toBe(20);
-  });
-
-  it('Ombrefiel : en Forme d\'Ombre, il frappe un ennemi et te soigne de 3 PV à la fin de ton tour', () => {
+  it('Ombrefiel : il frappe un ennemi et te soigne de 3 PV à la fin de ton tour, forme ou pas', () => {
     const c = fight(['kragg'], ['ombrefiel']);
     play(c, 'ombrefiel');
-    expect(c.insanity).toBe(15);
     expect(c.powers?.ombrefiel).toBe(6);
     const e = c.enemies[0];
     c.player.block = 99;
-    // Hors forme, il ne fait rien.
-    let hp = e.hp;
     c.player.hp = 50;
-    endTurn(c);
-    expect(e.hp).toBe(hp);
-    expect(c.player.hp).toBe(50);
-    // En forme, il agit (et le pont vampirisme donne 1 Foi).
-    c.shadowForm = true;
-    c.insanity = 90;
-    hp = e.hp;
-    c.player.block = 99;
+    const hp = e.hp;
     endTurn(c);
     expect(hp - e.hp).toBe(6);
     expect(c.player.hp).toBe(53);
@@ -289,7 +275,6 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
     const c = fight(['kragg'], ['soins_rapides', 'attaque_mentale']);
     c.player.debuffs!.lignee = 2;
     c.shadowForm = true;
-    c.insanity = MAX_INSANITY;
     c.player.hp = 50;
     play(c, 'attaque_mentale', c.enemies[0].uid);
     expect(c.player.hp).toBe(52); // le vampirisme soigne malgré la Lignée
@@ -297,12 +282,6 @@ describe('l\'Insanité et la Forme d\'Ombre', () => {
     expect(c.player.hp).toBeLessThan(52); // un vrai soin est maudit
   });
 
-  it('Éveil du vide : +30 Insanité et 5 PV perdus', () => {
-    const c = fight(['kragg'], ['eveil_vide']);
-    play(c, 'eveil_vide');
-    expect(c.insanity).toBe(30);
-    expect(c.player.hp).toBe(65);
-  });
 });
 
 describe('les cartes du Prêtre', () => {
@@ -361,11 +340,10 @@ describe('les cartes du Prêtre', () => {
     expect(c.aegis).toBe(3);
   });
 
-  it('Discernement : pioche 2 cartes et gagne 2 Égide (plus de Foi)', () => {
+  it('Discernement : pioche 2 cartes et gagne 2 Égide', () => {
     const c = fight(['kragg'], ['discernement']);
     play(c, 'discernement');
     expect(c.aegis).toBe(2);
-    expect(c.faith).toBe(0);
   });
 
   it('Méditation : au début du tour, 3 dégâts à un ennemi si tu as de l\'Égide', () => {
@@ -426,24 +404,19 @@ describe('les cartes du Prêtre', () => {
 });
 
 describe('Équinoxe', () => {
-  it('hors forme : +3 PV par soin et 1 Foi de plus ; en forme : DoT +2, tick qui soigne 1 PV, Insanité qui fond de 5 de moins', () => {
+  it('hors forme : +3 PV par soin ; en forme : DoT +2 en plus de la forme, tick qui soigne 1 PV de plus', () => {
     const c = fight(['kragg'], ['soins_rapides'], { equinoxe: 1 });
     c.player.hp = 40;
     play(c, 'soins_rapides');
     expect(c.player.hp).toBe(49); // 6 + 3
-    expect(c.faith).toBe(2); // la carte + l'Équinoxe
     const d = fight(['kragg'], [], { equinoxe: 1 });
     d.shadowForm = true;
-    d.insanity = MAX_INSANITY;
-    d.formTurns = 0;
-    formTurnStart(d);
-    expect(d.insanity).toBe(MAX_INSANITY - 5); // −10 + 5
     d.player.hp = 40;
     d.enemies[0].dots = [{ id: 'douleur', dmg: 4, turns: 2 }];
     const hp = d.enemies[0].hp;
     triggerDots(d, d.enemies[0], false);
     expect(hp - d.enemies[0].hp).toBe(8); // 4 + 2 (forme) + 2 (Équinoxe)
-    expect(d.player.hp).toBe(43); // le tick soigne 2 PV (forme) + 1 PV (Équinoxe)
+    expect(d.player.hp).toBe(43); // 2 PV (forme) + 1 PV (Équinoxe)
   });
 
   it('le Bâton nu à la chapelle, puis le rituel au feu de camp avec la Larme d\'Ysolde', () => {
@@ -462,19 +435,23 @@ describe('Équinoxe', () => {
 });
 
 describe('talents renommés', () => {
-  it('Lumière bénie devient Soins débordants dans une expédition en cours', () => {
-    const old = { ...newRun(3, null, [], 0, 'pretre'), talents: ['lumiere_benie', 'foi_ardente'] } as Record<string, unknown>;
-    expect(migrate(old)!.talents).toEqual(['soins_debordants', 'foi_ardente']);
-    const old2 = { ...newRun(3, null, [], 0, 'pretre'), talents: ['esprit_sombre', 'p_quatrieme_emplacement'] } as Record<string, unknown>;
-    expect(migrate(old2)!.talents).toEqual(['emprise_vide', 'expiation_appliquee']);
-    // La carte Forme d'Ombre devient l'Ombrefiel, dans le paquet comme dans les piles du combat.
+  it('les anciens talents du Prêtre deviennent leurs remplaçants dans une expédition en cours', () => {
+    const old = { ...newRun(3, null, [], 0, 'pretre'), talents: ['lumiere_benie', 'foi_ardente', 'esprit_sombre'] } as Record<string, unknown>;
+    expect(migrate(old)!.talents).toEqual(['soins_debordants', 'lumiere_vive', 'sang_noir']);
+    const old2 = { ...newRun(3, null, [], 0, 'pretre'), talents: ['emprise_vide', 'p_quatrieme_emplacement'] } as Record<string, unknown>;
+    expect(migrate(old2)!.talents).toEqual(['sang_noir', 'expiation_appliquee']);
+    // Les cartes disparues sont converties, dans le paquet comme dans les piles du combat en cours ; la Foi et l'Insanité sont effacées.
     const run = newRun(4, null, [], 0, 'pretre');
-    run.deck.push({ uid: 99, id: 'forme_ombre', upgraded: true });
-    const old3 = { ...run, talents: ['t_forme_ombre'], combat: { hand: [{ uid: 98, id: 'forme_ombre', upgraded: false }], draw: [], discard: [], exhaust: [], faith: 0, insanity: 0 } } as Record<string, unknown>;
+    run.deck.push({ uid: 99, id: 'forme_ombre', upgraded: true }, { uid: 98, id: 'eveil_vide', upgraded: false }, { uid: 97, id: 'folie_grandissante', upgraded: false });
+    const old3 = { ...run, talents: ['t_forme_ombre'], combat: { hand: [{ uid: 96, id: 'eveil_vide', upgraded: false }], draw: [], discard: [], exhaust: [], faith: 3, insanity: 20, shadowForm: true } } as Record<string, unknown>;
     const m = migrate(old3)!;
     expect(m.talents).toEqual(['t_ombrefiel']);
     expect(m.deck.find((k) => k.uid === 99)).toEqual({ uid: 99, id: 'ombrefiel', upgraded: true });
-    expect(m.combat!.hand[0].id).toBe('ombrefiel');
+    expect(m.deck.find((k) => k.uid === 98)!.id).toBe('murmures_neant');
+    expect(m.deck.find((k) => k.uid === 97)!.id).toBe('esprit_tourmente');
+    expect(m.combat!.hand[0].id).toBe('murmures_neant');
+    expect((m.combat as unknown as Record<string, unknown>).faith).toBeUndefined();
+    expect((m.combat as unknown as Record<string, unknown>).insanity).toBeUndefined();
   });
 });
 
@@ -486,7 +463,7 @@ describe('le profil du Prêtre', () => {
       talents: { pretre: { discipline: ['A', 'B'], sacre: [], ombre: ['A'] }, guerrier: { armes: ['A'] } } };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(11);
+    expect(p.version).toBe(12);
     expect(p.talents.pretre).toBeUndefined();
     expect(p.talents.guerrier).toEqual({ armes: ['A'] });
     expect(p.pretreRework).toBe(true);
@@ -512,25 +489,18 @@ describe('le profil : règle des deux arbres', () => {
   });
 });
 
-describe('les ponts d\'arbres', () => {
-  const picks = (tree: string, n: number) => { const a = emptyAlloc('pretre'); for (let t = 0; t < n; t++) toggleTalent(a, tree as never, t, 'A', 10, 'pretre'); return a; };
-  it('l\'arbre principal et le secondaire se lisent dans les talents, et chaque paire a son pont', () => {
-    const a = picks('discipline', 4);
-    toggleTalent(a, 'ombre', 0, 'A', 10, 'pretre');
-    toggleTalent(a, 'ombre', 1, 'A', 10, 'pretre');
-    const ids = talentIds(a, 'pretre');
-    expect(priestTrees(ids)).toEqual({ main: 'discipline', second: 'ombre' });
-    expect(priestBridge(ids)!.name).toBe('Ombre + Discipline');
-    expect(priestBridge(talentIds(picks('sacre', 4), 'pretre'))).toBeNull(); // un seul arbre : pas de pont
-    expect(bridgeOf('sacre', 'ombre')!.name).toBe('Ombre + Sacré');
-    expect(bridgeOf('discipline', 'sacre')!.name).toBe('Sacré + Discipline');
-  });
-
-  it('les ponts se voient en combat : un chiffre flottant « 🔗 » quand ils se déclenchent', () => {
-    const c = fight(['kragg'], []);
-    c.shadowForm = true;
-    c.aegis = 20;
-    damagePlayer(c, 5, true);
-    expect(c.fx!.some((f) => f.kind === 'buff' && /🔗 Égide : \+3 Insanité/.test(f.label ?? ''))).toBe(true);
+describe('le profil : règle des deux arbres', () => {
+  it('un joueur à trois arbres ou 4 + 4 voit ses talents en trop retirés, avec un message', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    const base = { version: 10, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, startClass: 'guerrier', unlockedClasses: ['guerrier'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...base, talents: { guerrier: { armes: ['A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A', 'A'], protection: [] } } }));
+    const p = loadProfile();
+    expect(p.talents.guerrier.fureur).toHaveLength(3);
+    expect(p.talentRule).toBe(true);
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...base, talents: { guerrier: { armes: ['A', 'A', 'A', 'A', 'A'], fureur: ['A', 'A', 'A'], protection: [] } } }));
+    expect(loadProfile().talentRule).toBeUndefined(); // 7 + 3 : rien à changer
+    vi.unstubAllGlobals();
   });
 });
+

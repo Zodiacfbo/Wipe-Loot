@@ -3,7 +3,6 @@
 // Les bulles de chaque classe servent aussi d'encart « Comment ça se joue » dans la fiche de classe.
 
 import type { Profile } from './engine/save';
-import { priestBridge } from './ponts';
 
 export interface TutoStep {
   /** Les éléments à montrer, du plus précis au plus large : le premier trouvé à l'écran est éclairé. */
@@ -74,10 +73,9 @@ export const CLASS_STEPS: Record<string, TutoStep[]> = {
     { cible: ['.chs-tuiles .chs-tuile:nth-child(2)', '.chs-tuiles'], icone: 'esprit_aigle', texte: 'Un **Esprit** animal te renforce tout le combat. Un seul à la fois.' },
   ],
   pretre: [
-    { cible: ['.barre-egide'], ligne: true, icone: 'egide_renforcee', texte: 'L\'**Égide** est un bouclier qui reste d\'un tour à l\'autre, jusqu\'à 30. Les soins en trop deviennent de l\'Égide.' },
-    { cible: ['.jauges .foi'], ligne: true, icone: 'courroux_celeste', texte: '**Foi**, de 0 à 10 : chaque carte qui te soigne rapporte 1 Foi (le vampirisme aussi, une fois par tour). D\'autres la dépensent pour frapper fort.' },
-    { cible: ['.barre-insanite', '.barre-egide'], ligne: true, icone: 'ombrefiel', texte: '**Insanité**, de 0 à 40 : tes Sorts d\'Ombre et les ticks de tes DoT la remplissent. À 40, tu passes en **Forme d\'Ombre** : plus de dégâts et de vampirisme, mais +20 % de dégâts subis, et elle fond à chaque tour.' },
-    { cible: ['.main'], icone: 'soins_rapides', texte: 'Soigne-toi et protège-toi tôt : ta puissance vient de là.' },
+    { cible: ['.barre-egide'], ligne: true, icone: 'egide_renforcee', texte: 'L\'**Égide** est un bouclier qui reste d\'un tour à l\'autre, jusqu\'à 30. C\'est ta seule défense : les soins en trop deviennent de l\'Égide.' },
+    { cible: ['.main'], icone: 'sacrement', texte: 'Le Prêtre **convertit** : le **Sacré** transforme tes soins en dégâts (Sacrement), la **Discipline** tes dégâts en Égide (Expiation), l\'**Ombre** tes dégâts en soins (vampirisme). Ta carte-signature est dans ton paquet de départ.' },
+    { cible: ['.main'], icone: 'soins_rapides', texte: 'Mélanger deux arbres enchaîne leurs conversions : par exemple, un vampirisme qui te soigne et un Sacrement qui frappe à chaque soin.' },
   ],
   demoniste: [
     { cible: ['.heros .familier', '.heros'], icone: 'invocation_succube', texte: 'Ton **familier** démoniaque agit seul à la fin de chacun de tes tours. Certaines cartes en invoquent un plus fort.' },
@@ -136,13 +134,10 @@ export function startHallTuto(): void {
 }
 
 /** Le tuto du combat : tout, ou seulement la partie de la classe si la partie commune a déjà été vue avec une autre classe. */
-export function startCombatTuto(profile: Profile, cls: string, full = false, talents: string[] = []): void {
+export function startCombatTuto(profile: Profile, cls: string, full = false): void {
   const seen = profile.tuto?.classes ?? [];
   const partial = !full && seen.length > 0 && !seen.includes(cls);
-  const own = [...(CLASS_STEPS[cls] ?? [])];
-  // Un Prêtre qui mélange deux arbres : une bulle sur le pont de sa paire (fiche du Prêtre, §13).
-  const bridge = cls === 'pretre' ? priestBridge(talents) : null;
-  if (bridge) own.splice(own.length - 1, 0, { cible: ['.jauges'], icone: 'ombrefiel', texte: `**Ton second arbre** · pont ${bridge.name} : ${bridge.text}` });
+  const own = CLASS_STEPS[cls] ?? [];
   state = { kind: 'combat', cls, partial, index: 0, steps: [...(partial ? [] : COMBAT_STEPS), ...own, COMBAT_END] };
 }
 

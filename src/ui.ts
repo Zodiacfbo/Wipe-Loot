@@ -98,8 +98,6 @@ import { siteOf, versionLabel } from './version';
 import { CHECK_EVERY_MS, checkUpdate, update } from './update';
 import { changePassword, cloud, initCloud, logRun, markMessagesSeen, markNewsRead, messagesUnread, newsLastRead, newsUnread, refreshNews, sendMessage, shownNews, signIn, signOut, signUp } from './cloud';
 import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, confirmError, passwordError, pseudoError, type MessageType } from './cloud_logic';
-import { bridgeOf, priestBridge, priestTrees } from './ponts';
-import { MAX_INSANITY } from './engine/pretre';
 import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
@@ -344,7 +342,6 @@ function cardHtml(real: CardInstance, opts: { action?: string; disabled?: boolea
     ${opts.panicked ? '<span class="tampon-panique">Paniquée</span>' : ''}
     ${unmasked ? '<span class="tampon-panique tampon-hallucination">Hallucination</span>' : ''}
     ${rage !== '' ? `<span class="cout-rage">${rage}</span>` : ''}
-    ${def.faithCost !== undefined ? `<span class="cout-rage cout-foi" title="Foi">${def.faithCost === 'all' ? 'X' : def.faithCost}</span>` : ''}
     ${def.holyCost !== undefined ? `<span class="cout-rage cout-ps" title="Puissance sacrée">${opts.combat ? holyCostOf(opts.combat, card.id, def.holyCost) : def.holyCost}</span>` : ''}
     ${def.shardCost !== undefined && shardCost(opts.combat ?? null, card.id, card.upgraded) !== 0 ? `<span class="cout-rage cout-eclat" title="Éclats d'âme">${shardCost(opts.combat ?? null, card.id, card.upgraded) === 'all' ? 'X' : shardCost(opts.combat ?? null, card.id, card.upgraded)}</span>` : ''}
     <span class="titre ${card.upgraded ? 'ameliore' : ''} ${def.name.length + (card.upgraded ? 1 : 0) > 14 ? 'long' : ''}">${def.name}${card.upgraded ? '+' : ''}</span>
@@ -1214,12 +1211,12 @@ const POWER_LABEL: Record<string, [string, string]> = {
   ruine: ['Ruine', 'Sorts à 2 énergie : +dégâts'],
   feu_interieur: ['Feu intérieur', 'Puissance et Robustesse'],
   meditation_sacree: ['Méditation', 'Égide : 3 dégâts par tour'],
-  folie_grandissante: ['Folie grandissante', 'Tick de DoT : Insanité en plus'],
   lumiere_persistante: ['Lumière persistante', 'Égide à chaque tour'],
-  expiation: ['Expiation', 'Sort qui touche : soin'],
+  expiation: ['Expiation', 'Sort qui touche : Égide'],
+  sacrement: ['Sacrement', 'Soin : dégâts'],
   ame_inebranlable: ['Âme inébranlable', 'Égide max 50, +2 par tour'],
   sol_sacre: ['Sol sacré', 'Dégâts à tous et soin à chaque tour'],
-  chant_lumiere: ['Chant de lumière', 'Gagner de la Foi : dégâts'],
+  chant_lumiere: ['Chant de lumière', 'Soin : Égide'],
   ange_gardien: ['Ange gardien', 'À 0 PV : reste à 1, soigné de 15'],
   esprit_guerison: ['Esprit de guérison', 'Tout le soin en trop devient Égide'],
   ascension: ['Ascension lumineuse', 'Chaque soin frappe un ennemi'],
@@ -1386,34 +1383,18 @@ function playerChips(c: CombatState): string {
   if (c.freeNextSpell) chips.push('<span class="chip" title="Prochain Sort gratuit">Présence d\'esprit</span>');
   if (c.shatterReady) chips.push('<span class="chip gel" title="Ton prochain Fracasser compte comme si la cible avait 3 Gel">Toucher glacial</span>');
   for (const [id, v] of Object.entries(c.powers ?? {})) {
-    if (POWER_LABEL[id]) chips.push(`<span class="chip pouvoir" title="${POWER_LABEL[id][1]}">${POWER_LABEL[id][0]}${v > 1 ? ` ${v}` : ''}</span>`);
+    if (POWER_LABEL[id]) chips.push(`<span class="chip pouvoir" title="${POWER_LABEL[id][1]}">${POWER_LABEL[id][0]}${id === 'sacrement' ? ` ${v} %` : v > 1 ? ` ${v}` : ''}</span>`);
   }
   return chips.join('');
 }
 
-/** La Foi et l'Égide du Prêtre. */
+/** L'Égide du Prêtre (plus de jauge de Foi ni d'Insanité depuis le Triangle de la grâce). */
 function priestResource(c: CombatState): string {
-  const f = c.faith ?? 0;
-  const max = c.maxFaith ?? 10;
-  const pips = Array.from({ length: max }, (_, i) => `<i class="${i < f ? 'plein' : ''}"></i>`).join('');
   const a = c.aegis ?? 0;
   const amax = c.maxAegis ?? 30;
-  // Les infobulles des jauges : d'où elles viennent, et le pont de la paire d'arbres du joueur.
-  const bridge = priestBridge(ui.run?.talents ?? []);
-  const tip = (base: string, bridged: string[]) => esc(`${base}${bridge && bridged.includes(bridge.name) ? ` Pont ${bridge.name} : ${bridge.text}` : ''}`);
-  const foiTip = tip('Se gagne en soignant : +1 chaque fois qu\'une carte te soigne. Certaines cartes la dépensent.', ['Ombre + Sacré', 'Sacré + Discipline']);
-  const egideTip = tip('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide et de tes soins en trop (la moitié).', ['Ombre + Discipline', 'Sacré + Discipline']);
-  const insTip = tip('Monte avec tes Sorts d\'Ombre et les ticks de tes DoT. À 40, la Forme d\'Ombre s\'enclenche.', ['Ombre + Discipline']);
-  // L'Insanité n'apparaît que si le paquet l'utilise (ou si elle a déjà monté).
-  const usesInsanity = c.insanity !== undefined && (c.insanity > 0 || c.shadowForm || [...c.hand, ...c.draw, ...c.discard, ...c.exhaust].some((k) => CARDS[k.id]?.insanity || k.id === 'folie_grandissante' || k.id === 'ombrefiel'));
-  const ins = c.insanity ?? 0;
-  const insRow = usesInsanity
-    ? `<div class="ligne"><span class="rage-label insanite-label aide" data-titre="Insanité" title="${insTip}">INSANITÉ</span><div class="barre-egide barre-insanite ${c.shadowForm ? 'forme' : ''}"><div style="width:${Math.min(100, (100 * ins) / MAX_INSANITY)}%"></div><span>${Math.min(ins, MAX_INSANITY)} / ${MAX_INSANITY}</span></div></div>`
-    : '';
-  return `<div class="ligne"><span class="rage-label foi-label aide" data-titre="Foi" title="${foiTip}">FOI</span><div class="rage foi" style="grid-template-columns: repeat(${max}, minmax(0, 1fr))">${pips}</div><span class="rage-label" style="width:auto">${f}</span></div>
-    <div class="ligne"><span class="rage-label egide-label aide" data-titre="Égide" title="${egideTip}">ÉGIDE</span><div class="barre-egide"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${a} / ${amax}</span></div></div>
-    ${insRow}
-    <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +50 %, DoT +2, vampirisme, mais +20 % de dégâts subis. L\'Insanité fond à chaque tour.' : 'L\'Égide reste d\'un tour à l\'autre. Une carte qui te soigne : +1 Foi.'}</div>`;
+  const egideTip = esc('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide, de tes Sorts avec Expiation et de tes soins en trop (la moitié).');
+  return `<div class="ligne"><span class="rage-label egide-label aide" data-titre="Égide" title="${egideTip}">ÉGIDE</span><div class="barre-egide"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${a} / ${amax}</span></div></div>
+    <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +50 %, DoT +2, vampirisme, mais +20 % de dégâts subis.' : 'Trois conversions : un soin frappe (Sacré), un Sort donne de l\'Égide (Discipline), un dégât te soigne (Ombre).'}</div>`;
 }
 
 /** Les points de combo et le Camouflage du Voleur. */
@@ -2477,9 +2458,7 @@ function talentScreen(): string {
     }).join('');
     const pts = treePoints(picks);
     const role = pts > SECONDARY_MAX_POINTS ? 'Principal' : pts > 0 ? 'Secondaire' : '';
-    const pair = cls === 'pretre' ? priestTrees(talentIds(alloc, cls)) : null;
-    const pont = pair && role === 'Secondaire' && pair.second === tree.id ? bridgeOf(pair.main, pair.second) : null;
-    return `<section class="arbre-icones"><h3>${tree.name} <span>${pts}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span>${role ? `<em class="role-arbre">${role}</em>` : ''}</h3>${pont ? `<p class="pont-arbre">🔗 Pont avec ton arbre principal : ${pont.text}</p>` : ''}${tiers}</section>`;
+    return `<section class="arbre-icones"><h3>${tree.name} <span>${pts}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span>${role ? `<em class="role-arbre">${role}</em>` : ''}</h3>${tiers}</section>`;
   }).join('');
   return `<div class="ecran ecran-talents">
     <div class="tete-talents">
@@ -2882,7 +2861,7 @@ function overlayHtml(run: RunState | null): string {
       cloud.notice = [
         prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
         prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
-        prof.pretreRework ? 'Le Prêtre a changé : trois moteurs (la Foi se gagne en soignant, l\'Égide en frappant, l\'Insanité avec l\'Ombre), une seule défense, l\'Égide, et la Forme d\'Ombre se déclenche à 40 d\'Insanité. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
+        prof.pretreRework ? 'Le Prêtre a changé : plus de jauge de Foi ni d\'Insanité. Trois façons de convertir : le Sacré transforme les soins en dégâts, la Discipline les dégâts en Égide, l\'Ombre les dégâts en soins. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
       ].filter(Boolean).join('\n\n');
       ui.overlay = 'avis';
     }
@@ -3296,11 +3275,11 @@ function onTuto(action: string): boolean {
   switch (action) {
     case 'tuto':
       ui.selection = null;
-      if (run?.screen === 'combat') startCombatTuto(profile, run.classId, false, run.talents);
+      if (run?.screen === 'combat') startCombatTuto(profile, run.classId);
       else if (!run) startHallTuto();
       break;
     case 'tuto-tout':
-      if (run?.screen === 'combat') startCombatTuto(profile, run.classId, true, run.talents);
+      if (run?.screen === 'combat') startCombatTuto(profile, run.classId, true);
       break;
     case 'tuto-suivant':
       if (tutoMove(1)) { tutoFinish(profile, true); saveProfile(profile); }

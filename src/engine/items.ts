@@ -114,7 +114,8 @@ export interface ItemEffects {
   startAegis?: number; // Égide au début du combat
   healBonus?: number; // tes soins rendent +X PV
   smiteBonus?: number; // Châtiment et Châtiment ardent +X dégâts
-  maxFaith?: number; // Foi maximale
+  firstHealHit?: number; // Prêtre : ton premier soin de chaque tour inflige X dégâts à un ennemi au hasard
+  tickHeal?: number; // Prêtre : chaque tick de tes DoT te soigne de X PV
   overflowHeal?: number; // le soin excédentaire donne les trois quarts en Égide (au lieu de la moitié)
   guardianInnate?: number; // Ange gardien est Inné
   wrathBonus?: number; // Courroux céleste +X dégâts par point de Foi
@@ -139,8 +140,6 @@ export interface ItemEffects {
   kickCd?: number; // Coup de pied reçu des deux arbres : recharge −X
   hammerCd?: number; // Marteau du jugement reçu des deux arbres : recharge −X
   feignCd?: number; // Feindre la mort reçu des deux arbres : recharge −X
-  startInsanity?: number; // Prêtre : commence chaque combat avec X Insanité
-  voidGrip?: number; // Prêtre : en Forme d'Ombre, l'Insanité baisse de X de moins par tour
   vampHunger?: number; // Étreinte vampirique soigne X PV de plus
   equinoxe?: number; // le légendaire du Prêtre
   // Talents du Voleur
@@ -434,7 +433,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('bague_lignee', 'Bague de lignée', 'bague', 'rare', 'La Malédiction de lignée est sans effet sur toi.', { lineageImmune: 1 }),
   // Légendaire du Mage
   item('baton_veilleur', 'Bâton du Veilleur', 'arme', 'legendaire', 'Le premier Sort de chaque tour coûte 0.', { firstSpellFree: 1 }),
-  item('equinoxe', 'Équinoxe', 'arme', 'legendaire', 'Hors Forme d\'Ombre : tes soins rendent +3 PV et chaque soin te donne 1 Foi de plus. En Forme d\'Ombre : tes DoT infligent +2 dégâts, chaque tick te soigne de 1 PV, et ton Insanité fond de 5 de moins par tour.', { equinoxe: 1 }),
+  item('equinoxe', 'Équinoxe', 'arme', 'legendaire', 'Hors Forme d\'Ombre : tes soins rendent +3 PV. En Forme d\'Ombre : tes DoT infligent +2 dégâts et chaque tick te soigne de 1 PV.', { equinoxe: 1 }),
   item('aurore_ardente', 'L\'Aurore ardente', 'arme', 'legendaire', 'Tes Dépenses infligent double dégâts aux Morts-vivants et aux Démons, et te soignent de 5 PV.', { aurore: 1 }),
   item('baton_veilleur_druide', 'Bâton du Veilleur (Druide)', 'arme', 'legendaire', 'Changer de forme avec le bouton ne coûte plus d\'énergie.', { freeShiftAll: 1 }),
   item('marteau_ancetres', 'Le Marteau des ancêtres', 'arme', 'legendaire', 'Tes totems agissent deux fois au début de chacun de tes tours.', { marteauAncetres: 1 }),
@@ -621,7 +620,7 @@ for (const k of ['fireTotemHit', 'imbueBlock', 'waterTotemHeal'] as const) KEY_C
 KEY_CLASSES.kickCd = ['voleur'];
 KEY_CLASSES.hammerCd = ['paladin'];
 KEY_CLASSES.feignCd = ['chasseur'];
-for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'maxFaith', 'overflowHeal', 'startInsanity', 'voidGrip', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
+for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'firstHealHit', 'tickHeal', 'overflowHeal', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
 KEY_CLASSES.healBonus = ['pretre', 'paladin', 'druide', 'chaman'];
 for (const k of ['lightningBonus', 'chainExtra', 'fireTotemBonus', 'flameShockBonus', 'startWindTotem', 'imbueBonus', 'earthTotemBonus', 'windfuryBonus', 'doubleImbue', 'waterTotemBonus', 'purity', 'ankhBetter', 'marteauAncetres'] as const) KEY_CLASSES[k] = ['chaman'];
 KEY_CLASSES.allyBonus = ['demoniste', 'chasseur', 'chaman']; // familier, compagnon, totems

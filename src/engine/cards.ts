@@ -42,8 +42,6 @@ export interface PlayContext {
   dealt: boolean; // la carte a infligé des dégâts (pour la rage)
   /** Démoniste : les éclats d'âme dépensés pour jouer la carte. */
   shardsSpent?: number;
-  /** Prêtre : la Foi dépensée pour jouer la carte. */
-  faithSpent?: number;
   /** Voleur : les points de combo dépensés par un coup final (avec Impitoyable). */
   comboSpent?: number;
 }
@@ -69,10 +67,6 @@ export interface CardDef {
   /** Démoniste : coût en éclats d'âme ('all' : tous), et coût une fois améliorée. */
   shardCost?: number | 'all';
   shardCostUp?: number;
-  /** Prêtre : coût en Foi ('all' : toute la Foi). */
-  faithCost?: number | 'all';
-  /** Prêtre : l'Insanité gagnée en jouant la carte (Sorts d'Ombre). */
-  insanity?: number;
   /** Voleur : Ouverture (jouable seulement en Camouflage) et finisher (consomme tous les points de combo). */
   opener?: boolean;
   finisher?: boolean;

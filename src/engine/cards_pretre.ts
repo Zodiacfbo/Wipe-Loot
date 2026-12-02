@@ -2,7 +2,7 @@
 // Référence : docs/classes/PRETRE.md (§4 et §5)
 import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, playerAttack } from './actions';
 import { applyDot, loseHp } from './demoniste';
-import { dispelMagic, dispelPoison, gainAegis, gainFaith } from './pretre';
+import { dispelMagic, dispelPoison, enterShadowForm, gainAegis } from './pretre';
 import type { CardDef, PlayContext } from './cards';
 import type { EnemyState } from './types';
 
@@ -56,7 +56,6 @@ const LIST: PriestCard[] = [
     text: (up) => `Soigne ${up ? 4 : 3} PV au début de tes 3 prochains tours.`,
     play: (ctx) => {
       ctx.c.renew = { amount: ctx.up ? 4 : 3, turns: 3 };
-      ctx.c.healedFlag = true;
     },
   },
   {
@@ -193,8 +192,8 @@ const LIST: PriestCard[] = [
     },
   },
   {
-    id: 'expiation', name: 'Expiation', type: 'Pouvoir', rarity: 'rare', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Chaque Sort qui inflige des dégâts : soigne ${up ? 3 : 2} PV.`,
+    id: 'expiation', name: 'Expiation', type: 'Pouvoir', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Chaque Sort qui inflige des dégâts : gagne ${up ? 3 : 2} Égide.`,
     play: (ctx) => powerCard(ctx, 'expiation', ctx.up ? 3 : 2, 'Expiation'),
   },
   {
@@ -228,27 +227,27 @@ const LIST: PriestCard[] = [
   // --- Sacré ---
   {
     id: 'chatiment_ardent', name: 'Châtiment ardent', type: 'Sort', school: 'sacre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up, g) => `Inflige ${(up ? 11 : 8) + (g?.smiteBonus ?? 0)} dégâts. Gagne 1 Foi.`,
+    text: (up, g) => `Inflige ${(up ? 11 : 8) + (g?.smiteBonus ?? 0)} dégâts. Soigne ${up ? 3 : 2} PV.`,
     play: (ctx) => {
       zap(ctx, ctx.up ? 11 : 8);
-      gainFaith(ctx.c, 1);
+      heal(ctx, ctx.up ? 3 : 2);
     },
   },
   {
     id: 'feu_sacre', name: 'Feu sacré', type: 'Sort', school: 'sacre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 14 : 10} dégâts. DoT ${up ? 4 : 3} pendant 3 tours. Gagne 1 Foi.`,
+    text: (up) => `Inflige ${up ? 14 : 10} dégâts. DoT ${up ? 4 : 3} pendant 3 tours. Soigne ${up ? 3 : 2} PV.`,
     play: (ctx) => {
       zap(ctx, ctx.up ? 14 : 10);
       if (ctx.target && !ctx.target.dead) applyDot(ctx.c, ctx.target, 'feu_sacre', ctx.up ? 4 : 3, 3);
-      gainFaith(ctx.c, 1);
+      heal(ctx, ctx.up ? 3 : 2);
     },
   },
   {
     id: 'soins_superieurs', name: 'Soins supérieurs', type: 'Compétence', rarity: 'commune', cost: 2, needsTarget: false, icon: 'sang',
-    text: (up) => `Soigne ${up ? 16 : 12} PV. Gagne 1 Foi de plus.`,
+    text: (up) => `Soigne ${up ? 16 : 12} PV. Pioche 1 carte.`,
     play: (ctx) => {
       heal(ctx, ctx.up ? 16 : 12);
-      gainFaith(ctx.c, 1);
+      drawCards(ctx.c, 1);
     },
   },
   {
@@ -261,23 +260,26 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'grace_divine', name: 'Grâce divine', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Gagne ${up ? 3 : 2} Foi. Pioche 1 carte.`,
+    text: (up) => `Soigne ${up ? 5 : 3} PV. Pioche 1 carte.`,
     play: (ctx) => {
-      gainFaith(ctx.c, ctx.up ? 3 : 2);
+      heal(ctx, ctx.up ? 5 : 3);
       drawCards(ctx.c, 1);
     },
   },
   {
-    id: 'colere_divine', name: 'Colère divine', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 1, faithCost: 3, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 20 : 15} dégâts.`,
-    play: (ctx) => zap(ctx, ctx.up ? 20 : 15),
+    id: 'colere_divine', name: 'Colère divine', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'feu',
+    text: (up) => `Inflige ${up ? 12 : 9} dégâts, ${up ? 19 : 15} si tu t'es soigné ce tour.`,
+    play: (ctx) => {
+      const healed = !!ctx.c.healedThisTurn;
+      zap(ctx, healed ? (ctx.up ? 19 : 15) : ctx.up ? 12 : 9);
+    },
   },
   {
     id: 'lumiere_eclatante', name: 'Lumière éclatante', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 2, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 11 : 8} dégâts à tous les ennemis. Gagne 2 Foi.`,
+    text: (up) => `Inflige ${up ? 11 : 8} dégâts à tous les ennemis. Soigne ${up ? 6 : 4} PV.`,
     play: (ctx) => {
       nova(ctx, ctx.up ? 11 : 8);
-      gainFaith(ctx.c, 2);
+      heal(ctx, ctx.up ? 6 : 4);
     },
   },
   {
@@ -287,22 +289,22 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'chant_lumiere', name: 'Chant de lumière', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Chaque gain de Foi : ${up ? 3 : 2} dégâts à un ennemi au hasard.`,
+    text: (up) => `Chaque fois que tu te soignes : gagne ${up ? 3 : 2} Égide.`,
     play: (ctx) => powerCard(ctx, 'chant_lumiere', ctx.up ? 3 : 2, 'Chant de lumière'),
   },
   {
     id: 'cantique', name: 'Cantique', type: 'Compétence', rarity: 'rare', cost: 2, needsTarget: false, exhaust: true, exhaustUp: false, icon: 'sang',
-    text: (up) => `Soigne 10 PV. Gagne 3 Foi.${up ? '' : ' Épuisé.'}`,
+    text: (up) => `Soigne 10 PV. Pioche 2 cartes.${up ? '' : ' Épuisé.'}`,
     play: (ctx) => {
       heal(ctx, 10);
-      gainFaith(ctx.c, 3);
+      drawCards(ctx.c, 2);
     },
   },
   {
-    id: 'courroux_celeste', name: 'Courroux céleste', type: 'Sort', school: 'sacre', rarity: 'rare', cost: 1, faithCost: 'all', needsTarget: true, icon: 'feu',
-    text: (up, g) => `Dépense toute ta Foi : ${(up ? 5 : 4) + (g?.wrathBonus ?? 0)} dégâts par point.`,
+    id: 'courroux_celeste', name: 'Courroux céleste', type: 'Sort', school: 'sacre', rarity: 'rare', cost: 1, needsTarget: true, icon: 'feu',
+    text: (up, g) => `Inflige ${(up ? 5 : 4) + (g?.wrathBonus ?? 0)} dégâts par soin reçu ce combat (6 au plus).`,
     play: (ctx) => {
-      const n = ctx.faithSpent ?? 0;
+      const n = Math.min(6, ctx.c.healsTaken ?? 0);
       if (n > 0) zap(ctx, n * ((ctx.up ? 5 : 4) + (ctx.c.gear?.wrathBonus ?? 0)));
     },
   },
@@ -318,34 +320,34 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'ascension_lumineuse', name: 'Ascension lumineuse', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Chaque soin : autant de dégâts à un ennemi au hasard. +1 Foi par tour.`,
+    text: () => `Chaque soin : autant de dégâts à un ennemi au hasard.`,
     play: (ctx) => powerCard(ctx, 'ascension', 1, 'Ascension lumineuse'),
   },
 
   // --- Ombre ---
   {
-    id: 'murmure_douleur', name: 'Murmure de douleur', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang', insanity: 10,
-    text: (up, g) => `DoT ${(up ? 5 : 4) + (g?.painBonus ?? 0)} pendant 4 tours. +10 Insanité.`,
+    id: 'murmure_douleur', name: 'Murmure de douleur', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang',
+    text: (up, g) => `DoT ${(up ? 5 : 4) + (g?.painBonus ?? 0)} pendant 4 tours.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'douleur', (ctx.up ? 5 : 4) + (ctx.c.gear?.painBonus ?? 0), 4);
     },
   },
   {
-    id: 'attaque_mentale', name: 'Attaque mentale', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir', insanity: 10,
-    text: (up) => `Inflige ${up ? 12 : 9} dégâts. +10 Insanité.`,
+    id: 'attaque_mentale', name: 'Attaque mentale', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
+    text: (up) => `Inflige ${up ? 12 : 9} dégâts.`,
     play: (ctx) => zap(ctx, ctx.up ? 12 : 9),
   },
   {
-    id: 'fouet_psychique', name: 'Fouet psychique', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'pouvoir', insanity: 15,
-    text: (up, g) => `Inflige ${up ? 5 : 4} dégâts ${3 + (g?.flayExtra ?? 0)} fois. Ralenti 1 tour. +15 Insanité.`,
+    id: 'fouet_psychique', name: 'Fouet psychique', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'pouvoir',
+    text: (up, g) => `Inflige ${up ? 5 : 4} dégâts ${3 + (g?.flayExtra ?? 0)} fois. Ralenti 1 tour.`,
     play: (ctx) => {
       for (let i = 0; i < 3 + (ctx.c.gear?.flayExtra ?? 0); i++) zap(ctx, ctx.up ? 5 : 4);
       if (ctx.target && !ctx.target.dead) ctx.target.buffs.ralenti = Math.max(ctx.target.buffs.ralenti, 1);
     },
   },
   {
-    id: 'eclat_ombre', name: 'Éclat d\'ombre', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir', insanity: 10,
-    text: (up) => `Inflige ${up ? 8 : 5} dégâts à tous les ennemis. +10 Insanité.`,
+    id: 'eclat_ombre', name: 'Éclat d\'ombre', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Inflige ${up ? 8 : 5} dégâts à tous les ennemis.`,
     play: (ctx) => nova(ctx, ctx.up ? 8 : 5),
   },
   {
@@ -354,23 +356,23 @@ const LIST: PriestCard[] = [
     play: (ctx) => gainAegis(ctx.c, (ctx.up ? 9 : 6) + (ctx.c.shadowForm ? 3 : 0)),
   },
   {
-    id: 'murmures_neant', name: 'Murmures du néant', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'sang', insanity: 10,
-    text: (up) => `Perds 2 PV. Pioche ${up ? 3 : 2} cartes. +10 Insanité.`,
+    id: 'murmures_neant', name: 'Murmures du néant', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'sang',
+    text: (up) => `Perds 2 PV. Pioche ${up ? 3 : 2} cartes.`,
     play: (ctx) => {
       loseHp(ctx.c, 2, 'Néant');
       drawCards(ctx.c, ctx.up ? 3 : 2);
     },
   },
   {
-    id: 'toucher_vampirique', name: 'Toucher vampirique', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang', insanity: 10,
-    text: (up) => `DoT ${up ? 4 : 3} pendant 3 tours. À chaque fois : soigne ${up ? 2 : 1} PV. +10 Insanité.`,
+    id: 'toucher_vampirique', name: 'Toucher vampirique', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang',
+    text: (up) => `DoT ${up ? 4 : 3} pendant 3 tours. À chaque fois : soigne ${up ? 2 : 1} PV.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'vampirique', ctx.up ? 4 : 3, 3, 0, ctx.up ? 2 : 1);
     },
   },
   {
-    id: 'murmure_mort', name: 'Murmure de mort', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang', insanity: 15,
-    text: (up) => `Inflige ${up ? 19 : 14} dégâts. Perds 4 PV. +15 Insanité.`,
+    id: 'murmure_mort', name: 'Murmure de mort', type: 'Sort', school: 'ombre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'sang',
+    text: (up) => `Inflige ${up ? 19 : 14} dégâts. Perds 4 PV.`,
     play: (ctx) => {
       zap(ctx, ctx.up ? 19 : 14);
       loseHp(ctx.c, 4, 'Murmure de mort');
@@ -387,8 +389,8 @@ const LIST: PriestCard[] = [
     play: (ctx) => powerCard(ctx, 'esprit_tourmente', ctx.up ? 2 : 1, 'Esprit tourmenté'),
   },
   {
-    id: 'peste_mentale', name: 'Peste mentale', type: 'Sort', school: 'ombre', rarity: 'rare', cost: 2, needsTarget: true, icon: 'sang', insanity: 15,
-    text: (up) => `DoT ${up ? 7 : 5} pendant 4 tours. À chaque fois : soigne 2 PV. +15 Insanité.`,
+    id: 'peste_mentale', name: 'Peste mentale', type: 'Sort', school: 'ombre', rarity: 'rare', cost: 2, needsTarget: true, icon: 'sang',
+    text: (up) => `DoT ${up ? 7 : 5} pendant 4 tours. À chaque fois : soigne 2 PV.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'peste_mentale', ctx.up ? 7 : 5, 4, 0, 2);
     },
@@ -410,19 +412,22 @@ const LIST: PriestCard[] = [
     play: (ctx) => powerCard(ctx, 'tenebres', ctx.up ? 2 : 1, 'Ténèbres intérieures'),
   },
   {
-    id: 'ombrefiel', name: 'Ombrefiel', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir', insanity: 15,
-    text: (up) => `En forme, il frappe ${up ? 8 : 6} et te soigne de 3 par tour. +15 Insanité.`,
+    id: 'ombrefiel', name: 'Ombrefiel', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Chaque tour, il frappe ${up ? 8 : 6} et te soigne de 3.`,
     play: (ctx) => powerCard(ctx, 'ombrefiel', ctx.up ? 8 : 6, 'Ombrefiel'),
   },
   {
-    id: 'eveil_vide', name: 'Éveil du vide', type: 'Compétence', rarity: 'rare', cost: 1, costUp: 0, needsTarget: false, exhaust: true, icon: 'sang', insanity: 30,
-    text: () => `Perds 5 PV. +30 Insanité. Épuisé.`,
-    play: (ctx) => loseHp(ctx.c, 5, 'Éveil du vide'),
+    id: 'forme_noire', name: 'Forme d\'Ombre', type: 'Pouvoir', rarity: 'rare', cost: 2, costUp: 1, needsTarget: false, icon: 'pouvoir',
+    text: () => `DoT immédiats. Sorts d'Ombre +50 %, DoT +2, vampirisme. Subis +20 %.`,
+    play: (ctx) => {
+      enterShadowForm(ctx.c);
+      ctx.dealt = true;
+    },
   },
   {
-    id: 'folie_grandissante', name: 'Folie grandissante', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Chaque tick de DoT donne +${up ? 3 : 2} Insanité de plus.`,
-    play: (ctx) => powerCard(ctx, 'folie_grandissante', ctx.up ? 3 : 2, 'Folie grandissante'),
+    id: 'sacrement', name: 'Sacrement', type: 'Pouvoir', rarity: 'commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
+    text: (up) => `Chaque soin reçu inflige ${up ? 'les trois quarts' : 'la moitié'} de son montant en dégâts.`,
+    play: (ctx) => powerCard(ctx, 'sacrement', ctx.up ? 75 : 50, 'Sacrement'),
   },
 ];
 

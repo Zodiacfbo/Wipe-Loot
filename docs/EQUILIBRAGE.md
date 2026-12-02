@@ -783,3 +783,11 @@ Refonte « Puissance sacrée » (fiche `docs/classes/PALADIN.md`). Bot : la PS v
 
 Insanité maximale moyenne atteinte en 3 à 4 tours : 33 (Ombre), 17 à 19 (Sacré), 22 (Discipline). **Foi dépensée** avec *Colère divine* dans le paquet de départ : 22 / 30 (Sacré), 5 / 30 (Ombre), 6 / 30 (Discipline) ; avant : 0 / 30 partout. La forme involontaire des autres arbres reste rare (0 à 5 combats sur 40). Ce n'est pas une passe d'équilibrage complète : 1 seul combat par run, pas de talents d'arbre complets.
 
+## 32. Le Triangle de la grâce (Prêtre, 2 décembre 2026) : à mesurer
+
+La refonte supprime la Foi, l'Insanité et les ponts (fiche `docs/classes/PRETRE.md` v1.0). **Rien n'est mesuré** : on laisse les testeurs jouer d'abord. Au prochain passage du bot (200 runs par arbre, niveaux 1, 5 et 10) :
+- **Les trois arbres** : le Sacré (Sacrement, soins qui frappent), la Discipline (Expiation, Égide) et l'Ombre (vampirisme, DoT, Forme d'Ombre permanente) doivent se valoir à peu près ; avant la refonte : 59 %, 42 %, 74 % au niveau 10 (§29).
+- **Valeurs à régler** : Sacrement 50 % (75 % amélioré), Expiation 2 Égide par Sort, Étreinte vampirique 2 PV, Forme d'Ombre (+50 %, DoT +2, vampirisme 2 PV, +20 % de dégâts subis, **sans fin**), Ombrefiel (6 + 3 PV chaque tour), Colère divine 9 / 15, Courroux céleste 4 par soin (6 au plus), *Lumière vive* 3, *Sang noir* 1.
+- **Hybrides** : Sacré + Discipline, Ombre + Sacré (la chaîne vampirisme → soin → dégâts), Ombre + Discipline.
+- Le bot ne sait pas encore jouer le Sacrement ni la Forme d'Ombre en connaissance de cause (`evaluate()` donne une valeur générique aux Pouvoirs) : à vérifier qu'il les joue.
+

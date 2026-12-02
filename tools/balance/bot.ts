@@ -92,11 +92,11 @@ function evaluate(c: CombatState): number {
   // La Pierre d'âme ne vaut le coup (1 éclat) que contre un boss.
   const big = c.enemies.some((e) => !e.dead && (ENEMIES[e.defId].elite || ENEMIES[e.defId].boss));
   const shards = (c.shards ?? 0) * 3 + (c.infernal ?? 0) * 2 + (c.soulstone && big ? 10 : 0)
-    + (c.aegis ?? 0) * 0.6 + (c.faith ?? 0) * 1.5 + (c.renew ? c.renew.amount * c.renew.turns : 0)
+    + (c.aegis ?? 0) * 0.6 + (c.renew ? c.renew.amount * c.renew.turns : 0)
     // Voleur : les points de combo, le Camouflage (s'il reste une Ouverture en main), le Poison d'arme, Danse des lames.
     + rogueValue(c) + paladinValue(c, incoming) + hunterValue(c) + druidValue(c) + shamanValue(c) + warriorValue(c, incoming)
     // Prêtre : la Forme d'Ombre n'est pas dans c.powers, elle vaut un Pouvoir posé (sinon le bot ne la joue jamais).
-    + (c.shadowForm ? 8 : 0) + (c.insanity ?? 0) * 0.15
+    + (c.shadowForm ? 8 : 0)
     // Égide des anciens : le renvoi rapporte à chaque coup absorbé, tant qu'il reste de l'Égide.
     + (c.aegisThorns ? 4 + Math.min(4, Math.ceil((c.aegis ?? 0) / 6)) * c.aegisThorns : 0);
   return p.hp * 1.4 - unblocked * 1.5 - enemyHp - threat + charges + shards + p.rage * 0.5 + p.puissance * 5 + p.robustesse * 3 + powers * 8 + p.energy * 0.1;
