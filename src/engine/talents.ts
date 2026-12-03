@@ -180,7 +180,7 @@ export const DEMONISTE_TREES: TreeDef[] = [
   {
     id: 'destruction', name: 'Destruction', theme: 'Ombre et flammes',
     tiers: [
-      [t('trait_ombre_ameliore', 'Trait de l\'ombre amélioré', 'Trait de l\'ombre inflige +5 dégâts.', { fx: { shadowBoltBonus: 5 } }),
+      [t('trait_ombre_ameliore', 'Trait de l\'ombre amélioré', 'Trait de l\'ombre inflige +2 dégâts.', { fx: { shadowBoltBonus: 2 } }),
         t('devastation', 'Dévastation', 'Immolation inflige +3 dégâts par tour.', { fx: { immolationBonus: 3 } })],
       [t('pyromane', 'Pyromane', 'Incinérer, Immolation et Déflagration d\'ombre donnent 1 éclat d\'âme (une fois par tour).', { fx: { pyromane: 1 } }),
         t('intensite', 'Intensité', 'Pacte de sang ne coûte que 3 PV.', { fx: { bloodPactCost: 2 } })],

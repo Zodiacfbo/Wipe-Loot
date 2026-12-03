@@ -265,7 +265,7 @@ Plusieurs cartes et sorts coûtent des **PV** au lieu de l'énergie. Le Démonis
 
 | Palier | Choix A | Choix B |
 |---|---|---|
-| **1** | **Trait de l'ombre amélioré** : Trait de l'ombre inflige +5 dégâts. | **Dévastation** : Immolation inflige +3 dégâts par tour. |
+| **1** | **Trait de l'ombre amélioré** : Trait de l'ombre inflige +2 dégâts (+5 avant le 3 décembre 2026). | **Dévastation** : Immolation inflige +3 dégâts par tour. |
 | **2** | **Pyromane** : Incinérer, Immolation et Déflagration d'ombre donnent 1 éclat (une fois par tour). | **Intensité** : Pacte de sang ne coûte que 3 PV. |
 | **3** | **Brûlure de l'ombre** : ajoute ce sort à ta barre. | **Rempart d'ombre** : ajoute ce sort à ta barre. |
 | **4** | **Maître du chaos** : Trait démoniaque coûte 0 énergie (il coûte toujours 1 éclat). | **Embrasement durable** : Conflagration ne consomme plus l'Immolation. |
@@ -394,3 +394,4 @@ Idée de l'organisateur : le Démoniste a peu de défense, et l'Affliction tombe
 - **Éclats des DoT** (même jour) : **chaque tick de Corruption a 25 % de chances de donner 1 éclat** (`CORRUPTION_SHARD` dans `demoniste.ts`), écrit sur la carte pour que les joueurs le voient ; **seule l'Affliction a la Corruption au départ** (2 Traits de l'ombre → 2 Corruption) ; le paquet de base remplace sa Corruption par un 5ᵉ Trait de l'ombre, donc la Démonologie et la Destruction n'en ont pas. Le talent **Corruption améliorée** (+1 dégât aux DoT) donne en plus **10 % aux autres DoT** (`dotShard`), sans s'ajouter aux 25 % de la Corruption. L'éclat gagné s'affiche avec sa source (« Corruption : +1 éclat d'âme », paramètre `source` de `gainShards`). Pas sur l'Immolation sans le talent, pour ne pas renforcer la Destruction. Si le hasard gêne sur `playtest` : un compteur.
 - **Paquet de départ de la Destruction** (même jour) : 1 Trait de l'ombre → **Embrasement de l'âme** (0 énergie + 1 éclat, +2 énergie), pour une dépense d'éclats dès le départ, comme Main de l'abîme pour la Démonologie. Graine de corruption pour l'Affliction : écartée, trop forte au départ.
 - **Récolte des âmes** (même jour, retour de jeu : énormément de dégâts, très facilement) : **×1 (×1,5 améliorée)** au lieu de ×2 (×2,5) : elle inflige tout de suite les dégâts restants de tes DoT, +1 éclat par effet. Le relèvement du §16 n'a plus lieu d'être depuis le Bouclier d'âme et les éclats de la Corruption ; si l'Affliction faiblit trop, remonter à ×1,5 (×2).
+- **Trait de l'ombre amélioré** (premier talent de la Destruction, même jour) : **+2 dégâts** au lieu de +5. Avec 5 Traits au départ et un éclat par Trait, le +5 renforçait trop l'attaque de base du paquet (piège connu : un talent sur l'attaque de départ vaut beaucoup plus que ses chiffres).
