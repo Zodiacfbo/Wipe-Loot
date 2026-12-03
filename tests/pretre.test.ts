@@ -212,13 +212,13 @@ describe('le Triangle de la grâce : les conversions', () => {
     expect(c.aegis).toBe(2);
   });
 
-  it('Expiation : chaque Sort qui inflige des dégâts donne 2 Égide', () => {
+  it('Expiation : chaque Sort qui inflige des dégâts donne 1 Égide', () => {
     const c = fight(['kragg'], ['expiation', 'chatiment', 'priere_garde']);
     play(c, 'expiation');
     play(c, 'chatiment', c.enemies[0].uid);
-    expect(c.aegis).toBe(2);
+    expect(c.aegis).toBe(1);
     play(c, 'priere_garde'); // pas un Sort qui blesse
-    expect(c.aegis).toBe(2 + 5);
+    expect(c.aegis).toBe(1 + 5);
   });
 
   it('Étreinte vampirique : un Sort d\'Ombre qui blesse te soigne', () => {

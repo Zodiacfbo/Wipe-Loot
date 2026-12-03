@@ -183,8 +183,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'lumiere_persistante', name: 'Lumière persistante', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Au début de ton tour, gagne ${up ? 5 : 3} Égide.`,
-    play: (ctx) => powerCard(ctx, 'lumiere_persistante', ctx.up ? 5 : 3, 'Lumière persistante'),
+    text: (up) => `Au début de ton tour, gagne ${up ? 3 : 2} Égide.`,
+    play: (ctx) => powerCard(ctx, 'lumiere_persistante', ctx.up ? 3 : 2, 'Lumière persistante'),
   },
   {
     id: 'clarte', name: 'Clarté', type: 'Compétence', rarity: 'peu_commune', cost: 0, needsTarget: false, icon: 'pouvoir',
@@ -195,8 +195,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'expiation', name: 'Expiation', type: 'Pouvoir', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Chaque Sort qui inflige des dégâts : gagne ${up ? 3 : 2} Égide.`,
-    play: (ctx) => powerCard(ctx, 'expiation', ctx.up ? 3 : 2, 'Expiation'),
+    text: (up) => `Chaque Sort qui inflige des dégâts : gagne ${up ? 2 : 1} Égide.`,
+    play: (ctx) => powerCard(ctx, 'expiation', ctx.up ? 2 : 1, 'Expiation'),
   },
   {
     id: 'ame_inebranlable', name: 'Âme inébranlable', type: 'Pouvoir', rarity: 'rare', cost: 2, costUp: 1, needsTarget: false, icon: 'pouvoir',
