@@ -288,8 +288,8 @@ let PLAY = envJeu.JEU ?? 'moyen';
 export function setPlayLevel(level: 'moyen' | 'expert'): void { PLAY = level; }
 let inTrial = false;
 /** Largeur du faisceau et nombre d'actions au plus dans un tour planifié. */
-const BEAM = Number(envJeu.FAISCEAU ?? 3);
-const DEPTH = Number(envJeu.PROFONDEUR ?? 6);
+const BEAM = Number(envJeu.FAISCEAU ?? 6);
+const DEPTH = Number(envJeu.PROFONDEUR ?? 8);
 
 /** Les dégâts que le joueur va prendre au prochain tour ennemi, après son blocage. */
 function lethalSoon(c: CombatState): boolean {
