@@ -815,3 +815,19 @@ Première mesure du bot après la refonte (fiche `docs/classes/DEMONISTE.md` v0.
 - **Grimoire de sacrifice, 2ᵉ passe (2 décembre 2026, 100 runs, ± 10)** : le +1 énergie par tour est retiré (trop fort, à la demande de l'organisateur : Double malédiction, en face, devait rester compétitif). Sans compensation : 23 % ; + pioche 1 carte : 22 % ; DoT +3 : 35 % ; **DoT +3 et 2 Robustesse : 49 %**, contre **56 % pour Double malédiction** (Affliction 7 + Destruction 3). Essais suivants (100 runs) : DoT +1 et 1 Robustesse 24 % ; DoT +2 et 1 Robustesse 28 % ; **DoT +1, Sorts +1, 1 Robustesse et 1 carte piochée de plus : 43 %** (proposition de l'organisateur, plus polyvalente). **Retenu : cette dernière**, avec 40 % par tick ; DoT +3 et 2 Robustesse (49 %) reste la piste si elle paraît trop faible en jeu.
 - **Le Grimoire de sacrifice était trop faible** : sans familier, le Démoniste perd 4 dégâts ou 5 blocage par tour, et un Trait de l'ombre gratuit de temps en temps ne le compense pas. D'où +1 énergie par tour.
 - **À surveiller :** la Destruction (73 %) est un peu au-dessus des autres ; la Démonologie (55 %) est dans la marge. Le bot ne sait pas planifier un Tyran ou une Implosion (il les juge par la valeur en `evaluate`), donc la Démonologie est probablement sous-estimée.
+
+## 33. Refonte des niveaux de difficulté : 10 niveaux (3 décembre 2026)
+
+**Décidé :** 10 niveaux au lieu de 20, avec les contraintes qui marchaient (gardiens plus fréquents, déchaînement 2 tours plus tôt, feu de camp 25 %, départ à 80 %, une relève de moins, Malédiction, or −25 % et vendeur +20 %, 2 cartes en récompense, gardiens à 1 Puissance, seigneurs à 2 Puissance). Disparus : réparations +50 %, moins de potions, relève à 1, la règle fixe des sbires.
+
+**Le pourcentage :** un seul réglage pour tous les ennemis (normaux, gardiens, seigneurs, sbires, y compris ceux appelés en combat) : `PV = base × (1 + 0,02 × niveau)`, `dégâts = base × (1 + 0,015 × niveau)` (`SCALING` dans `difficulty.ts`). Toujours calculé sur la valeur de base (rien ne se cumule), arrondi au plus proche ; les dégâts sont arrondis sur la base de l'attaque, avant les bonus et les maléfices (avant, tronqués à la fin).
+
+**Mesures** (40 runs par case, ± 15 points, personnages de niveau 10, `tools/balance/difficulte.sim.ts`, variables `SC_HP`, `SC_DMG`) :
+
+| Réglage | Niveau | Guerrier Prot/Fur | Guerrier Armes/Fur | Mage Givre/Feu | Mage Arcane/Feu |
+|---|---|---|---|---|---|
+| +3 % / +2 % (sbires appelés non touchés) | 0 / 5 / 7 / 10 | 58 / 43 / 33 / 3 | 78 / 50 / 13 / 0 | 85 / 58 / 38 / 10 | 73 / 15 / 15 / 0 |
+| +3 % / +2 %, tous les sbires touchés | 7 / 10 | 15 / 0 | 3 / 3 | 28 / 5 | 10 / 0 |
+| **+2 % / +1,5 % (retenu)** | 7 / 10 | 25 / 10 | 18 / 3 | 48 / 15 | 15 / 5 |
+
+**À surveiller :** le Guerrier Armes et le Mage Arcane au niveau 10 (3 et 5 %), à confirmer à 100 runs ; les 7 autres classes ne sont pas mesurées sur cette échelle. Les profils déjà au-dessus du niveau 10 sont ramenés à 10.

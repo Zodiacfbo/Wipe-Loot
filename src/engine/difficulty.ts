@@ -9,10 +9,10 @@ export const MAX_DIFFICULTY = 10;
  * Refonte de décembre 2026 : 10 niveaux. Tous les ennemis (normaux, gardiens, seigneurs, sbires) gagnent le même
  * pourcentage de PV et de dégâts par niveau, toujours calculé sur la valeur de base (rien ne se cumule d'un niveau à l'autre).
  */
-export const SCALING = { hpPerLevel: 0.03, dmgPerLevel: 0.02 };
+export const SCALING = { hpPerLevel: 0.02, dmgPerLevel: 0.015 };
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {
-  return `Chaque niveau : tous les ennemis ont +${Math.round(SCALING.hpPerLevel * 100)} % de PV et +${Math.round(SCALING.dmgPerLevel * 100)} % de dégâts.`;
+  return `Chaque niveau : tous les ennemis ont +${Math.round(SCALING.hpPerLevel * 100)} % de PV et +${(SCALING.dmgPerLevel * 100).toString().replace('.', ',')} % de dégâts.`;
 }
 
 export const DIFFICULTY_TEXT: string[] = [
