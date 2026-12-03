@@ -148,7 +148,7 @@ export const DEMONISTE_TREES: TreeDef[] = [
   {
     id: 'affliction', name: 'Affliction', theme: 'DoT et malédictions',
     tiers: [
-      [t('corruption_amelioree', 'Corruption améliorée', 'Tes DoT infligent +1 dégât par tour, et chaque tick a 20 % de chances de donner 1 éclat d\'âme.', { fx: { dotBonus: 1, dotShard: 20 } }),
+      [t('corruption_amelioree', 'Corruption améliorée', 'Tes DoT infligent +1 dégât par tour, et tes autres DoT ont 10 % de chances par tick de donner 1 éclat, comme Corruption.', { fx: { dotBonus: 1, dotShard: 10 } }),
         t('malediction_durable', 'Malédictions durables', 'Tes Malédictions durent 2 tours de plus.', { fx: { curseDuration: 2 } })],
       [t('grimoire_sacrifice', 'Grimoire de sacrifice', 'Plus de familier. DoT et Sorts +1 dégât, 1 Robustesse, 1 carte piochée de plus par tour, et chaque tick de DoT a 40 % de chances de rendre ton prochain Trait de l\'ombre gratuit.', { fx: { noFamiliar: 40, dotBonus: 1, startRobustesse: 1, spellBonus: 1, turnDraw: 1 } }),
         t('double_malediction', 'Double malédiction', 'Chaque ennemi peut porter 2 de tes Malédictions au lieu d\'une.', { fx: { doubleCurse: 1 } })],

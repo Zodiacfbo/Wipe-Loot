@@ -393,22 +393,28 @@ describe('la Légion (Démonologie)', () => {
     expect(c.shards).toBe(3);
   });
 
-  it('Corruption améliorée : chaque tick de DoT a 20 % de chances de donner 1 éclat', () => {
-    let gained = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      const c = fight(['kragg'], [], { gear: { dotShard: 20 } });
-      c.rng = seed;
-      const e = c.enemies[0];
-      e.dots = [{ id: 'corruption', dmg: 2, turns: 3 }];
-      triggerDots(c, e, true);
-      gained += c.shards ?? 0;
-    }
-    expect(gained).toBeGreaterThan(20);
-    expect(gained).toBeLessThan(60);
-    const c = fight(['kragg'], []);
-    c.enemies[0].dots = [{ id: 'corruption', dmg: 2, turns: 3 }];
-    for (let i = 0; i < 20; i++) triggerDots(c, c.enemies[0], false);
-    expect(c.shards).toBe(0); // sans le talent, rien
+  it('Corruption : 25 % de chances d\'un éclat par tick ; Corruption améliorée : 10 % pour les autres DoT', () => {
+    const shardsOver = (dot: string, gear: Record<string, number>) => {
+      let gained = 0;
+      for (let seed = 1; seed <= 400; seed++) {
+        const c = fight(['kragg'], [], { gear });
+        c.rng = seed;
+        const e = c.enemies[0];
+        e.dots = [{ id: dot, dmg: 2, turns: 3 }];
+        triggerDots(c, e, true);
+        gained += c.shards ?? 0;
+      }
+      return gained;
+    };
+    const corruption = shardsOver('corruption', {});
+    expect(corruption).toBeGreaterThan(70); // ≈ 100 sur 400
+    expect(corruption).toBeLessThan(130);
+    expect(shardsOver('immolation', {})).toBe(0); // un autre DoT, sans le talent : rien
+    const other = shardsOver('immolation', { dotShard: 10 });
+    expect(other).toBeGreaterThan(20); // ≈ 40 sur 400
+    expect(other).toBeLessThan(60);
+    const both = shardsOver('corruption', { dotShard: 10 });
+    expect(both).toBeLessThan(130); // la Corruption reste à 25 %, le talent ne s'y ajoute pas
   });
 
   it('Bouclier d\'âme : 0 énergie + 2 éclats, 9 blocage ; dans le paquet de départ', () => {

@@ -15,12 +15,13 @@ export const PETS: Record<PetId, { name: string; text: string }> = {
 
 // --- Éclats d'âme ---
 
-export function gainShards(c: CombatState, n: number): void {
+/** `source` : d'où vient l'éclat, écrit devant (« Corruption : +1 éclat d'âme »). */
+export function gainShards(c: CombatState, n: number, source?: string): void {
   if (c.shards === undefined || n <= 0) return;
   const before = c.shards;
   c.shards = Math.min(MAX_SHARDS, c.shards + n);
   const gained = c.shards - before;
-  if (gained > 0) fx(c, { kind: 'buff', who: 'player', label: `+${gained} éclat${gained > 1 ? 's' : ''} d'âme` });
+  if (gained > 0) fx(c, { kind: 'buff', who: 'player', label: `${source ? `${source} : ` : ''}+${gained} éclat${gained > 1 ? 's' : ''} d'âme` });
   // Éclats au plafond : chaque éclat en trop donne 1 blocage.
   const wasted = n - gained;
   if (wasted > 0) {
@@ -88,6 +89,9 @@ export function dotTick(c: CombatState, e: EnemyState, base: number): number {
   return dmg;
 }
 
+/** Chances (en %) qu'un tick de Corruption donne un éclat d'âme. */
+export const CORRUPTION_SHARD = 25;
+
 /** Déclenche les DoT d'un ennemi. `consume` : le DoT perd un tour (tick normal) ; sinon c'est un déclenchement en plus. */
 export function triggerDots(c: CombatState, e: EnemyState, consume: boolean): void {
   if (!e.dots?.length || e.dead || e.submerged) return;
@@ -107,8 +111,9 @@ export function triggerDots(c: CombatState, e: EnemyState, consume: boolean): vo
       drawCards(c, 2);
       c.player.energy += power(c, 'esprit_tourmente') - 1;
     }
-    // Corruption améliorée : un tick de DoT peut donner un éclat d'âme (3 décembre 2026).
-    if (c.gear?.dotShard && random(c) * 100 < c.gear.dotShard) gainShards(c, 1);
+    // Un tick de Corruption a 25 % de chances de donner un éclat d'âme ; avec Corruption améliorée, les autres DoT 10 % (3 décembre 2026).
+    const shardChance = d.id === 'corruption' ? CORRUPTION_SHARD : c.gear?.dotShard ?? 0;
+    if (c.shards !== undefined && shardChance > 0 && random(c) * 100 < shardChance) gainShards(c, 1, d.id === 'corruption' ? 'Corruption' : 'Corruption améliorée');
     // Grimoire de sacrifice : un tick de DoT peut rendre le prochain Trait de l'ombre gratuit.
     if (c.gear?.noFamiliar && random(c) * 100 < c.gear.noFamiliar) c.shadowFree = true;
     if (consume) {

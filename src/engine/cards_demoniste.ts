@@ -150,7 +150,7 @@ const LIST: DemoCard[] = [
   // --- Affliction ---
   {
     id: 'corruption', name: 'Corruption', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up, g) => `DoT ${(up ? 5 : 4) + (g?.corruptionBonus ?? 0)} pendant 4 tours.`,
+    text: (up, g) => `DoT ${(up ? 5 : 4) + (g?.corruptionBonus ?? 0)} pendant 4 tours. Chaque tick : 25 % de +1 éclat.`,
     play: (ctx) => {
       if (ctx.target) applyDot(ctx.c, ctx.target, 'corruption', (ctx.up ? 5 : 4) + (ctx.c.gear?.corruptionBonus ?? 0), 4);
     },

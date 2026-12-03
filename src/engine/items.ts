@@ -91,7 +91,7 @@ export interface ItemEffects {
   // Talents du Démoniste
   corruptionBonus?: number; // Corruption inflige +X par tour
   dotBonus?: number; // Corruption améliorée : tes DoT +X par tour
-  dotShard?: number; // Corruption améliorée : chaque tick de DoT a X % de chances de donner 1 éclat d'âme
+  dotShard?: number; // Corruption améliorée : chaque tick d'un autre DoT que Corruption a X % de chances de donner 1 éclat d'âme
   curseDuration?: number; // tes Malédictions durent X tours de plus
   harvestShard?: number; // +X éclat quand un ennemi meurt avec un de tes DoT
   doubleCurse?: number; // chaque ennemi peut porter 2 de tes Malédictions
