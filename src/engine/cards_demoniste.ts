@@ -276,10 +276,10 @@ const LIST: DemoCard[] = [
   },
   {
     id: 'recolte_ames', name: 'Récolte des âmes', type: 'Sort', rarity: 'epique', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `Consomme ses DoT et Malédictions : ${up ? '2,5' : '2'}× leurs dégâts. +1 éclat chacun.`,
+    text: (up) => `Consomme DoT et Malédictions : ${up ? '1,5× leurs dégâts' : 'leurs dégâts d\'un coup'}. +1 éclat chacun.`,
     play: (ctx) => {
       if (!ctx.target || ctx.target.dead) return;
-      if (reap(ctx.c, ctx.target, ctx.up ? 2.5 : 2) > 0) ctx.dealt = true;
+      if (reap(ctx.c, ctx.target, ctx.up ? 1.5 : 1) > 0) ctx.dealt = true; // ×1 (×1,5) depuis le 3 décembre 2026 (×2 et ×2,5 avant)
     },
   },
 
