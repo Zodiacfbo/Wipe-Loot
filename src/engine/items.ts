@@ -91,6 +91,7 @@ export interface ItemEffects {
   // Talents du Démoniste
   corruptionBonus?: number; // Corruption inflige +X par tour
   dotBonus?: number; // Corruption améliorée : tes DoT +X par tour
+  dotShard?: number; // Corruption améliorée : chaque tick de DoT a X % de chances de donner 1 éclat d'âme
   curseDuration?: number; // tes Malédictions durent X tours de plus
   harvestShard?: number; // +X éclat quand un ennemi meurt avec un de tes DoT
   doubleCurse?: number; // chaque ennemi peut porter 2 de tes Malédictions
@@ -636,6 +637,7 @@ for (const k of ['compBonus', 'compBleed', 'compOpening', 'packFree', 'shotBonus
 KEY_CLASSES.dotDuration = ['demoniste', 'pretre', 'druide'];
 for (const k of ['wrathDruidBonus', 'moonfireBonus', 'starfireDiscount', 'eclipseInnate', 'feralBonus', 'bearEnterRage', 'rageBlock', 'catEnterCombo', 'freeShift', 'freeShiftAll', 'renewBonus', 'harmony'] as const) KEY_CLASSES[k] = ['druide'];
 KEY_CLASSES.dotBonus = ['demoniste'];
+KEY_CLASSES.dotShard = ['demoniste'];
 
 /** Les effets d'un objet qui ne servent pas à cette classe. */
 export function uselessFx(id: string, classId = 'guerrier'): (keyof ItemEffects)[] {

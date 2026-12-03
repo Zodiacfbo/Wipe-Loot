@@ -391,3 +391,4 @@ Idée de l'organisateur : le Démoniste a peu de défense, et l'Affliction tombe
 - **Trait du chaos** : **4 éclats** (avant 3), pour que la Destruction ne le lance pas à chaque tour avec les éclats en plus.
 - La règle « éclat en trop = 1 blocage » reste.
 - **Pas de passe du bot** (décidé : on regarde ce qui se passe sur `playtest`). À surveiller : la Destruction (déjà 87 %) et la Démonologie (Invocations et Main de l'abîme plus souvent), l'Affliction contre Yzhar.
+- **Corruption améliorée** (premier talent de l'Affliction, même jour) : en plus de +1 dégât par tour, **chaque tick de DoT a 20 % de chances de donner 1 éclat** (`dotShard` dans `triggerDots`). L'Affliction, qui a un Trait de moins au départ, retrouve ainsi environ 0,5 à 0,8 éclat par tour. Seulement par ce talent, pour que l'Immolation de la Destruction n'en profite pas. Si le hasard gêne sur `playtest` : un compteur (1 éclat tous les 4 ticks).

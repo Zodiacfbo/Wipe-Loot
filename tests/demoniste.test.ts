@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
 import { canPlayCard, choosePet, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
-import { majorAct } from '../src/engine/demoniste';
+import { majorAct, triggerDots } from '../src/engine/demoniste';
 import { afterCombatAction, campfireBindStaff, canBindStaff, chooseNode, newRun } from '../src/engine/run';
 import { lootSpells } from '../src/engine/spells';
 import { DEMONISTE_TREES, emptyAlloc, talentIds, toggleTalent } from '../src/engine/talents';
@@ -391,6 +391,24 @@ describe('la Légion (Démonologie)', () => {
     play(c, 'incinerer');
     play(c, 'incinerer');
     expect(c.shards).toBe(3);
+  });
+
+  it('Corruption améliorée : chaque tick de DoT a 20 % de chances de donner 1 éclat', () => {
+    let gained = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const c = fight(['kragg'], [], { gear: { dotShard: 20 } });
+      c.rng = seed;
+      const e = c.enemies[0];
+      e.dots = [{ id: 'corruption', dmg: 2, turns: 3 }];
+      triggerDots(c, e, true);
+      gained += c.shards ?? 0;
+    }
+    expect(gained).toBeGreaterThan(20);
+    expect(gained).toBeLessThan(60);
+    const c = fight(['kragg'], []);
+    c.enemies[0].dots = [{ id: 'corruption', dmg: 2, turns: 3 }];
+    for (let i = 0; i < 20; i++) triggerDots(c, c.enemies[0], false);
+    expect(c.shards).toBe(0); // sans le talent, rien
   });
 
   it('Bouclier d\'âme : 0 énergie + 2 éclats, 9 blocage ; dans le paquet de départ', () => {

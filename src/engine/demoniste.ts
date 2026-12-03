@@ -107,6 +107,8 @@ export function triggerDots(c: CombatState, e: EnemyState, consume: boolean): vo
       drawCards(c, 2);
       c.player.energy += power(c, 'esprit_tourmente') - 1;
     }
+    // Corruption améliorée : un tick de DoT peut donner un éclat d'âme (3 décembre 2026).
+    if (c.gear?.dotShard && random(c) * 100 < c.gear.dotShard) gainShards(c, 1);
     // Grimoire de sacrifice : un tick de DoT peut rendre le prochain Trait de l'ombre gratuit.
     if (c.gear?.noFamiliar && random(c) * 100 < c.gear.noFamiliar) c.shadowFree = true;
     if (consume) {
