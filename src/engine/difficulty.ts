@@ -26,7 +26,7 @@ export const DIFFICULTY_TEXT: string[] = [
   'Tu gagnes 25 % d\'or en moins, et le vendeur gobelin est 20 % plus cher.',
   'Les récompenses de combat proposent 2 cartes au lieu de 3.',
   'Les gardiens commencent chaque combat avec 1 Puissance.',
-  'Les seigneurs commencent chaque combat avec 2 Puissance.',
+  'Les seigneurs se renforcent : ils commencent chaque combat avec 2 Puissance.',
 ];
 
 /** Tous les effets d'un niveau de difficulté, contraintes des niveaux précédents comprises. */
