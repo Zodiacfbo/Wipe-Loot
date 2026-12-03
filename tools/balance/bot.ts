@@ -285,7 +285,11 @@ function apply(c: CombatState, a: Action): boolean {
 const envJeu = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 let PLAY = envJeu.JEU ?? 'moyen';
 /** Pour les tests et les sondes : changer le niveau de jeu en combat. */
-export function setPlayLevel(level: 'moyen' | 'expert'): void { PLAY = level; }
+export function setPlayLevel(level: 'moyen' | 'expert' | 'debutant'): void { PLAY = level; MODE = level === 'debutant' ? 'simple' : 'essai'; }
+// - « debutant » : une action sur 5 n'est pas la meilleure (une autre action utile, au hasard), le soin seulement
+//   sous 20 % des PV et les autres potions jamais (oubliées), et hors combat le mode « simple » (la carte et l'objet les plus rares).
+let noise = 987654321;
+const rand = () => { noise = (noise * 1103515245 + 12345) & 0x7fffffff; return noise / 0x7fffffff; };
 let inTrial = false;
 /** Largeur du faisceau et nombre d'actions au plus dans un tour planifié. */
 const BEAM = Number(envJeu.FAISCEAU ?? 6);
@@ -351,7 +355,11 @@ export function playTurn(run: RunState): void {
   const expert = PLAY === 'expert' && !inTrial;
   // Potions : soin quand on est bas, les autres d'emblée contre un boss.
   const big = c.enemies.some((e) => ENEMIES[e.defId].elite || ENEMIES[e.defId].boss);
+  const beginner = PLAY === 'debutant';
   if (expert) expertPotions(run, c);
+  else if (beginner) run.potions.forEach((id, slot) => {
+    if (id && c.phase === 'player' && POTIONS[id].heal && c.player.hp < c.player.maxHp * 0.2) drinkPotion(run, slot);
+  });
   else run.potions.forEach((id, slot) => {
     if (!id || c.phase !== 'player') return;
     const heal = POTIONS[id].heal;
@@ -371,6 +379,7 @@ export function playTurn(run: RunState): void {
     const base = evaluate(c);
     let best: Action | null = null;
     let bestScore = 0.5;
+    const useful: Action[] = [];
     for (const a of expert ? [] : candidates(c)) {
       const copy = clone(c);
       if (!apply(copy, a)) continue;
@@ -379,7 +388,10 @@ export function playTurn(run: RunState): void {
       // Sinon le combat ne finit jamais.
       const gain = evaluate(copy) - base + (c.turn > 15 ? damageDealt(c, copy) * Math.min(20, c.turn - 13) : 0);
       if (gain > bestScore) { bestScore = gain; best = a; }
+      if (beginner && gain > 0.5) useful.push(a);
     }
+    // Débutant : une fois sur 5, une autre action utile que la meilleure.
+    if (beginner && useful.length > 1 && rand() < 0.2) best = useful[Math.floor(rand() * useful.length)];
     if (!best) {
       // Pacte de sang (Démoniste) : le bot ne voit qu'une action à l'avance, il ne verrait jamais son intérêt.
       // On le lance comme un joueur le ferait : plus d'énergie, une carte jouable en main, et assez de PV.
@@ -414,7 +426,7 @@ export function playTurn(run: RunState): void {
 
 // (process n'est pas typé dans le projet du jeu, qui compile aussi ce fichier à travers tests/bot.test.ts.)
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-let MODE = env.BOT ?? 'essai';
+let MODE = env.BOT ?? (PLAY === 'debutant' ? 'simple' : 'essai');
 /** Le nombre de combats types rejoués pour chaque option. */
 let ESSAIS = Number(env.ESSAIS ?? 3);
 /** Pour les tests : changer de mode sans variable d'environnement. */
