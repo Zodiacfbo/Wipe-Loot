@@ -101,7 +101,7 @@
 - [x] Les talents permanents du Guerrier : écran des 3 arbres (27 talents), choix avant la run, respec gratuit, récompenses orientées vers les arbres investis
 - [x] Le palier 5 (carte épique) coûte 3 points : un seul arbre complet (novembre 2026). Cartes épiques et arbres faibles revus pour que les 3 arbres de chaque classe se valent à peu près : voir [l'équilibrage](EQUILIBRAGE.md), §14
 - [ ] ~~Les déblocages de cartes et d'objets par niveau~~ : abandonné (novembre 2026), chaque niveau donne déjà un point de talent. Des objets nouveaux par niveau sont notés dans « Plus tard »
-- [x] Les niveaux de difficulté (1 à 20) : choix dans le hall, débloqués en gagnant, +5 % de score par niveau
+- [x] Les niveaux de difficulté (1 à 20, puis 1 à 10 en décembre 2026) : choix dans le hall, débloqués en gagnant, +5 % de score par niveau (+10 % depuis décembre 2026)
 - [x] Les archives de la guilde : cartes, objets (par source), potions et monstres (histoire, PV, passif, nombre de victoires), « ??? » tant que ce n'est pas découvert
 - [x] Le hall de la guilde comme écran principal : héros (niveau, talents, classes), expédition (continuer ou partir), coffre de la guilde (choisir l'objet à emporter), statistiques
 
@@ -147,6 +147,8 @@ Pour chaque classe : ses mécaniques, ses cartes et illustrations, ses sorts de 
 - [x] Corde-des-anciens (Chasseur) : le Bois ancien du vieux trappeur, le Tendon des Trois Souffles, puis le feu de camp
 - [x] Le Marteau des ancêtres (Chaman) : le Cercle des anciens, le Manche de Skarn, puis l'appel des éléments
 - [x] Refaire la passe sur les niveaux de difficulté pour deux actes (voir l'équilibrage, §9)
+- [x] Refonte de la difficulté en 10 niveaux : +2 % de PV et +1,5 % de dégâts par niveau pour tous les ennemis, +10 % de score par niveau (décembre 2026, équilibrage §33)
+- [ ] Récompenser la montée en difficulté (butin, badges, maîtrise de classe : issue #1)
 
 ---
 
