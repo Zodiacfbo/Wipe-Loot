@@ -53,6 +53,14 @@ def garde_sombre():
     return s.render()
 
 
+def bouclier_ame():
+    s = nouveau()
+    bouclier(s, 5, 4, 27, 29, bord=OMBRE_C, fond=OMBRE_F, centre=False)
+    eclat_ame(s, 12, 17, 5)
+    eclat_ame(s, 20, 17, 5)
+    return s.render()
+
+
 def siphon_ame():
     s = nouveau()
     crane(s, 3, 4)
@@ -501,7 +509,7 @@ def pluie_feu_infernale():
 
 
 ILLUSTRATIONS_DEMONISTE = {
-    'garde_sombre': garde_sombre, 'siphon_ame': siphon_ame, 'siphon_vie': siphon_vie, 'peur': peur, 'pacte_noir': pacte_noir,
+    'garde_sombre': garde_sombre, 'bouclier_ame': bouclier_ame, 'siphon_ame': siphon_ame, 'siphon_vie': siphon_vie, 'peur': peur, 'pacte_noir': pacte_noir,
     'malediction_langages': malediction_langages, 'pluie_de_feu': pluie_de_feu, 'armure_demoniaque': armure_demoniaque,
     'hurlement_terreur': hurlement_terreur, 'pierre_de_vie_carte': pierre_de_vie_carte,
     'corruption': corruption, 'malediction_souffrance': malediction_souffrance, 'malediction_faiblesse': malediction_faiblesse,

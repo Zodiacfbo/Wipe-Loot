@@ -67,6 +67,12 @@ const LIST: DemoCard[] = [
     text: (up) => `Gagne ${up ? 9 : 6} blocage.`,
     play: (ctx) => gainBlock(ctx.c, ctx.up ? 9 : 6),
   },
+  {
+    // La dépense commune des trois arbres : les éclats servent à frapper ou à se protéger (3 décembre 2026).
+    id: 'bouclier_ame', name: 'Bouclier d\'âme', type: 'Compétence', rarity: 'depart', cost: 0, shardCost: 2, needsTarget: false, icon: 'bouclier',
+    text: (up) => `Gagne ${up ? 12 : 9} blocage.`,
+    play: (ctx) => gainBlock(ctx.c, ctx.up ? 12 : 9),
+  },
 
   // --- Tronc commun ---
   {
@@ -385,10 +391,10 @@ const LIST: DemoCard[] = [
   // --- Destruction ---
   {
     id: 'trait_ombre', name: 'Trait de l\'ombre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up, g) => `Inflige ${(up ? 10 : 7) + (g?.shadowBoltBonus ?? 0)} dégâts. 1ᵉʳ du tour : +1 éclat.`,
+    text: (up, g) => `Inflige ${(up ? 9 : 6) + (g?.shadowBoltBonus ?? 0)} dégâts. +1 éclat.`,
     play: (ctx) => {
-      zap(ctx, ctx.up ? 10 : 7);
-      shardOnce(ctx, 'trait'); // la source commune d'éclats : une fois par tour, pour les trois arbres
+      zap(ctx, ctx.up ? 9 : 6);
+      gainShards(ctx.c, 1); // la source commune d'éclats, pour les trois arbres : chaque Trait (3 décembre 2026)
     },
   },
   {
@@ -448,7 +454,7 @@ const LIST: DemoCard[] = [
     play: (ctx) => powerCard(ctx, 'contrecoup', 1, 'Contrecoup'),
   },
   {
-    id: 'trait_chaos', name: 'Trait du chaos', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 3, needsTarget: true, icon: 'feu',
+    id: 'trait_chaos', name: 'Trait du chaos', type: 'Sort', rarity: 'rare', cost: 1, shardCost: 4, needsTarget: true, icon: 'feu',
     text: (up) => `${up ? 40 : 30} dégâts, +${up ? 12 : 10} sous Immolation. Ignore le blocage.`,
     play: (ctx) => {
       const immo = !!ctx.target?.dots?.some((d) => d.id === 'immolation');

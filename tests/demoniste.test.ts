@@ -32,7 +32,7 @@ describe('le Démoniste : la run', () => {
 
   it('52 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction, 15 pour la Démonologie et 13 pour la Destruction', () => {
     expect(rewardPool('demoniste')).toHaveLength(52);
-    expect(starterCards('demoniste')).toEqual(['garde_sombre']);
+    expect(starterCards('demoniste')).toEqual(['garde_sombre', 'bouclier_ame']);
     for (const tree of DEMONISTE_TREES) expect(tree.cards).toHaveLength(tree.id === 'destruction' ? 13 : 15);
     for (const id of rewardPool('demoniste')) expect(CARDS[id].classId).toBe('demoniste');
   });
@@ -187,7 +187,7 @@ describe('DoT, Malédictions et éclats', () => {
     play(c, 'malediction_elements');
     const hp = e.hp;
     play(c, 'trait_ombre');
-    expect(e.hp).toBe(hp - Math.floor(7 * 1.3));
+    expect(e.hp).toBe(hp - Math.floor(6 * 1.3));
   });
 
   it('Récolte des âmes : consomme les DoT et Malédictions, 2 fois leurs dégâts restants, +1 éclat par effet', () => {
@@ -379,19 +379,31 @@ describe('la Légion (Démonologie)', () => {
     expect(c.legion).toBe(8);
   });
 
-  it('Trait de l\'ombre : 1 éclat par tour au plus (commun aux trois arbres) ; Pyromane en ajoute un', () => {
+  it('Trait de l\'ombre : 6 dégâts et 1 éclat à chaque fois (commun aux trois arbres) ; Pyromane en ajoute un par tour', () => {
     const c = fight(['kragg'], ['trait_ombre', 'trait_ombre', 'incinerer', 'incinerer'], { gear: { pyromane: 1 } });
+    const e = c.enemies[0];
+    const hp = e.hp;
     play(c, 'trait_ombre');
+    expect(hp - e.hp).toBe(6);
     play(c, 'trait_ombre');
-    expect(c.shards).toBe(1);
-    play(c, 'incinerer');
-    play(c, 'incinerer');
     expect(c.shards).toBe(2);
-    endTurn(c);
-    c.hand = [{ uid: 9100, id: 'trait_ombre', upgraded: false }];
-    c.player.energy = 3;
-    play(c, 'trait_ombre');
-    expect(c.shards).toBe(3); // le tour suivant, un nouvel éclat
+    c.player.energy = 2;
+    play(c, 'incinerer');
+    play(c, 'incinerer');
+    expect(c.shards).toBe(3);
+  });
+
+  it('Bouclier d\'âme : 0 énergie + 2 éclats, 9 blocage ; dans le paquet de départ', () => {
+    expect(newRun(1, null, [], 0, 'demoniste').deck.filter((d) => d.id === 'bouclier_ame')).toHaveLength(1);
+    const c = fight(['kragg'], ['bouclier_ame']);
+    c.shards = 1;
+    expect(canPlayCard(c, 0)).toBe(false);
+    c.shards = 2;
+    const energy = c.player.energy;
+    play(c, 'bouclier_ame');
+    expect(c.player.block).toBe(9);
+    expect(c.shards).toBe(0);
+    expect(c.player.energy).toBe(energy);
   });
 
   it('Tyran : il faut 3 diablotins au moins, sans éclats', () => {
@@ -425,7 +437,7 @@ describe('la Légion (Démonologie)', () => {
     expect(c.legion).toBe(1);
   });
 
-  it('Trait du chaos : 3 éclats, 30 dégâts, +10 sous Immolation, ignore le blocage', () => {
+  it('Trait du chaos : 4 éclats, 30 dégâts, +10 sous Immolation, ignore le blocage', () => {
     const c = fight(['kragg'], ['trait_chaos', 'trait_chaos'], { shards: 5 });
     const e = c.enemies[0];
     e.block = 50;
@@ -433,9 +445,9 @@ describe('la Légion (Démonologie)', () => {
     play(c, 'trait_chaos', e.uid);
     expect(hp - e.hp).toBe(30);
     expect(e.block).toBe(50);
-    expect(c.shards).toBe(2);
-    expect(canPlayCard(c, 0)).toBe(false); // il ne reste que 2 éclats
-    c.shards = 3;
+    expect(c.shards).toBe(1);
+    expect(canPlayCard(c, 0)).toBe(false); // il ne reste qu'un éclat
+    c.shards = 4;
     e.dots = [{ id: 'immolation', dmg: 4, turns: 3 }];
     const hp2 = e.hp;
     play(c, 'trait_chaos', e.uid);

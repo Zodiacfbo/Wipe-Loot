@@ -381,3 +381,13 @@ Les fichiers touchés par le Prêtre et le Démoniste se recoupent (`talents.ts`
 
 Trois changements, tous propres à l'Affliction : **Récolte des âmes** ×2 les dégâts restants (améliorée ×2,5, avant ×1,5 et ×2) ; **Étreinte de l'ombre** +2 dégâts par DoT (améliorée +3, avant +1 et +2) ; **Tourment** passe de rare à peu commune. Affliction 7 + Destruction 3 : **62 % (± 10)**, contre 51 % ; Yzhar 58 % de chutes au premier essai (avant 60-69 %). Les deux autres arbres n'ont pas monté (Démonologie 91 %, Destruction 87 %). **Éclats au plafond** : 1 blocage par éclat en trop (§15).
 
+
+## 17. Le Bouclier d'âme, dépense commune (3 décembre 2026)
+
+Idée de l'organisateur : le Démoniste a peu de défense, et l'Affliction tombe souvent contre Yzhar. Les éclats servent maintenant **à frapper ou à se protéger**, dans les trois arbres.
+
+- **Trait de l'ombre** : **6 dégâts (9 améliorée), +1 éclat à chaque Trait** (avant : 7 / 10, et l'éclat seulement pour le premier Trait du tour).
+- **Bouclier d'âme** (nouvelle carte de départ, `bouclier_ame`) : **0 énergie + 2 éclats, 9 blocage (12 améliorée)**. Elle remplace une Garde sombre dans le paquet de départ (la Démonologie, qui échange déjà une Garde contre Main de l'abîme, garde 2 Gardes sombres).
+- **Trait du chaos** : **4 éclats** (avant 3), pour que la Destruction ne le lance pas à chaque tour avec les éclats en plus.
+- La règle « éclat en trop = 1 blocage » reste.
+- **Pas de passe du bot** (décidé : on regarde ce qui se passe sur `playtest`). À surveiller : la Destruction (déjà 87 %) et la Démonologie (Invocations et Main de l'abîme plus souvent), l'Affliction contre Yzhar.
