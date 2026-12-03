@@ -457,7 +457,7 @@ export interface CombatState {
   pet?: PetId | null;
   petBonus?: number;
   petDouble?: boolean;
-  /** Le familier a été sacrifié (Sacrifice démoniaque) : +1 énergie par tour. */
+  /** Le Démoniste n'a pas de familier ce combat (Grimoire de sacrifice). */
   petSacrificed?: boolean;
   /** Le Seigneur infernal : dégâts à tous les ennemis à la fin de chacun de tes tours. */
   infernal?: number;
@@ -466,12 +466,12 @@ export interface CombatState {
   /** Démonologie : la Légion (diablotins, 0 au début de chaque combat), la Frénésie du tour, et le Tyran invoqué. */
   legion?: number;
   impFrenzy?: number;
-  /** Les éclats déjà gagnés ce tour par une source « une fois par tour » (Âme rapace, Pyromane). */
+  /** Les éclats déjà gagnés ce tour par une source « une fois par tour » (Trait de l'ombre, Pyromane). */
   shardTurn?: string[];
   tyran?: { turns: number; dmg: number };
   /** La dernière cible visée (Succube, Molosse infernal). */
   lastTarget?: number;
-  /** Ennemis visés par Siphon d'âme ou Brûlure de l'ombre ce tour-ci (uid → éclats gagnés s'il meurt). */
+  /** Ennemis visés par Succion d'âme ou Brûlure de l'ombre ce tour-ci (uid → éclats gagnés s'il meurt). */
   soulSiphon?: Record<number, number>;
   /** Amplifier la malédiction, Pacte de destruction, Contrecoup. */
   amplify?: boolean;
@@ -483,10 +483,9 @@ export interface CombatState {
   felhunterLock?: number;
   /** Pierres de vie créées pendant le combat (rangées dans les emplacements de potion par la run). */
   newPotions?: string[];
-  /** Prêtre — l'Égide (bouclier qui reste d'un tour à l'autre), son plafond, et la Foi. */
+  /** Prêtre — l'Égide (bouclier qui reste d'un tour à l'autre) et son plafond. */
   aegis?: number;
   maxAegis?: number;
-  /** La carte jouée a soigné ou donné de l'Égide (pour la Foi). */
   /** Prêtre : mémoire du Sacré (soin reçu ce tour, nombre de soins reçus ce combat, premier soin du tour déjà converti). */
   healedThisTurn?: boolean;
   healsTaken?: number;

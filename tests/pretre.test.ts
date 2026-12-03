@@ -37,6 +37,16 @@ describe('Forme d\'Ombre épique, Ombrefiel rare', () => {
   });
 });
 
+describe('Feu intérieur', () => {
+  it('donne de la Puissance et de l\'Égide (plus de Robustesse, inutile au Prêtre)', () => {
+    const c = fight(['kragg'], ['feu_interieur']);
+    play(c, 'feu_interieur');
+    expect(c.player.puissance).toBe(1);
+    expect(c.aegis).toBe(6);
+    expect(c.player.robustesse).toBe(0);
+  });
+});
+
 describe('Forme d\'Ombre : pas de cumul', () => {
   it('une deuxième Forme d\'Ombre est grisée avec sa raison, et ne coûte rien', () => {
     const c = fight(['kragg'], ['forme_noire', 'forme_noire']);

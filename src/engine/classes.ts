@@ -95,8 +95,8 @@ export const CLASSES: ClassInfo[] = [
     },
     startSpell: 'egide_sacree', sprite: 'pretre.png',
     quote: 'La lumière protège. L\'ombre dévore. Je porte les deux.',
-    role: 'Protège par la lumière, ou ronge par l\'ombre', resource: 'Foi (0 à 10) et Égide',
-    fantasy: 'Encaisser tout derrière une Égide, puis foudroyer le seigneur d\'un Courroux céleste à pleine Foi.',
+    role: 'Protège par la lumière, ou ronge par l\'ombre', resource: 'Égide et conversions (soins, dégâts)',
+    fantasy: 'Encaisser derrière son Égide, puis la sacrifier pour foudroyer le seigneur.',
   },
   {
     id: 'demoniste', name: 'Démoniste', color: '#A66BE0', playable: true, difficulty: 3, hp: 74,

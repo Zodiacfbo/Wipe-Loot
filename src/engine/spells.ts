@@ -1,7 +1,7 @@
 // La barre de sorts : des sorts toujours disponibles, sans pioche, mais avec un temps de recharge.
 // Référence : docs/classes/GUERRIER.md (§4.2 et §6) et docs/classes/MAGE.md (§4.2 et §6)
 import { applyBrulure, applyGel, drawCards, fx, gainBlock, gainRage, healPlayer, isBossEnemy, livingEnemies, log, playerAttack, power } from './actions';
-import { loseHp, petAct } from './demoniste';
+import { legionAct, loseHp, petAct } from './demoniste';
 import { dispelMagic, dispelPoison, gainAegis } from './pretre';
 import { applyPoison, enterStealth, stun } from './voleur';
 import { dispelAll, gainHoly, judge, palHeal } from './paladin';
@@ -308,8 +308,12 @@ const DEMONISTE_SPELLS: SpellDef[] = [
   },
   {
     id: 'pacte_demoniaque', name: 'Pacte démoniaque', cost: 0, cooldown: 4, needsTarget: false, icon: 'hausse',
-    text: 'Ton familier agit deux fois de plus, immédiatement.',
-    cast: (c) => petAct(c, 2),
+    text: 'Ton familier et ta Légion agissent deux fois de plus, immédiatement.',
+    cast: (c) => {
+      petAct(c, 2);
+      legionAct(c);
+      legionAct(c);
+    },
   },
   {
     id: 'pierre_ame', name: 'Pierre d\'âme', cost: 0, cooldown: 0, once: true, shardCost: 1, needsTarget: false, icon: 'coeur',

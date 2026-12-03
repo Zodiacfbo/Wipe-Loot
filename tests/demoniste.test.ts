@@ -411,6 +411,15 @@ describe('la Légion (Démonologie)', () => {
     expect(c.shards).toBe(2);
   });
 
+  it('Pacte démoniaque : le familier et la Légion agissent deux fois de plus', () => {
+    const c = fight(['kragg'], [], { spells: ['pacte_demoniaque'] });
+    c.legion = 3;
+    const e = c.enemies[0];
+    const hp = e.hp;
+    spell(c, 'pacte_demoniaque');
+    expect(hp - e.hp).toBe(2 * 4 + 2 * 3 * 1); // Diablotin 4 ×2, 3 diablotins à 1 ×2
+  });
+
   it('Premier appel : 1 diablotin au début de chaque combat', () => {
     const c = fight(['kragg'], [], { gear: { legionStart: 1 } });
     expect(c.legion).toBe(1);

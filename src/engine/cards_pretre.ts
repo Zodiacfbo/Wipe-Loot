@@ -92,10 +92,10 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'feu_interieur', name: 'Feu intérieur', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Gagne ${up ? 2 : 1} Puissance et ${up ? 2 : 1} Robustesse.`,
+    text: (up, g) => `Gagne ${up ? 2 : 1} Puissance et ${(up ? 9 : 6) + (g?.aegisBonus ?? 0)} Égide.`,
     play: (ctx) => {
       ctx.c.player.puissance += ctx.up ? 2 : 1;
-      ctx.c.player.robustesse += ctx.up ? 2 : 1;
+      gainAegis(ctx.c, ctx.up ? 9 : 6);
       powerCard(ctx, 'feu_interieur', 1, 'Feu intérieur');
     },
   },

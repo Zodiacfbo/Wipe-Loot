@@ -39,7 +39,7 @@ function curseTurns(ctx: PlayContext, base: number): number {
   return base + (ctx.c.gear?.curseDuration ?? 0);
 }
 
-/** Pyroclasme : les sorts de zone démoralisent. */
+/** Les sorts de zone démoralisent si un objet le donne (ancien talent Pyroclasme). */
 function pyroclasm(ctx: PlayContext, e: EnemyState): void {
   if (ctx.c.gear?.pyroclasm) e.buffs.demoralise = Math.max(e.buffs.demoralise, 1);
 }
@@ -50,7 +50,7 @@ function fear(e: EnemyState, bossTurns = 2): void {
   else e.buffs.peur = Math.max(e.buffs.peur ?? 0, 1);
 }
 
-/** Un éclat de plus, une seule fois par tour pour une même source (Âme rapace, Pyromane). */
+/** Un éclat de plus, une seule fois par tour pour une même source (Trait de l'ombre, Pyromane). */
 function shardOnce(ctx: PlayContext, key: string): void {
   const done = (ctx.c.shardTurn ??= []);
   if (done.includes(key)) return;

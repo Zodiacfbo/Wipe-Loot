@@ -1210,7 +1210,7 @@ const POWER_LABEL: Record<string, [string, string]> = {
   ombre_et_flammes: ['Ombre et flammes', 'Trait de l\'ombre, Incinérer, Immolation : +dégâts'],
   contrecoup: ['Contrecoup', 'Perdre des PV : Trait de l\'ombre gratuit'],
   ruine: ['Ruine', 'Sorts à 2 énergie : +dégâts'],
-  feu_interieur: ['Feu intérieur', 'Puissance et Robustesse'],
+  feu_interieur: ['Feu intérieur', 'Puissance'],
   meditation_sacree: ['Méditation', 'Égide : 3 dégâts par tour'],
   lumiere_persistante: ['Lumière persistante', 'Égide à chaque tour'],
   expiation: ['Expiation', 'Sort qui touche : Égide'],
