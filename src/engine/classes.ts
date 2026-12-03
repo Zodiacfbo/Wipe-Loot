@@ -105,6 +105,7 @@ export const CLASSES: ClassInfo[] = [
     starterSwaps: {
       affliction: { from: 'trait_ombre', to: 'corruption', count: 2 }, // la Corruption (éclats des DoT) seulement pour l'Affliction
       demonologie: { from: 'garde_sombre', to: 'main_abime', count: 1 },
+      destruction: { from: 'trait_ombre', to: 'embrasement_ame', count: 1 }, // une dépense d'éclats dès le départ (3 décembre 2026)
     },
     startSpell: 'pacte_de_sang', sprite: 'demoniste.png',
     quote: 'Ma vie est un prix. Ta mort est un gain.',

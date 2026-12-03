@@ -32,6 +32,9 @@ describe('le Démoniste : la run', () => {
     const affli = newRun(1, null, ['corruption_amelioree'], 0, 'demoniste');
     expect(affli.deck.filter((c) => c.id === 'corruption')).toHaveLength(2);
     expect(affli.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(3);
+    const destru = newRun(1, null, ['trait_ombre_ameliore'], 0, 'demoniste');
+    expect(destru.deck.filter((c) => c.id === 'embrasement_ame')).toHaveLength(1);
+    expect(destru.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(4);
   });
 
   it('52 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction, 15 pour la Démonologie et 13 pour la Destruction', () => {
