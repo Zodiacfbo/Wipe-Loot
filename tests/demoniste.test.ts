@@ -27,7 +27,11 @@ describe('le Démoniste : la run', () => {
     expect(run.maxHp).toBe(74);
     expect(run.spells).toEqual(['pacte_de_sang']);
     expect(run.shards).toBe(0);
-    expect(run.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(4);
+    expect(run.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(5);
+    expect(run.deck.some((c) => c.id === 'corruption')).toBe(false); // la Corruption est réservée au paquet de l'Affliction
+    const affli = newRun(1, null, ['corruption_amelioree'], 0, 'demoniste');
+    expect(affli.deck.filter((c) => c.id === 'corruption')).toHaveLength(2);
+    expect(affli.deck.filter((c) => c.id === 'trait_ombre')).toHaveLength(3);
   });
 
   it('52 cartes en récompense (+ Garde sombre), 15 pour l\'Affliction, 15 pour la Démonologie et 13 pour la Destruction', () => {

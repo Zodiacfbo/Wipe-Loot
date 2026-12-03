@@ -100,10 +100,10 @@ export const CLASSES: ClassInfo[] = [
   },
   {
     id: 'demoniste', name: 'Démoniste', color: '#A66BE0', playable: true, difficulty: 3, hp: 74,
-    starterDeck: ['trait_ombre', 'trait_ombre', 'trait_ombre', 'trait_ombre', 'garde_sombre', 'garde_sombre', 'garde_sombre', 'bouclier_ame', 'corruption', 'siphon_ame'],
+    starterDeck: ['trait_ombre', 'trait_ombre', 'trait_ombre', 'trait_ombre', 'trait_ombre', 'garde_sombre', 'garde_sombre', 'garde_sombre', 'bouclier_ame', 'siphon_ame'],
     // L'arbre principal renforce le paquet de départ (2 décembre 2026) : les DoT, la Légion ou le feu dès la première main.
     starterSwaps: {
-      affliction: { from: 'trait_ombre', to: 'corruption', count: 1 },
+      affliction: { from: 'trait_ombre', to: 'corruption', count: 2 }, // la Corruption (éclats des DoT) seulement pour l'Affliction
       demonologie: { from: 'garde_sombre', to: 'main_abime', count: 1 },
     },
     startSpell: 'pacte_de_sang', sprite: 'demoniste.png',
