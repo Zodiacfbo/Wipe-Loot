@@ -277,12 +277,82 @@ function apply(c: CombatState, a: Action): boolean {
   return a.kind === 'card' ? playCard(c, a.index, a.target) : useSpell(c, a.index, a.target);
 }
 
+// ---------- Niveau de jeu en combat (variable JEU) ----------
+// - « moyen » (par défaut) : une action à l'avance, la meilleure tout de suite (le bot historique).
+// - « expert » : il cherche le meilleur tour entier (plusieurs enchaînements de cartes, gardés en faisceau),
+//   chaque enchaînement jugé après la riposte des ennemis ; il garde ses potions pour les seigneurs et les coups mortels.
+//   Les combats types du banc d'essai (choix hors combat) restent joués en « moyen », pour garder un temps raisonnable.
+const envJeu = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+let PLAY = envJeu.JEU ?? 'moyen';
+/** Pour les tests et les sondes : changer le niveau de jeu en combat. */
+export function setPlayLevel(level: 'moyen' | 'expert'): void { PLAY = level; }
+let inTrial = false;
+/** Largeur du faisceau et nombre d'actions au plus dans un tour planifié. */
+const BEAM = Number(envJeu.FAISCEAU ?? 3);
+const DEPTH = Number(envJeu.PROFONDEUR ?? 6);
+
+/** Les dégâts que le joueur va prendre au prochain tour ennemi, après son blocage. */
+function lethalSoon(c: CombatState): boolean {
+  const incoming = c.enemies.reduce((a, e) => a + incomingFrom(c, e), 0);
+  return incoming - c.player.block >= c.player.hp;
+}
+
+/** La valeur d'un état en fin de tour : on finit le tour sur une copie, et on juge après la riposte des ennemis. */
+function endOfTurnValue(start: CombatState, c: CombatState): number {
+  let after = c;
+  if (c.phase === 'player') {
+    after = clone(c);
+    endTurn(after);
+    after.fx = [];
+  }
+  return evaluate(after) + (start.turn > 15 ? damageDealt(start, after) * Math.min(20, start.turn - 13) : 0);
+}
+
+/** Le meilleur enchaînement d'actions pour ce tour (vide : finir le tour tout de suite). */
+function planTurn(c: CombatState): Action[] {
+  const none = endOfTurnValue(c, c);
+  let best: { seq: Action[]; score: number } = { seq: [], score: none + 0.5 };
+  let beam: { c: CombatState; seq: Action[] }[] = [{ c, seq: [] }];
+  for (let depth = 0; depth < DEPTH && beam.length; depth++) {
+    const next: { c: CombatState; seq: Action[]; score: number }[] = [];
+    for (const node of beam) {
+      for (const a of candidates(node.c)) {
+        const copy = clone(node.c);
+        if (!apply(copy, a)) continue;
+        copy.fx = [];
+        const seq = [...node.seq, a];
+        const score = endOfTurnValue(c, copy);
+        if (score > best.score) best = { seq, score };
+        if (copy.phase === 'player') next.push({ c: copy, seq, score });
+      }
+    }
+    next.sort((x, y) => y.score - x.score);
+    beam = next.slice(0, BEAM);
+  }
+  return best.seq;
+}
+
+/** Potions du bot expert : le soin contre un coup mortel ou sous 30 % des PV, les autres pour les seigneurs (ou un gardien qui fait mal). */
+function expertPotions(run: RunState, c: CombatState): void {
+  const boss = c.enemies.some((e) => ENEMIES[e.defId].boss);
+  const elite = c.enemies.some((e) => ENEMIES[e.defId].elite);
+  run.potions.forEach((id, slot) => {
+    if (!id || c.phase !== 'player') return;
+    const heal = POTIONS[id].heal;
+    if (heal) {
+      if (c.player.hp < c.player.maxHp * 0.3 || lethalSoon(c)) drinkPotion(run, slot);
+    } else if ((boss && c.turn <= 2) || (elite && (c.player.hp < c.player.maxHp * 0.5 || lethalSoon(c)))) drinkPotion(run, slot);
+  });
+}
+
 /** Joue un tour complet du joueur, puis finit le tour. */
 export function playTurn(run: RunState): void {
   const c = run.combat!;
+  const expert = PLAY === 'expert' && !inTrial;
   // Potions : soin quand on est bas, les autres d'emblée contre un boss.
   const big = c.enemies.some((e) => ENEMIES[e.defId].elite || ENEMIES[e.defId].boss);
-  run.potions.forEach((id, slot) => {
+  if (expert) expertPotions(run, c);
+  else run.potions.forEach((id, slot) => {
     if (!id || c.phase !== 'player') return;
     const heal = POTIONS[id].heal;
     if ((heal && c.player.hp < c.player.maxHp * 0.4) || (!heal && big && c.turn <= 2)) drinkPotion(run, slot);
@@ -290,10 +360,18 @@ export function playTurn(run: RunState): void {
   // Démoniste : le Rôdeur du néant contre les boss, le Diablotin ailleurs.
   if (c.turn === 1 && c.pet && !c.gear?.noFamiliar) choosePet(c, big ? 'rodeur' : 'diablotin');
   for (let guard = 0; guard < 25 && c.phase === 'player'; guard++) {
+    if (expert) {
+      // Le tour entier planifié, puis joué tel quel (le moteur est déterministe : la copie a vu les mêmes pioches).
+      const plan = planTurn(c);
+      if (plan.length) {
+        for (const a of plan) if (c.phase !== 'player' || !apply(c, a)) break;
+        continue;
+      }
+    }
     const base = evaluate(c);
     let best: Action | null = null;
     let bestScore = 0.5;
-    for (const a of candidates(c)) {
+    for (const a of expert ? [] : candidates(c)) {
       const copy = clone(c);
       if (!apply(copy, a)) continue;
       // Un combat qui s'éternise : les dégâts infligés comptent aussi, même s'ils font passer un cap à l'ennemi
@@ -368,10 +446,13 @@ function trialFight(run: RunState, enc: Encounter, seed: number): number {
   r.rng = seed >>> 0;
   startEncounter(r, enc);
   const c = r.combat!;
+  const was = inTrial;
+  inTrial = true;
   for (let t = 0; t < 40 && r.screen === 'combat'; t++) {
     playTurn(r);
     afterCombatAction(r);
   }
+  inTrial = was;
   if (c.phase === 'victory') return c.player.hp - r.maxHp;
   const left = c.enemies.filter((e) => !e.dead).reduce((a, e) => a + e.hp, 0);
   return -r.maxHp - 30 - left * 0.5;
