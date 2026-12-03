@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { healPlayer } from '../src/engine/actions';
 import { triggerDots } from '../src/engine/demoniste';
 import { CARDS, rewardPool, starterCards } from '../src/engine/cards';
-import { createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
+import { canPlayCard, cardBlockReason, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
 import { loadProfile, migrate } from '../src/engine/save';
 import { campfireEquinoxe, canForgeEquinoxe, newRun, resolveEvent, starterDeckFor } from '../src/engine/run';
@@ -34,6 +34,19 @@ describe('Forme d\'Ombre épique, Ombrefiel rare', () => {
     const m = migrate({ ...run, talents: ['t_ombrefiel'] } as Record<string, unknown>)!;
     expect(m.talents).toEqual(['t_forme_noire']);
     expect(m.deck.find((k) => k.uid === 77)!.id).toBe('ombrefiel');
+  });
+});
+
+describe('Forme d\'Ombre : pas de cumul', () => {
+  it('une deuxième Forme d\'Ombre est grisée avec sa raison, et ne coûte rien', () => {
+    const c = fight(['kragg'], ['forme_noire', 'forme_noire']);
+    expect(play(c, 'forme_noire')).toBe(true);
+    expect(c.shadowForm).toBe(true);
+    const energy = c.player.energy;
+    expect(canPlayCard(c, 0)).toBe(false);
+    expect(cardBlockReason(c, 0)).toBe('Tu es déjà en Forme d\'Ombre.');
+    expect(play(c, 'forme_noire')).toBe(false);
+    expect(c.player.energy).toBe(energy);
   });
 });
 

@@ -25,7 +25,7 @@ import {
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
 import { decayCurses, legionAct, legionCardBlock, legionMax, majorAct, majorStart, petAct, seedTick, triggerDots, tyranAct } from './demoniste';
-import { aegisCardBlock, BASE_AEGIS, gainAegis, priestTurnStart, vampiricHeal } from './pretre';
+import { BASE_AEGIS, gainAegis, priestCardBlock, priestTurnStart, vampiricHeal } from './pretre';
 import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStrike } from './voleur';
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
 import { checkDebuffs, dominatedAttack, dreamEnergy, iremEnemyEnd, iremEnemyStart, iremPlayerTurn } from './irem';
@@ -513,8 +513,8 @@ export function canPlayCard(c: CombatState, handIndex: number): boolean {
   if (trapCardBlock(c, card.id)) return false;
   // Démoniste : le Tyran demande 3 diablotins.
   if (legionCardBlock(c, card.id)) return false;
-  // Prêtre : Éclat de foi demande 4 Égide.
-  if (aegisCardBlock(c, card.id)) return false;
+  // Prêtre : Éclat de foi demande 4 Égide, la Forme d'Ombre ne se cumule pas.
+  if (priestCardBlock(c, card.id)) return false;
   return true;
 }
 
@@ -539,8 +539,8 @@ export function cardBlockReason(c: CombatState, handIndex: number): string | nul
   if (trap) return trap;
   const legion = legionCardBlock(c, card.id);
   if (legion) return legion;
-  const aegis = aegisCardBlock(c, card.id);
-  if (aegis) return aegis;
+  const priest = priestCardBlock(c, card.id);
+  if (priest) return priest;
   return 'Cette carte ne peut pas être jouée maintenant.';
 }
 
