@@ -102,7 +102,7 @@ import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUse
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
 import { CLASSES, CLASS_BY_ID, bestLevel, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
-import { difficultySummary, lordScalingText, DIFFICULTY_TEXT } from './engine/difficulty';
+import { difficultySummary, lordScalingText, DIFFICULTY_TEXT, MAX_DIFFICULTY } from './engine/difficulty';
 import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
@@ -1986,7 +1986,7 @@ function difficultyPicker(): string {
       <button type="button" class="bouton" data-action="difficulte" data-delta="-1" ${d === 0 ? 'disabled' : ''} aria-label="Difficulté plus basse">◀</button>
       <b>Difficulté ${d}</b><span class="max-difficulte">/ ${max}</span>
       <button type="button" class="bouton" data-action="difficulte" data-delta="1" ${d >= max ? 'disabled' : ''} aria-label="Difficulté plus haute">▶</button>
-      <button type="button" class="bouton" data-action="voir-difficultes">Les 20 niveaux</button>
+      <button type="button" class="bouton" data-action="voir-difficultes">Les 10 niveaux</button>
     </div>
     ${d === 0 ? `<p>${text}</p>` : `<div class="attente-difficulte"><b>Ce qui t'attend en difficulté ${d}</b><ul>${difficultySummary(d).map((x) => `<li>${x.icon} <b>${x.label}</b> : ${x.text}</li>`).join('')}</ul></div>`}
   </div>`;
@@ -3187,7 +3187,8 @@ function hideCard(index: number): void {
 /** Le plus haut niveau de difficulté débloqué pour la classe jouée. */
 function maxDifficulty(): number {
   const profile = loadProfile();
-  return profile.difficulty?.[activeClass(profile)] ?? 0;
+  // Les anciens profils montaient jusqu'à 20 : on plafonne au nouveau maximum.
+  return Math.min(profile.difficulty?.[activeClass(profile)] ?? 0, MAX_DIFFICULTY);
 }
 
 /** Le niveau de difficulté choisi dans le hall (le dernier utilisé, dans la limite de ce qui est débloqué). */

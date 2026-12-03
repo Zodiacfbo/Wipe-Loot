@@ -977,6 +977,9 @@ function enemyDamage(c: CombatState, e: EnemyState, base: number, intent: Intent
   // Sanctuaire (Paladin) : chaque attaque ennemie inflige moins de dégâts.
   // Regard du dieu (Nebet) : plus fort si tu as 5 Folie ou plus.
   if (intent.kind === 'attack' && intent.madBonus && (c.folie ?? 0) >= 5) base += intent.madBonus;
+  // Difficulté : le pourcentage se calcule sur les dégâts de base, arrondi au plus proche (avant les bonus et les maléfices).
+  const def = ENEMIES[e.defId];
+  if (c.mods) base = Math.round(base * (def.boss ? c.mods.bossDmg ?? 1 : def.elite ? c.mods.eliteDmg : c.mods.normalDmg));
   let dmg = base + e.buffs.puissance + (e.giant ? 5 : 0) + 2 * (d?.ombre ?? 0) + (c.gear?.extraHurt ?? 0) - (e.fatigue ?? 0) - power(c, 'sanctuaire');
   if ((d?.fracasse ?? 0) > 0) dmg *= 1.5;
   if (d?.afflictions?.includes('noire')) dmg *= 1.2;
@@ -990,9 +993,6 @@ function enemyDamage(c: CombatState, e: EnemyState, base: number, intent: Intent
   if (e.disarmed) dmg *= 0.7; // un boss désarmé frappe moins fort
   if (e.gele === 'half') dmg *= 0.5; // un boss Gelé
   if (e.vengeance) dmg *= 1.5; // Vengeance royale (Triade de la Ruche)
-  // Difficulté : les ennemis normaux et les gardiens frappent plus fort.
-  const def = ENEMIES[e.defId];
-  if (c.mods) dmg *= def.boss ? c.mods.bossDmg ?? 1 : def.elite ? c.mods.eliteDmg : c.mods.normalDmg;
   if (isEnraged(c) && (ENEMIES[e.defId].elite || ENEMIES[e.defId].boss)) dmg *= 2;
   // Amulette gélatineuse : les grosses attaques sont amorties.
   if (intent.kind === 'attack' && c.gear?.bigHitReduce && dmg >= 10) dmg -= c.gear.bigHitReduce;

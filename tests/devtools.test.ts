@@ -23,7 +23,7 @@ describe('l\'outil de test', () => {
     const p = emptyProfile();
     devSetLevel(p, 'mage', 7);
     devUnlockDifficulties(p, 'mage');
-    expect(p.difficulty!.mage).toBe(20);
+    expect(p.difficulty!.mage).toBe(10);
     devResetClass(p, 'mage');
     expect(classLevel(p, 'mage').level).toBe(1);
     expect(p.difficulty!.mage).toBe(0);
