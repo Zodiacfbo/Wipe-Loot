@@ -831,3 +831,47 @@ Première mesure du bot après la refonte (fiche `docs/classes/DEMONISTE.md` v0.
 | **+2 % / +1,5 % (retenu)** | 7 / 10 | 25 / 10 | 18 / 3 | 48 / 15 | 15 / 5 |
 
 **À surveiller :** le Guerrier Armes et le Mage Arcane au niveau 10 (3 et 5 %), à confirmer à 100 runs ; les 7 autres classes ne sont pas mesurées sur cette échelle. Les profils déjà au-dessus du niveau 10 sont ramenés à 10.
+
+### 33.1 Bilan sur les 9 classes, trois niveaux de jeu et trois niveaux de personnage (3 décembre 2026)
+
+Réglage retenu (+2 % de PV, +1,5 % de dégâts par niveau). Un build par classe (7 + 3), 30 à 40 runs par case (± 15 points). Victoires.
+
+**Personnage de niveau 10 (10 points), difficulté 0 / 5 / 7 / 10** — bot débutant, moyen, expert (`JEU=debutant|moyen|expert`) :
+
+| Classe | Débutant | Moyen | Expert |
+|---|---|---|---|
+| Guerrier Prot/Fur | 35 / 25 / 8 / 3 | 58 / – / 25 / 10 | 90 / 75 / 63 / 38 |
+| Guerrier Armes/Fur | 23 / 5 / 3 / 0 | 78 / – / 18 / 3 | 90 / 63 / 48 / 20 |
+| Mage Givre/Feu | 53 / 28 / 13 / 13 | 85 / – / 48 / 15 | 98 / 90 / 85 / 65 |
+| Mage Arcane/Feu | 23 / 5 / 8 / 3 | 73 / – / 15 / 5 | 100 / 95 / 83 / 55 |
+| Prêtre Disc/Sacré | 93 / 55 / 48 / 0 | 60 / 13 / – / 3 | 83 / 67 / 53 / 17 |
+| Voleur Assa/Combat | 20 / 10 / 0 / 0 | 53 / 35 / – / 3 | 90 / 87 / 77 / 50 |
+| Paladin Vind/Sacré | 63 / 20 / 18 / 3 | 70 / 43 / – / 8 | 90 / 80 / 77 / 30 |
+| Chasseur Bêtes/Survie | 23 / 3 / 3 / 0 | 60 / 18 / – / 8 | 73 / 40 / 27 / 20 |
+| Druide Équi/Resto | 70 / 35 / 20 / 18 | 88 / 78 / – / 35 | 97 / 87 / 100 / 67 |
+| Chaman Élém/Resto | 43 / 20 / 20 / 3 | 73 / 38 / – / 10 | 93 / 80 / 83 / 50 |
+| Démoniste Démo/Destr | 40 / 3 / 0 / 8 | 95 / 78 / – / 50 | 100 / 100 / 90 / 80 |
+
+**Bot moyen, personnage de niveau 4 et 7 (4 et 7 points), difficulté 0 / 5 / 7 / 10** :
+
+| Classe | 4 points | 7 points |
+|---|---|---|
+| Guerrier Prot/Fur | 37 / 3 / 3 / 0 | 77 / 43 / 33 / 7 |
+| Guerrier Armes/Fur | 37 / 7 / 13 / 0 | 63 / 20 / 33 / 0 |
+| Mage Givre/Feu | 60 / 20 / 13 / 17 | 67 / 47 / 47 / 13 |
+| Mage Arcane/Feu | 57 / 20 / 17 / 0 | 80 / 37 / 7 / 7 |
+| Prêtre Disc/Sacré | 23 / 10 / 7 / 0 | 30 / 17 / 0 / 0 |
+| Voleur Assa/Combat | 13 / 7 / 3 / 0 | 33 / 3 / 3 / 0 |
+| Paladin Vind/Sacré | 53 / 7 / 7 / 0 | 80 / 40 / 30 / 7 |
+| Chasseur Bêtes/Survie | 37 / 10 / 0 / 0 | 37 / 13 / 7 / 3 |
+| Druide Équi/Resto | 0 / 0 / 0 / 0 | 67 / 30 / 33 / 3 |
+| Chaman Élém/Resto | 17 / 7 / 3 / 0 | 33 / 37 / 10 / 3 |
+| Démoniste Démo/Destr | 100 / 77 / 83 / 70 | 100 / 93 / 90 / 73 |
+
+**Lecture :**
+- **L'échelle elle-même tient** : chaque palier se sent, sans mur brutal pour le bot expert (difficulté 10 : 17 à 67 % hors Démoniste), presque infranchissable pour le débutant (0 à 18 %). Le bot expert planifie son tour entier et gagne 3 à 4 fois plus que le bot moyen en difficulté 10 : le bot moyen sous-estime les bons joueurs.
+- **Les écarts sont ceux des classes, pas de la difficulté** : la Démonologie gagne partout (70 % en difficulté 10 avec 4 points) ; le Druide Équilibre est très fort au niveau 10 mais ne gagne rien avec 4 points (sa force est dans la carte épique) ; le Prêtre, le Voleur et le Chasseur sont bas avec peu de talents.
+- **Le niveau du personnage compte plus que la difficulté** : un joueur qui monte d'un niveau de difficulté par victoire tente la difficulté 5 vers le niveau 5 de classe et la difficulté 10 vers le niveau 7 (courbe d'expérience). Avec 7 points, la difficulté 10 reste à 0 à 13 % au bot moyen (hors Démoniste).
+- **À vérifier sur le bot :** le Prêtre gagne plus en débutant (93 %) qu'en moyen (60 %) en difficulté 0 : les choix « au plus rare » du débutant lui conviennent mieux que le banc d'essai.
+
+Mesures : `tools/balance/difficulte.sim.ts` (variables `JEU`, `TALENTS`, `AUTRES`, `NIVEAUX`, `RUNS`).
