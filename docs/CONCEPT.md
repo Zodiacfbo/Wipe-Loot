@@ -710,7 +710,7 @@ La structure d'une run reprend celle de StS. Entre les runs, le joueur débloque
   - Avant chaque run, le joueur choisit la difficulté qu'il veut, parmi celles qu'il a débloquées.
   - Chaque niveau **ajoute une contrainte, qui s'ajoute à toutes celles des niveaux précédents**. La difficulté 5 contient donc les contraintes des niveaux 1 à 5.
   - Ce n'est jamais obligatoire : c'est la façon de garder le jeu difficile une fois la classe maîtrisée et ses talents au maximum.
-  - Chaque niveau donne **+5 % de score**.
+  - Chaque niveau donne **+10 % de score** (+100 % en difficulté 10 ; +5 % avant la refonte en 10 niveaux de décembre 2026).
   - **Chaque niveau** (25 novembre 2026) : les seigneurs (Vulkhar, Vhaeryx, Yzhar) ont **+1 % de PV et de dégâts** (+20 % au niveau 20). Avant, ils ne changeaient presque pas entre les niveaux 4 et 16.
   - Dans le hall, l'encadré « Ce qui t'attend en difficulté N » regroupe les contraintes par cible (seigneurs, gardiens, ennemis, toi, or et vendeur).
   - **Les 20 contraintes** :
@@ -762,7 +762,7 @@ Le score détermine l'expérience gagnée. Il servira aussi de base au futur **m
 | Aucun wipe (victoire seulement) | +30 |
 | Wipe | −15 chacun |
 
-Le score minimum est de 10. **Expérience = score** (×2 pendant le rattrapage). Il faut **26 700 points d'expérience** pour passer du niveau 1 au niveau 10 (600, 900, 1 300, 1 800, 2 400, 3 200, 4 300, 5 400, 6 800) : **l'équivalent de 30 victoires en difficulté 0** (une victoire complète rapporte environ 890 points), moins en difficulté (+5 % de score par niveau : environ 20 victoires en difficulté 10). La courbe est douce au début pour qu'un débutant sente vite un progrès. Mesuré avec le bot (24 novembre 2026, 2 700 runs ; une défaite rapporte en moyenne 200 au niveau 1, 380 au niveau 5, 470 au niveau 10) : niveau 2 vers la 3e run, niveau 5 vers la 16e, niveau 10 vers la 50e run réelle. Avant le 24 novembre 2026, la courbe était de 1 440 points (80 à 240 par niveau) : avec les 3 chapitres, le niveau 10 arrivait en 4 runs. Les anciens profils ont été convertis en gardant le niveau et l'avancée de chaque classe (`convertOldXp`).
+Le score minimum est de 10. **Expérience = score** (×2 pendant le rattrapage). Il faut **26 700 points d'expérience** pour passer du niveau 1 au niveau 10 (600, 900, 1 300, 1 800, 2 400, 3 200, 4 300, 5 400, 6 800) : **l'équivalent de 30 victoires en difficulté 0** (une victoire complète rapporte environ 890 points), moins en difficulté (+10 % de score par niveau : environ 18 victoires en montant d'un niveau à chaque victoire). La courbe est douce au début pour qu'un débutant sente vite un progrès. Mesuré avec le bot (24 novembre 2026, 2 700 runs ; une défaite rapporte en moyenne 200 au niveau 1, 380 au niveau 5, 470 au niveau 10) : niveau 2 vers la 3e run, niveau 5 vers la 16e, niveau 10 vers la 50e run réelle. Avant le 24 novembre 2026, la courbe était de 1 440 points (80 à 240 par niveau) : avec les 3 chapitres, le niveau 10 arrivait en 4 runs. Les anciens profils ont été convertis en gardant le niveau et l'avancée de chaque classe (`convertOldXp`).
 
 
 ### 15.4 Récapitulatif des progressions

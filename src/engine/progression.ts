@@ -60,6 +60,9 @@ export interface RunSummary {
   needed: number;
 }
 
+/** Le bonus de score par niveau de difficulté. */
+export const DIFFICULTY_SCORE = 0.1;
+
 export function scoreRun(run: RunState): ScoreLine[] {
   const victory = run.screen === 'victory' && !run.retreated;
   // Les seigneurs vaincus : ceux des chapitres finis (en rentrant à la guilde, celui du chapitre en cours aussi).
@@ -86,9 +89,9 @@ export function scoreRun(run: RunState): ScoreLine[] {
  */
 export function awardRun(profile: ProgressProfile, run: RunState, classId = 'guerrier'): RunSummary {
   const lines = scoreRun(run);
-  // Difficulté : +5 % de score par niveau.
+  // Difficulté : +10 % de score par niveau (+100 % en difficulté 10, décembre 2026).
   const base = lines.reduce((a, l) => a + l.points, 0);
-  if ((run.difficulty ?? 0) > 0 && base > 0) lines.push({ label: `Difficulté ${run.difficulty} (+${run.difficulty * 5} %)`, points: Math.round(base * 0.05 * run.difficulty) });
+  if ((run.difficulty ?? 0) > 0 && base > 0) lines.push({ label: `Difficulté ${run.difficulty} (+${run.difficulty * DIFFICULTY_SCORE * 100} %)`, points: Math.round(base * DIFFICULTY_SCORE * run.difficulty) });
   const score = Math.max(10, lines.reduce((a, l) => a + l.points, 0));
   const before = classLevel(profile, classId);
   const catchup = before.level < bestOtherLevel(profile, classId);
