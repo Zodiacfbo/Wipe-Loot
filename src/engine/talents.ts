@@ -240,7 +240,7 @@ export const PRETRE_TREES: TreeDef[] = [
         t('t_cri_psychique', 'Cri psychique', 'Ajoute ce sort à ta barre : ennemis Apeurés, boss Démoralisés.', { spell: 'cri_psychique' })],
       [t('puissance_vide', 'Puissance du vide', 'Commence chaque combat avec 1 Puissance.', { fx: { startPuissance: 1 } }),
         t('faim_vampirique', 'Faim vampirique', 'Étreinte vampirique soigne 1 PV de plus.', { fx: { vampHunger: 1 } })],
-      [t('t_ombrefiel', 'Ombrefiel', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'ombrefiel' })],
+      [t('t_forme_noire', 'Forme d\'Ombre', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'forme_noire' })],
     ],
     cards: ['murmure_douleur', 'attaque_mentale', 'fouet_psychique', 'eclat_ombre', 'voile_ombre', 'murmures_neant', 'toucher_vampirique',
       'murmure_mort', 'etreinte_vampirique', 'esprit_tourmente', 'peste_mentale', 'controle_mental', 'tenebres_interieures', 'forme_noire', 'ombrefiel'],

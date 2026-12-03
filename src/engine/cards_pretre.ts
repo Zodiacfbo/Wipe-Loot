@@ -414,12 +414,12 @@ const LIST: PriestCard[] = [
     play: (ctx) => powerCard(ctx, 'tenebres', ctx.up ? 2 : 1, 'Ténèbres intérieures'),
   },
   {
-    id: 'ombrefiel', name: 'Ombrefiel', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
+    id: 'ombrefiel', name: 'Ombrefiel', type: 'Pouvoir', rarity: 'rare', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
     text: (up) => `Chaque tour, il frappe ${up ? 8 : 6} et te soigne de 3.`,
     play: (ctx) => powerCard(ctx, 'ombrefiel', ctx.up ? 8 : 6, 'Ombrefiel'),
   },
   {
-    id: 'forme_noire', name: 'Forme d\'Ombre', type: 'Pouvoir', rarity: 'rare', cost: 2, costUp: 1, needsTarget: false, icon: 'pouvoir',
+    id: 'forme_noire', name: 'Forme d\'Ombre', type: 'Pouvoir', rarity: 'epique', cost: 2, costUp: 1, needsTarget: false, icon: 'pouvoir',
     text: () => `DoT immédiats. Sorts d'Ombre +50 %, DoT +2, vampirisme. Subis +20 %.`,
     play: (ctx) => {
       enterShadowForm(ctx.c);

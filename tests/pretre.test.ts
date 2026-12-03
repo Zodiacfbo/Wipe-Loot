@@ -22,6 +22,21 @@ function fight(enemies: string[], hand: string[], gear: ItemEffects = {}, spells
 const play = (c: CombatState, id: string, target?: number) => playCard(c, c.hand.findIndex((k) => k.id === id), target);
 const spell = (c: CombatState, id: string, target?: number) => useSpell(c, c.spells.findIndex((s) => s.id === id), target);
 
+describe('Forme d\'Ombre épique, Ombrefiel rare', () => {
+  it('la Forme d\'Ombre est la carte épique de l\'Ombre, l\'Ombrefiel une carte rare', () => {
+    expect(CARDS.forme_noire.rarity).toBe('epique');
+    expect(CARDS.ombrefiel.rarity).toBe('rare');
+  });
+
+  it('le talent Ombrefiel d\'une expédition en cours devient Forme d\'Ombre ; l\'Ombrefiel déjà dans le paquet reste', () => {
+    const run = newRun(5, null, [], 0, 'pretre');
+    run.deck.push({ uid: 77, id: 'ombrefiel', upgraded: false });
+    const m = migrate({ ...run, talents: ['t_ombrefiel'] } as Record<string, unknown>)!;
+    expect(m.talents).toEqual(['t_forme_noire']);
+    expect(m.deck.find((k) => k.uid === 77)!.id).toBe('ombrefiel');
+  });
+});
+
 describe('Éclat de foi : sacrifier son Égide', () => {
   it('sacrifie la moitié de l\'Égide et inflige autant de dégâts', () => {
     const c = fight(['kragg'], ['eclat_foi']);
@@ -94,7 +109,7 @@ describe('le Prêtre : la run', () => {
     for (let tier = 0; tier < 5; tier++) toggleTalent(alloc, 'ombre', tier, 'A', 10, 'pretre');
     const run = newRun(1, null, talentIds(alloc, 'pretre'), 0, 'pretre');
     expect(run.spells).toContain('silence');
-    expect(run.deck.some((k) => k.id === 'ombrefiel')).toBe(true);
+    expect(run.deck.some((k) => k.id === 'forme_noire')).toBe(true);
     expect(lootSpells('pretre').sort()).toEqual(['lien_lumiere', 'pacte_ombre']);
   });
 });
@@ -477,7 +492,7 @@ describe('talents renommés', () => {
     run.deck.push({ uid: 99, id: 'forme_ombre', upgraded: true }, { uid: 98, id: 'eveil_vide', upgraded: false }, { uid: 97, id: 'folie_grandissante', upgraded: false });
     const old3 = { ...run, talents: ['t_forme_ombre'], combat: { hand: [{ uid: 96, id: 'eveil_vide', upgraded: false }], draw: [], discard: [], exhaust: [], faith: 3, insanity: 20, shadowForm: true } } as Record<string, unknown>;
     const m = migrate(old3)!;
-    expect(m.talents).toEqual(['t_ombrefiel']);
+    expect(m.talents).toEqual(['t_forme_noire']);
     expect(m.deck.find((k) => k.uid === 99)).toEqual({ uid: 99, id: 'ombrefiel', upgraded: true });
     expect(m.deck.find((k) => k.uid === 98)!.id).toBe('murmures_neant');
     expect(m.deck.find((k) => k.uid === 97)!.id).toBe('esprit_tourmente');
