@@ -104,18 +104,15 @@ export function createCombat(
   // Gardien céleste : Ange gardien est Inné.
   const innate = c.draw.filter((card) => (card.upgraded && CARDS[card.id].innateUp) || (card.id === 'ange_gardien' && gear.guardianInnate) || (card.id === 'eclipse' && gear.eclipseInnate));
   c.draw = [...innate, ...c.draw.filter((card) => !innate.includes(card))];
+  // Difficulté : les PV se règlent à la création de chaque ennemi (makeEnemy), sbires appelés en combat compris.
+  if (mods) c.mods = mods;
   c.enemies = encounter.enemies.map((id) => makeEnemy(c, id));
-  // Difficulté : PV, Puissance de départ et enrage des ennemis.
+  // Difficulté : Puissance de départ et enrage des ennemis.
   if (mods) {
-    c.mods = mods;
     for (const e of c.enemies) {
       const def = ENEMIES[e.defId];
-      const [hp, pu] = def.boss ? [mods.bossHp, mods.bossPuissance] : def.elite ? [mods.eliteHp, mods.elitePuissance] : [mods.normalHp, mods.normalPuissance];
-      e.maxHp = e.hp = Math.round(e.maxHp * hp);
-      e.buffs.puissance += pu;
+      e.buffs.puissance += def.boss ? mods.bossPuissance : def.elite ? mods.elitePuissance : mods.normalPuissance;
     }
-    // Niveau 17 : les sbires présents dès le début du combat d'un seigneur.
-    if (c.enemies.some((e) => ENEMIES[e.defId].boss)) for (const e of c.enemies) if (!ENEMIES[e.defId].boss) e.maxHp = e.hp = Math.round(e.maxHp * (mods.lordAddHp ?? 1));
     if (c.enrageTurn !== null) {
       const boss = c.enemies.some((e) => ENEMIES[e.defId].boss);
       c.enrageTurn = Math.max(3, c.enrageTurn - mods.enrageEarlier - (boss ? mods.bossEnrageEarlier : 0));

@@ -21,8 +21,6 @@ describe('les niveaux de difficulté', () => {
     expect(difficultyMods(10).bossDmg).toBeCloseTo(1 + 10 * SCALING.dmgPerLevel);
     expect(difficultyMods(7).rewardCards).toBe(3);
     expect(difficultyMods(8).rewardCards).toBe(2);
-    expect(difficultyMods(9).lordAddHp).toBe(1);
-    expect(difficultyMods(10).lordAddHp).toBe(1.25);
     expect(difficultyMods(8).elitePuissance).toBe(0);
     expect(difficultyMods(9).elitePuissance).toBe(1);
     expect(difficultyMods(10).bossPuissance).toBe(2);
@@ -86,7 +84,7 @@ describe('« Ce qui t\'attend » : les contraintes regroupées', () => {
     expect(d2[0].text).toContain('se déchaînent 2 tours plus tôt');
     const d10 = difficultySummary(10);
     expect(d10.map((x) => x.label)).toEqual(['Seigneurs', 'Gardiens', 'Ennemis', 'Toi', 'Or et vendeur']);
-    expect(d10[0].text).toContain('leurs sbires +25 % de PV');
+    expect(d10[0].text).toContain('2 Puissance');
     expect(d10[3].text).toContain('2 cartes en récompense');
   });
 });

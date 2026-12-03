@@ -26,7 +26,7 @@ export const DIFFICULTY_TEXT: string[] = [
   'Tu gagnes 25 % d\'or en moins, et le vendeur gobelin est 20 % plus cher.',
   'Les récompenses de combat proposent 2 cartes au lieu de 3.',
   'Les gardiens commencent chaque combat avec 1 Puissance.',
-  'Les Souverains enragés : les seigneurs commencent avec 2 Puissance, et leurs sbires ont 25 % de PV en plus.',
+  'Les seigneurs commencent chaque combat avec 2 Puissance.',
 ];
 
 /** Tous les effets d'un niveau de difficulté, contraintes des niveaux précédents comprises. */
@@ -50,8 +50,6 @@ export interface DifficultyMods {
   potionChance: number;
   /** Cartes proposées en récompense de combat (3, ou 2 à partir du niveau 16). */
   rewardCards: number;
-  /** PV des sbires dans le combat d'un seigneur (niveau 17). */
-  lordAddHp: number;
   normalPuissance: number;
   elitePuissance: number;
   bossPuissance: number;
@@ -72,7 +70,6 @@ export function difficultySummary(level: number): { icon: string; label: string;
     `${pct(m.bossHp)} de PV, ${pct(m.bossDmg)} de dégâts`,
     (m.enrageEarlier + m.bossEnrageEarlier) > 0 && `se déchaînent ${m.enrageEarlier + m.bossEnrageEarlier} tours plus tôt`,
     m.bossPuissance > 0 && `${m.bossPuissance} Puissance au départ`,
-    m.lordAddHp > 1 && `leurs sbires ${pct(m.lordAddHp)} de PV`,
   ]);
   add('🛡', 'Gardiens', [
     at(1) && 'plus fréquents',
@@ -125,6 +122,5 @@ export function difficultyMods(level: number): DifficultyMods {
     elitePuissance: at(9) ? 1 : 0,
     normalPuissance: 0,
     bossPuissance: at(10) ? 2 : 0,
-    lordAddHp: at(10) ? 1.25 : 1,
   };
 }

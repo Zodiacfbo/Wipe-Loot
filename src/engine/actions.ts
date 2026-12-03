@@ -21,8 +21,8 @@ export function emptyDebuffs(): PlayerDebuffs {
 export function makeEnemy(c: CombatState, id: string, hp?: number): EnemyState {
   const def = ENEMIES[id];
   let max = hp ?? def.hpMin + Math.floor(random(c) * (def.hpMax - def.hpMin + 1));
-  // Niveau 17 : un sbire appelé pendant le combat d'un seigneur a 25 % de PV en plus.
-  if (c.mods && !def.boss && c.enemies.some((e) => !e.dead && ENEMIES[e.defId].boss)) max = Math.round(max * (c.mods.lordAddHp ?? 1));
+  // Difficulté : le même pourcentage de PV pour tous les ennemis d'une catégorie, sbires appelés en combat compris.
+  if (c.mods) max = Math.round(max * (def.boss ? c.mods.bossHp : def.elite ? c.mods.eliteHp : c.mods.normalHp));
   return {
     uid: c.nextUid++, defId: id, name: def.name, hp: max, maxHp: max, block: 0,
     buffs: { puissance: 0, demoralise: 0, ralenti: 0, armureFracassee: 0, saignement: 0, saignementTours: 0 },
