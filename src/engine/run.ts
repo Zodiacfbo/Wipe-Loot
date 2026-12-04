@@ -4,7 +4,7 @@ import { classInfo } from './classes';
 import { createCombat } from './combat';
 import { type Encounter } from './enemies';
 import { LAST_ACT, actDef, chapterName } from './acts';
-import { BLESSINGS, EVENTS, HIDDEN_FIGHTS, tradeable } from './events';
+import { BLESSINGS, EVENTS, HIDDEN_FIGHTS, ownsChoice, tradeable } from './events';
 import { BOSS_LOOT, COMMON_POOL, ITEMS, itemFor, uselessFor, LOOT_TABLES, REPAIR_PRICE, SLOT_KEYS, emptyEquipment, gearEffects, slotsFor, type ItemEffects, type SlotKey } from './items';
 import { generateMap, reachable } from './map';
 import { POTIONS, POTION_IDS, POTION_SLOTS, drinkInCombat } from './potions';
@@ -12,6 +12,7 @@ import { BAR_SLOTS, lootSpells } from './spells';
 import { EPIC_CARDS, TALENTS, treesFor } from './talents';
 import { difficultyMods } from './difficulty';
 import { random } from './rng';
+import { LEGENDARY_QUEST, QUEST_EVENTS, legendaryOpen, questEncounter, updateQuest } from './quests';
 import { logChoice, stepOf } from './choices';
 import type { AuraId, CardInstance, CompanionId, Posture, Rarity, RunState, ShopCard } from './types';
 
@@ -39,12 +40,12 @@ export function newRun(seed: number = Date.now() % 2147483647, heirloom: string 
   let uid = 1;
   const deck: CardInstance[] = starterDeckFor(classId, talents).map((id) => ({ uid: uid++, id, upgraded: false }));
   const run: RunState = {
-    version: 30, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
+    version: 31, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
     removals: 0, upgradesBought: 0, shop: null, equipment: emptyEquipment(), pendingItem: null, pendingAlts: [], broken: [], heirloom, chestDone: false, chestDeposit: null, retreated: false, choix: [],
     potions: Array.from({ length: POTION_SLOTS }, () => null), pendingPotion: null, spells: [info.startSpell ?? 'charge'], spellReserve: [], pendingSpell: null, screen: 'map',
     map: { floors: 0, lanes: 0, nodes: [] }, position: null, path: [], encounter: null, combat: null, entry: null,
     rewardChoices: [], rewardTitle: '', eventId: null, nextUid: uid,
-    blessings: [], seenEvents: [], eventOutcome: null, sourcesQuest: null, brisemonts: null, questNote: null,
+    blessings: [], seenEvents: [], eventOutcome: null, sourcesQuest: null, brisemonts: null, questNote: null, questTarget: null, questLost: false, questToast: null,
     weaponUpgrade: null, detour: false, act: 1, stats: { combats: 0, elites: 0 }, summary: null, talents: [],
     floorsDone: 0, bossStage: null, actBuffs: {}, eggsLeft: false, stargazing: 0, veilleur: null, shards: 0, pet: 'diablotin', equinoxe: null, sillon: null, tenebres: false, aurore: null,
     companion: 'loup', corde: null, reincarnated: false, marteau: null,
@@ -61,13 +62,11 @@ export function newRun(seed: number = Date.now() % 2147483647, heirloom: string 
     const quest = LEGENDARY_QUEST[run.classId];
     if (quest) run[quest] = 'forged';
   }
+  updateQuest(run, 'carte');
   return run;
 }
 
-/** L'état de la quête légendaire de chaque classe. */
-export const LEGENDARY_QUEST = {
-  guerrier: 'brisemonts', mage: 'veilleur', demoniste: 'veilleur', pretre: 'equinoxe', voleur: 'sillon', paladin: 'aurore', chasseur: 'corde', druide: 'veilleur', chaman: 'marteau',
-} as Record<string, 'brisemonts' | 'veilleur' | 'equinoxe' | 'sillon' | 'aurore' | 'corde' | 'marteau'>;
+export { LEGENDARY_QUEST };
 
 /** La carte d'un acte. */
 function mapFor(run: RunState, act: number) {
@@ -163,6 +162,7 @@ export function startNextAct(run: RunState): boolean {
   run.map = mapFor(run, run.act);
   run.position = null;
   run.path = [];
+  updateQuest(run, 'carte');
   run.hp = run.maxHp;
   run.actBuffs = {};
   run.detour = false;
@@ -283,6 +283,27 @@ export function chooseNode(run: RunState, nodeId: number): boolean {
   run.path.push(nodeId);
   const node = run.map.nodes[nodeId];
   logChoice(run, { t: 'noeud', e: stepOf(run), n: node.type });
+  // Quête légendaire : une étape laissée derrière soi arrête la quête ; une case de quête porte son étape.
+  run.questToast = null;
+  updateQuest(run, 'pas');
+  if (node.quest && legendaryOpen(run)) {
+    const enc = questEncounter(node);
+    if (enc) {
+      // Comme tout gardien : s'il est le premier après la quête des Gardiens des Sources, il porte la rune.
+      if (run.sourcesQuest === 'active') {
+        run.sourcesQuest = 'rune';
+        startEncounter(run, { ...enc, rune: true });
+      } else {
+        startEncounter(run, enc);
+      }
+    } else {
+      run.eventId = node.quest.id;
+      if (!run.seenEvents.includes(node.quest.id)) run.seenEvents.push(node.quest.id);
+      run.eventOutcome = null;
+      run.screen = 'event';
+    }
+    return true;
+  }
   // La rivière de lave : le détour mène droit dans un pack difficile.
   const act = actDef(run.act);
   if (run.detour && node.type !== 'boss') {
@@ -333,9 +354,9 @@ export function chooseNode(run: RunState, nodeId: number): boolean {
       break;
     case 'event': {
       // Un « ? » cache parfois un combat.
-      const pool = Object.values(EVENTS).filter((e) => (e.act ?? 1) === run.act && !run.seenEvents.includes(e.id) && (e.available?.(run) ?? true));
+      const pool = Object.values(EVENTS).filter((e) => (e.act ?? 1) === run.act && !run.seenEvents.includes(e.id) && (e.available?.(run) ?? true) && !questHere(run, e.id));
       // Un événement de quête légendaire passe en premier (Ventor).
-      const quest = pool.find((e) => (typeof e.quest === 'function' ? e.quest(run) : e.quest));
+      const quest = pool.find((e) => !QUEST_EVENTS.includes(e.id) && (typeof e.quest === 'function' ? e.quest(run) : e.quest));
       if (quest) {
         run.eventId = quest.id;
         run.seenEvents.push(quest.id);
@@ -354,6 +375,13 @@ export function chooseNode(run: RunState, nodeId: number): boolean {
     }
   }
   return true;
+}
+
+/** Un événement de quête légendaire ne sort pas d'un « ? » au hasard quand il est marqué sur la carte, ou quand c'est une étape de ta quête. */
+function questHere(run: RunState, id: string): boolean {
+  if (run.map.nodes.some((n) => n.quest?.id === id)) return true;
+  // Ventor et l'Appel des éléments n'existent qu'en étape de quête.
+  return (id === 'ventor' || id === 'appel') && legendaryOpen(run) && !!run.questTarget;
 }
 
 export function startEncounter(run: RunState, encounter: Encounter): void {
@@ -401,6 +429,7 @@ function backToMap(run: RunState): void {
   run.eventId = null;
   run.eventOutcome = null;
   run.screen = 'map';
+  updateQuest(run, 'retour');
 }
 
 // --- Fin de combat ---
@@ -480,36 +509,36 @@ export function afterCombatAction(run: RunState): void {
         run.sourcesQuest = 'done';
         run.questNote = 'Eau des profondeurs : les Gardiens des Sources sont libres. Vulkhar commencera le combat affaibli.';
       }
-      if (enc?.loot === 'ysolde' && run.classId === 'pretre' && run.equinoxe === 'baton') {
+      if (enc?.loot === 'ysolde' && run.classId === 'pretre' && run.equinoxe === 'baton' && legendaryOpen(run)) {
         run.equinoxe = 'larme';
         run.questNote = 'Larme d\'Ysolde : libérée, la dragonne laisse une pierre qui contient la lumière et l\'ombre. Au prochain feu de camp, tu pourras forger Équinoxe.';
       }
       // Le Marteau des ancêtres (Chaman) : Skarn laisse le Manche, l'épreuve des éléments bénit le marteau.
-      if (enc?.loot === 'skarn' && run.classId === 'chaman' && run.marteau === 'tete') {
+      if (enc?.loot === 'skarn' && run.classId === 'chaman' && run.marteau === 'tete' && legendaryOpen(run)) {
         run.marteau = 'manche';
         run.questNote = 'Manche en écaille de dragon : il s\'emboîte parfaitement dans la Tête du marteau. Les éléments t\'attendent derrière un « ? » du chapitre II pour l\'épreuve finale.';
       }
-      if (enc?.marteau && run.classId === 'chaman' && run.marteau === 'manche') {
+      if (enc?.marteau && run.classId === 'chaman' && run.marteau === 'manche' && legendaryOpen(run)) {
         putOn(run, 'marteau_ancetres', 'arme');
         run.marteau = 'forged';
         run.questNote = 'Le Marteau des ancêtres : les quatre éléments s\'inclinent et bénissent l\'arme. Elle remplace ton arme.';
       }
       // Corde-des-anciens (Chasseur) : les Trois Souffles laissent un Tendon de drake.
-      if (enc?.loot === 'trois_souffles' && run.classId === 'chasseur' && run.corde === 'bois') {
+      if (enc?.loot === 'trois_souffles' && run.classId === 'chasseur' && run.corde === 'bois' && legendaryOpen(run)) {
         run.corde = 'tendon';
         run.questNote = 'Tendon de drake : le plus solide des trois Souffles. Au prochain feu de camp, tu pourras façonner Corde-des-anciens avec le Bois ancien.';
       }
       // L'Aurore ardente (Paladin) : la mort d'Ossyrax purifie la Lame ternie.
-      if (enc?.loot === 'ossyrax' && run.classId === 'paladin' && run.aurore === 'lame') {
+      if (enc?.loot === 'ossyrax' && run.classId === 'paladin' && run.aurore === 'lame' && legendaryOpen(run)) {
         run.aurore = 'purifiee';
         run.questNote = 'La Lame ternie : quand Ossyrax s\'effondre pour de bon, la nécromancie quitte la lame, qui se met à luire. Au prochain feu de camp, tu pourras rallumer l\'Aurore ardente.';
       }
-      if (enc?.loot === 'zhaal' && ['mage', 'demoniste', 'druide'].includes(run.classId) && !run.veilleur) {
+      if (enc?.loot === 'zhaal' && ['mage', 'demoniste', 'druide'].includes(run.classId) && !run.veilleur && legendaryOpen(run)) {
         run.veilleur = 'fragment';
         run.questNote = 'Fragment du Veilleur : un éclat du bâton du premier gardien des arcanes. L\'esprit du Veilleur t\'attend dans un observatoire en ruine, au chapitre II.';
       }
       // Sillon d'orage (Voleur) : les deux Fermoirs de l'orage, sur Gorlok et sur le Baron Vossk.
-      if ((enc?.loot === 'gorlok' || enc?.loot === 'vossk') && run.classId === 'voleur' && run.sillon !== 'deux' && run.sillon !== 'forged') {
+      if ((enc?.loot === 'gorlok' || enc?.loot === 'vossk') && run.classId === 'voleur' && run.sillon !== 'deux' && run.sillon !== 'forged' && legendaryOpen(run)) {
         const side = enc.loot === 'gorlok' ? 'gauche' : 'droit';
         if (run.sillon !== side) {
           run.sillon = run.sillon ? 'deux' : side;
@@ -519,12 +548,12 @@ export function afterCombatAction(run: RunState): void {
         }
       }
       // L'Aurore ardente (Paladin) : bénie par les Veilleurs, la lame s'embrase sur un gardien d'Irem.
-      if (enc?.loot && run.act === 3 && run.classId === 'paladin' && run.aurore === 'benie') {
+      if (enc?.loot && run.act === 3 && run.classId === 'paladin' && run.aurore === 'benie' && legendaryOpen(run)) {
         putOn(run, 'aurore_ardente', 'arme');
         run.aurore = 'forged';
         run.questNote = 'L\'Aurore ardente : au dernier coup, la lame bénie par les Veilleurs s\'embrase d\'une lumière d\'aube. L\'Aurore ardente est équipée.';
       }
-      if (enc?.loot === 'kragg' && run.brisemonts === 'lame') {
+      if (enc?.loot === 'kragg' && run.brisemonts === 'lame' && legendaryOpen(run)) {
         run.brisemonts = 'coeur';
         run.questNote = `Cœur de la montagne : la pierre en fusion de Krâgg. Au premier feu de camp du ${chapterName(LEGENDARY_MIN_ACT)}, tu pourras reforger Brisemonts.`;
       }
@@ -892,7 +921,7 @@ export function buyPotion(run: RunState, index: number): boolean {
 export function eventChoiceLock(run: RunState, choice: number): string | null {
   const ev = run.eventId ? EVENTS[run.eventId] : null;
   const ch = ev?.choices[choice];
-  if (ch?.others && !ch.others.owner(run)) return null; // les autres classes ont leur petit gain
+  if (ch?.others && !ownsChoice(run, ch)) return null; // les autres classes ont leur petit gain
   return ch?.locked?.(run) ?? null;
 }
 
@@ -952,7 +981,7 @@ export function resolveEvent(run: RunState, choice: number): void {
   const hurt = (n: number) => { run.hp = Math.max(1, run.hp - n); };
 
   const ch = ev.choices[choice];
-  const other = !!ch.others && !ch.others.owner(run);
+  const other = !!ch.others && !ownsChoice(run, ch);
   switch (`${ev.id}:${choice}${other ? ':autre' : ''}`) {
     // Les choix de quête vus par les autres classes : un petit gain.
     case 'forge:0:autre':

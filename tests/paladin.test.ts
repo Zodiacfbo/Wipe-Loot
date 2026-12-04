@@ -362,7 +362,7 @@ describe('les cartes et talents des arbres', () => {
 
 describe('l\'Aurore ardente', () => {
   it('le reliquaire passe en premier, Ossyrax purifie la lame, puis on la forge au feu de camp', () => {
-    const run = newRun(1, null, [], 0, 'paladin');
+    const run = newRun(1, null, [], 5, 'paladin');
     expect(typeof EVENTS.reliquaire.quest === 'function' && EVENTS.reliquaire.quest(run)).toBe(true);
     run.eventId = 'reliquaire';
     run.screen = 'event';
@@ -406,7 +406,7 @@ describe('la conversion de l\'ancien Paladin', () => {
     };
     (run.combat as CombatState).player.robustesse = 2;
     const m = migrate(JSON.parse(JSON.stringify(run)))!;
-    expect(m.version).toBe(30);
+    expect(m.version).toBe(31);
     expect(m.deck.map((k) => [k.id, k.upgraded])).toEqual([['parole_lumiere', true], ['courroux_vengeur', false], ['frappe_pal', false]]);
     expect(m.talents).toEqual(['fin_ere', 'pa_precision']);
     const c = m.combat!;

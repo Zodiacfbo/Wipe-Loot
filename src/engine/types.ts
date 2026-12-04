@@ -683,7 +683,7 @@ export interface ShopState {
 }
 
 export interface RunState {
-  version: 30;
+  version: 31;
   /** La classe jouée pendant cette run. */
   classId: string;
   seed: number;
@@ -716,6 +716,12 @@ export interface RunState {
   brisemonts: 'lame' | 'coeur' | 'forged' | null;
   /** Objet de quête obtenu au dernier combat (affiché sur l'écran de victoire). */
   questNote: string | null;
+  /** Quête légendaire sur la carte (4 décembre 2026) : l'étape en cours, et sa case (null : pas encore placée, elle attend le chapitre `act`). */
+  questTarget: { key: string; node: number | null; act: number } | null;
+  /** Une étape a été évitée ou refusée : la quête légendaire s'arrête pour cette expédition. */
+  questLost: boolean;
+  /** Message de quête affiché sur la carte (étape révélée, ou quête arrêtée), jusqu'au pas suivant. */
+  questToast: { kind: 'next' | 'lost'; text: string } | null;
   /** Le Fantôme du forgeron a renforcé cette arme (+2 dégâts tant qu'elle est équipée). */
   weaponUpgrade: string | null;
   /** La rivière de lave : le prochain nœud devient un combat difficile. */

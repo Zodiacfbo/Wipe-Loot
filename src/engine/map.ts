@@ -15,6 +15,8 @@ export interface MapNode {
   elite?: number;
   /** Un indice des Veilleurs de l'Aurore : ce « ? » cache un combat, ou un vrai événement. */
   hint?: 'combat' | 'event';
+  /** Une étape de quête légendaire, en surbrillance : l'événement ou le gardien (par son butin) qu'elle porte. */
+  quest?: { kind: 'event' | 'elite'; id: string; label: string };
 }
 
 export interface ActMap {

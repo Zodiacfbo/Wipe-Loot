@@ -112,6 +112,8 @@ describe('les événements de l\'acte 1', () => {
     // La bonne classe garde sa quête.
     const hunter = atEvent('trappeur');
     hunter.classId = 'chasseur';
+    expect(choiceView(hunter, EVENTS.trappeur.choices[2]).other).toBe(true); // sous la difficulté 5 : le petit gain
+    hunter.difficulty = 5;
     expect(choiceView(hunter, EVENTS.trappeur.choices[2]).other).toBe(false);
     resolveEvent(hunter, 2);
     expect(hunter.corde).toBe('bois');
@@ -216,6 +218,7 @@ describe('la quête des Gardiens des Sources', () => {
 describe('la quête légendaire Brisemonts', () => {
   it('Lame brisée → Cœur de la montagne sur Krâgg → Reforger à un feu de camp de l\'acte 2', () => {
     const run = atEvent('forge');
+    run.difficulty = 5; // la quête légendaire s'ouvre en difficulté 5
     resolveEvent(run, 0);
     expect(run.brisemonts).toBe('lame');
     const kragg = ELITE_ENCOUNTERS.findIndex((e) => e.loot === 'kragg');

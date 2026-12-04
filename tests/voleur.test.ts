@@ -267,7 +267,7 @@ describe('les Pouvoirs du Voleur', () => {
 
 describe('Sillon d\'orage', () => {
   it('les deux fermoirs, puis Ventor forge la lame', () => {
-    const run = newRun(1, null, [], 0, 'voleur');
+    const run = newRun(1, null, [], 5, 'voleur');
     for (const loot of ['gorlok', 'vossk']) {
       run.encounter = { kind: 'combat', name: loot, enemies: [loot], loot };
       run.combat = fight([loot], []);

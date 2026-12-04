@@ -71,7 +71,9 @@ import {
   canRest,
   startNextAct,
   returnToGuild,
-  LEGENDARY_MIN_ACT,
+} from './engine/run';
+import { LEGENDARY_MIN_DIFFICULTY, LEGENDARY_NAME, LEGENDARY_QUEST, legendaryOpen, nextQuestStep } from './engine/quests';
+import {
   retryAfterWipe,
   allowedSlots,
   hasOffhand,
@@ -681,29 +683,35 @@ function nodePos(n: MapNode): { x: number; y: number } {
 /** Les quêtes en cours, affichées sur la carte. */
 function questTracker(run: RunState): string {
   const lines: string[] = [];
-  if (run.sourcesQuest === 'active') lines.push('<b>Gardiens des Sources</b> : bats le prochain gardien, il portera la rune.');
-  if (run.sourcesQuest === 'rune') lines.push('<b>Gardiens des Sources</b> : bats le gardien qui porte la rune.');
-  if (run.sourcesQuest === 'done') lines.push('<b>Eau des profondeurs</b> : Vulkhar commencera affaibli.');
-  if (run.veilleur === 'fragment') lines.push(run.act >= 2 ? '<b>Bâton du Veilleur</b> : trouve l\'observatoire en ruine (un « ? » du chapitre II).' : '<b>Bâton du Veilleur</b> : garde le Fragment. L\'esprit du Veilleur t\'attend au chapitre II.');
-  if (run.equinoxe === 'baton') lines.push(run.act >= 2 ? '<b>Équinoxe</b> : bats Ysolde la Rouge (gardien du chapitre II) pour sa Larme.' : '<b>Équinoxe</b> : garde le Bâton nu. La pierre qu\'il lui faut est gardée par Ysolde la Rouge, au chapitre II.');
-  if (run.sillon === 'gauche' || run.sillon === 'droit') lines.push(run.act > 1 ? '<b>Sillon d\'orage</b> : il te manquait un fermoir. La quête ne pourra pas être terminée cette fois.' : `<b>Sillon d'orage</b> : bats ${run.sillon === 'gauche' ? 'le Baron Vossk' : 'Gorlok le Fragmenté'} (gardien) pour le second fermoir.`);
-  if (run.sillon === 'deux') lines.push(run.act >= 2 ? '<b>Sillon d\'orage</b> : Ventor t\'attend derrière un « ? » de ce chapitre.' : '<b>Sillon d\'orage</b> : les deux fermoirs sont réunis. Ventor t\'attendra derrière un « ? » du chapitre II.');
-  if (run.aurore === 'lame') lines.push(run.act >= 3 ? '<b>L\'Aurore ardente</b> : les Veilleurs de l\'Aurore campent derrière un « ? » de ce chapitre. Ils peuvent bénir la Lame ternie.' : '<b>L\'Aurore ardente</b> : bats Ossyrax, le Drake ressuscité (gardien du chapitre II), pour purifier la Lame ternie. Sinon, les Veilleurs de l\'Aurore t\'attendront au chapitre III.');
-  if (run.aurore === 'benie') lines.push('<b>L\'Aurore ardente</b> : la lame est bénie. Bats un gardien d\'Irem : elle s\'embrasera.');
-  if (run.aurore === 'purifiee') lines.push('<b>L\'Aurore ardente</b> : rallume la lame au prochain feu de camp.');
-  if (run.equinoxe === 'larme') lines.push('<b>Équinoxe</b> : accomplis le Rituel de l\'équinoxe au prochain feu de camp.');
-  if (run.veilleur === 'tete') lines.push('<b>Bâton du Veilleur</b> : lie les fragments au prochain feu de camp (une carte rare à sacrifier).');
-  if (run.eggsLeft && run.act === 2) lines.push('<b>Les œufs de dragon</b> : Vhaeryx aura un add de plus à chaque vague.');
-  if ((run.stargazing ?? 0) > 0) lines.push(`<b>Les étoiles</b> : tu vois les intentions suivantes pendant ${run.stargazing} combat${run.stargazing > 1 ? 's' : ''}.`);
-  if (run.brisemonts === 'lame' && run.act > 1) lines.push('<b>Brisemonts</b> : Krâgg n\'a pas été vaincu. La quête ne pourra pas être terminée cette fois.');
-  else if (run.brisemonts === 'lame') lines.push(run.map.nodes.some((n) => n.type === 'elite' && n.elite === KRAGG_INDEX)
-    ? '<b>Brisemonts</b> : bats Krâgg le Mange-roche pour obtenir le Cœur de la montagne.'
-    : '<b>Brisemonts</b> : Krâgg n\'est pas sur cette carte. La quête ne pourra pas être terminée cette fois.');
-  if (run.brisemonts === 'coeur') lines.push(run.act >= LEGENDARY_MIN_ACT ? '<b>Brisemonts</b> : reforge l\'épée au prochain feu de camp.' : `<b>Brisemonts</b> : garde la Lame et le Cœur. Tu pourras reforger l'épée à un feu de camp du ${chapitre(LEGENDARY_MIN_ACT).toLowerCase()}.`);
-  return lines.length ? `<div class="quetes"><span class="butin-titre">Quêtes</span>${lines.map((l) => `<p>${l}</p>`).join('')}</div>` : '';
+  const legend = legendaryLine(run);
+  if (legend) lines.push(legend);
+  if (run.sourcesQuest === 'active') lines.push('<p><b>Gardiens des Sources</b> : bats le prochain gardien, il portera la rune.</p>');
+  if (run.sourcesQuest === 'rune') lines.push('<p><b>Gardiens des Sources</b> : bats le gardien qui porte la rune.</p>');
+  if (run.sourcesQuest === 'done') lines.push('<p><b>Eau des profondeurs</b> : Vulkhar commencera affaibli.</p>');
+  if (run.eggsLeft && run.act === 2) lines.push('<p><b>Les œufs de dragon</b> : Vhaeryx aura un add de plus à chaque vague.</p>');
+  if ((run.stargazing ?? 0) > 0) lines.push(`<p><b>Les étoiles</b> : tu vois les intentions suivantes pendant ${run.stargazing} combat${run.stargazing > 1 ? 's' : ''}.</p>`);
+  return lines.length ? `<div class="quetes"><span class="butin-titre">Quêtes</span>${lines.join('')}</div>` : '';
 }
 
-const KRAGG_INDEX = ELITE_ENCOUNTERS.findIndex((e) => e.loot === 'kragg');
+/** La quête légendaire dans le panneau des quêtes : l'étape en cours et ses pastilles (✔ faites, en cours, ??? à venir). */
+function legendaryLine(run: RunState): string {
+  const field = LEGENDARY_QUEST[run.classId ?? 'guerrier'];
+  if (!field || run[field] === 'forged') return '';
+  const name = LEGENDARY_NAME[field];
+  const step = nextQuestStep(run);
+  if (run.questLost) return `<div class="quete-legendaire finie"><span class="q-ico">⚔</span><div><b>${name}</b> : tu es passé à côté d'une étape. La quête s'arrête pour cette expédition.</div></div>`;
+  if (!step || !legendaryOpen(run)) return '';
+  const t = run.questTarget;
+  const node = t?.node != null ? run.map.nodes[t.node] : null;
+  const where = step.kind === 'free' ? step.label
+    : node ? `${step.label}, étape ${node.floor + 1}`
+      : `${step.label}, au ${chapitre(t?.act ?? step.act).toLowerCase()}`;
+  const pips = [1, 2, 3].map((i) => i < step.n ? `<span class="q-pip ok">✔ Étape ${i}</span>`
+    : i === step.n ? `<span class="q-pip now">${i} · ${where}</span>` : `<span class="q-pip">${i} · ???</span>`).join('');
+  const warn = step.kind === 'free' ? '' : ' Si tu passes à côté, la quête s\'arrête.';
+  return `<div class="quete-legendaire"><span class="q-ico">⚔</span><div><b>${name}</b> · étape ${step.n} sur 3.${warn}<div class="q-pips">${pips}</div></div></div>`;
+}
+
 
 function mapScreen(run: RunState): string {
   const nodes = run.map.nodes;
@@ -728,8 +736,10 @@ function mapScreen(run: RunState): string {
     const label = n.type === 'boss' ? 'Boss' : NODE_LABEL[n.type];
     // L'indice des Veilleurs de l'Aurore : ce « ? » cache un combat, ou un vrai événement.
     const hint = n.hint ? `<span class="indice ${n.hint}" title="${n.hint === 'combat' ? 'Indice des Veilleurs : un combat' : 'Indice des Veilleurs : un vrai événement'}">${n.hint === 'combat' ? '⚔' : '✓'}</span>` : '';
-    return `<button type="button" class="noeud ${n.type} ${state} ${run.position === n.id ? 'ici' : ''}" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px"
-      ${can.has(n.id) ? `data-action="noeud" data-id="${n.id}"` : 'disabled'} aria-label="Étape ${n.floor + 1} : ${label}${n.hint ? (n.hint === 'combat' ? ' (un combat)' : ' (un événement)') : ''}">${NODE_ICON[n.type]}${hint}</button>`;
+    // Une étape de quête légendaire : en surbrillance, avec son nom dessous.
+    const quest = n.quest && legendaryOpen(run) ? `<span class="badge-quete" aria-hidden="true">⚔</span><span class="etiquette-quete">${n.quest.label}</span>` : '';
+    return `<button type="button" class="noeud ${n.type} ${state} ${run.position === n.id ? 'ici' : ''} ${quest ? 'quete' : ''}" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px"
+      ${can.has(n.id) ? `data-action="noeud" data-id="${n.id}"` : 'disabled'} aria-label="Étape ${n.floor + 1} : ${label}${n.hint ? (n.hint === 'combat' ? ' (un combat)' : ' (un événement)') : ''}${quest ? ` (quête : ${n.quest!.label})` : ''}">${NODE_ICON[n.type]}${hint}${quest}</button>`;
   }).join('');
 
   const floorsLabels = Array.from({ length: FLOORS }, (_, f) => `<span class="etage-num" style="left:${80 + f * 124 - 30}px">${f + 1}</span>`).join('');
@@ -745,6 +755,7 @@ function mapScreen(run: RunState): string {
       ${buttons}
       <div class="legende">${legend}</div>
       ${questTracker(run)}
+      ${run.questToast ? `<div class="toast-quete ${run.questToast.kind}" role="status">${run.questToast.text}</div>` : ''}
       ${run.map.nodes.some((n) => n.type === 'elite') ? '<button type="button" class="bouton bouton-loot" data-action="loot">Tables de butin</button>' : ''}
     </div>`;
 }
@@ -1989,7 +2000,20 @@ function difficultyPicker(): string {
       <button type="button" class="bouton" data-action="voir-difficultes">Les 10 niveaux</button>
     </div>
     ${d === 0 ? `<p>${text}</p>` : `<div class="attente-difficulte"><b>Ce qui t'attend en difficulté ${d}</b><ul>${difficultySummary(d).map((x) => `<li>${x.icon} <b>${x.label}</b> : ${x.text}</li>`).join('')}</ul></div>`}
+    ${hallLegendary(d)}
   </div>`;
+}
+
+/** Dans le hall : la quête légendaire de la classe, ouverte à partir de la difficulté 5 (rien si le légendaire est déjà au râtelier). */
+function hallLegendary(d: number): string {
+  const profile = loadProfile();
+  const cls = activeClass(profile);
+  const field = LEGENDARY_QUEST[cls];
+  if (!field || rackLegendary(profile, cls)) return '';
+  const name = LEGENDARY_NAME[field];
+  return d >= LEGENDARY_MIN_DIFFICULTY
+    ? `<div class="hall-quete"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${name}</b><br>L'étape 1 sera marquée sur ta carte. Si tu passes à côté, la quête s'arrête.</span></div>`
+    : `<div class="hall-quete fermee"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${name}</b><br>Elle s'ouvre à partir de la <b>difficulté ${LEGENDARY_MIN_DIFFICULTY}</b>. L'étape 1 sera marquée sur ta carte.</span></div>`;
 }
 
 /** Tout premier lancement : le titre du jeu, puis le choix de la classe. */

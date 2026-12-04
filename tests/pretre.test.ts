@@ -490,7 +490,7 @@ describe('Équinoxe', () => {
   });
 
   it('le Bâton nu à la chapelle, puis le rituel au feu de camp avec la Larme d\'Ysolde', () => {
-    const run = newRun(1, null, [], 0, 'pretre');
+    const run = newRun(1, null, [], 5, 'pretre');
     run.eventId = 'chapelle';
     run.screen = 'event';
     resolveEvent(run, 2);

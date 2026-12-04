@@ -87,7 +87,7 @@ describe('le Chasseur : la run', () => {
     delete run.companion;
     delete run.corde;
     const m = migrate(run)!;
-    expect(m.version).toBe(30);
+    expect(m.version).toBe(31);
     expect(m.companion).toBe('loup');
     expect(m.corde).toBeNull();
   });
@@ -314,7 +314,7 @@ describe('les Pièges', () => {
     old.version = 27;
     old.combat.traps = [{ id: 'explosif', value: 8 }, { id: 'explosif', value: 12 }, { id: 'venin', value: 2 }];
     const m = migrate(old)!;
-    expect(m.version).toBe(30);
+    expect(m.version).toBe(31);
     expect(m.combat!.enemies[0].traps!.map((t) => t.id)).toEqual(['explosif', 'venin']);
     expect((m.combat as unknown as { traps?: unknown }).traps).toBeUndefined();
   });
@@ -399,7 +399,7 @@ describe('les sorts et les coûts', () => {
 
 describe('Corde-des-anciens', () => {
   it('le trappeur, les Trois Souffles, puis le feu de camp', () => {
-    const run = newRun(1, null, [], 0, 'chasseur');
+    const run = newRun(1, null, [], 5, 'chasseur');
     run.eventId = 'trappeur';
     run.screen = 'event';
     resolveEvent(run, 2);

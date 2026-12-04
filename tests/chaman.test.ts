@@ -171,7 +171,7 @@ describe('la Réincarnation', () => {
 
 describe('le Marteau des ancêtres', () => {
   it('le cercle des anciens, Skarn, puis l\'épreuve des éléments', () => {
-    const run = newRun(1, null, [], 0, 'chaman');
+    const run = newRun(1, null, [], 5, 'chaman');
     run.eventId = 'cercle';
     run.screen = 'event';
     resolveEvent(run, 2);

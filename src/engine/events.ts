@@ -3,6 +3,7 @@
 // Les conséquences des choix sont appliquées dans run.ts (resolveEvent, chooseBlessing).
 import type { Encounter } from './enemies';
 import { ITEMS } from './items';
+import { legendaryOpen } from './quests';
 import type { RunState } from './types';
 
 export interface EventChoice {
@@ -14,7 +15,7 @@ export interface EventChoice {
    * Un choix réservé à certaines classes (une quête légendaire) : les autres classes voient à la place
    * un petit gain, pour que l'événement ne soit jamais vide. Le clin d'œil reste dans `hint`.
    */
-  others?: { owner: (run: RunState) => boolean; label: string; detail: string; hint: string };
+  others?: { owner: (run: RunState) => boolean; label: string; detail: string; hint: string; notQuest?: boolean };
 }
 
 export interface EventDef {
@@ -35,8 +36,17 @@ export interface EventDef {
 const hasCurse = (run: RunState) => run.deck.some((c) => c.id === 'malediction');
 
 /** Ce que voit le joueur pour un choix : le gain des autres classes à la place d'une quête qui n'est pas la sienne. */
+/**
+ * Le choix est-il celui de ta classe ? Un choix de quête légendaire ne l'est que si la quête est ouverte
+ * (difficulté 5 ou plus, et pas arrêtée) : sinon, c'est le petit gain des autres classes.
+ */
+export function ownsChoice(run: RunState, choice: EventChoice): boolean {
+  if (!choice.others) return true;
+  return choice.others.owner(run) && (!!choice.others.notQuest || legendaryOpen(run));
+}
+
 export function choiceView(run: RunState, choice: EventChoice): { label: string; detail: string; hint: string | null; other: boolean } {
-  if (choice.others && !choice.others.owner(run)) return { label: choice.others.label, detail: choice.others.detail, hint: choice.others.hint, other: true };
+  if (choice.others && !ownsChoice(run, choice)) return { label: choice.others.label, detail: choice.others.detail, hint: choice.others.hint, other: true };
   return { label: choice.label, detail: choice.detail, hint: null, other: false };
 }
 
@@ -111,7 +121,7 @@ export const EVENTS: Record<string, EventDef> = {
     text: 'Un forgeron spectral martèle une enclume invisible. Il voudrait finir son dernier ouvrage, mais ses mains passent à travers le métal.',
     choices: [
       { label: 'L\'aider', detail: 'Perds 10 PV. Ton arme gagne +2 dégâts pour l\'expédition.', locked: (run) => (run.equipment.arme ? null : 'Il te faut une arme équipée') },
-      { label: 'Le libérer', detail: 'Il t\'offre un objet d\'équipement rare.', locked: () => null, others: { owner: (run) => ['paladin', 'pretre'].includes(run.classId), label: 'Lui dire adieu', detail: "Son dernier souffle t'apaise : soigne 8 PV.", hint: 'Pour un Paladin ou un Prêtre : il offre un objet rare.' } },
+      { label: 'Le libérer', detail: 'Il t\'offre un objet d\'équipement rare.', locked: () => null, others: { notQuest: true, owner: (run) => ['paladin', 'pretre'].includes(run.classId), label: 'Lui dire adieu', detail: "Son dernier souffle t'apaise : soigne 8 PV.", hint: 'Pour un Paladin ou un Prêtre : il offre un objet rare.' } },
       { label: 'Partir', detail: 'Rien ne se passe.' },
     ],
   },
