@@ -192,7 +192,7 @@ interface UiState {
   selection: Selection;
   /** « Plus tard » sur la fenêtre de nouvelle version : cachée jusqu'au prochain retour au hall. */
   updateLater?: boolean;
-  overlay: 'deck' | 'menu' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
+  overlay: 'deck' | 'menu' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
@@ -1999,7 +1999,7 @@ function difficultyPicker(): string {
       <button type="button" class="bouton" data-action="difficulte" data-delta="1" ${d >= max ? 'disabled' : ''} aria-label="Difficulté plus haute">▶</button>
       <button type="button" class="bouton" data-action="voir-difficultes">Les 10 niveaux</button>
     </div>
-    ${d === 0 ? `<p>${text}</p>` : `<div class="attente-difficulte"><b>Ce qui t'attend en difficulté ${d}</b><ul>${difficultySummary(d).map((x) => `<li>${x.icon} <b>${x.label}</b> : ${x.text}</li>`).join('')}</ul></div>`}
+    ${d === 0 ? `<p>${text}</p>` : `<button type="button" class="attente-ligne" data-action="voir-attente"><b>Ce qui t'attend en difficulté ${d}</b><span>${difficultySummary(d).map((x) => x.icon).join(' ')}</span><u>Voir le détail</u></button>`}
     ${hallLegendary(d)}
   </div>`;
 }
@@ -2012,8 +2012,28 @@ function hallLegendary(d: number): string {
   if (!field || rackLegendary(profile, cls)) return '';
   const name = LEGENDARY_NAME[field];
   return d >= LEGENDARY_MIN_DIFFICULTY
-    ? `<div class="hall-quete"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${name}</b><br>L'étape 1 sera marquée sur ta carte. Si tu passes à côté, la quête s'arrête.</span></div>`
-    : `<div class="hall-quete fermee"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${name}</b><br>Elle s'ouvre à partir de la <b>difficulté ${LEGENDARY_MIN_DIFFICULTY}</b>. L'étape 1 sera marquée sur ta carte.</span></div>`;
+    ? `<button type="button" class="hall-quete" data-action="voir-attente"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${name}</b> · étape 1 marquée sur ta carte</span><span class="q-i">ⓘ</span></button>`
+    : `<button type="button" class="hall-quete fermee" data-action="voir-attente"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${name}</b> · à partir de la difficulté ${LEGENDARY_MIN_DIFFICULTY}</span><span class="q-i">ⓘ</span></button>`;
+}
+
+/** La fenêtre « Ce qui t'attend » du hall : les contraintes du niveau choisi, puis la règle de la quête légendaire. */
+function attenteHtml(): string {
+  const d = chosenDifficulty();
+  const profile = loadProfile();
+  const cls = activeClass(profile);
+  const field = LEGENDARY_QUEST[cls];
+  const list = d === 0 ? '<p>Difficulté normale : aucune contrainte.</p>'
+    : `<ul class="attente-detail">${difficultySummary(d).map((x) => `<li><span>${x.icon}</span><div><b>${x.label}</b><br>${x.text}</div></li>`).join('')}</ul>`;
+  const quest = field && !rackLegendary(profile, cls)
+    ? `<div class="hall-quete ${d >= LEGENDARY_MIN_DIFFICULTY ? '' : 'fermee'}"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${LEGENDARY_NAME[field]}</b><br>${d >= LEGENDARY_MIN_DIFFICULTY
+      ? 'L\'étape 1 sera marquée sur ta carte. Chaque étape réussie révèle la suivante. Si tu passes à côté d\'une étape, la quête s\'arrête pour cette expédition.'
+      : `Elle s'ouvre à partir de la <b>difficulté ${LEGENDARY_MIN_DIFFICULTY}</b>. L'étape 1 sera alors marquée sur ta carte.`}</span></div>` : '';
+  return `<div class="overlay"><div class="ecran" style="justify-content:flex-start;padding-top:28px;gap:12px">
+      <h2>Ce qui t'attend en difficulté ${d}</h2>
+      ${list}
+      ${quest}
+      <button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button>
+    </div></div>`;
 }
 
 /** Tout premier lancement : le titre du jeu, puis le choix de la classe. */
@@ -2915,6 +2935,7 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'avis') return noticeHtml();
   if (ui.overlay === 'test') return devPanelHtml(run); // Outil de test
   if (ui.overlay === 'abandon') return confirmAbandonHtml();
+  if (ui.overlay === 'attente') return attenteHtml();
   if (ui.overlay === 'difficultes') {
     const max = maxDifficulty();
     const rows = DIFFICULTY_TEXT.map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === chosenDifficulty() ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
@@ -3494,6 +3515,7 @@ function handleClick(ev: MouseEvent): void {
       return;
     }
     case 'voir-difficultes': ui.overlay = 'difficultes'; render(); return;
+    case 'voir-attente': ui.overlay = 'attente'; render(); return;
     case 'heritage': {
       const i = Number(el.dataset.index);
       ui.heirloom = ui.heirloom === i ? null : i;
