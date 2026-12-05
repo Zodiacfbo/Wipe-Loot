@@ -54,8 +54,8 @@ def equinoxe(s, f, centre=(12, 30)):
     s.dots([rayons[(k + f) % 4] for k in (0, 2)], OR_C, glow=True)
 
 
-# Le Voleur : deux versions à comparer (« eclair » : des éclairs en guise de dagues ; « arcs » : les dagues crépitent).
-SILLON = 'eclair'
+# Le Voleur : « arcs » (les dagues crépitent, choisi le 5 décembre 2026) ; « eclair » (des éclairs en guise de dagues) reste en réserve.
+SILLON = 'arcs'
 
 
 def sillon(s, f, d):
