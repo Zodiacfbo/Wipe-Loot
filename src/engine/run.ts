@@ -82,11 +82,18 @@ function bossDefeated(run: RunState): void {
   const loot = BOSS_LOOT[run.act];
   run.bossStage = 'loot';
   offerCards(run, `${actDef(run.act).boss.name.split(',')[0]} est vaincu !`, 'rare');
+  // Après le dernier seigneur, l'expédition s'arrête : une carte, une potion ou un sort ne serviraient plus à rien.
+  // Seul l'équipement compte (il peut aller au coffre de la guilde). Décidé le 5 décembre 2026.
+  const last = run.act >= LAST_ACT;
+  if (last) {
+    run.rewardChoices = [];
+    run.pendingPotion = null;
+  }
   const gold = Math.round((70 + Math.floor(random(run) * 31)) * mods(run).goldMult);
   run.gold += gold;
   run.rewardGold = gold;
   // Sa table : 4 objets et un sort de barre de ta classe.
-  rollTable(run, loot.table);
+  rollTable(run, loot.table, last);
 }
 
 /** Un objet d'une table de boss, ou un sort de barre de ta classe. Les armes viennent dans la version de ta famille,
@@ -116,10 +123,10 @@ function notWorn(run: RunState, ids: string[]): string[] {
   return left.length ? left : ids;
 }
 
-function rollTable(run: RunState, table: string[]): void {
+function rollTable(run: RunState, table: string[], itemsOnly = false): void {
   const useful = notWorn(run, table.map((id) => itemFor(id, run.classId, () => random(run))).filter((id) => !uselessFor(id, run.classId)));
-  const roll = Math.floor(random(run) * (useful.length + 1));
-  const spells = lootSpells(run.classId).filter((id) => !run.spells.includes(id) && !run.spellReserve.includes(id));
+  const roll = Math.floor(random(run) * (useful.length + (itemsOnly ? 0 : 1)));
+  const spells = itemsOnly ? [] : lootSpells(run.classId).filter((id) => !run.spells.includes(id) && !run.spellReserve.includes(id));
   if ((roll === useful.length || useful.length === 0) && spells.length > 0) run.pendingSpell = spells[Math.floor(random(run) * spells.length)];
   else if (useful.length > 0) run.pendingItem = useful[roll % useful.length];
 }

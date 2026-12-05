@@ -64,6 +64,7 @@ describe('l\'enchaînement des actes', () => {
     expect(LAST_ACT).toBe(3);
     beatBoss(run);
     expect(run.bossStage).toBe('loot');
+    expect(run.rewardChoices.length).toBeGreaterThan(0); // l'expédition continue : des cartes au choix
     expect(run.pendingItem ? BOSS_LOOT[2].table.includes(run.pendingItem) : !!run.pendingSpell).toBe(true);
     chooseReward(run, null);
     expect(run.bossStage).toBe('epic');
@@ -73,9 +74,13 @@ describe('l\'enchaînement des actes', () => {
     expect(run.screen).toBe('act');
     expect(startNextAct(run)).toBe(true);
     expect(run.act).toBe(3);
-    // Yzhar vaincu : son butin, puis la victoire.
+    // Yzhar vaincu : seulement de l'équipement (l'expédition s'arrête), puis la victoire.
     beatBoss(run);
     expect(run.bossStage).toBe('loot');
+    expect(run.rewardChoices).toEqual([]);
+    expect(run.pendingSpell).toBeNull();
+    expect(run.pendingPotion).toBeNull();
+    expect(run.pendingItem).toBeTruthy();
     chooseReward(run, null);
     expect(run.bossStage).toBe('epic');
     leavePending(run);
