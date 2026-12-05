@@ -109,7 +109,7 @@ import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { MAX_LEVEL, awardRun, classLevel, rackLegendary, type RunSummary } from './engine/progression';
-import { HERO_FILES, TENUES, dressedFile, ownedTenues, tenueCondition, wornTenue } from './engine/tenues';
+import { HERO_FILES, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
 import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save';
@@ -1586,6 +1586,7 @@ function combatScreen(run: RunState, c: CombatState): string {
 
   const mage = run.classId === 'mage';
   const hero = classInfo(run.classId);
+  const mastery = masteryRank(loadProfile(), run.classId); // rang 4 : liseré des cartes, rang 5 : aura du héros
   const rage = Array.from({ length: p.maxRage }, (_, i) => `<i class="${i < p.rage ? 'plein' : ''}"></i>`).join('');
   const fullRage = fullRageReady(c);
   const charges = Array.from({ length: p.maxCharges ?? 4 }, (_, i) => `<i class="${i < (p.charges ?? 0) ? 'plein' : ''} ${i >= 3 ? 'surcharge' : ''}"></i>`).join('');
@@ -1695,7 +1696,7 @@ function combatScreen(run: RunState, c: CombatState): string {
     ${topbar(run, p.hp)}
     <div class="heros">
       <div class="buffs">${playerChips(c)}</div>
-      <img class="px ${c.stealth ? 'camoufle-sprite' : ''}" data-fx="player" data-tenue="${heroSprite(hero.sprite, c)}" ${spriteAttrs(heroSprite(hero.sprite, c))} alt="Le ${hero.name}" width="192" height="192">
+      <img class="px ${c.stealth ? 'camoufle-sprite' : ''} ${mastery >= 5 ? 'aura-maitre' : ''}" data-fx="player" data-tenue="${heroSprite(hero.sprite, c)}" ${spriteAttrs(heroSprite(hero.sprite, c))} alt="Le ${hero.name}" width="192" height="192">
       ${c.pet && !c.petSacrificed ? `<img class="px familier" ${spriteAttrs(`familier_${c.pet}.png`, 1)} alt="${PETS[c.pet].name}" title="${PETS[c.pet].name} : ${PETS[c.pet].text}">` : ''}
       ${c.companion ? `<img class="px familier compagnon ${(c.player.debuffs?.lignee ?? 0) > 0 ? 'enfui' : ''}" ${spriteAttrs(`familier_${c.companion}.png`, 1)} alt="${COMPANIONS[c.companion].name}" title="${COMPANIONS[c.companion].name} : ${COMPANIONS[c.companion].text}">` : ''}
       ${c.shadowForm && c.powers?.ombrefiel ? `<img class="px familier ombrefiel" ${spriteAttrs('familier_ombrefiel.png', 1)} alt="Ombrefiel" title="Ombrefiel : ${c.powers.ombrefiel} dégâts à un ennemi et 3 PV rendus à la fin de ton tour">` : ''}
@@ -1719,7 +1720,7 @@ function combatScreen(run: RunState, c: CombatState): string {
     <div class="barre-sorts"><span class="titre">SORTS</span>${spells}${selSpell ? spellInfo : ''}</div>
     <div class="energie ${p.energy === 0 ? 'vide' : ''}" aria-label="Énergie">${p.energy}/${p.maxEnergy}</div>
     <div class="piles"><button type="button" class="pile" data-action="pile" data-pile="draw">Pioche ${c.draw.length}</button><button type="button" class="pile" data-action="pile" data-pile="discard">Défausse ${c.discard.length}</button>${c.exhaust.length ? `<button type="button" class="pile" data-action="pile" data-pile="exhaust">Épuisées ${c.exhaust.length}</button>` : ''}</div>
-    <div class="main" style="--chevauche:-${handOverlap(c.hand.length)}px">${hand}</div>
+    <div class="main ${mastery >= 4 ? 'lisere-maitre' : ''}" style="--chevauche:-${handOverlap(c.hand.length)}px">${hand}</div>
     <div class="journal" aria-live="polite">${journal}</div>
     <button type="button" class="fin-tour" data-action="fin-tour" ${c.phase === 'player' ? '' : 'disabled'}>Fin du tour</button>`;
 }
@@ -1802,13 +1803,13 @@ function titleScreen(): string {
     <section class="hall-heros">
       ${switcher}
       <img class="px" ${spriteAttrs(hero.sprite ?? 'guerrier.png')} alt="Le ${hero.name}" width="160" height="160">
-      <h3>${hero.name} · niveau ${lvl.level}</h3>
+      <h3>${hero.name} · niveau ${lvl.level} ${masteryMark(masteryRank(profile, cls))}</h3>
       <div class="description-hall">
         <div><span class="etoiles">${'★'.repeat(hero.difficulty)}<i>${'★'.repeat(3 - hero.difficulty)}</i></span> <em>Jeu ${COMPLEXITY_WORD[hero.difficulty]}</em></div>
         <span><img class="px" src="${A('icone_epee.png')}" alt="">${hero.role}</span>
         <span><img class="px" src="${A('icone_pouvoir.png')}" alt="">${hero.resource}</span>
       </div>
-      <div class="barre-xp"><div style="width:${pct}%"></div><span>${lvl.needed ? `${lvl.into} / ${lvl.needed} expérience` : 'Niveau maximum'}</span></div>
+      ${lvl.needed ? `<div class="barre-xp"><div style="width:${pct}%"></div><span>${lvl.into} / ${lvl.needed} expérience</span></div>` : masteryBar(masteryOfXp(profile.classes[cls]?.xp ?? 0))}
       <div class="hall-arbres">${trees}</div>
       <button type="button" class="gros-bouton secondaire" data-action="talents">Talents · ${pointsUsed(alloc)}/${lvl.level} points</button>
       <button type="button" class="bouton" data-action="classes">Classes${unlocks > 0 ? ` · ${unlocks} à débloquer` : ''}</button>
@@ -1840,6 +1841,21 @@ function titleScreen(): string {
       <p class="hall-version">${versionLabel(siteOf(location.pathname, location.hostname))}</p>
     </section>
   </div>`;
+}
+
+// ---------- La maîtrise de classe (lot 2 de la progression, maquette B : les losanges) ----------
+
+/** La marque de maîtrise : 5 losanges, les rangs gagnés en bleu (rien avant le rang 1). */
+function masteryMark(rank: number): string {
+  if (rank <= 0) return '';
+  return `<span class="marque-maitrise" title="Maîtrise : rang ${rank} sur ${MASTERY_MAX}" aria-label="Maîtrise rang ${rank} sur ${MASTERY_MAX}">${'◆'.repeat(rank)}<i>${'◆'.repeat(MASTERY_MAX - rank)}</i></span>`;
+}
+
+/** La barre de maîtrise (remplace « Niveau maximum » au niveau 10). */
+function masteryBar(m: MasteryInfo, small = false): string {
+  const pct = m.needed ? Math.round((m.into / m.needed) * 100) : 100;
+  const text = m.needed ? `Maîtrise · ${nb(m.into)} / ${nb(m.needed)} vers le rang ${m.rank + 1}` : `Maîtrise complète · rang ${MASTERY_MAX}`;
+  return `<div class="barre-maitrise ${small ? 'petite' : ''}"><i style="width:${pct}%"></i><span>${text}</span></div>`;
 }
 
 // ---------- Le carnet du héros (lot 1 de la progression, docs/PROGRESSION.md §6) ----------
@@ -1926,7 +1942,7 @@ function carnetTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
     const w = Math.max(ct?.wins ?? 0, p.classes[c.id]?.wins ?? 0);
     const best = Math.max(ct?.maxWon ?? -1, Math.min(9, (p.difficulty?.[c.id] ?? 0) - 1));
     return `<button type="button" class="carnet-classe ${open ? '' : 'verrou'} ${cls === c.id ? 'actif' : ''}" data-action="carnet-classe" data-id="${cls === c.id ? '' : c.id}" aria-label="${c.name}">
-      <img class="px" src="${A(dressed(c.sprite ?? 'guerrier.png'))}" alt=""><b>${c.name}</b><span>${open ? `Niveau ${classLevel(p, c.id).level}` : '🔒'}</span><span class="d">${w ? `🏆 ${w}${best >= 0 ? ` · D${best}` : ''}` : '—'}</span></button>`;
+      <img class="px" src="${A(dressed(c.sprite ?? 'guerrier.png'))}" alt=""><b>${c.name}</b><span>${open ? `Niveau ${classLevel(p, c.id).level}` : '🔒'}</span>${masteryMark(masteryRank(p, c.id))}<span class="d">${w ? `🏆 ${w}${best >= 0 ? ` · D${best}` : ''}` : '—'}</span></button>`;
   }).join('');
   const rec: [string, string][] = [];
   rec.push(['Meilleur score', t.best ? nb(t.best) : '—']);
@@ -2573,8 +2589,9 @@ function summaryHtml(sum: RunSummary, classId = 'guerrier'): string {
     <div class="bilan-xp">
       <span class="butin-titre">${classInfo(classId).name}</span>
       <b class="gain-xp">+${sum.xp} expérience${sum.catchup ? ' <em>(×2 : rattrapage)</em>' : ''}</b>
-      <div class="niveau">Niveau ${sum.levelAfter}${sum.levelAfter === MAX_LEVEL ? ' (maximum)' : ''}</div>
-      <div class="barre-xp"><div style="width:${pct}%"></div><span>${sum.needed ? `${sum.into} / ${sum.needed}` : 'Niveau maximum'}</span></div>
+      <div class="niveau">Niveau ${sum.levelAfter} ${sum.mastery ? masteryMark(sum.mastery.rank) : ''}</div>
+      ${sum.mastery ? masteryBar(sum.mastery) : `<div class="barre-xp"><div style="width:${pct}%"></div><span>${sum.needed ? `${sum.into} / ${sum.needed}` : 'Niveau maximum'}</span></div>`}
+      ${sum.mastery && sum.mastery.rank > sum.mastery.before ? `<p class="niveau-gagne">Maîtrise : rang ${sum.mastery.rank} ! ${MASTERY_REWARDS[sum.mastery.rank]}.</p>` : ''}
       ${up ? `<p class="niveau-gagne">Niveau supérieur ! +${sum.levelAfter - sum.levelBefore} point${sum.levelAfter - sum.levelBefore > 1 ? 's' : ''} de talent</p>` : ''}
       ${sum.newDifficulty ? `<p class="niveau-gagne">Difficulté ${sum.newDifficulty} débloquée : ${DIFFICULTY_TEXT[sum.newDifficulty]}</p>` : ''}
     </div>
@@ -2624,9 +2641,9 @@ function classScreen(): string {
     const st = status(c.id);
     const hidden = st === 'bientot' || st === 'verrouillee' || st === 'a-debloquer';
     const stars = '★'.repeat(c.difficulty) + '<i>' + '★'.repeat(3 - c.difficulty) + '</i>';
-    return `<button type="button" class="carte-classe ${st} ${hidden ? 'silhouette' : ''} ${c.id === selId ? 'choisie' : ''}" data-action="classe-voir" data-id="${c.id}" style="--couleur:${c.color}">
+    return `<button type="button" class="carte-classe ${st} ${hidden ? 'silhouette' : ''} ${c.id === selId ? 'choisie' : ''} ${!hidden && masteryRank(profile, c.id) >= 2 ? 'cadre-maitre' : ''}" data-action="classe-voir" data-id="${c.id}" style="--couleur:${c.color}">
       ${CLASS_BADGE[st] ? `<span class="badge-classe">${CLASS_BADGE[st]}</span>` : ''}
-      <span class="sprite-classe">${sprite(c)}</span><b>${c.name}</b><span class="etoiles">${stars}</span>
+      <span class="sprite-classe">${sprite(c)}</span><b>${c.name}</b><span class="etoiles">${stars}</span>${hidden ? '' : masteryMark(masteryRank(profile, c.id))}
     </button>`;
   }).join('');
   const c = CLASS_BY_ID[selId];
@@ -2708,7 +2725,7 @@ function classProgressHtml(profile: ReturnType<typeof loadProfile>, cls: string)
     entry?.legendary && ITEMS[entry.legendary] ? tag(`Légendaire forgé : ${ITEMS[entry.legendary].name}`, 'r-legendaire') : '',
   ].join('');
   return `<div class="progression-classe"><span class="titre-rappel">Ta progression</span>
-    <div class="ligne-niveau"><b>Niveau ${lvl.level}</b><div class="barre-xp petite"><div style="width:${pct}%"></div><span>${lvl.needed ? `${lvl.into} / ${lvl.needed} expérience` : 'Niveau maximum'}</span></div></div>
+    <div class="ligne-niveau"><b>Niveau ${lvl.level}</b>${lvl.needed ? `<div class="barre-xp petite"><div style="width:${pct}%"></div><span>${lvl.into} / ${lvl.needed} expérience</span></div>` : masteryBar(masteryOfXp(profile.classes[cls]?.xp ?? 0), true)}</div>
     <div class="etiquettes">${tags}</div></div>`;
 }
 
@@ -3470,6 +3487,11 @@ async function commit(): Promise<void> {
     if ((run.screen === 'victory' || run.screen === 'gameover') && !run.summary) {
       const profile = loadProfile();
       run.summary = awardRun(profile, run, run.classId);
+      {
+        const xp = profile.classes[run.classId]?.xp ?? 0;
+        const after = masteryOfXp(xp);
+        if (run.summary.levelAfter >= MAX_LEVEL) run.summary.mastery = { before: masteryOfXp(xp - run.summary.xp).rank, ...after };
+      }
       recordKills(profile, run.kills ?? {});
       // Le carnet et les hauts faits (lot 1 de la progression).
       const owned = new Set(Object.keys(profile.hf ?? {}));

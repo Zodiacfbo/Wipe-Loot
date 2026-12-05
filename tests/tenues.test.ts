@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../src/engine/classes';
 import { emptyTally } from '../src/engine/hautsfaits';
 import { emptyProfile } from '../src/engine/save';
-import { HERO_FILES, TENUES, dressedFile, masteryRank, ownedTenues, wornTenue } from '../src/engine/tenues';
+import { HERO_FILES, TENUES, dressedFile, masteryOfXp, masteryRank, ownedTenues, wornTenue } from '../src/engine/tenues';
 import { xpForLevel } from '../src/engine/xp';
 
 const files = new Set(Object.keys(import.meta.glob('../public/assets/*.png')).map((f) => f.replace('../public/assets/', '')));
@@ -42,5 +42,12 @@ describe('les tenues', () => {
     expect(dressedFile('voleur.png', 'braise')).toBe('tenue_braise_voleur.png');
     expect(dressedFile('voleur.png', 'origine')).toBe('voleur.png');
     expect(dressedFile('ennemi_vulkhar.png', 'braise')).toBe('ennemi_vulkhar.png');
+  });
+
+  it('la maîtrise : un rang par tranche de 6 800 après le niveau 10, 5 au plus', () => {
+    const x10 = xpForLevel(10);
+    expect(masteryOfXp(x10 - 1)).toEqual({ rank: 0, into: 0, needed: 6800 });
+    expect(masteryOfXp(x10 + 6800 + 2720)).toEqual({ rank: 1, into: 2720, needed: 6800 });
+    expect(masteryOfXp(x10 + 5 * 6800 + 99999)).toEqual({ rank: 5, into: 0, needed: 0 });
   });
 });

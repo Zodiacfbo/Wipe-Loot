@@ -183,26 +183,24 @@ Le légendaire forgé de la classe se voit sur le héros quand il est équipé :
 
 C'est le plus gros travail de dessin du chantier (7 objets, 9 héros, plus les formes).
 
-### 4.4 La salle des trophées
-**Décidé le 5 décembre 2026 (maquette C) : rien ne s'ajoute au hall, sauf deux boutons** (« 📜 Carnet » et « 🏆 Salle des trophées », à côté des Archives) : il ne faut pas surcharger le hall. La salle des trophées est un écran plein à part, en icônes, le détail quand on touche :
-- **les têtes des seigneurs** vaincus : Vulkhar, Vhaeryx, Yzhar, puis Sarvok (place prévue, en pointillés) ;
-- **10 écus de difficulté**, un par niveau battu (toutes classes confondues) ;
-- **3 grands trophées** : les neuf voies, le maître forgeron, la Légende d'Eldrava ;
-- ce qui manque reste en pointillés.
+### 4.4 La salle des trophées (abandonnée)
+**Abandonnée le 5 décembre 2026** : elle faisait doublon avec le carnet et les hauts faits (têtes des seigneurs, écus de difficulté, grands trophées y sont déjà). Le hall n'a donc qu'un bouton de plus : « 📜 Carnet ».
 
 ---
 
 ## 5. La maîtrise de classe
 
-Après le niveau 10, l'expérience continue de compter, en **rangs de maîtrise** (★ à ★★★★★), un rang toutes les **6 800 points** (le prix du dernier niveau ; environ 8 victoires en difficulté 0, moins en haute difficulté grâce au bonus de score). Le rattrapage ×2 ne compte pas pour la maîtrise.
+Après le niveau 10, l'expérience continue de compter, en **rangs de maîtrise** (◆ à ◆◆◆◆◆, losanges bleus : les étoiles disent déjà la richesse du jeu), un rang toutes les **6 800 points** (le prix du dernier niveau ; environ 8 victoires en difficulté 0, moins en haute difficulté grâce au bonus de score). Le rattrapage ×2 ne compte pas pour la maîtrise.
 
 | Rang | Récompense |
 |---|---|
-| ★ | une étoile de maîtrise sur la tuile de la classe (écran des classes, hall), une de plus à chaque rang |
-| ★★ | un cadre doré autour du portrait de la classe (écran des classes, carnet) |
-| ★★★ | tenue « Or du maître » |
-| ★★★★ | un liseré doré sur les cartes de la classe en combat |
-| ★★★★★ | une aura légère autour du héros |
+| ◆ | un losange de maîtrise sur la tuile de la classe (écran des classes) et à côté du niveau dans le hall, un de plus à chaque rang |
+| ◆◆ | un cadre doré double autour de la tuile de la classe (écran des classes ; distinct du cadre de sélection) |
+| ◆◆◆ | tenue « Or du maître » |
+| ◆◆◆◆ | un liseré argenté sur les cartes de la classe en combat (pas doré : l'or signale déjà une carte prête) |
+| ◆◆◆◆◆ | une aura légère autour du héros en combat |
+
+**Codé le 5 décembre 2026 (maquette B)** : `masteryOfXp`, `masteryRank`, `MASTERY_REWARDS` dans `src/engine/tenues.ts` ; `masteryMark`, `masteryBar` dans `ui.ts`. Au niveau 10, la barre « Maîtrise · x / 6 800 vers le rang N » remplace la barre d'expérience (hall, fiche de classe) ; l'écran de fin d'expédition montre la barre et annonce le nouveau rang.
 
 Monter en difficulté accélère la maîtrise (+10 % de score par niveau) : c'est la récompense naturelle de la difficulté, sans puissance.
 
@@ -245,8 +243,8 @@ Le profil est déjà copié en ligne : quelques Ko de plus, sans changement des 
 
 - **Fin de combat** : bandeau « 🏆 Haut fait : Coup de maître » (discret, ne bloque rien).
 - **Écran de fin d'expédition** : les hauts faits et tenues gagnés, puis la barre de maîtrise après le niveau 10.
-- **Hall** : seulement les boutons « 📜 Carnet » (avec une pastille quand il y a du nouveau) et « 🏆 Salle des trophées ». Rien d'autre (décidé le 5 décembre 2026). La barre « Niveau maximum » sous le héros pourrait devenir la barre de maîtrise (elle remplace, n'ajoute rien) : à confirmer.
-- **Écran des classes** : étoiles de maîtrise sur chaque tuile, héros dans sa tenue choisie.
+- **Hall** : seulement le bouton « 📜 Carnet » (avec une pastille quand il y a du nouveau), les losanges de maîtrise à côté du niveau et la barre de maîtrise à la place de la barre d'expérience au niveau 10.
+- **Écran des classes** : losanges de maîtrise sur chaque tuile, héros dans sa tenue choisie.
 - **Admin** : nombre de hauts faits dans la fiche joueur ; dans l'Équilibrage, les hauts faits les plus et les moins obtenus.
 
 Maquettes : carnet (fait : onglet Carnet en tableau de bord, variante C ; onglet Hauts faits en grille avec fiche, variante A, plus l'encart « Tout près du but » de C), hall et salle des trophées (fait : variante C), écran de fin d'expédition (à faire).
@@ -272,7 +270,7 @@ Ce qui ne peut pas être retrouvé (records, bête noire, dernières expédition
 | Lot | Contenu |
 |---|---|
 | **1** | **Codé le 5 décembre 2026** (branche de session, pas encore publié) : hauts faits (`src/engine/hautsfaits.ts` : liste, conditions, rétroactifs, carnet ; `src/engine/hftrack.ts` : suivi pendant le combat `c.hf` et la run `run.hf`), carnet en 2 onglets (Carnet en tableau de bord, Hauts faits en grille + fiche + « Tout près du but » ; la Garde-robe viendra au lot 2), bouton « 📜 Carnet » avec pastille dans le hall, bandeau en fin de combat, colonne « Gagné cette fois » sur l'écran de fin, message unique `hfIntro`. Run en version 32, profil en version 14. |
-| **2** | Tenues (palettes dans `tools/pixel`), trophées du hall, maîtrise de classe (rangs, étoiles, liseré, aura). |
+| **2** | Tenues (palettes dans `tools/pixel`, fait), maîtrise de classe (rangs, losanges, cadre, liseré, aura ; fait). Salle des trophées abandonnée. |
 | **3** | Le légendaire visible (dessin des 7 légendaires sur les héros). |
 
 Chaque lot : maquettes d'abord, puis tests (`tests/hautsfaits.test.ts`), puis publication sur commande.
@@ -281,7 +279,7 @@ Chaque lot : maquettes d'abord, puis tests (`tests/hautsfaits.test.ts`), puis pu
 
 ## 10. Questions ouvertes
 
-Réglé le 5 décembre 2026 : la liste des hauts faits (§3) est validée ; les titres sont mis de côté ; carnet C + A ; salle des trophées à part, hall inchangé sauf deux boutons.
+Réglé le 5 décembre 2026 : la liste des hauts faits (§3) est validée ; les titres sont mis de côté ; carnet C + A ; hall inchangé sauf le bouton Carnet ; salle des trophées abandonnée (doublon) ; maîtrise : losanges bleus, cadre double, liseré argenté, barre à la place de « Niveau maximum ».
 
 1. Les noms des tenues.
 2. La maîtrise : 5 rangs à 6 800 points, ou une autre cadence ?

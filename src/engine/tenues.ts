@@ -30,10 +30,26 @@ export const HERO_FILES: Record<string, string> = {
 export const MASTERY_STEP = 6800;
 export const MASTERY_MAX = 5;
 
-export function masteryRank(p: HfProfile, cls: string): number {
-  const extra = (p.classes[cls]?.xp ?? 0) - xpForLevel(MAX_LEVEL);
-  return Math.max(0, Math.min(MASTERY_MAX, Math.floor(extra / MASTERY_STEP)));
+export interface MasteryInfo {
+  /** Le rang (0 à 5), l'expérience gagnée dans le rang en cours et ce qu'il faut pour le suivant (0 au rang 5). */
+  rank: number;
+  into: number;
+  needed: number;
 }
+
+/** La maîtrise d'une expérience totale (rang 0 tant que le niveau 10 n'est pas atteint). */
+export function masteryOfXp(xp: number): MasteryInfo {
+  const extra = Math.max(0, xp - xpForLevel(MAX_LEVEL));
+  const rank = Math.min(MASTERY_MAX, Math.floor(extra / MASTERY_STEP));
+  return rank >= MASTERY_MAX ? { rank, into: 0, needed: 0 } : { rank, into: extra - rank * MASTERY_STEP, needed: MASTERY_STEP };
+}
+
+export function masteryRank(p: HfProfile, cls: string): number {
+  return masteryOfXp(p.classes[cls]?.xp ?? 0).rank;
+}
+
+/** Les récompenses de la maîtrise (docs/PROGRESSION.md §5), par rang. */
+export const MASTERY_REWARDS = ['', 'La marque de maîtrise', 'Un cadre doré sur la tuile de la classe', 'La tenue Or du maître', 'Un liseré doré sur les cartes en combat', 'Une aura autour du héros'];
 
 /** Ce qu'il faut faire pour obtenir une tenue. */
 export function tenueCondition(id: string, className: string): string {

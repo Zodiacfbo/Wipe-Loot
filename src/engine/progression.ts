@@ -63,6 +63,8 @@ export interface RunSummary {
   records?: string[];
   /** Tenues gagnées par la classe pendant l'expédition (ids). */
   tenues?: string[];
+  /** Maîtrise (au niveau 10) : le rang avant l'expédition, puis le rang et la barre après. */
+  mastery?: { before: number; rank: number; into: number; needed: number };
 }
 
 /** Le bonus de score par niveau de difficulté. */
