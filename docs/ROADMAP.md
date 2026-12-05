@@ -148,6 +148,7 @@ Pour chaque classe : ses mécaniques, ses cartes et illustrations, ses sorts de 
 - [x] Le Marteau des ancêtres (Chaman) : le Cercle des anciens, le Manche de Skarn, puis l'appel des éléments
 - [x] Refaire la passe sur les niveaux de difficulté pour deux actes (voir l'équilibrage, §9)
 - [x] Refonte de la difficulté en 10 niveaux : +2 % de PV et +1,5 % de dégâts par niveau pour tous les ennemis, +10 % de score par niveau (décembre 2026, équilibrage §33)
+- [x] Quêtes légendaires sur la carte : à partir de la difficulté 5, l'étape 1 marquée, chaque étape réussie révèle la suivante (garantie), une étape évitée arrête la quête (décembre 2026, sur `dev`)
 - [ ] Récompenser la montée en difficulté (butin, badges, maîtrise de classe : issue #1)
 
 ---
