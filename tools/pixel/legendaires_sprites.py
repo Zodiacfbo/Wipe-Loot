@@ -54,8 +54,33 @@ def equinoxe(s, f, centre=(12, 30)):
     s.dots([rayons[(k + f) % 4] for k in (0, 2)], OR_C, glow=True)
 
 
+# Le Voleur : deux versions à comparer (« eclair » : des éclairs en guise de dagues ; « arcs » : les dagues crépitent).
+SILLON = 'eclair'
+
+
 def sillon(s, f, d):
-    """Sillon d'orage (Voleur) : deux lames d'acier d'orage, gardes dorées, un éclair qui passe de l'une à l'autre."""
+    """Sillon d'orage (Voleur)."""
+    (sillon_eclair if SILLON == 'eclair' else sillon_arcs)(s, f, d)
+
+
+def sillon_eclair(s, f, d):
+    """Deux éclairs tenus comme des dagues, gardes dorées ; ils vacillent d'une image à l'autre."""
+    vif = f % 2 == 0
+    gauche = [(15, 36), (12, 41), (16, 42), (11, 47), (14, 48), (9 + d, 53)]
+    droite = [(49, 35), (54, 31), (51, 29), (57, 25), (54, 23), (60, 18 - d)]
+    for pts in (gauche, droite):
+        s.line(pts, '#5AB8FF', width=3, glow=True)
+        s.line(pts, '#FFFFFF' if vif else '#C8F0FF', width=1, glow=True)
+    s.rect(13, 33, 19, 36, DORE)
+    s.dots([(16, 34)], OR, glow=True)
+    s.rect(45, 34, 50, 37, DORE)
+    s.dots([(47, 35)], OR, glow=True)
+    etincelles = [(7, 55), (62, 16), (10, 44), (58, 28), (5, 50), (61, 22)]
+    s.dots([etincelles[(k + f) % 6] for k in (0, 2, 4)], '#C8F0FF', glow=True)
+
+
+def sillon_arcs(s, f, d):
+    """Deux lames d'acier d'orage, gardes dorées, et des éclairs qui crépitent tout autour, à chaque image."""
     s.poly([(14, 36), (16, 35), (9 + d, 51), (8 + d, 50)], '#BFEFFF')
     s.rect(13, 33, 19, 36, DORE)
     s.dots([(16, 34)], OR, glow=True)
@@ -63,36 +88,59 @@ def sillon(s, f, d):
     s.rect(45, 34, 50, 37, DORE)
     s.dots([(47, 35)], OR, glow=True)
     s.dots([(8 + d, 50), (58, 19 - d)], '#FFFFFF', glow=True)
-    if f % 2 == 0:
-        s.line([(58, 19 - d), (61, 16), (59, 14), (62, 11)], '#8FD8FF', glow=True)
-    else:
-        s.line([(8 + d, 50), (5, 53), (7, 55), (4, 58)], '#8FD8FF', glow=True)
+    arcs = [
+        [(58, 19 - d), (61, 16), (59, 14), (62, 11)], [(55, 26), (59, 27), (58, 30), (62, 31)],
+        [(51, 31), (54, 34), (52, 36)], [(56, 21), (53, 18), (55, 15)],
+        [(8 + d, 50), (5, 53), (7, 55), (4, 58)], [(11, 44), (7, 43), (8, 40), (4, 39)],
+        [(13, 40), (16, 43), (14, 46)], [(9, 48), (12, 52), (10, 55)],
+    ]
+    for k in range(4):
+        s.line(arcs[(f + k * 2) % 8] if k % 2 == 0 else arcs[4 + (f + k) % 4], '#8FD8FF', glow=True)
 
 
 def aurore(s, f):
-    """L'Aurore ardente (Paladin) : marteau au manche rouge, tête d'or où brûle l'aube, flammèches autour."""
-    s.line([(43, 38), (52, 10)], '#6A2A1A', width=3)
-    s.rect(46, 26, 48, 27, DORE, shade=False)
-    s.poly([(46, 4), (58, 8), (56, 15), (44, 11)], '#E8B84A')
-    s.poly([(47, 6), (56, 9), (55, 12), (46, 9)], [OR, OR_C, '#FFFFFF', OR_C][f], glow=True)
-    flammes = [[(48, 4), (49, 1), (51, 3)], [(52, 5), (54, 1), (55, 6)], [(50, 4), (51, 0), (53, 4)], [(54, 6), (56, 2), (57, 7)]]
-    s.poly(flammes[f], BRAISE, glow=True)
-    tour = [(60, 4), (42, 2), (61, 14), (42, 14)]
-    s.dots([tour[(k + f) % 4] for k in range(3)], OR_C, glow=True)
+    """L'Aurore ardente (Paladin) : un grand marteau d'or dont la tête est un soleil levant ;
+    une couronne de rayons tourne derrière, des ailes de lumière s'ouvrent et se ferment."""
+    cx, cy = 51, 10
+    # la couronne de rayons qui tourne (derrière la tête)
+    for k in range(12):
+        a = k / 12 * math.pi * 2 + f * math.pi / 24
+        long = 13 if k % 2 == 0 else 10
+        s.line([(cx + math.cos(a) * 7, cy + math.sin(a) * 7), (cx + math.cos(a) * long, cy + math.sin(a) * long)],
+               OR_C if (k + f) % 3 else '#FFFFFF', glow=True)
+    # les ailes de lumière
+    o = [0, 1, 2, 1][f]
+    s.poly([(44, 9), (38 - o, 3 - o), (40 - o, 8), (37 - o, 9), (40, 12)], '#FFF2B0', glow=True)
+    s.poly([(58, 9), (62, 3 - o), (61, 8), (63, 9), (61, 12)], '#FFF2B0', glow=True)
+    # manche d'or et de rouge, garde en soleil
+    s.line([(43, 38), (51, 12)], '#E8B84A', width=3)
+    s.line([(44, 36), (50, 16)], '#A8322A')
+    s.ellipse(45, 22, 49, 26, OR, glow=True)
+    # la tête : un soleil d'or, cœur blanc qui pulse
+    s.ellipse(cx - 7, cy - 6, cx + 7, cy + 6, '#E8A030', glow=True)
+    s.ellipse(cx - 5, cy - 4, cx + 5, cy + 4, OR_C, glow=True)
+    p = [1, 2, 3, 2][f]
+    s.ellipse(cx - p, cy - p, cx + p, cy + p, '#FFFFFF', glow=True)
 
 
 def corde(s, f, t):
-    """Corde-des-anciens (Chasseur) : un arc de bois ancien aux pointes d'or, des runes qui s'allument,
-    une corde de lumière et la Flèche des anciens encochée."""
-    s.line([(50, 8), (54, 14), (56, 22), (56, 34), (54, 42), (50, 48)], '#5A3A1E', width=2)
-    s.dots([(50, 8), (50, 48)], OR_C, glow=True)
-    runes = [(54, 14), (56, 22), (56, 34), (54, 42)]
-    s.dots([runes[(k + f) % 4] for k in (0, 2)], OR, glow=True)
+    """Corde-des-anciens (Chasseur) : un arc de bois ancien qui brûle, des flammes qui dansent le long
+    des branches, une corde de braise et la Flèche des anciens enflammée."""
+    branches = [(50, 8), (54, 14), (56, 22), (56, 34), (54, 42), (50, 48)]
+    s.line(branches, '#5A2A12', width=2)
+    s.line(branches, BRAISE, width=1, glow=True)
+    # flammes le long des branches (elles montent et changent à chaque image)
+    for k, (x, y) in enumerate([(50, 8), (54, 14), (56, 22), (56, 34), (54, 42), (50, 48)]):
+        h = 3 + (k + f) % 3
+        dx = 1 if (k + f) % 2 else -1
+        s.poly([(x - 1, y), (x + dx, y - h), (x + 2, y)], OR, glow=True)
+        s.dots([(x + dx, y - h - 1)], OR_C, glow=True)
     s.rect(52, 27, 57, 31, '#3A2418')
     s.line([(50, 8), (34 - t, 29), (50, 48)], OR_C, glow=True)
-    s.line([(34 - t, 29), (60, 29)], '#C8B88A')
-    s.poly([(60, 27), (63, 29), (60, 31)], OR)
-    s.dots([(62, 29)], [OR_C, '#FFFFFF', OR_C, OR][f], glow=True)
+    # la flèche en feu
+    s.line([(34 - t, 29), (59, 29)], '#C8B88A')
+    s.poly([(59, 26), (64, 29), (59, 32)], [OR, OR_C, '#FFFFFF', OR_C][f], glow=True)
+    s.poly([(55, 29), (58, 25 - f % 2), (60, 29)], BRAISE, glow=True)
     s.dots([(35 - t, 28), (35 - t, 30)], BRAISE, glow=True)
 
 
