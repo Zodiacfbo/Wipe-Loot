@@ -73,6 +73,8 @@ PROFILS = {
     'gharul': 'ondule', 'ver_mineur': 'ondule', 'tentacule': 'ondule',
     'limon': 'gelee', 'limon_mineur': 'gelee',
     'tentacule_geant': 'ondule', 'tentacule_interieur': 'ondule',
+    'spectre_vent': 'vol', 'ame_liee': 'vol', 'oeil_necropole': 'vol', 'jumeau_suaire': 'vol',
+    'cloche': 'fixe', 'vaelith': 'fixe', 'wyrm_os': 'ondule',
 }
 # Les copies : même dessin qu'un autre ennemi.
 COPIES = {'mimique_2': 'mimique', 'mimique_3': 'mimique', 'mehkar_copie': 'mehkar'}
@@ -83,10 +85,12 @@ def ennemis_auto():
     import acte3
     import ennemis
     import ennemis_acte2
+    import necropole
     tous = {name: getattr(ennemis, name) for name in ('eclaireur', 'seigneur', 'lieutenant', 'brannoc', 'cendrine', 'rejeton')}
     tous.update(ennemis.ELITES)
     tous.update(ennemis_acte2.SPRITES)
     tous.update(acte3.SPRITES)
+    tous.update(necropole.SPRITES)
     for copie, modele in COPIES.items():
         tous.setdefault(copie, tous[modele])
     return {n: fn for n, fn in tous.items() if f'ennemi_{n}' not in ANIMES}

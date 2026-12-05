@@ -348,3 +348,15 @@ export const HIDDEN_FIGHTS_13: Encounter[] = [
   { kind: 'combat', name: 'Les morts se lèvent', enemies: ['squelette_pont', 'necromancien', 'goule'], ambush: true },
   { kind: 'combat', name: 'Le champion gelé', enemies: ['champion_dechu', 'gardien_glace'], bonusItem: 'rare' },
 ];
+
+/** Le chapitre (11 à 13) d'un ennemi de la Nécropole, pour les archives : le premier où il apparaît. */
+export function necroChapter(id: string): number {
+  const lists: [number, Encounter[]][] = [
+    [11, [...EASY_ENCOUNTERS_11, ...HARD_ENCOUNTERS_11, ...ELITE_ENCOUNTERS_11, BOSS_ENCOUNTER_11]],
+    [12, [...EASY_ENCOUNTERS_12, ...HARD_ENCOUNTERS_12, ...ELITE_ENCOUNTERS_12, BOSS_ENCOUNTER_12]],
+    [13, [...EASY_ENCOUNTERS_13, ...HARD_ENCOUNTERS_13, ...ELITE_ENCOUNTERS_13, BOSS_ENCOUNTER_13]],
+  ];
+  for (const [act, encs] of lists) if (encs.some((e) => e.enemies.includes(id))) return act;
+  // Ceux qui n'arrivent qu'en cours de combat : les morceaux de Gruthak, les Abominations du Recouseur.
+  return id === 'morceau' || id === 'abomination' ? 12 : 13;
+}

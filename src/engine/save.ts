@@ -359,6 +359,10 @@ export interface Profile extends ProgressProfile, ArchiveProfile {
   talentRule?: boolean;
   /** Le dernier niveau de difficulté choisi dans le hall. */
   lastDifficulty: number;
+  /** La Nécropole céleste (décembre 2026) : l'expédition choisie dans le hall, et sa propre échelle de difficulté. */
+  expedition?: 'profondeurs' | 'necropole';
+  difficultyNecro?: Record<string, number>;
+  lastDifficultyNecro?: number;
   /** La classe choisie au premier lancement, et les classes débloquées. */
   startClass: string | null;
   unlockedClasses: string[];

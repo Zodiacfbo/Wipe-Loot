@@ -20,6 +20,7 @@ import {
 import { ENEMIES, TUNING, intentAt, isInterruptible } from './engine/enemies';
 import { AFFLICTIONS, ENEMIES_ACTE2, ELITE_ENCOUNTERS_2, GRIZZIK_POTIONS } from './engine/enemies_acte2';
 import { ELITE_ENCOUNTERS_3, ENEMIES_ACTE3, IREM, YZHAR } from './engine/enemies_acte3';
+import { ENEMIES_NECROPOLE, necroChapter } from './engine/enemies_necropole';
 import { turnsBeforeSwap } from './engine/irem';
 import { isNecro, necroChips, necroIntentText } from './engine/necropole';
 import { MUTATION_LABEL } from './engine/actions';
@@ -29,7 +30,7 @@ import { afterRender, explainCard, initAides } from './aides';
 import { closeMini, combatTutoDone, howToPlayHtml, miniHtml, placeTuto, startCombatTuto, startHallTuto, tutoActive, tutoFinish, tutoHtml, tutoMove, tutoStop } from './tuto';
 import { cardReady, chargesUseful } from './engine/hints';
 import { GLOSSARY_EXTRA, KEYWORDS, markKeywords } from './keywords';
-import { ACTS, LAST_ACT, actDef } from './engine/acts';
+import { ACTS, EXPEDITIONS, actDef, chapterIndex, lastActOf } from './engine/acts';
 import { BLESSINGS, EVENTS, choiceView } from './engine/events';
 import { FLOORS, reachable, type MapNode, type NodeType } from './engine/map';
 import {
@@ -105,11 +106,11 @@ import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUse
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
 import { CLASSES, CLASS_BY_ID, bestLevel, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
-import { difficultySummary, lordScalingText, DIFFICULTY_TEXT, MAX_DIFFICULTY } from './engine/difficulty';
+import { difficultySummary, difficultyTexts, lordScalingText, MAX_DIFFICULTY } from './engine/difficulty';
 import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
-import { MAX_LEVEL, awardRun, classLevel, rackLegendary, type RunSummary } from './engine/progression';
+import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
@@ -694,6 +695,7 @@ function etageLabel(run: RunState): string {
 const ROMAINS = ['', 'I', 'II', 'III', 'IV', 'V'];
 /** « Chapitre II » : un acte, dans le vocabulaire du jeu (issue #8). */
 function chapitre(act: number): string {
+  act = chapterIndex(act);
   return `Chapitre ${ROMAINS[act] ?? act}`;
 }
 
@@ -856,9 +858,12 @@ function blessingScreen(run: RunState): string {
     return `<button type="button" class="choix-evenement" data-action="benediction" data-id="${id}"><b>${b.name}</b><span>${b.text}</span></button>`;
   }).join('');
   return `${topbar(run, run.hp)}<div class="ecran">
-    <img class="px" src="${A('bregan.png')}" alt="Brégan le Passeur" style="width:144px;height:144px">
+    ${run.expedition === 'necropole' ? `<img class="px" src="${A('ilvane.png')}" alt="Ilvane, la dernière Veilleuse" style="width:144px;height:144px">
+    <h2>Ilvane, la dernière Veilleuse</h2>
+    <p class="texte-evenement">Au pied du premier pont d'os, une elfe en armure claire garde une lanterne allumée. « Brégan ne monte pas jusqu'ici. Moi, j'ai vu tomber tous ceux qui ont essayé. Prends ceci, et ne laisse pas le froid te gagner. »</p>`
+    : `<img class="px" src="${A('bregan.png')}" alt="Brégan le Passeur" style="width:144px;height:144px">
     <h2>Brégan le Passeur</h2>
-    <p class="texte-evenement">À l'entrée des Profondeurs Ardentes, un vieux nain t'attend près de sa barque. « Les profondeurs n'aiment pas les visiteurs. Prends ceci, ça pourrait te sauver la vie. »</p>
+    <p class="texte-evenement">À l'entrée des Profondeurs Ardentes, un vieux nain t'attend près de sa barque. « Les profondeurs n'aiment pas les visiteurs. Prends ceci, ça pourrait te sauver la vie. »</p>`}
     <div class="choix-liste grille">${choices}</div>
   </div>`;
 }
@@ -1838,9 +1843,9 @@ function titleScreen(): string {
       <button type="button" class="bouton" data-action="classes">Classes${unlocks > 0 ? ` · ${unlocks} à débloquer` : ''}</button>
     </section>
     <section class="hall-expedition">
-      <span class="butin-titre">L'expédition · ${Object.keys(ACTS).length} chapitres</span>
-      <h2>${ACTS[1].name} → ${ACTS[2].name}</h2>
-      <p>Les Profondeurs Ardentes et Vulkhar, puis l'Aire de Vhaeryx au sommet du mont Durgal. 10 étapes par chapitre, des gardiens différents à chaque expédition.</p>
+      ${expeditionTabs(profile)}
+      <h2>${EXPEDITIONS[chosenExpedition()].name}</h2>
+      <p>${chosenExpedition() === 'necropole' ? `${EXPEDITIONS.necropole.intro} Trois seigneurs : le Sonneur de glas, le Recouseur et l'Archiliche Sarvok.` : 'Les Profondeurs Ardentes et Vulkhar, l\'Aire de Vhaeryx au sommet du mont Durgal, puis Irem et Yzhar. 10 étapes par chapitre, des gardiens différents à chaque expédition.'}</p>
       ${run}
       ${difficultyPicker()}
       <button type="button" class="gros-bouton ${canContinue ? 'secondaire' : ''}" data-action="nouvelle">${canContinue ? 'Nouvelle expédition' : 'Partir en expédition'}</button>
@@ -2124,6 +2129,9 @@ function archiveGroups(tab: UiState['archiveTab']): ArchiveGroup[] {
       ...[...ELITE_ENCOUNTERS, ...ELITE_ENCOUNTERS_2, ...ELITE_ENCOUNTERS_3].map((e) => [e.name, withTwins(LOOT_TABLES[e.loot!])] as [string, string[]]),
       // Les boss de fin d'acte : leur table, puis leur butin épique.
       ...[1, 2, 3].map((n) => [`${ACTS[n].boss.name.split(',')[0]} (seigneur du ${chapitre(n).toLowerCase()})`, withTwins([...BOSS_LOOT[n].table, ...BOSS_LOOT[n].epics])] as [string, string[]]),
+      // La Nécropole céleste : ses gardiens, puis ses seigneurs.
+      ...[11, 12, 13].flatMap((n) => ACTS[n].elites).map((e) => [`Nécropole · ${e.name}`, withTwins(LOOT_TABLES[e.loot!])] as [string, string[]]),
+      ...[11, 12, 13].map((n) => [`Nécropole · ${ACTS[n].boss.name} (seigneur du ${chapitre(n).toLowerCase()})`, withTwins([...BOSS_LOOT[n].table, ...BOSS_LOOT[n].epics])] as [string, string[]]),
       ['Légendaires', Object.keys(ITEMS).filter((id) => ITEMS[id].rarity === 'legendaire')]];
     return groups.map(([title, ids]) => ({
       title,
@@ -2134,7 +2142,7 @@ function archiveGroups(tab: UiState['archiveTab']): ArchiveGroup[] {
     return [{ title: 'Potions', entries: POTION_IDS.map((id) => ({ key: id, seen: p.seenPotions.includes(id), cls: POTIONS[id].rarity, icon: potionIcon(p.seenPotions.includes(id) ? id : null, 44) })) }];
   }
   const groups: ArchiveGroup[] = [];
-  for (const act of [1, 2, 3]) {
+  for (const act of [1, 2, 3, 11, 12, 13]) {
     // Les Copies de Méhkar n'ont pas leur propre fiche.
     const ids = Object.keys(ENEMIES).filter((id) => enemyAct(id) === act && !ENEMIES[id].copyOf);
     const kinds: [string, (id: string) => boolean][] = [
@@ -2146,7 +2154,7 @@ function archiveGroups(tab: UiState['archiveTab']): ArchiveGroup[] {
       const list = ids.filter(test);
       if (list.length === 0) continue;
       groups.push({
-        title: `${chapitre(act)} · ${kind}`,
+        title: `${act > 10 ? 'Nécropole · ' : ''}${chapitre(act)} · ${kind}`,
         entries: list.map((id) => ({
           key: id, seen: p.seenEnemies.includes(id), cls: ENEMIES[id].boss ? 'boss' : ENEMIES[id].elite ? 'elite' : '',
           icon: `<img class="px" src="${A(`ennemi_${id}.png`)}" alt="">`,
@@ -2210,6 +2218,7 @@ function glossaryScreen(tabs: string): string {
 
 /** L'acte d'un monstre. */
 function enemyAct(id: string): number {
+  if (id in ENEMIES_NECROPOLE) return necroChapter(id);
   return id in ENEMIES_ACTE3 ? 3 : id in ENEMIES_ACTE2 ? 2 : 1;
 }
 
@@ -2258,9 +2267,10 @@ function archiveSheet(tab: UiState['archiveTab'], e: ArchiveEntry): string {
 function difficultyPicker(): string {
   const max = maxDifficulty();
   const d = chosenDifficulty();
+  const exp = chosenExpedition();
   const text = d === 0
-    ? (max === 0 ? 'Gagne une expédition pour débloquer la difficulté 1.' : 'Difficulté normale.')
-    : `${DIFFICULTY_TEXT[d]}${d > 1 ? ` <i>(+ les ${d - 1} contrainte${d > 2 ? 's' : ''} précédente${d > 2 ? 's' : ''})</i>` : ''}`;
+    ? (max === 0 ? 'Gagne une expédition pour débloquer la difficulté 1.' : exp === 'necropole' ? 'Le Givre de la mort, et des ennemis plus coriaces qu\'aux Profondeurs.' : 'Difficulté normale.')
+    : `${difficultyTexts(exp)[d]}${d > 1 ? ` <i>(+ les ${d - 1} contrainte${d > 2 ? 's' : ''} précédente${d > 2 ? 's' : ''})</i>` : ''}`;
   return `<div class="choix-difficulte">
     <div class="ligne-difficulte">
       <button type="button" class="bouton" data-action="difficulte" data-delta="-1" ${d === 0 ? 'disabled' : ''} aria-label="Difficulté plus basse">◀</button>
@@ -2268,8 +2278,8 @@ function difficultyPicker(): string {
       <button type="button" class="bouton" data-action="difficulte" data-delta="1" ${d >= max ? 'disabled' : ''} aria-label="Difficulté plus haute">▶</button>
       <button type="button" class="bouton" data-action="voir-difficultes">Les 10 niveaux</button>
     </div>
-    ${d === 0 ? `<p>${text}</p>` : `<button type="button" class="attente-ligne" data-action="voir-attente"><b>Ce qui t'attend en difficulté ${d}</b><span>${difficultySummary(d).map((x) => x.icon).join(' ')}</span><u>Voir le détail</u></button>`}
-    ${hallLegendary(d)}
+    ${d === 0 ? `<p>${text}</p>` : `<button type="button" class="attente-ligne" data-action="voir-attente"><b>Ce qui t'attend en difficulté ${d}</b><span>${difficultySummary(d, exp).map((x) => x.icon).join(' ')}</span><u>Voir le détail</u></button>`}
+    ${exp === 'necropole' ? '<p class="note-necro">Pas de quête légendaire dans la Nécropole : ton légendaire forgé t\'accompagne.</p>' : hallLegendary(d)}
   </div>`;
 }
 
@@ -2290,9 +2300,10 @@ function attenteHtml(): string {
   const d = chosenDifficulty();
   const profile = loadProfile();
   const cls = activeClass(profile);
-  const field = LEGENDARY_QUEST[cls];
-  const list = d === 0 ? '<p>Difficulté normale : aucune contrainte.</p>'
-    : `<ul class="attente-detail">${difficultySummary(d).map((x) => `<li><span>${x.icon}</span><div><b>${x.label}</b><br>${x.text}</div></li>`).join('')}</ul>`;
+  const exp = chosenExpedition();
+  const field = exp === 'necropole' ? null : LEGENDARY_QUEST[cls];
+  const list = d === 0 ? (exp === 'necropole' ? '<p>Le Givre de la mort : ta première carte de chaque tour coûte 1 de plus pendant les 2 premiers tours de chaque combat.</p>' : '<p>Difficulté normale : aucune contrainte.</p>')
+    : `<ul class="attente-detail">${difficultySummary(d, exp).map((x) => `<li><span>${x.icon}</span><div><b>${x.label}</b><br>${x.text}</div></li>`).join('')}</ul>`;
   const quest = field && !rackLegendary(profile, cls)
     ? `<div class="hall-quete ${d >= LEGENDARY_MIN_DIFFICULTY ? '' : 'fermee'}"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${LEGENDARY_NAME[field]}</b><br>${d >= LEGENDARY_MIN_DIFFICULTY
       ? 'L\'étape 1 sera marquée sur ta carte. Chaque étape réussie révèle la suivante. Si tu passes à côté d\'une étape, la quête s\'arrête pour cette expédition.'
@@ -2620,7 +2631,7 @@ function summaryHtml(sum: RunSummary, classId = 'guerrier'): string {
       ${sum.mastery ? masteryBar(sum.mastery) : `<div class="barre-xp"><div style="width:${pct}%"></div><span>${sum.needed ? `${sum.into} / ${sum.needed}` : 'Niveau maximum'}</span></div>`}
       ${sum.mastery && sum.mastery.rank > sum.mastery.before ? `<p class="niveau-gagne">Maîtrise : rang ${sum.mastery.rank} ! ${MASTERY_REWARDS[sum.mastery.rank]}.</p>` : ''}
       ${up ? `<p class="niveau-gagne">Niveau supérieur ! +${sum.levelAfter - sum.levelBefore} point${sum.levelAfter - sum.levelBefore > 1 ? 's' : ''} de talent</p>` : ''}
-      ${sum.newDifficulty ? `<p class="niveau-gagne">Difficulté ${sum.newDifficulty} débloquée : ${DIFFICULTY_TEXT[sum.newDifficulty]}</p>` : ''}
+      ${sum.newDifficulty ? `<p class="niveau-gagne">Difficulté ${sum.newDifficulty} débloquée : ${difficultyTexts(ui.run?.expedition)[sum.newDifficulty]}</p>` : ''}
     </div>
     ${gainedHtml(sum, classId)}
   </div>`;
@@ -2916,10 +2927,13 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
 
 function endScreen(run: RunState, victory: boolean): string {
   const back = run.retreated;
-  const lord = run.act >= 2 ? 'Vhaeryx' : 'Vulkhar';
+  const necro = run.expedition === 'necropole';
+  const ch = chapterIndex(run.act);
+  const lord = necro ? (ch >= 2 ? 'Le Recouseur' : 'Le Sonneur de glas') : ch >= 2 ? 'Vhaeryx' : 'Vulkhar';
+  const finalTitle = necro ? 'Sarvok est vaincu !' : 'Yzhar est vaincu !';
   if (victory && !run.chestDone) {
     return `<div class="ecran" style="gap:14px">
-      <h1>${back ? 'Retour à la guilde' : 'Yzhar est vaincu !'}</h1>
+      <h1>${back ? 'Retour à la guilde' : finalTitle}</h1>
       ${back ? `<p>${lord} est vaincu. Tu rentres avec ton butin : choisis l'objet à déposer au coffre.</p>` : ''}
       ${chestPanel(run)}
     </div>`;
@@ -2934,8 +2948,8 @@ function endScreen(run: RunState, victory: boolean): string {
     </div>`;
   }
   return `<div class="ecran" style="gap:14px">
-    <h1>${victory ? 'Yzhar est vaincu !' : 'Fin de l\'expédition'}</h1>
-    <p>${victory ? `Bravo : tu as traversé les Profondeurs Ardentes, l'Aire de Vhaeryx et Irem avec ${run.hp} PV et ${(run.maxWipes ?? MAX_WIPES) - run.wipesLeft} chute${(run.maxWipes ?? MAX_WIPES) - run.wipesLeft > 1 ? 's' : ''}${run.difficulty ? `, en difficulté ${run.difficulty}` : ''}.` : `${actDef(run.act).name} ${run.act === 1 ? 'ont' : 'a'} eu raison de toi. La guilde enverra un autre champion.`}</p>
+    <h1>${victory ? finalTitle : 'Fin de l\'expédition'}</h1>
+    <p>${victory ? `Bravo : ${necro ? 'la Nécropole céleste s\'écrase dans les nuages. Tu as traversé les Ponts d\'os, les Salles d\'embaumement et la Cime de Sarvok' : 'tu as traversé les Profondeurs Ardentes, l\'Aire de Vhaeryx et Irem'} avec ${run.hp} PV et ${(run.maxWipes ?? MAX_WIPES) - run.wipesLeft} chute${(run.maxWipes ?? MAX_WIPES) - run.wipesLeft > 1 ? 's' : ''}${run.difficulty ? `, en difficulté ${run.difficulty}` : ''}.` : `${actDef(run.act).name} ${run.act === 1 || run.act === 11 || run.act === 12 ? 'ont' : 'a'} eu raison de toi. La guilde enverra un autre champion.`}</p>
     ${run.summary ? summaryHtml(run.summary, run.classId) : ''}
     ${victory ? chestPanel(run) : run.heirloom ? `<p class="mention-brise">${ITEMS[run.heirloom].name}, emporté du coffre de la guilde, est perdu.</p>` : ''}
     <div class="actions"><button type="button" class="gros-bouton" data-action="titre">Retour au hall de la guilde</button></div>
@@ -3227,9 +3241,9 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'attente') return attenteHtml();
   if (ui.overlay === 'difficultes') {
     const max = maxDifficulty();
-    const rows = DIFFICULTY_TEXT.map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === chosenDifficulty() ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
+    const rows = difficultyTexts(chosenExpedition()).map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === chosenDifficulty() ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
     return `<div class="overlay"><div class="ecran" style="justify-content:flex-start;padding-top:28px;gap:10px">
-      <h2>Les niveaux de difficulté</h2>
+      <h2>Les niveaux de difficulté${chosenExpedition() === 'necropole' ? ' de la Nécropole' : ''}</h2>
       <p>Chaque niveau ajoute une contrainte à toutes celles des niveaux précédents. Gagner une expédition débloque le niveau suivant. Chaque niveau donne +10 % de score.</p>
       <p class="ligne-seigneurs">⚔️ ${lordScalingText()}</p>
       <ol class="liste-difficultes">${rows}</ol>
@@ -3346,7 +3360,7 @@ function devPanelHtml(run: RunState | null): string {
         <button type="button" class="bouton" data-action="test-or">+500 or</button>
         <button type="button" class="bouton" data-action="test-pv">PV au maximum</button>
         ${run.screen === 'combat' && run.combat?.phase === 'player' ? '<button type="button" class="bouton" data-action="test-gagner">Gagner le combat</button>' : ''}
-        ${run.act < LAST_ACT && run.screen !== 'combat' ? `<button type="button" class="bouton" data-action="test-acte">Passer à l'acte ${run.act + 1}</button>` : ''}
+        ${run.act < lastActOf(run) && run.screen !== 'combat' ? `<button type="button" class="bouton" data-action="test-acte">Passer à l'acte ${run.act + 1}</button>` : ''}
       </div>
       ${run.screen === 'map' ? `<span class="butin-titre">Boss d'Irem (depuis la carte, sans changer d'acte)</span>
       <div class="test-boutons">${DEV_IREM_FIGHTS.map((e, i) => `<button type="button" class="bouton" data-action="test-irem" data-index="${i}">${e.name}</button>`).join('')}</div>` : ''}
@@ -3554,13 +3568,28 @@ function hideCard(index: number): void {
 /** Le plus haut niveau de difficulté débloqué pour la classe jouée. */
 function maxDifficulty(): number {
   const profile = loadProfile();
-  // Les anciens profils montaient jusqu'à 20 : on plafonne au nouveau maximum.
-  return Math.min(profile.difficulty?.[activeClass(profile)] ?? 0, MAX_DIFFICULTY);
+  // Les anciens profils montaient jusqu'à 20 : on plafonne au nouveau maximum. La Nécropole a sa propre échelle.
+  return Math.min(unlockedDifficulty(profile, activeClass(profile), chosenExpedition()), MAX_DIFFICULTY);
 }
 
 /** Le niveau de difficulté choisi dans le hall (le dernier utilisé, dans la limite de ce qui est débloqué). */
 function chosenDifficulty(): number {
-  return Math.min(loadProfile().lastDifficulty ?? 0, maxDifficulty());
+  const profile = loadProfile();
+  return Math.min((chosenExpedition() === 'necropole' ? profile.lastDifficultyNecro : profile.lastDifficulty) ?? 0, maxDifficulty());
+}
+
+/** L'expédition choisie dans le hall (la Nécropole s'ouvre après une première victoire contre Yzhar). */
+function chosenExpedition(): 'profondeurs' | 'necropole' {
+  const profile = loadProfile();
+  return profile.expedition === 'necropole' && necropoleOpen(profile) ? 'necropole' : 'profondeurs';
+}
+
+/** Les deux onglets d'expédition du hall. */
+function expeditionTabs(profile: ReturnType<typeof loadProfile>): string {
+  const exp = chosenExpedition();
+  const open = necropoleOpen(profile);
+  const tab = (id: 'profondeurs' | 'necropole', label: string) => `<button type="button" class="onglet-exp ${exp === id ? 'actif' : ''} ${id === 'necropole' && !open ? 'verrou aide' : ''}" data-action="expedition" data-exp="${id}" ${id === 'necropole' && !open ? 'title="Vaincs Yzhar une première fois pour ouvrir la Nécropole céleste."' : ''}>${label}</button>`;
+  return `<div class="onglets-exp">${tab('profondeurs', '🔥 Profondeurs Ardentes')}${tab('necropole', `${open ? '💀' : '🔒'} Nécropole céleste`)}</div>`;
 }
 
 /** Lance une expédition depuis le hall, avec l'objet du coffre choisi. */
@@ -3579,7 +3608,7 @@ function startNewRun(heirloom: string | null = null): void {
   ui.depositSlot = null;
   const cls = activeClass();
   const legendary = ui.leaveLegendary ? null : rackLegendary(loadProfile(), cls);
-  ui.run = newRun(undefined, heirloom, talentIds(myAlloc(), cls), chosenDifficulty(), cls, legendary);
+  ui.run = newRun(undefined, heirloom, talentIds(myAlloc(), cls), chosenDifficulty(), cls, legendary, chosenExpedition());
   // Le Chasseur choisit d'abord son compagnon, puis Brégan propose ses bonus.
   offerCompanion(ui.run);
   ui.blessingRemove = false;
@@ -3839,7 +3868,18 @@ function handleClick(ev: MouseEvent): void {
     }
     case 'difficulte': {
       const profile = loadProfile();
-      profile.lastDifficulty = Math.max(0, Math.min(maxDifficulty(), chosenDifficulty() + Number(el.dataset.delta)));
+      const next = Math.max(0, Math.min(maxDifficulty(), chosenDifficulty() + Number(el.dataset.delta)));
+      if (chosenExpedition() === 'necropole') profile.lastDifficultyNecro = next;
+      else profile.lastDifficulty = next;
+      saveProfile(profile);
+      render();
+      return;
+    }
+    case 'expedition': {
+      const profile = loadProfile();
+      // Verrouillée : sa bulle (appui long, survol) dit comment l'ouvrir.
+      if (el.dataset.exp === 'necropole' && !necropoleOpen(profile)) return;
+      profile.expedition = el.dataset.exp === 'necropole' ? 'necropole' : 'profondeurs';
       saveProfile(profile);
       render();
       return;
