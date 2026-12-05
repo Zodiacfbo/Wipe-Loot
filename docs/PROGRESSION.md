@@ -181,14 +181,12 @@ Le légendaire forgé de la classe se voit sur le héros quand il est équipé :
 
 C'est le plus gros travail de dessin du chantier (7 objets, 9 héros, plus les formes).
 
-### 4.4 Les trophées du hall
-Une étagère (ou un mur) des trophées dans le hall, en icônes, le détail quand on touche :
+### 4.4 La salle des trophées
+**Décidé le 5 décembre 2026 (maquette C) : rien ne s'ajoute au hall, sauf deux boutons** (« 📜 Carnet » et « 🏆 Salle des trophées », à côté des Archives) : il ne faut pas surcharger le hall. La salle des trophées est un écran plein à part, en icônes, le détail quand on touche :
 - **les têtes des seigneurs** vaincus : Vulkhar, Vhaeryx, Yzhar, puis Sarvok (place prévue, en pointillés) ;
 - **10 écus de difficulté**, un par niveau battu (toutes classes confondues) ;
 - **3 grands trophées** : les neuf voies, le maître forgeron, la Légende d'Eldrava ;
 - ce qui manque reste en pointillés.
-
-Place exacte dans le hall : à décider sur maquette (le hall est déjà chargé sur téléphone).
 
 ---
 
@@ -245,11 +243,11 @@ Le profil est déjà copié en ligne : quelques Ko de plus, sans changement des 
 
 - **Fin de combat** : bandeau « 🏆 Haut fait : Coup de maître » (discret, ne bloque rien).
 - **Écran de fin d'expédition** : les hauts faits et tenues gagnés, puis la barre de maîtrise après le niveau 10.
-- **Hall** : trophées, bouton « 📜 Carnet » avec une pastille quand il y a du nouveau.
+- **Hall** : seulement les boutons « 📜 Carnet » (avec une pastille quand il y a du nouveau) et « 🏆 Salle des trophées ». Rien d'autre (décidé le 5 décembre 2026). La barre « Niveau maximum » sous le héros pourrait devenir la barre de maîtrise (elle remplace, n'ajoute rien) : à confirmer.
 - **Écran des classes** : étoiles de maîtrise sur chaque tuile, héros dans sa tenue choisie.
 - **Admin** : nombre de hauts faits dans la fiche joueur ; dans l'Équilibrage, les hauts faits les plus et les moins obtenus.
 
-Maquettes à faire (2 ou 3 variantes) : le carnet et ses onglets, le hall avec les trophées, le bandeau et l'écran de fin.
+Maquettes : carnet (fait : onglet Carnet en tableau de bord, variante C ; onglet Hauts faits en grille avec fiche, variante A, plus l'encart « Tout près du but » de C), hall et salle des trophées (fait : variante C), écran de fin d'expédition (à faire).
 
 ---
 
@@ -281,10 +279,10 @@ Chaque lot : maquettes d'abord, puis tests (`tests/achievements.test.ts`), puis 
 
 ## 10. Questions ouvertes
 
-Réglé le 5 décembre 2026 : la liste des hauts faits (§3) est validée ; les titres sont mis de côté.
+Réglé le 5 décembre 2026 : la liste des hauts faits (§3) est validée ; les titres sont mis de côté ; carnet C + A ; salle des trophées à part, hall inchangé sauf deux boutons.
 
 1. Les noms des tenues.
 2. La maîtrise : 5 rangs à 6 800 points, ou une autre cadence ?
 3. Le liseré doré (rang 4) et l'aura (rang 5) : gardés, ou d'autres récompenses ?
 4. Faut-il un total de « renommée » (des points par haut fait), ou le simple compte « 23 / 67 » suffit ?
-5. Le carnet : variante A, B ou C des maquettes (captures du 5 décembre 2026).
+5. La barre de maîtrise à la place de « Niveau maximum » sous le héros du hall : oui ou non ?
