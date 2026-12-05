@@ -1,6 +1,6 @@
 // La Nécropole céleste (docs/actes/NECROPOLE.md) : l'expédition, sa difficulté, le Givre de la mort et ses seigneurs.
 import { describe, expect, it } from 'vitest';
-import { damageEnemy } from '../src/engine/actions';
+import { damageEnemy, makeEnemy } from '../src/engine/actions';
 import { ACTS, EXPEDITIONS, chapterIndex, lastActOf } from '../src/engine/acts';
 import { LORE } from '../src/engine/archives';
 import { createCombat } from '../src/engine/combat';
@@ -8,7 +8,7 @@ import { difficultyMods } from '../src/engine/difficulty';
 import { ENEMIES, type Encounter } from '../src/engine/enemies';
 import { BOSS_ENCOUNTER_11, BOSS_ENCOUNTER_13, ENEMIES_NECROPOLE } from '../src/engine/enemies_necropole';
 import { EVENTS } from '../src/engine/events';
-import { necroEndTurn } from '../src/engine/necropole';
+import { NECRO, matroneWrap, necroEndTurn, necroEnemyStart } from '../src/engine/necropole';
 import { awardRun, necropoleOpen } from '../src/engine/progression';
 import { legendaryOpen } from '../src/engine/quests';
 import { newRun, resolveEvent } from '../src/engine/run';
@@ -112,6 +112,21 @@ describe('les seigneurs', () => {
     damageEnemy(c, s, 99999);
     expect(s.dead).toBe(true);
     expect(cloche.dead).toBe(true);
+  });
+
+  it('le Charnier et la Matrone ne rendent pas le combat sans fin', () => {
+    const c = fight({ kind: 'combat', name: 'Charnier', enemies: ['charnier'] });
+    const ch = enemy(c, 'charnier');
+    for (let k = 0; k < 10; k++) { const r = makeEnemy(c, 'rat_crypte'); r.dead = true; c.enemies.push(r); }
+    ch.block = 0;
+    necroEnemyStart(c, ch);
+    expect(ch.block).toBe(NECRO.charnierBlock * NECRO.charnierCorpses);
+    const m = fight({ kind: 'combat', name: 'Matrone', enemies: ['momie_garde', 'matrone'] });
+    const mat = enemy(m, 'matrone');
+    for (let k = 0; k < 10; k++) matroneWrap(m, mat);
+    expect(m.bound?.length).toBe(NECRO.matroneWraps);
+    damageEnemy(m, mat, 9999);
+    expect(m.bound?.length ?? 0).toBe(0);
   });
 
   it('Sarvok est hors d\'atteinte sur son trône', () => {

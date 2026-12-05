@@ -23,6 +23,8 @@ export const NECRO = {
   gruthakRejoin: 2, // tours avant qu'un morceau se recouse
   gruthakHeal: 20,
   charnierBlock: 3,
+  charnierCorpses: 4, // cadavres comptés au plus
+  matroneWraps: 3, // cartes emmaillotées en même temps au plus
   recouseurCut: 0.3,
   sewnStrike: 0.75, // coup d'une Abomination : la somme des coups cousus × 0,75 // sous 30 % : il se coud lui-même
   sarvokTurns: 4, // durée de la phase 1
@@ -169,7 +171,8 @@ export function necroEnemyStart(c: CombatState, e: EnemyState): boolean {
       if (e.intangible) log(c, 'Le Spectre du vent devient intangible : tes Attaques le traversent.');
       return false;
     case 'charnier': {
-      const n = corpses(c).length;
+      // 4 cadavres comptent au plus (sinon les rats morts le rendraient intuable).
+      const n = Math.min(NECRO.charnierCorpses, corpses(c).length);
       if (n > 0) {
         e.block += NECRO.charnierBlock * n;
         fx(c, { kind: 'block', who: e.uid, amount: NECRO.charnierBlock * n });
@@ -592,6 +595,12 @@ export function necroOnDeath(c: CombatState, target: EnemyState): void {
       fx(c, { kind: 'death', who: e.uid });
     }
   }
+  // La Matrone ou la Sentinelle tombe : les cartes retenues reviennent.
+  if ((target.defId === 'matrone' || target.defId === 'sentinelle_pont') && c.bound?.length) {
+    const back = c.bound.splice(0);
+    c.discard.push(...back);
+    log(c, `${target.name} tombe : ${back.length} carte${back.length > 1 ? 's reviennent' : ' revient'} dans ta défausse.`);
+  }
   // La Matrone : ses Momies tombées, elle rend les cartes emmaillotées.
   if (target.defId === 'momie_garde' && alive(c, 'matrone') && !alive(c, 'momie_garde') && c.bound?.length) {
     const back = c.bound.splice(0);
@@ -602,7 +611,7 @@ export function necroOnDeath(c: CombatState, target: EnemyState): void {
 
 /** La Matrone emmaillote une carte de ta pioche (au début de son tour, tant qu'une de ses Momies vit). */
 export function matroneWrap(c: CombatState, e: EnemyState): void {
-  if (e.defId !== 'matrone' || !alive(c, 'momie_garde')) return;
+  if (e.defId !== 'matrone' || !alive(c, 'momie_garde') || (c.bound?.length ?? 0) >= NECRO.matroneWraps) return;
   const pile = c.draw.length ? c.draw : c.discard;
   const pool = pile.filter((k) => CARDS[k.id].type !== 'Statut');
   if (!pool.length) return;
