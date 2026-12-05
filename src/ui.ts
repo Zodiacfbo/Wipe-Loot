@@ -109,7 +109,7 @@ import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { MAX_LEVEL, awardRun, classLevel, rackLegendary, type RunSummary } from './engine/progression';
-import { HERO_FILES, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
+import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
 import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save';
@@ -177,15 +177,27 @@ function verifierTenue(): void {
   tenueHeros = tenue;
 }
 
-/** Les tenues portées (lot 2 de la progression), relues à chaque dessin de l'écran. */
+/** Les tenues portées (lot 2 de la progression) et le légendaire visible (lot 3), relus à chaque dessin de l'écran. */
 let wornCache: Record<string, string> | null = null;
-/** Un sprite de héros dans la tenue portée par sa classe. */
+let legCache: Record<string, boolean> | null = null;
+/** L'arme d'une classe : celle de l'expédition en cours si c'est la sienne, sinon le légendaire forgé (au râtelier). */
+function heroWeapon(p: ReturnType<typeof loadProfile>, cls: string): string | null | undefined {
+  const run = ui.run;
+  if (run && run.classId === cls) return run.equipment.arme;
+  return p.classes[cls]?.legendary;
+}
+/** Un sprite de héros dans la tenue portée par sa classe, avec son légendaire s'il le tient. */
 function dressed(file: string): string {
   const cls = HERO_FILES[file];
   if (!cls) return file;
   wornCache ??= {};
-  wornCache[cls] ??= wornTenue(loadProfile(), cls);
-  return dressedFile(file, wornCache[cls]);
+  legCache ??= {};
+  if (wornCache[cls] === undefined) {
+    const p = loadProfile();
+    wornCache[cls] = wornTenue(p, cls);
+    legCache[cls] = legendaryShown(p, cls, heroWeapon(p, cls));
+  }
+  return dressedFile(file, wornCache[cls], legCache[cls]);
 }
 
 /** Le src, la classe et le style d'un sprite : la planche animée s'il y en a une, sinon l'image fixe.
@@ -1989,12 +2001,15 @@ function robeTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
   const owned = ownedTenues(p, cls);
   const worn = wornTenue(p, cls);
   const fresh = p.tenueNew ?? [];
+  const forged = p.classes[cls]?.legendary;
+  const hasLeg = !!forged && (LEG_ITEMS[cls] ?? []).includes(forged);
+  const legOn = hasLeg && legendaryShown(p, cls, forged);
   const classes = playable.map((c) => `<button type="button" class="carnet-classe ${p.unlockedClasses.includes(c.id) ? '' : 'verrou'} ${c.id === cls ? 'actif' : ''}" data-action="robe-classe" data-id="${c.id}" aria-label="${c.name}">
     <img class="px" src="${A(dressed(c.sprite ?? 'guerrier.png'))}" alt=""><b>${c.name}</b><span>${ownedTenues(p, c.id).length}/${TENUES.length}</span>${fresh.some((x) => x.startsWith(`${c.id}:`)) ? '<span class="nouveau-hf">Nouveau</span>' : ''}</button>`).join('');
   const tiles = TENUES.map((t) => {
     const ok = owned.includes(t.id);
     const on = t.id === worn;
-    const f = dressedFile(file, t.id);
+    const f = dressedFile(file, t.id, legOn);
     const img = `<img class="px" src="${A(`anim_${f}`)}" data-anime style="--images:4;--decalage:-${((TENUES.indexOf(t) * 0.37) % 1).toFixed(2)}" alt="">`;
     const sub = !ok ? esc(tenueCondition(t.id, hero.name)) : on ? '<span class="portee">★ Portée</span>' : 'Toucher pour porter';
     return `<button type="button" class="tenue ${ok ? '' : 'verrou'} ${on ? 'portee' : ''}" data-action="tenue-porter" data-cls="${cls}" data-id="${t.id}" ${ok ? '' : 'disabled'} aria-label="${t.name}">
@@ -2004,6 +2019,7 @@ function robeTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
     <div class="tete-talents"><h2>Carnet</h2><div class="onglets">${tabs}</div><button type="button" class="bouton bouton-retour" data-action="titre">Retour</button></div>
     <div class="carnet-classes">${classes}</div>
     <div class="vestiaire">${tiles}</div>
+    ${hasLeg ? `<button type="button" class="bouton option-leg ${legOn ? 'actif' : ''}" data-action="leg-montrer" data-cls="${cls}">${legOn ? '☑' : '☐'} Montrer le légendaire forgé sur le héros</button>` : ''}
     <p class="note">La tenue choisie est portée partout : combat, feu de camp, hall, écran des classes. Des couleurs seulement, aucune puissance.</p>
   </div>`;
 }
@@ -3406,6 +3422,7 @@ function restoreScroll(saved: Map<string, number>): void {
 
 export function render(): void {
   wornCache = null;
+  legCache = null;
   const scroll = saveScroll();
   const run = ui.run;
   if (!run || run.screen !== 'campfire') ui.spellSwap = undefined;
@@ -3848,6 +3865,15 @@ function handleClick(ev: MouseEvent): void {
       const cls = el.dataset.cls ?? '';
       const t = el.dataset.id ?? 'origine';
       if (ownedTenues(prof, cls).includes(t)) { (prof.tenue ??= {})[cls] = t; saveProfile(prof); }
+      render(); return;
+    }
+    case 'leg-montrer': {
+      const prof = loadProfile();
+      const cls = el.dataset.cls ?? '';
+      const hidden = new Set(prof.legHidden ?? []);
+      if (hidden.has(cls)) hidden.delete(cls); else hidden.add(cls);
+      prof.legHidden = [...hidden];
+      saveProfile(prof);
       render(); return;
     }
     case 'carnet-classe': ui.carnetClass = el.dataset.id || null; render(); return;

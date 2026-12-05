@@ -148,7 +148,7 @@ class Sprite:
         return img
 
 
-def guerrier(f=0):
+def guerrier(f=0, leg=False):
     """Le Guerrier. f = image de l'animation de repos (0 à 3) : il respire, sa cape flotte,
     un éclat remonte le long de l'épée."""
     s = Sprite(64, 64)
@@ -191,6 +191,10 @@ def guerrier(f=0):
         # bras avant et gantelet
         s.rect(38, 28, 43, 35, '#8C96A3')
         s.ellipse(40, 33, 46, 39, '#6E7884')
+        if leg:  # Brisemonts, le légendaire forgé
+            from legendaires_sprites import brisemonts
+            brisemonts(s, f)
+            return s.render()
         # épée levée
         s.poly([(44, 34), (57, 8), (59, 9), (46, 36)], '#DCE3EC')
         s.poly([(57, 8), (60, 3), (59, 9)], '#F4F7FB')
@@ -205,7 +209,7 @@ def guerrier(f=0):
     return s.render()
 
 
-def mage(f=0):
+def mage(f=0, leg=False):
     """Le Mage. f = image de l'animation (0 à 3) : il respire, sa cape flotte, la flamme de sa main danse,
     l'orbe du bâton pulse et des étincelles d'arcane tournent autour."""
     s = Sprite(64, 64)
@@ -248,6 +252,10 @@ def mage(f=0):
         # bras avant et main
         s.rect(39, 26, 44, 33, '#4766C8')
         s.ellipse(41, 31, 47, 37, '#E8C6A4')
+        if leg:  # le Bâton du Veilleur, le légendaire forgé
+            from legendaires_sprites import veilleur
+            veilleur(s, f, (44, 60), (47, 14), (48, 11))
+            return s.render()
         # bâton et son orbe qui pulse
         s.line([(44, 60), (47, 14)], '#6A4426', width=3)
         s.ellipse(43 - g // 2, 6 - g // 2, 53 + g // 2, 16 + g // 2, '#8FB8FF', glow=True)

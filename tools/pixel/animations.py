@@ -49,6 +49,21 @@ ANIMES = {
     'ennemi_yzhar_corps': (yzhar_corps, 4, False, 4),
 }
 
+# Les héros avec leur légendaire forgé (lot 3 de la progression) : leg_<nom>.png et anim_leg_<nom>.png.
+# La forme astrale, l'Ours et le Félin du Druide n'ont pas de bâton : ils gardent leur dessin.
+LEGENDAIRES = {
+    'guerrier': lambda f: guerrier(f, leg=True),
+    'mage': lambda f: mage(f, leg=True),
+    'demoniste': lambda f: demoniste(f, leg=True),
+    'druide': lambda f: druide(f, leg=True),
+    'pretre': lambda f: pretre(f, leg=True),
+    'pretre_ombre': lambda f: pretre(f, 'ombre', leg=True),
+    'voleur': lambda f: voleur(f, leg=True),
+    'paladin': lambda f: paladin(f, leg=True),
+    'chasseur': lambda f: chasseur(f, leg=True),
+    'chaman': lambda f: chaman(f, leg=True),
+}
+
 # Les autres ennemis sont animés automatiquement (anime_auto) : on leur donne juste un profil.
 # 'sol' par défaut ; 'vol' pour ceux qui flottent ; 'fixe' pour ceux qui ne bougent pas ;
 # 'ondule' pour les vers et les tentacules ; 'gelee' pour les limons.
@@ -83,6 +98,9 @@ if __name__ == '__main__':
         fixe = fn(0).transpose(0) if miroir else fn(0)
         fixe.save(os.path.join(DEST, f'{nom}.png'))
         apercu_gif(fn, n, nom.replace('ennemi_', ''), echelle, miroir=miroir)
+    for nom, fn in LEGENDAIRES.items():
+        planche(fn, 4).save(os.path.join(DEST, f'anim_leg_{nom}.png'))
+        fn(0).save(os.path.join(DEST, f'leg_{nom}.png'))
     auto = ennemis_auto()
     for nom, fn in auto.items():
         anime = anime_auto(fn, PROFILS.get(nom, 'sol'))

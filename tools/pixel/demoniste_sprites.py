@@ -8,7 +8,7 @@ VIOLET, VIOLET_F = '#6A3A9E', '#3E2260'
 FEU, JAUNE = '#F59A2E', '#FFE27A'
 
 
-def demoniste(f=0):
+def demoniste(f=0, leg=False):
     """Le Démoniste. f = image de l'animation (0 à 3) : il respire, sa cape flotte, la flamme gangrenée
     danse, ses runes s'allument tour à tour et des braises vertes s'envolent."""
     s = Sprite(64, 64)
@@ -46,6 +46,10 @@ def demoniste(f=0):
         s.dots([(14 + (k + f) % 2 * 3, 20 - 3 * ((k + f) % 4)) for k in range(2)], FEL, glow=True)
         # main droite : grimoire
         s.rect(40, 28, 45, 34, VIOLET)
+        if leg:  # le Bâton du Veilleur remplace le grimoire
+            from legendaires_sprites import veilleur
+            veilleur(s, f, (44, 60), (47, 14), (48, 11))
+            return s.render()
         s.poly([(42, 30), (54, 28), (55, 40), (43, 42)], '#4A2A1E')
         s.rect(46, 32, 51, 37, [FEL, FEL_C, FEL_C, FEL][f], glow=True, shade=False)
     return s.render()
@@ -185,7 +189,7 @@ TENUES = {
 }
 
 
-def pretre(f=0, tenue='lumiere'):
+def pretre(f=0, tenue='lumiere', leg=False):
     """Le Prêtre. f = image de l'animation (0 à 3) : il respire, l'auréole flotte au-dessus de sa tête,
     la lumière de sa main pulse. En Forme d'Ombre (tenue='ombre') : robe sombre, yeux violets,
     pas d'auréole mais des volutes d'ombre qui montent autour de lui."""
@@ -224,8 +228,12 @@ def pretre(f=0, tenue='lumiere'):
         s.rect(14, 28, 19, 34, T['robe'])
         s.ellipse(10, 32, 17, 38, T['peau'])
         o1, o2 = T['orbe']
-        s.ellipse(6 - p, 24 - p, 18 + p, 36 + p, o1, glow=True)
-        s.ellipse(9, 27, 15, 33, o2, glow=True)
+        if leg:  # Équinoxe, le légendaire forgé
+            from legendaires_sprites import equinoxe
+            equinoxe(s, f)
+        else:
+            s.ellipse(6 - p, 24 - p, 18 + p, 36 + p, o1, glow=True)
+            s.ellipse(9, 27, 15, 33, o2, glow=True)
         # main droite : livre de prières
         s.rect(42, 28, 47, 34, T['robe'])
         s.poly([(44, 30), (56, 28), (57, 40), (45, 42)], T['livre'])
@@ -239,7 +247,7 @@ def pretre(f=0, tenue='lumiere'):
     return s.render()
 
 
-def voleur(f=0):
+def voleur(f=0, leg=False):
     """Le Voleur. f = image de l'animation (0 à 3) : il sautille d'un pied sur l'autre, prêt à bondir,
     sa cape flotte et un éclat passe sur une dague puis sur l'autre."""
     s = Sprite(64, 64)
@@ -271,6 +279,10 @@ def voleur(f=0):
         d = [0, 1, 0, -1][f]
         s.rect(16, 28, 21, 36, '#5A4632')
         s.rect(43, 28, 48, 36, '#5A4632')
+        if leg:  # Sillon d'orage, le légendaire forgé
+            from legendaires_sprites import sillon
+            sillon(s, f, d)
+            return s.render()
         s.poly([(14, 36), (16, 35), (10 + d, 50), (9 + d, 49)], '#DCE3EC')
         s.rect(14, 33, 19, 36, '#8A7A5A')
         s.poly([(48, 36), (50, 35), (58, 22 - d), (57, 21 - d)], '#DCE3EC')
@@ -283,7 +295,7 @@ def voleur(f=0):
     return s.render()
 
 
-def paladin(f=0):
+def paladin(f=0, leg=False):
     """Le Paladin : armure de plaques dorée, tabard blanc au soleil, marteau levé et écu.
     f = image de l'animation (0 à 3) : il respire, sa cape flotte, le soleil de sa cuirasse rayonne
     et le marteau brille."""
@@ -330,6 +342,10 @@ def paladin(f=0):
         # bras et gantelet
         s.rect(38, 27, 43, 35, '#C8A050')
         s.ellipse(40, 32, 46, 38, '#A88A48')
+        if leg:  # l'Aurore ardente, le légendaire forgé
+            from legendaires_sprites import aurore
+            aurore(s, f)
+            return s.render()
         # marteau levé, tête lumineuse
         s.line([(43, 38), (52, 10)], '#6A4426', width=3)
         s.poly([(46, 4), (58, 8), (56, 15), (44, 11)], '#E0D8C0')

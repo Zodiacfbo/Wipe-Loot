@@ -10,7 +10,7 @@ ECORCE, ECORCE_F = '#7A5434', '#4A321E'
 LUNE, LUNE_C = '#8FB8E8', '#E8F4FF'
 
 
-def druide(f=0):
+def druide(f=0, leg=False):
     """Le Druide en forme normale : robe de feuilles, bois de cerf, bâton noueux fleuri.
     f : il respire, sa robe ondule et les feuilles de son bâton tombent en tournant."""
     s = Sprite(64, 64)
@@ -38,6 +38,10 @@ def druide(f=0):
             s.line([(x + side * 2, 5), (x + side * 6, 4)], ECORCE)
         # bras et bâton noueux
         s.rect(40, 27, 46, 33, FEUILLE)
+        if leg:  # le Bâton du Veilleur, le légendaire forgé
+            from legendaires_sprites import veilleur
+            veilleur(s, f, (48, 60), (48, 14), (49, 10))
+            return s.render()
         s.line([(48, 60), (47, 40), (49, 24), (47, 12), (50, 6)], ECORCE, width=2)
         s.ellipse(44, 4, 54, 12, FEUILLE)
         s.dots([(46, 6), (51, 9), (49, 5)], '#E87AA8', glow=True)

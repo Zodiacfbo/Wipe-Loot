@@ -9,7 +9,7 @@ CUIR, CUIR_F = '#7A5434', '#4A321E'
 BOIS = '#8A5A2E'
 
 
-def chasseur(f=0):
+def chasseur(f=0, leg=False):
     """Le Chasseur : cape verte à capuche, carquois dans le dos, arc tendu vers la droite.
     f : il respire, sa cape flotte, la corde de l'arc vibre et la pointe de la flèche brille."""
     s = Sprite(64, 64)
@@ -46,6 +46,10 @@ def chasseur(f=0):
         t = [0, 1, 1, 0][f]
         s.rect(38, 28, 46, 32, CUIR)
         s.rect(26 - t, 28, 33 - t, 32, CUIR_F)
+        if leg:  # Corde-des-anciens, le légendaire forgé
+            from legendaires_sprites import corde
+            corde(s, f, t)
+            return s.render()
         # l'arc : un grand arc de bois, la corde tirée vers l'arrière
         s.line([(50, 8), (54, 14), (56, 22), (56, 34), (54, 42), (50, 48)], BOIS, width=2)
         s.rect(52, 27, 57, 31, CUIR_F)

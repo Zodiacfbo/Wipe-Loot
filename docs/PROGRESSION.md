@@ -183,6 +183,8 @@ Le légendaire forgé de la classe se voit sur le héros quand il est équipé :
 
 C'est le plus gros travail de dessin du chantier (7 objets, 9 héros, plus les formes).
 
+**Codé le 5 décembre 2026 (maquette A, l'arme redessinée)** : chaque fonction de dessin de héros prend `leg=True` et dessine l'arme à la place de l'arme d'origine (`tools/pixel/legendaires_sprites.py`), sur les 4 images ; `animations.py` écrit `leg_<héros>.png` et `anim_leg_<héros>.png`, `tenues.py` leurs versions dans chaque tenue (`tenue_<tenue>_leg_<héros>.png`, l'arme garde ses couleurs). Le Démoniste tient le Bâton du Veilleur à la place du grimoire ; le Prêtre tient Équinoxe (disque mi-soleil, mi-lune) à la place de sa lumière, dans les deux formes. Druide : seulement la forme normale (la forme astrale n'a pas de bâton). Le jeu montre le légendaire quand l'arme de l'expédition est le légendaire de la classe, et dans le hall quand il est forgé (`legendaryShown`, `LEG_ITEMS`, `LEG_FILES` dans `src/engine/tenues.ts` ; `heroWeapon` et `dressed` dans `ui.ts`). Option « Montrer le légendaire forgé sur le héros » dans la garde-robe (`legHidden` du profil, coché par défaut).
+
 ### 4.4 La salle des trophées (abandonnée)
 **Abandonnée le 5 décembre 2026** : elle faisait doublon avec le carnet et les hauts faits (têtes des seigneurs, écus de difficulté, grands trophées y sont déjà). Le hall n'a donc qu'un bouton de plus : « 📜 Carnet ».
 
@@ -271,7 +273,7 @@ Ce qui ne peut pas être retrouvé (records, bête noire, dernières expédition
 |---|---|
 | **1** | **Codé le 5 décembre 2026** (branche de session, pas encore publié) : hauts faits (`src/engine/hautsfaits.ts` : liste, conditions, rétroactifs, carnet ; `src/engine/hftrack.ts` : suivi pendant le combat `c.hf` et la run `run.hf`), carnet en 2 onglets (Carnet en tableau de bord, Hauts faits en grille + fiche + « Tout près du but » ; la Garde-robe viendra au lot 2), bouton « 📜 Carnet » avec pastille dans le hall, bandeau en fin de combat, colonne « Gagné cette fois » sur l'écran de fin, message unique `hfIntro`. Run en version 32, profil en version 14. |
 | **2** | Tenues (palettes dans `tools/pixel`, fait), maîtrise de classe (rangs, losanges, cadre, liseré, aura ; fait). Salle des trophées abandonnée. |
-| **3** | Le légendaire visible (dessin des 7 légendaires sur les héros). |
+| **3** | Le légendaire visible (dessin des 7 légendaires sur les héros ; fait le 5 décembre 2026). |
 
 Chaque lot : maquettes d'abord, puis tests (`tests/hautsfaits.test.ts`), puis publication sur commande.
 

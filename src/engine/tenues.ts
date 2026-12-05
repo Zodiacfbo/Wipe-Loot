@@ -81,7 +81,24 @@ export function wornTenue(p: HfProfile & { tenue?: Record<string, string> }, cls
   return t && ownedTenues(p, cls).includes(t) ? t : 'origine';
 }
 
-/** Le fichier d'un sprite dans une tenue (« voleur.png » → « tenue_braise_voleur.png »). */
-export function dressedFile(file: string, tenue: string): string {
-  return tenue === 'origine' || !HERO_FILES[file] ? file : `tenue_${tenue}_${file}`;
+/** Le légendaire visible (lot 3) : les objets dessinés sur le héros de chaque classe (tools/pixel/legendaires_sprites.py). */
+const VEILLEUR = ['baton_veilleur', 'baton_veilleur_demo', 'baton_veilleur_druide'];
+export const LEG_ITEMS: Record<string, string[]> = {
+  guerrier: ['brisemonts'], mage: VEILLEUR, demoniste: VEILLEUR, druide: VEILLEUR, pretre: ['equinoxe'],
+  voleur: ['sillon_orage'], paladin: ['aurore_ardente'], chasseur: ['corde_anciens'], chaman: ['marteau_ancetres'],
+};
+/** Les sprites qui ont leur version avec le légendaire (leg_<fichier>) : pas les formes Ours, Félin et astrale du Druide. */
+export const LEG_FILES = ['guerrier.png', 'mage.png', 'demoniste.png', 'druide.png', 'pretre.png', 'pretre_ombre.png', 'voleur.png', 'paladin.png', 'chasseur.png', 'chaman.png'];
+
+/** Le légendaire se voit-il sur le héros ? Il faut l'arme de la classe en main, et l'option de la garde-robe (oui par défaut). */
+export function legendaryShown(p: { legHidden?: string[] }, cls: string, weapon: string | null | undefined): boolean {
+  return !!weapon && (LEG_ITEMS[cls] ?? []).includes(weapon) && !(p.legHidden ?? []).includes(cls);
+}
+
+/** Le fichier d'un sprite dans une tenue (« voleur.png » → « tenue_braise_voleur.png »),
+ *  avec le légendaire si `leg` (« tenue_braise_leg_voleur.png »). */
+export function dressedFile(file: string, tenue: string, leg = false): string {
+  if (!HERO_FILES[file]) return file;
+  const f = leg && LEG_FILES.includes(file) ? `leg_${file}` : file;
+  return tenue === 'origine' ? f : `tenue_${tenue}_${f}`;
 }

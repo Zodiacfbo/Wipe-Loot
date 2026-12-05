@@ -343,6 +343,8 @@ export interface Profile extends ProgressProfile, ArchiveProfile {
   tenue?: Record<string, string>;
   /** Tenues pas encore vues dans la garde-robe (« classe:tenue »), pour la pastille du Carnet. */
   tenueNew?: string[];
+  /** Les classes dont le légendaire forgé n'est pas montré sur le héros (option de la garde-robe, lot 3). */
+  legHidden?: string[];
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
   /** Refontes du Prêtre (1er décembre 2026, puis le Triangle de la grâce le 2 décembre) : ses points de talent ont été rendus, un message le dit une fois. */

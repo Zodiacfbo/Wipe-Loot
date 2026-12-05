@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../src/engine/classes';
 import { emptyTally } from '../src/engine/hautsfaits';
 import { emptyProfile } from '../src/engine/save';
-import { HERO_FILES, TENUES, dressedFile, masteryOfXp, masteryRank, ownedTenues, wornTenue } from '../src/engine/tenues';
+import { ITEMS } from '../src/engine/items';
+import { LEGENDARY_QUEST } from '../src/engine/quests';
+import { HERO_FILES, LEG_FILES, LEG_ITEMS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, wornTenue } from '../src/engine/tenues';
 import { xpForLevel } from '../src/engine/xp';
 
 const files = new Set(Object.keys(import.meta.glob('../public/assets/*.png')).map((f) => f.replace('../public/assets/', '')));
@@ -49,5 +51,29 @@ describe('les tenues', () => {
     expect(masteryOfXp(x10 - 1)).toEqual({ rank: 0, into: 0, needed: 6800 });
     expect(masteryOfXp(x10 + 6800 + 2720)).toEqual({ rank: 1, into: 2720, needed: 6800 });
     expect(masteryOfXp(x10 + 5 * 6800 + 99999)).toEqual({ rank: 5, into: 0, needed: 0 });
+  });
+
+  it('le légendaire visible : chaque héros a son sprite avec l\'arme, dans chaque tenue (animations.py puis tenues.py)', () => {
+    const missing: string[] = [];
+    for (const file of LEG_FILES) for (const t of TENUES) {
+      const f = dressedFile(file, t.id, true);
+      expect(f).toContain('leg_');
+      if (!files.has(f)) missing.push(f);
+      if (!files.has(`anim_${f}`)) missing.push(`anim_${f}`);
+    }
+    expect(missing).toEqual([]);
+    // Les formes sans bâton du Druide gardent leur dessin.
+    expect(dressedFile('druide_ours.png', 'braise', true)).toBe('tenue_braise_druide_ours.png');
+  });
+
+  it('chaque classe à quête légendaire a son arme dessinée ; montrée seulement en main et si l\'option est cochée', () => {
+    for (const cls of Object.keys(LEGENDARY_QUEST)) {
+      expect(LEG_ITEMS[cls]?.length).toBeGreaterThan(0);
+      for (const id of LEG_ITEMS[cls]) expect(ITEMS[id]?.rarity).toBe('legendaire');
+    }
+    expect(legendaryShown({}, 'guerrier', 'brisemonts')).toBe(true);
+    expect(legendaryShown({}, 'guerrier', 'equinoxe')).toBe(false);
+    expect(legendaryShown({}, 'guerrier', null)).toBe(false);
+    expect(legendaryShown({ legHidden: ['guerrier'] }, 'guerrier', 'brisemonts')).toBe(false);
   });
 });

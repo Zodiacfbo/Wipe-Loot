@@ -10,7 +10,7 @@ CUIR, CUIR_F = '#7A5434', '#4A321E'
 FOUDRE, FOUDRE_C = '#8FD8FF', '#FFFFFF'
 
 
-def chaman(f=0):
+def chaman(f=0, leg=False):
     s = Sprite(64, 64)
     b = RESPIRE[f]
     c = [0, -1, -2, -1][f]
@@ -42,9 +42,13 @@ def chaman(f=0):
         s.poly([(34, 5), (37, 0), (38, 6)], '#8A8E96')
         # bras et marteau de pierre
         s.rect(40, 27, 46, 34, BLEU)
-        s.line([(44, 40), (52, 12)], CUIR, width=2)
-        s.poly([(46, 6), (58, 9), (56, 17), (44, 14)], '#8A8A94')
-        s.line([(47, 8), (56, 11)], '#B8B8C4')
+        if leg:  # le Marteau des ancêtres, le légendaire forgé
+            from legendaires_sprites import marteau
+            marteau(s, f)
+        else:
+            s.line([(44, 40), (52, 12)], CUIR, width=2)
+            s.poly([(46, 6), (58, 9), (56, 17), (44, 14)], '#8A8A94')
+            s.line([(47, 8), (56, 11)], '#B8B8C4')
         # la foudre qui crépite autour de la tête du marteau
         arcs = [[(58, 6), (61, 3), (60, 1)], [(44, 7), (41, 4), (43, 1)], [(59, 16), (62, 19), (60, 22)], [(45, 16), (42, 19), (44, 22)]]
         for k in range(2):

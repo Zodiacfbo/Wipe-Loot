@@ -5,7 +5,8 @@
 # de la tenue ; les gris (métal, cuir terne) prennent la teinte du métal de la tenue. La même table de couleurs
 # est appliquée au sprite fixe et à sa planche animée, pour qu'ils ne diffèrent jamais.
 #
-# Sortie : public/assets/tenue_<tenue>_<fichier>.png et anim_tenue_<tenue>_<fichier>.png.
+# Sortie : public/assets/tenue_<tenue>_<fichier>.png et anim_tenue_<tenue>_<fichier>.png,
+# et tenue_<tenue>_leg_<fichier>.png pour le héros qui porte son légendaire (animations.py écrit leg_<fichier>.png).
 # À relancer après tout changement d'un sprite de héros (animations.py), depuis la racine du dépôt :
 #     python3 tools/pixel/tenues.py
 import colorsys
@@ -114,4 +115,9 @@ if __name__ == '__main__':
             table = palette_map(base, tout, tenue, nom, classe)
             apply(fixe, table).save(os.path.join(DEST, f'tenue_{tenue}_{nom}.png'))
             apply(anim, table).save(os.path.join(DEST, f'anim_tenue_{tenue}_{nom}.png'))
+            # le héros avec son légendaire (lot 3) : la même table, l'arme garde ses couleurs
+            leg = os.path.join(DEST, f'leg_{nom}.png')
+            if os.path.exists(leg):
+                apply(Image.open(leg), table).save(os.path.join(DEST, f'tenue_{tenue}_leg_{nom}.png'))
+                apply(Image.open(os.path.join(DEST, f'anim_leg_{nom}.png')), table).save(os.path.join(DEST, f'anim_tenue_{tenue}_leg_{nom}.png'))
     print(f'{len(HEROS)} héros × {len(TENUES)} tenues')

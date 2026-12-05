@@ -1271,3 +1271,6 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .main.lisere-maitre .carte { outline: 2px solid #d8e4f0; outline-offset: -3px; }
 /* Rang 5 : une aura autour du héros. */
 .heros img.aura-maitre { filter: drop-shadow(0 0 6px #ffd76a) drop-shadow(0 0 14px #ffb84a88); }
+/* Garde-robe : montrer ou non le légendaire forgé (progression, lot 3). */
+.option-leg { display: block; margin: 10px auto 0; font-size: 15px; }
+.option-leg.actif { border-color: #ff9628; color: #ffd66e; }
