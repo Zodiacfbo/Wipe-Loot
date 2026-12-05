@@ -1,6 +1,6 @@
 # La progression : ce qui donne envie de rejouer
 
-> Wipe & Loot · Fiche de chantier · Version 0.1 (5 décembre 2026)
+> Wipe & Loot · Fiche de chantier · Version 0.2 (5 décembre 2026 : liste des hauts faits validée, titres mis de côté)
 > Chantier 1 de la suite décidée le 5 décembre 2026 : **récompenses de la progression**, puis la Nécropole céleste, puis le check du Mage et du Druide.
 > Les listes et les chiffres sont **des propositions à relire** : rien n'est codé.
 
@@ -15,7 +15,7 @@ Ce chantier ajoute quatre choses qui se répondent :
 | Famille | Rôle |
 |---|---|
 | **Hauts faits** | Des défis à remplir : le moteur du reste. |
-| **Cosmétiques** | Ce qu'on gagne : titres, tenues, légendaire visible, trophées. |
+| **Cosmétiques** | Ce qu'on gagne : tenues, légendaire visible, trophées. |
 | **Maîtrise de classe** | Une raison de jouer une classe déjà au niveau 10. |
 | **Carnet du héros** | Les statistiques et les records : voir son propre parcours. |
 
@@ -27,6 +27,7 @@ Ce chantier ajoute quatre choses qui se répondent :
 - **Vocabulaire du jeu** : expédition, chapitre, seigneur, gardien, chute, relève, paquet.
 
 **Mis de côté :**
+- **Titres** sous le pseudo : le jeu est solo, personne ne les verrait. Mis de côté le 5 décembre 2026 (à reprendre si un classement ou des profils publics arrivent).
 - **Dos de carte** : le jeu ne montre jamais le dos d'une carte (la pioche et la défausse sont des boutons texte). Écarté le 5 décembre 2026.
 - **Défi de la semaine** (même graine pour tous, scores dans les news) : plus tard, après la Nécropole.
 - **Meilleur butin selon la difficulté** : c'est de l'équilibrage, traité dans l'issue #6.
@@ -60,16 +61,16 @@ Le joueur les voit dans le carnet, onglet « Hauts faits » : obtenus en couleur
 | Haut fait | Condition | Récompense | R |
 |---|---|---|---|
 | Premier pas | Finir une expédition, quelle qu'en soit l'issue | — | R |
-| Fléau des flammes | Vaincre Vulkhar | titre « Fléau de Vulkhar » | R |
-| Briseur d'écailles | Vaincre Vhaeryx | titre « Tueur de dragon » | R |
-| L'Œil fermé | Vaincre Yzhar (gagner une expédition) | titre « Champion d'Eldrava » | R |
+| Fléau des flammes | Vaincre Vulkhar | tête de Vulkhar (trophée) | R |
+| Briseur d'écailles | Vaincre Vhaeryx | tête de Vhaeryx (trophée) | R |
+| L'Œil fermé | Vaincre Yzhar (gagner une expédition) | tête d'Yzhar (trophée) | R |
 | Trois voies | Gagner avec 3 classes différentes | — | R |
-| Les neuf voies | Gagner avec les 9 classes | titre « Maître des neuf voies », trophée | R |
+| Les neuf voies | Gagner avec les 9 classes | trophée | R |
 | Toute la guilde | Débloquer les 9 classes | — | R |
 | Aguerri | Une classe au niveau 10 | — | R |
-| Pilier de la guilde | Les 9 classes au niveau 10 | titre « Pilier de la guilde » | R |
+| Pilier de la guilde | Les 9 classes au niveau 10 | — | R |
 | Première forge | Forger un légendaire | — | R |
-| Maître forgeron | Forger le légendaire de chaque classe | titre « Maître forgeron », trophée | R |
+| Maître forgeron | Forger le légendaire de chaque classe | trophée | R |
 | Coffre plein | Avoir 6 objets dans le coffre de la guilde | — | R |
 
 ### 3.2 Exploits (16, pendant une expédition)
@@ -77,8 +78,8 @@ Le joueur les voit dans le carnet, onglet « Hauts faits » : obtenus en couleur
 | Haut fait | Condition |
 |---|---|
 | Sans une égratignure | Vaincre Vulkhar sans aucune chute dans le chapitre |
-| Intouchable | Gagner une expédition sans aucune chute (titre « Intouchable ») |
-| Sans filet | Gagner sans aucun point de talent (titre « Sans filet ») |
+| Intouchable | Gagner une expédition sans aucune chute () |
+| Sans filet | Gagner sans aucun point de talent () |
 | Abstinent | Gagner sans boire une seule potion |
 | Paquet maigre | Gagner avec 15 cartes au plus |
 | Paquet obèse | Gagner avec 40 cartes ou plus |
@@ -99,11 +100,11 @@ Le joueur les voit dans le carnet, onglet « Hauts faits » : obtenus en couleur
 |---|---|---|---|
 | Aguerri I | Gagner en difficulté 1 | écu de trophée | R |
 | Aguerri III | Gagner en difficulté 3 | écu | R |
-| Aguerri V | Gagner en difficulté 5 | écu, titre « Vétéran » | R |
+| Aguerri V | Gagner en difficulté 5 | écu | R |
 | Aguerri VII | Gagner en difficulté 7 | écu | R |
-| Aguerri X | Gagner en difficulté 10 | écu, titre « Inébranlable » | R |
+| Aguerri X | Gagner en difficulté 10 | écu | R |
 | Trois fois cinq | Gagner en difficulté 5 avec 3 classes | — | R |
-| Légende d'Eldrava | Gagner en difficulté 10 avec les 9 classes | titre « Légende d'Eldrava », trophée | R |
+| Légende d'Eldrava | Gagner en difficulté 10 avec les 9 classes | trophée | R |
 | Seigneurs renforcés | Vaincre Yzhar en difficulté 10 sans chute | — | |
 
 (Le trophée montre un écu pour chaque niveau battu de 1 à 10, §4.4 : les hauts faits ne gardent que les paliers marquants.)
@@ -122,19 +123,19 @@ Le joueur les voit dans le carnet, onglet « Hauts faits » : obtenus en couleur
 
 ### 3.5 Défis de classe (18, deux par classe)
 
-Ils obligent à jouer la mécanique propre à la classe. Les deux défis d'une classe donnent son **titre de classe**.
+Ils obligent à jouer la mécanique propre à la classe. Les deux défis d'une classe donnent son **sceau de classe**, affiché sur la tuile de la classe (écran des classes) et dans le carnet.
 
-| Classe | Défi 1 | Défi 2 | Titre |
-|---|---|---|---|
-| Guerrier | Déclencher 3 fois la pleine rage dans un combat | Vaincre Vulkhar sans quitter la posture Défensive | « Rempart » |
-| Mage | Geler 3 ennemis en même temps | Infliger 60 dégâts avec un seul Sort | « Archimage » |
-| Paladin | Faire 4 Dépenses dans le même tour | Changer 3 fois d'Aura dans un combat gagné | « Main de la Lumière » |
-| Voleur | Coup final avec 5 combos sur un seigneur | Gagner un combat sans jamais être touché | « Ombre furtive » |
-| Chasseur | Déclencher 3 Pièges dans le même tour | Le compagnon achève un seigneur | « Maître des bêtes » |
-| Prêtre | Avoir 40 Égide | Gagner un combat de seigneur en Forme d'Ombre | « Voix du Triangle » |
-| Démoniste | Avoir 6 diablotins dans la Légion | 5 DoT différents sur un même ennemi | « Seigneur de l'abîme » |
-| Chaman | 4 totems posés en même temps | Se réincarner puis gagner l'expédition | « Voix des éléments » |
-| Druide | Prendre les 4 formes dans le même combat | Vaincre un seigneur sans changer de forme | « Gardien du cycle » |
+| Classe | Défi 1 | Défi 2 |
+|---|---|---|
+| Guerrier | Déclencher 3 fois la pleine rage dans un combat | Vaincre Vulkhar sans quitter la posture Défensive |
+| Mage | Geler 3 ennemis en même temps | Infliger 60 dégâts avec un seul Sort |
+| Paladin | Faire 4 Dépenses dans le même tour | Changer 3 fois d'Aura dans un combat gagné |
+| Voleur | Coup final avec 5 combos sur un seigneur | Gagner un combat sans jamais être touché |
+| Chasseur | Déclencher 3 Pièges dans le même tour | Le compagnon achève un seigneur |
+| Prêtre | Avoir 40 Égide | Gagner un combat de seigneur en Forme d'Ombre |
+| Démoniste | Avoir 6 diablotins dans la Légion | 5 DoT différents sur un même ennemi |
+| Chaman | 4 totems posés en même temps | Se réincarner puis gagner l'expédition |
+| Druide | Prendre les 4 formes dans le même combat | Vaincre un seigneur sans changer de forme |
 
 À vérifier une par une au moment du code (une condition doit être possible pour les 3 arbres, ou au moins pour deux).
 
@@ -154,7 +155,7 @@ Ils obligent à jouer la mécanique propre à la classe. Les deux défis d'une c
 ## 4. Les cosmétiques
 
 ### 4.1 Les titres
-Affichés sous le pseudo dans le hall (et dans la fiche joueur de l'admin). Le joueur choisit son titre parmi ceux gagnés (carnet, onglet « Garde-robe »). Ils ne demandent aucun dessin : c'est la récompense des hauts faits sans trophée ni tenue.
+Mis de côté (jeu solo, voir §1).
 
 ### 4.2 Les tenues (couleurs du héros)
 Cinq tenues par classe, en plus de la tenue d'origine. Une tenue change les couleurs du sprite (et de ses 4 images d'animation), y compris les formes du Druide et la Forme d'Ombre du Prêtre.
@@ -197,11 +198,11 @@ Après le niveau 10, l'expérience continue de compter, en **rangs de maîtrise*
 
 | Rang | Récompense |
 |---|---|
-| ★ | titre « Vétéran (classe) » |
-| ★★ | les étoiles de maîtrise sur la tuile de la classe (écran des classes, hall) |
+| ★ |  |
+| ★★ | la barre de maîtrise devient dorée dans le carnet (à préciser) |
 | ★★★ | tenue « Or du maître » |
 | ★★★★ | un liseré doré sur les cartes de la classe en combat |
-| ★★★★★ | titre « Grand maître (classe) » et une aura légère autour du héros |
+| ★★★★★ |  et une aura légère autour du héros |
 
 Monter en difficulté accélère la maîtrise (+10 % de score par niveau) : c'est la récompense naturelle de la difficulté, sans puissance.
 
@@ -209,7 +210,7 @@ Monter en difficulté accélère la maîtrise (+10 % de score par niveau) : c'es
 
 ## 6. Le carnet du héros
 
-Un nouvel écran plein du hall, **« 📜 Carnet »**, avec trois onglets : **Carnet** (statistiques), **Hauts faits**, **Garde-robe** (titres, tenues, légendaire visible).
+Un nouvel écran plein du hall, **« 📜 Carnet »**, avec trois onglets : **Carnet** (statistiques), **Hauts faits**, **Garde-robe** (tenues, légendaire visible).
 
 ### 6.1 Page générale
 - Expéditions, victoires, taux de victoire, retours à la guilde.
@@ -234,7 +235,7 @@ Les compteurs n'existent pas encore ; ils commencent le jour de la mise à jour 
 - `nemesis` : chutes par ennemi.
 - `cardPlays` par classe : les cartes les plus jouées (les 10 premières suffisent).
 - `history` : les 20 dernières expéditions.
-- `cosmetics` : titre choisi, tenue choisie par classe, légendaire visible oui/non.
+- `cosmetics` : tenue choisie par classe, légendaire visible oui/non.
 
 Le profil est déjà copié en ligne : quelques Ko de plus, sans changement des règles Firestore (à vérifier : pas de liste dans une liste).
 
@@ -243,10 +244,10 @@ Le profil est déjà copié en ligne : quelques Ko de plus, sans changement des 
 ## 7. Où ça se voit
 
 - **Fin de combat** : bandeau « 🏆 Haut fait : Coup de maître » (discret, ne bloque rien).
-- **Écran de fin d'expédition** : les hauts faits, tenues et titres gagnés, puis la barre de maîtrise après le niveau 10.
-- **Hall** : titre sous le pseudo, trophées, bouton « 📜 Carnet » avec une pastille quand il y a du nouveau.
+- **Écran de fin d'expédition** : les hauts faits et tenues gagnés, puis la barre de maîtrise après le niveau 10.
+- **Hall** : trophées, bouton « 📜 Carnet » avec une pastille quand il y a du nouveau.
 - **Écran des classes** : étoiles de maîtrise sur chaque tuile, héros dans sa tenue choisie.
-- **Admin** : nombre de hauts faits et titre dans la fiche joueur ; dans l'Équilibrage, les hauts faits les plus et les moins obtenus.
+- **Admin** : nombre de hauts faits dans la fiche joueur ; dans l'Équilibrage, les hauts faits les plus et les moins obtenus.
 
 Maquettes à faire (2 ou 3 variantes) : le carnet et ses onglets, le hall avec les trophées, le bandeau et l'écran de fin.
 
@@ -270,7 +271,7 @@ Ce qui ne peut pas être retrouvé (records, bête noire, dernières expédition
 
 | Lot | Contenu |
 |---|---|
-| **1** | Hauts faits (moteur `src/engine/achievements.ts`, conditions, rétroactifs), compteurs et records, titres, carnet (3 onglets), bandeau et écran de fin. Profil en version 14. |
+| **1** | Hauts faits (moteur `src/engine/achievements.ts`, conditions, rétroactifs), compteurs et records, carnet (3 onglets), bandeau et écran de fin. Profil en version 14. |
 | **2** | Tenues (palettes dans `tools/pixel`), trophées du hall, maîtrise de classe (rangs, étoiles, liseré, aura). |
 | **3** | Le légendaire visible (dessin des 7 légendaires sur les héros). |
 
@@ -280,9 +281,10 @@ Chaque lot : maquettes d'abord, puis tests (`tests/achievements.test.ts`), puis 
 
 ## 10. Questions ouvertes
 
-1. La liste des hauts faits (§3) : à garder, retirer ou ajouter ?
-2. Les noms des titres et des tenues.
-3. La maîtrise : 5 rangs à 6 800 points, ou une autre cadence ?
-4. Le liseré doré et l'aura du rang 4 et 5 : gardés, ou d'autres récompenses ?
-5. Les hauts faits et les titres doivent-ils se voir par les autres joueurs (aujourd'hui, seulement l'admin) ?
-6. Faut-il un total de « renommée » (des points par haut fait), ou le simple compte « 23 / 67 » suffit ?
+Réglé le 5 décembre 2026 : la liste des hauts faits (§3) est validée ; les titres sont mis de côté.
+
+1. Les noms des tenues.
+2. La maîtrise : 5 rangs à 6 800 points, ou une autre cadence ?
+3. Le liseré doré (rang 4) et l'aura (rang 5) : gardés, ou d'autres récompenses ?
+4. Faut-il un total de « renommée » (des points par haut fait), ou le simple compte « 23 / 67 » suffit ?
+5. Le carnet : variante A, B ou C des maquettes (captures du 5 décembre 2026).
