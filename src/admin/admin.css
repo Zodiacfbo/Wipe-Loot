@@ -74,7 +74,16 @@ th { color: var(--texte-2); font-weight: 600; white-space: nowrap; }
 /* Le journal des choix d'une run (fiche d'un joueur). */
 .a-cliquable { cursor: pointer; }
 .a-cliquable:hover, .a-cliquable.choisie { background: rgba(255, 211, 106, 0.08); }
-.a-journal { margin: 0; padding-left: 0; list-style: none; max-height: 420px; overflow-y: auto; font-size: 13px; }
+.a-journal { margin: 0; padding-left: 0; list-style: none; max-height: 70vh; overflow-y: auto; font-size: 13px; }
 .a-journal li { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 .a-etape { display: inline-block; min-width: 26px; margin-right: 6px; color: #a89a86; font-size: 11px; }
 .a-rouge { color: #ff7a6a; }
+
+/* Le bilan détaillé des combats (5 décembre 2026) : détail d'un combat dans le journal, bilan d'une run. */
+.a-journal li.a-detail { margin: 4px 0 10px 32px; padding: 10px; border-left: 3px solid var(--or); background: var(--panneau-sombre); border-radius: 6px; font-size: 12px; }
+.a-journal li.a-detail table { font-size: 12px; }
+.a-journal li.a-detail td, .a-journal li.a-detail th { padding: 3px 6px; }
+.a-puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.a-puces span { padding: 3px 8px; border-radius: 8px; background: #120d0a; border: 1px solid #3a2a1f; }
+.a-bleu { color: var(--blocage); }
+.a-espace { margin-top: 12px; }

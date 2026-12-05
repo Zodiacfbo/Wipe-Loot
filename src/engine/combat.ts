@@ -1,4 +1,5 @@
 // Le déroulement d'un combat : tours, cartes, sorts de barre, postures, tour des ennemis.
+import { beginSource, endSource, intentName, setFoe, startStats } from './combatlog';
 import {
   addStatusToDraw,
   addStatusToHand,
@@ -242,6 +243,7 @@ export function createCombat(
     log(c, 'Embuscade ! Les ennemis attaquent avant que tu ne réagisses.');
     enemyTurn(c);
   }
+  startStats(c);
   return c;
 }
 
@@ -552,6 +554,19 @@ export function cardNeedsTarget(c: CombatState, cardId: string): boolean {
 }
 
 export function playCard(c: CombatState, handIndex: number, targetUid?: number): boolean {
+  const id = c.hand[handIndex]?.id;
+  if (!id) return false;
+  const b = beginSource(c, `c:${id}`);
+  let ok = false;
+  try {
+    ok = playCardInner(c, handIndex, targetUid);
+  } finally {
+    endSource(c, b, ok);
+  }
+  return ok;
+}
+
+function playCardInner(c: CombatState, handIndex: number, targetUid?: number): boolean {
   if (!canPlayCard(c, handIndex)) return false;
   const card = c.hand[handIndex];
   const def = CARDS[card.id];
@@ -763,6 +778,19 @@ export function canUseSpell(c: CombatState, index: number): boolean {
 }
 
 export function useSpell(c: CombatState, index: number, targetUid?: number): boolean {
+  const id = c.spells[index]?.id;
+  if (!id) return false;
+  const b = beginSource(c, `s:${id}`);
+  let ok = false;
+  try {
+    ok = useSpellInner(c, index, targetUid);
+  } finally {
+    endSource(c, b, ok);
+  }
+  return ok;
+}
+
+function useSpellInner(c: CombatState, index: number, targetUid?: number): boolean {
   if (!canUseSpell(c, index)) return false;
   const s = c.spells[index];
   const def = SPELLS[s.id];
@@ -1352,6 +1380,7 @@ function enemyTurnInner(c: CombatState): void {
       // Chasseur : ses Pièges sont partis quand il a commencé à agir, et l'ont tué ou Givré.
       if (c.phase !== 'player') break;
     } else {
+      setFoe(c, `${e.name} · ${intentName(e.intent)}`);
       resolveIntent(c, e, e.intent);
       // Potion de vitesse : Grizzik agit une deuxième fois.
       if (e.haste && !e.dead && c.phase === 'player') {
@@ -1359,6 +1388,7 @@ function enemyTurnInner(c: CombatState): void {
         log(c, `${e.name}, survolté, agit encore !`);
         resolveIntent(c, e, { kind: 'attack', dmg: 9 });
       }
+      setFoe(c, null);
     }
 
     decayBuffs(e);

@@ -210,3 +210,121 @@ export function suspicious(runs: RunJournal[]): { run: RunJournal; why: string }
   }
   return out;
 }
+
+// ---------- Bilan détaillé des combats (depuis le 5 décembre 2026, src/engine/combatlog.ts) ----------
+
+type FightChoice = Extract<NonNullable<RunJournal['choix']>[number], { t: 'combat' }>;
+type Detailed = FightChoice & { d: NonNullable<FightChoice['d']> };
+
+/** Les combats d'une run qui ont leur bilan détaillé. */
+export function detailedFights(r: RunJournal): Detailed[] {
+  return (r.choix ?? []).filter((c): c is Detailed => c.t === 'combat' && !!c.d);
+}
+
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
+/** Les dégâts infligés d'un combat (cartes, sorts et le reste). */
+export function fightDealt(d: Detailed['d']): number {
+  return sum(Object.values(d.cj).map((v) => v[1])) + sum(Object.values(d.sp).map((v) => v[1])) + sum(Object.values(d.ot));
+}
+
+/** Ce qui a fait des dégâts dans une liste de combats : « c:id », « s:id » ou la clé d'une autre source. */
+export interface SourceLine { key: string; plays: number; dmg: number; block: number; draws: number; idle: number }
+
+/** Le bilan d'une run : totaux, cartes et sorts (avec les combats où une carte piochée n'a jamais été jouée), ce qui a fait mal. */
+export function runBilan(r: RunJournal): { fights: number; dealt: number; taken: number; drunk: number; kept: number; sources: SourceLine[]; hurts: { key: string; pv: number }[] } | null {
+  const fights = detailedFights(r);
+  if (!fights.length) return null;
+  const src = new Map<string, SourceLine>();
+  const line = (key: string) => src.get(key) ?? (src.set(key, { key, plays: 0, dmg: 0, block: 0, draws: 0, idle: 0 }).get(key)!);
+  const hurts = new Map<string, number>();
+  let dealt = 0, taken = 0, drunk = 0;
+  for (const f of fights) {
+    dealt += fightDealt(f.d);
+    for (const [id, [n, dmg, bl, dr]] of Object.entries(f.d.cj)) {
+      const l = line(`c:${id}`);
+      l.plays += n; l.dmg += dmg; l.block += bl; l.draws += dr ?? 0;
+      if (n === 0 && (dr ?? 0) > 0) l.idle += 1;
+    }
+    for (const [id, [n, dmg, bl]] of Object.entries(f.d.sp)) { const l = line(`s:${id}`); l.plays += n; l.dmg += dmg; l.block += bl; }
+    for (const [k, dmg] of Object.entries(f.d.ot)) line(k).dmg += dmg;
+    for (const [k, v] of Object.entries(f.d.dr)) { hurts.set(k, (hurts.get(k) ?? 0) + v[2]); taken += v[2]; }
+    drunk += f.d.po.length;
+  }
+  return {
+    fights: fights.length, dealt, taken, drunk, kept: r.potions?.length ?? 0,
+    sources: [...src.values()].sort((a, b) => b.dmg - a.dmg || b.block - a.block || b.plays - a.plays),
+    hurts: [...hurts.entries()].map(([key, pv]) => ({ key, pv })).filter((h) => h.pv > 0).sort((a, b) => b.pv - a.pv),
+  };
+}
+
+/** Les cartes d'une classe, sur tous ses combats détaillés : jouées par combat (où elles étaient en main), dégâts et blocage par jeu. */
+export function cardPlayStats(runs: RunJournal[], classId: string, min = 3): { id: string; fights: number; perFight: number; dmg: number; block: number }[] {
+  const m = new Map<string, { fights: number; plays: number; dmg: number; block: number }>();
+  for (const r of runs) {
+    if (r.classe !== classId) continue;
+    for (const f of detailedFights(r)) {
+      for (const [id, [n, dmg, bl, dr]] of Object.entries(f.d.cj)) {
+        if (n === 0 && !(dr ?? 0)) continue;
+        const s = m.get(id) ?? { fights: 0, plays: 0, dmg: 0, block: 0 };
+        s.fights += 1; s.plays += n; s.dmg += dmg; s.block += bl;
+        m.set(id, s);
+      }
+    }
+  }
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  return [...m.entries()].filter(([, s]) => s.fights >= min)
+    .map(([id, s]) => ({ id, fights: s.fights, perFight: r1(s.plays / s.fights), dmg: s.plays ? r1(s.dmg / s.plays) : 0, block: s.plays ? r1(s.block / s.plays) : 0 }))
+    .sort((a, b) => a.perFight - b.perFight);
+}
+
+/** Les attaques ennemies (et effets) qui coûtent le plus de PV : moyenne par combat où elles frappent, et part de ces combats perdus. */
+export function hurtfulAttacks(runs: RunJournal[], min = 3): { key: string; fights: number; pv: number; falls: number }[] {
+  const m = new Map<string, { fights: number; pv: number; falls: number }>();
+  for (const r of runs) {
+    for (const f of detailedFights(r)) {
+      for (const [k, v] of Object.entries(f.d.dr)) {
+        const s = m.get(k) ?? { fights: 0, pv: 0, falls: 0 };
+        s.fights += 1; s.pv += v[2];
+        if (f.fin === 'chute') s.falls += 1;
+        m.set(k, s);
+      }
+    }
+  }
+  return [...m.entries()].filter(([, s]) => s.fights >= min)
+    .map(([key, s]) => ({ key, fights: s.fights, pv: Math.round(s.pv / s.fights), falls: Math.round((100 * s.falls) / s.fights) }))
+    .sort((a, b) => b.pv - a.pv);
+}
+
+/** Les potions : bues en combat, gardées à la fin d'une expédition gagnée ou perdue. Toutes classes. */
+export function potionStats(runs: RunJournal[]): { id: string; drunk: number; keptWin: number; keptLoss: number }[] {
+  const m = new Map<string, { drunk: number; keptWin: number; keptLoss: number }>();
+  const get = (id: string) => m.get(id) ?? (m.set(id, { drunk: 0, keptWin: 0, keptLoss: 0 }).get(id)!);
+  for (const r of runs) {
+    const fights = detailedFights(r);
+    if (!fights.length) continue;
+    for (const f of fights) for (const x of f.d.po) get(x.id).drunk += 1;
+    for (const id of r.potions ?? []) { if (r.victoire) get(id).keptWin += 1; else get(id).keptLoss += 1; }
+  }
+  return [...m.entries()].map(([id, s]) => ({ id, ...s })).sort((a, b) => b.drunk + b.keptLoss - (a.drunk + a.keptLoss));
+}
+
+/** Les sorts de la barre d'une classe : part des runs où ils sont dans la barre à la fin, lancers par combat (combats détaillés de ces runs). */
+export function spellUseStats(runs: RunJournal[], classId: string): { id: string; share: number; perFight: number }[] {
+  const mine = runs.filter((r) => r.classe === classId && r.sorts && detailedFights(r).length);
+  if (!mine.length) return [];
+  const m = new Map<string, { runs: number; fights: number; casts: number }>();
+  for (const r of mine) {
+    const fights = detailedFights(r);
+    const ids = new Set([...(r.sorts ?? []), ...fights.flatMap((f) => Object.keys(f.d.sp))]);
+    for (const id of ids) {
+      const s = m.get(id) ?? { runs: 0, fights: 0, casts: 0 };
+      if (r.sorts?.includes(id)) s.runs += 1;
+      s.fights += fights.length;
+      s.casts += sum(fights.map((f) => f.d.sp[id]?.[0] ?? 0));
+      m.set(id, s);
+    }
+  }
+  return [...m.entries()].map(([id, s]) => ({ id, share: Math.round((100 * s.runs) / mine.length), perFight: Math.round((10 * s.casts) / s.fights) / 10 }))
+    .sort((a, b) => b.share - a.share || b.perFight - a.perFight);
+}

@@ -2,6 +2,7 @@
 // Envoyé avec le journal de fin d'expédition (src/journal.ts), lu par la page admin (statistiques, fiche d'un joueur).
 // Clés courtes : le journal part en ligne, il doit rester léger.
 import type { RunState } from './types';
+import type { CombatStats } from './combatlog';
 
 export type Choice =
   /** Un nœud de la carte choisi. */
@@ -19,7 +20,9 @@ export type Choice =
   /** La bénédiction de Brégan. */
   | { t: 'benediction'; id: string }
   /** Un combat fini : gagné ou chute ; tours joués et PV perdus. */
-  | { t: 'combat'; e: number; n: string; k: string; tours: number; pv: number; fin: 'victoire' | 'chute' };
+  | { t: 'combat'; e: number; n: string; k: string; tours: number; pv: number; fin: 'victoire' | 'chute';
+      /** Le bilan détaillé (depuis le 5 décembre 2026) : cartes, sorts, potions, dégâts infligés et reçus. */
+      d?: CombatStats };
 
 /** Au plus tant d'entrées (une expédition complète en fait environ 150). */
 export const MAX_CHOICES = 400;

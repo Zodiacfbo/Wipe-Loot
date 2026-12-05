@@ -12,6 +12,7 @@ import { hunterAttackBonus, isHunter } from './chasseur';
 import { druidDamageBonus, druidDamageMult, druidHealAmount, druidOnHeal, isDruid } from './druide';
 import { isShaman, reincarnate, shamanDamageBonus, shamanHealAmount, shamanOnHeal } from './chaman';
 import type { CombatState, EnemyState, FxEvent, PlayerDebuffs } from './types';
+import { noteBlock, noteDamageDealt, noteDamageTaken, noteDraw } from './combatlog';
 
 export function emptyDebuffs(): PlayerDebuffs {
   return { demoralise: 0, impie: 0, arcane: 0, manaBurn: 0, panic: 0 };
@@ -153,6 +154,7 @@ export function gainBlock(c: CombatState, amount: number, fromCard = true): void
   const d = p.debuffs;
   if ((d?.ralenti ?? 0) > 0 || d?.afflictions?.includes('bronze')) total = Math.floor(total * 0.75);
   p.block += Math.max(0, total);
+  noteBlock(c, total);
   if (total > 0) p.blockGained = (p.blockGained ?? 0) + total;
   if (total > 0) fx(c, { kind: 'block', who: 'player', amount: total });
 }
@@ -286,7 +288,9 @@ export function damageEnemy(c: CombatState, target: EnemyState, amount: number, 
     target.block -= absorbed;
     rest -= absorbed;
   }
+  const hpBefore = target.hp;
   target.hp -= rest;
+  noteDamageDealt(c, target, Math.min(rest, Math.max(0, hpBefore)));
   // Méhkar se révèle quand il est touché, et se divise à 75, 50 et 25 % de PV.
   afterEnemyDamaged(c, target, rest);
   // Métamorphose : le mouton reprend forme dès qu'il est blessé.
@@ -512,6 +516,7 @@ export function damagePlayer(c: CombatState, amount: number, isAttack: boolean):
   // Ce que l'Égide a absorbé : l'animation le retire de la jauge d'Égide, pas des PV.
   const aegisTaken = amount - absorbed - hpLoss;
   if (tick) { tick.amount = hpLoss; tick.blocked = absorbed; tick.aegis = aegisTaken; }
+  noteDamageTaken(c, amount, hpLoss);
   if (hit && aegisTaken > 0) hit.aegis = aegisTaken;
   // Dernier serment (Paladin) : sous 20 % des PV max, une fois par combat.
   if (hpLoss > 0) lastOath(c);
@@ -557,7 +562,7 @@ export function drawCards(c: CombatState, count: number): void {
       c.discard = [];
     }
     const card = c.draw.shift();
-    if (card) c.hand.push(card);
+    if (card) { c.hand.push(card); noteDraw(c, card.id); }
   }
 }
 

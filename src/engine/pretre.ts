@@ -3,6 +3,7 @@
 // Référence : docs/classes/PRETRE.md (« Le Triangle de la grâce », §1)
 import { damageEnemy, drawCards, fx, healPlayer, livingEnemies, log, power } from './actions';
 import { random } from './rng';
+import { noteBlock } from './combatlog';
 import { triggerDots } from './demoniste';
 import { dispelFolie } from './folie';
 import type { CombatState } from './types';
@@ -16,6 +17,7 @@ export function gainAegis(c: CombatState, amount: number, fromCard = true): void
   const before = c.aegis;
   c.aegis = Math.min(c.maxAegis ?? BASE_AEGIS, c.aegis + amount + bonus);
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
+  noteBlock(c, c.aegis - before);
 }
 
 /** Forme d'Ombre (carte) : tes DoT agissent tout de suite, puis la forme dure jusqu'à la fin du combat. */

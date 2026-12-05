@@ -10,12 +10,14 @@ import type { RunJournal } from '../journal';
 import { buildExport } from '../../tools/export/anonymise.mjs';
 import { CARDS } from '../engine/cards';
 import { ITEMS } from '../engine/items';
+import { SPELLS } from '../engine/spells';
+import { POTIONS } from '../engine/potions';
 import { EVENTS } from '../engine/events';
 import type { Choice } from '../engine/choices';
 import { CLASSES, CLASS_BY_ID } from '../engine/classes';
 import { classLevel } from '../engine/progression';
 import { convertOldXp } from '../engine/xp';
-import { DAY_MS, LIMITE_ECRITURES, LIMITE_LECTURES, cardOfferRates, cardPickRates, costlyFights, dailyActivity, droppingOut, estimateUsage, isRetreat, retreatLord, retreatsByLord, stopsByEncounter, suspicious, usageLevel, winsByClass, winsByDifficulty, winsByTree, winsByVersion, type Rate } from './stats';
+import { DAY_MS, LIMITE_ECRITURES, LIMITE_LECTURES, cardOfferRates, cardPickRates, cardPlayStats, costlyFights, fightDealt, hurtfulAttacks, potionStats, runBilan, spellUseStats, dailyActivity, droppingOut, estimateUsage, isRetreat, retreatLord, retreatsByLord, stopsByEncounter, suspicious, usageLevel, winsByClass, winsByDifficulty, winsByTree, winsByVersion, type Rate } from './stats';
 
 /** L'organisateur (même liste que admin() dans firestore.rules). */
 const ADMIN_UIDS = ['PUomfoQPqgX5FYny6rz1Z2pVgry1'];
@@ -62,6 +64,8 @@ const state = {
   playerSel: null as string | null,
   /** La run dont on lit le journal des choix (son heure de fin). */
   runSel: null as number | null,
+  /** Le combat déplié dans le journal (sa place dans le journal des choix). */
+  fightOpen: null as number | null,
   classSel: 'guerrier',
   msgType: 'tous',
   msgState: 'tous',
@@ -244,7 +248,7 @@ function playerSheet(d: Data, uid: string): string {
       ${card('Runs jour par jour (14 jours)', `<div class="a-courbe">${perDay}</div>`)}
     </div>
     ${card('Ses runs (période)', mine.length ? `<div class="a-defile"><table><tr><th>Fin</th><th>Classe</th><th>Arbre</th><th>Diff.</th><th>Résultat</th><th>Étapes</th><th>Durée</th><th>Score</th></tr>${mine.map((r) => `<tr class="a-cliquable ${state.runSel === r.finMs ? 'choisie' : ''}" data-act="run-voir" data-v="${r.finMs}"><td>${fmtDateHeure(r.finMs)}</td><td>${className(r.classe)}</td><td>${esc(r.talents.length)} talents</td><td>${r.difficulte}</td><td>${resultPill(r, false)}</td><td>${r.etapes}</td><td>${r.dureeMin ?? '?'} min</td><td>${r.score}</td></tr>`).join('')}</table></div><p class="a-note">Touche une run pour lire son journal des choix.</p>` : '<p class="a-note">Aucune run sur la période.</p>')}
-    ${(() => { const r = mine.find((x) => x.finMs === state.runSel); return r ? card(`Journal de la run du ${fmtDateHeure(r.finMs)}`, choicesHtml(r)) : ''; })()}
+    ${(() => { const r = mine.find((x) => x.finMs === state.runSel); return r ? bilanHtml(r) + card(`Journal de la run du ${fmtDateHeure(r.finMs)}`, choicesHtml(r) + (runBilan(r) ? '<p class="a-note">Touche un combat ▸ pour voir son détail.</p>' : '')) : ''; })()}
     ${card('🛡️ Actions', `<div class="a-actions">
       <button class="a-bouton" data-act="renommer" data-v="${esc(uid)}">Renommer</button>
       <button class="a-bouton danger" data-act="remise" data-v="${esc(uid)}">Remettre sa progression à zéro</button>
@@ -269,7 +273,7 @@ function choiceLine(c: Choice): string {
     case 'evt': return `❓ ${esc(EVENTS[c.id]?.title ?? c.id)} : ${esc(EVENTS[c.id]?.choices[c.c]?.label ?? `choix ${c.c + 1}`)}`;
     case 'achat': return `🪙 Achat (${c.prix} or) : ${BUY_LABEL[c.k] ?? c.k} ${c.k === 'objet' || c.k === 'reparation' ? itemName(c.id) : c.k === 'potion' ? esc(c.id) : cardName(c.id)}`;
     case 'feu': return c.k === 'repos' ? '🔥 Repos' : `🔥 Amélioration : ${cardName(c.id ?? '')}`;
-    case 'combat': return `⚔️ ${esc(c.n)} : ${c.fin === 'victoire' ? 'gagné' : '<b class="a-rouge">chute</b>'} en ${c.tours} tour${c.tours > 1 ? 's' : ''}, ${c.pv} PV perdus`;
+    case 'combat': return `⚔️ ${esc(c.n)} : ${c.fin === 'victoire' ? 'gagné' : '<b class="a-rouge">chute</b>'} en ${c.tours} tour${c.tours > 1 ? 's' : ''}, ${c.pv} PV perdus${c.d ? ` · ${fightDealt(c.d)} infligés${c.d.po.length ? ` · 🧪 ${c.d.po.map((x) => potionName(x.id)).join(', ')}` : ''}` : ''}`;
   }
 }
 
@@ -277,7 +281,55 @@ function choiceLine(c: Choice): string {
 function choicesHtml(r: RunJournal): string {
   const list = r.choix ?? [];
   if (!list.length) return '<p class="a-note">Pas de journal des choix pour cette run (elle date d\'avant le 24 novembre 2026, ou elle a été commencée avant).</p>';
-  return `<ol class="a-journal">${list.map((c) => `<li>${'e' in c ? `<span class="a-etape">${c.e}</span>` : ''}${choiceLine(c)}</li>`).join('')}</ol>`;
+  return `<ol class="a-journal">${list.map((c, i) => {
+    const open = c.t === 'combat' && c.d && state.fightOpen === i;
+    const clic = c.t === 'combat' && c.d ? ` class="a-cliquable ${open ? 'choisie' : ''}" data-act="combat-voir" data-v="${i}"` : '';
+    return `<li${clic}>${'e' in c ? `<span class="a-etape">${c.e}</span>` : ''}${choiceLine(c)}${clic ? (open ? ' ▾' : ' ▸') : ''}</li>${open && c.t === 'combat' && c.d ? `<li class="a-detail">${fightDetail(c.d, c.tours)}</li>` : ''}`;
+  }).join('')}</ol>`;
+}
+
+const potionName = (id: string) => esc(POTIONS[id]?.name ?? id);
+/** Le nom d'une source de dégâts du bilan : carte, sort, objet, potion ou effet. */
+function sourceName(key: string): string {
+  const [k, id] = [key.slice(0, 1), key.slice(2)];
+  if (k === 'c') return cardName(id);
+  if (k === 's') return `✨ ${esc(SPELLS[id]?.name ?? id)}`;
+  if (k === 'o') return `🎒 ${itemName(id)}`;
+  if (k === 'p') return `🧪 ${potionName(id)}`;
+  return `<i>${esc(id || key)}</i>`;
+}
+const dash = (n: number) => (n ? String(n) : '—');
+
+/** Le détail d'un combat (variante A) : chiffres clés, cartes et sorts, dégâts reçus. */
+function fightDetail(d: NonNullable<Extract<Choice, { t: 'combat' }>['d']>, turns: number): string {
+  const taken = Object.values(d.dr).reduce((a, v) => a + v[2], 0);
+  const blocked = Object.values(d.cj).reduce((a, v) => a + v[2], 0) + Object.values(d.sp).reduce((a, v) => a + v[2], 0);
+  const chips = [`❤ PV au départ ${d.pv0}`, `⚔ Infligés <b>${fightDealt(d)}</b>`, `<span class="a-rouge">🩸 PV perdus <b>${taken}</b></span>`, `<span class="a-bleu">🛡 Blocage <b>${blocked}</b></span>`,
+    ...d.po.map((x) => `🧪 ${potionName(x.id)} (tour ${x.t})`)].map((x) => `<span>${x}</span>`).join('');
+  const rows = [
+    ...Object.entries(d.cj).map(([id, v]) => ({ key: `c:${id}`, n: v[0], dmg: v[1], bl: v[2], dr: v[3] ?? 0 })),
+    ...Object.entries(d.sp).map(([id, v]) => ({ key: `s:${id}`, n: v[0], dmg: v[1], bl: v[2], dr: -1 })),
+    ...Object.entries(d.ot).map(([k, dmg]) => ({ key: k, n: -1, dmg, bl: 0, dr: -1 })),
+  ].sort((a, b) => b.dmg - a.dmg || b.bl - a.bl || b.n - a.n);
+  const cards = rows.map((r) => `<tr><td>${sourceName(r.key)}</td><td>${r.n < 0 ? '—' : r.n}</td>${r.n === 0 && r.dr > 0 ? `<td colspan="2" class="a-note">piochée ${r.dr} fois, jamais jouée</td>` : `<td>${dash(r.dmg)}</td><td>${dash(r.bl)}</td>`}</tr>`).join('');
+  const hurts = Object.entries(d.dr).sort((a, b) => b[1][2] - a[1][2] || b[1][1] - a[1][1])
+    .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td></tr>`).join('');
+  return `<div class="a-puces">${chips}<span>⏱ ${turns} tours</span></div>
+    <div class="a-grille2"><div class="a-defile"><b>Cartes, sorts et le reste</b><table><tr><th>Source</th><th>Jouée</th><th>Dégâts</th><th>Blocage</th></tr>${cards}</table></div>
+    <div class="a-defile"><b>Dégâts reçus</b>${hurts ? `<table><tr><th>Ennemi · attaque</th><th>Coups</th><th>Dégâts</th><th>PV perdus</th></tr>${hurts}</table>` : '<p class="a-note">Aucun.</p>'}</div></div>`;
+}
+
+/** Le bilan d'une run (variante B), au-dessus du journal. */
+function bilanHtml(r: RunJournal): string {
+  const b = runBilan(r);
+  if (!b) return '';
+  const tile = (label: string, value: string, cls = '') => `<div class="a-tuile"><small>${label}</small><b class="${cls}">${value}</b></div>`;
+  const max = b.hurts[0]?.pv ?? 1;
+  const rows = b.sources.slice(0, 25).map((l) => `<tr><td>${sourceName(l.key)}</td><td>${l.key.startsWith('c:') || l.key.startsWith('s:') ? l.plays : '—'}</td><td>${l.plays && l.dmg ? (Math.round((10 * l.dmg) / l.plays) / 10).toLocaleString('fr-FR') : l.dmg ? `${l.dmg} en tout` : '—'}</td><td>${l.idle ? `<span class="a-rouge">${l.idle} combat${l.idle > 1 ? 's' : ''}</span>` : ''}</td></tr>`).join('');
+  return card(`Bilan de la run · ${className(r.classe)} · difficulté ${r.difficulte} · ${resultPill(r, true)}`, `<div class="a-tuiles">${tile('Combats détaillés', String(b.fights))}${tile('Dégâts infligés', b.dealt.toLocaleString('fr-FR'))}${tile('PV perdus', b.taken.toLocaleString('fr-FR'), 'danger')}${tile('Potions bues / gardées', `${b.drunk} / ${b.kept}`, 'attention')}</div>
+    <div class="a-grille2 a-espace"><div class="a-defile"><b>Ses cartes et sorts</b><table><tr><th>Source</th><th>Jouée</th><th>Dégâts / jeu</th><th>Piochée, jamais jouée</th></tr>${rows}</table></div>
+    <div class="a-defile"><b>Ce qui lui a fait mal</b><table><tr><th>Ennemi · attaque</th><th>PV perdus</th><th class="a-large"></th></tr>${b.hurts.slice(0, 12).map((h) => `<tr><td>${esc(h.key)}</td><td>${h.pv}</td><td>${bar((100 * h.pv) / max)}</td></tr>`).join('')}</table></div></div>
+    <p class="a-note">Les dégâts d'un DoT, d'un piège, d'un totem ou d'une invocation comptent pour la carte qui l'a posé. En italique : ce qui ne vient d'aucune carte (compagnon, familier, renvoi…).</p>`);
 }
 
 /** Pastille du résultat d'une run : victoire (vert), retour à la guilde (orange), abandon, chute (rouge). */
@@ -291,6 +343,24 @@ function resultPill(r: RunJournal, chutePrefix: boolean): string {
 function rateTable(rows: Rate[], label: (k: string) => string): string {
   if (!rows.length) return '<p class="a-note">Pas encore de runs.</p>';
   return `<table><tr><th></th><th>Runs</th><th>Victoires</th><th>Retours</th><th class="a-large">Taux</th></tr>${rows.map((r) => `<tr><td>${esc(label(r.key))}</td><td>${r.runs}</td><td>${r.wins}</td><td>${r.retreats ? `<span class="a-orange">${r.retreats}</span>` : '0'}</td><td>${r.pct} % ${bar(r.pct)}</td></tr>`).join('')}</table>`;
+}
+
+/** Les tableaux tirés du bilan détaillé des combats (variante C). */
+function detailTables(d: Data, cls: string): string {
+  const plays = cardPlayStats(d.runs, cls);
+  const hurts = hurtfulAttacks(d.runs);
+  const pots = potionStats(d.runs);
+  const spells = spellUseStats(d.runs, cls);
+  const none = '<p class="a-note">Pas encore de combats détaillés (journaux depuis le 5 décembre 2026).</p>';
+  const n1 = (x: number) => (x ? x.toLocaleString('fr-FR') : '—');
+  return `<div class="a-grille2">
+      ${card(`Cartes jouées · ${className(cls)}`, plays.length ? `<p class="a-note">Sur les combats où la carte a été piochée (3 au moins) : combien de fois elle est jouée par combat, ce qu'elle rapporte par jeu (DoT, pièges, totems et invocations compris). En rouge : jouée moins d'une fois sur cinq. Les moins jouées d'abord.</p><div class="a-defile"><table><tr><th>Carte</th><th>Combats</th><th>Jouée / combat</th><th>Dégâts / jeu</th><th>Blocage / jeu</th></tr>${plays.map((p) => `<tr><td class="${p.perFight < 0.2 ? 'a-rouge' : ''}">${cardName(p.id)}</td><td>${p.fights}</td><td class="${p.perFight < 0.2 ? 'a-rouge' : ''}">${p.perFight.toLocaleString('fr-FR')}</td><td>${n1(p.dmg)}</td><td>${n1(p.block)}</td></tr>`).join('')}</table></div>` : none)}
+      ${card('Ce qui fait le plus mal · toutes classes', hurts.length ? `<p class="a-note">PV perdus en moyenne dans un combat où l'attaque frappe (3 combats au moins), et la part de ces combats qui finissent en chute.</p><div class="a-defile"><table><tr><th>Ennemi · attaque</th><th>Combats</th><th>PV perdus / combat</th><th>Chutes</th></tr>${hurts.slice(0, 40).map((h) => `<tr><td>${esc(h.key)}</td><td>${h.fights}</td><td>${h.pv}</td><td>${h.falls} %</td></tr>`).join('')}</table></div>` : none)}
+    </div>
+    <div class="a-grille2">
+      ${card('Potions · toutes classes', pots.length ? `<p class="a-note">Bues en combat, et encore dans la ceinture à la fin de l'expédition. En rouge : gardées alors que l'expédition est perdue.</p><div class="a-defile"><table><tr><th>Potion</th><th>Bues</th><th>Gardées (victoire)</th><th>Gardées (défaite)</th></tr>${pots.map((p) => `<tr><td>${potionName(p.id)}</td><td>${p.drunk}</td><td>${p.keptWin}</td><td class="${p.keptLoss ? 'a-rouge' : ''}">${p.keptLoss}</td></tr>`).join('')}</table></div>` : none)}
+      ${card(`Sorts de la barre · ${className(cls)}`, spells.length ? `<p class="a-note">Part des runs où le sort est dans la barre à la fin, et lancers par combat dans ces runs. En rouge : moins d'un lancer tous les 3 combats.</p><div class="a-defile"><table><tr><th>Sort</th><th>Dans la barre</th><th>Lancé / combat</th></tr>${spells.map((x) => `<tr><td>${esc(SPELLS[x.id]?.name ?? x.id)}</td><td>${x.share} %</td><td class="${x.perFight < 0.34 ? 'a-rouge' : ''}">${x.perFight.toLocaleString('fr-FR')}</td></tr>`).join('')}</table></div>` : none)}
+    </div>`;
 }
 
 function balance(d: Data): string {
@@ -312,7 +382,8 @@ function balance(d: Data): string {
     <div class="a-grille2">
       ${card('Cartes proposées et prises', offers.length ? `<p class="a-note">Classe choisie ci-dessus. Quand la carte est proposée en récompense, combien de fois elle est prise (3 propositions au moins). Les moins prises d'abord.</p><div class="a-defile"><table><tr><th>Carte</th><th>Proposée</th><th>Prise</th><th class="a-large">Taux</th></tr>${offers.map((o) => `<tr><td>${cardName(o.id)}</td><td>${o.offered}</td><td>${o.taken}</td><td>${o.pct} % ${bar(o.pct)}</td></tr>`).join('')}</table></div>` : '<p class="a-note">Pas encore assez de journaux des choix pour cette classe.</p>')}
       ${card('Combats qui coûtent le plus de PV', fights.length ? `<p class="a-note">Toutes classes, d'après le journal des choix (3 combats au moins).</p><div class="a-defile"><table><tr><th>Combat</th><th>Joués</th><th>PV perdus (moy.)</th><th>Chutes</th></tr>${fights.map((f) => `<tr><td>${esc(f.name)}</td><td>${f.count}</td><td>${f.pv}</td><td>${f.falls} %</td></tr>`).join('')}</table></div>` : '<p class="a-note">Pas encore assez de journaux des choix.</p>')}
-    </div>`;
+    </div>
+    ${detailTables(d, cls)}`;
 }
 
 function messagesTab(d: Data): string {
@@ -381,7 +452,8 @@ root.addEventListener('click', (ev) => {
       return;
     }
     case 'joueur': state.playerSel = v || null; state.runSel = null; render(); return;
-    case 'run-voir': state.runSel = state.runSel === Number(v) ? null : Number(v); render(); return;
+    case 'run-voir': state.runSel = state.runSel === Number(v) ? null : Number(v); state.fightOpen = null; render(); return;
+    case 'combat-voir': state.fightOpen = state.fightOpen === Number(v) ? null : Number(v); render(); return;
     case 'renommer': {
       const p = d?.players.find((x) => x.uid === v);
       const name = prompt('Nouveau pseudo affiché (le joueur se connecte toujours avec l\'ancien) :', p?.pseudo ?? '');

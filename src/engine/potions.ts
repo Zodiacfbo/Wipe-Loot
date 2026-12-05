@@ -2,6 +2,7 @@
 // Référence : docs/CONCEPT.md (§12.5)
 import { drawCards, fx, gainBlock, healPlayer, livingEnemies, log, damageEnemy } from './actions';
 import type { CombatState } from './types';
+import { beginSource, endSource } from './combatlog';
 
 export const POTION_SLOTS = 3;
 
@@ -100,6 +101,15 @@ export const POTION_IDS = Object.keys(POTIONS);
 
 /** Applique une potion en combat. */
 export function drinkInCombat(c: CombatState, id: string): void {
+  const b = beginSource(c, `p:${id}`);
+  try {
+    drinkInner(c, id);
+  } finally {
+    endSource(c, b, true);
+  }
+}
+
+function drinkInner(c: CombatState, id: string): void {
   const def = POTIONS[id];
   log(c, `Tu bois : ${def.name}.`);
   // Lunettes de l'alchimiste : les potions sont plus fortes.

@@ -14,6 +14,7 @@ import { difficultyMods } from './difficulty';
 import { random } from './rng';
 import { LEGENDARY_QUEST, QUEST_EVENTS, legendaryOpen, questEncounter, updateQuest } from './quests';
 import { logChoice, stepOf } from './choices';
+import { combatStats } from './combatlog';
 import type { AuraId, CardInstance, CompanionId, Posture, Rarity, RunState, ShopCard } from './types';
 
 export const MAX_WIPES = 3;
@@ -461,7 +462,7 @@ export function afterCombatAction(run: RunState): void {
   if (c.phase === 'victory' || c.phase === 'defeat') {
     // Le journal des choix : le résumé du combat.
     const kind = run.encounter?.kind ?? (currentNode(run)?.type ?? 'combat');
-    logChoice(run, { t: 'combat', e: stepOf(run), n: run.encounter?.name ?? '?', k: String(kind), tours: c.turn, pv: Math.max(0, (run.entry?.hp ?? run.hp) - Math.max(0, c.player.hp)), fin: c.phase === 'victory' ? 'victoire' : 'chute' });
+    logChoice(run, { t: 'combat', e: stepOf(run), n: run.encounter?.name ?? '?', k: String(kind), tours: c.turn, pv: Math.max(0, (run.entry?.hp ?? run.hp) - Math.max(0, c.player.hp)), fin: c.phase === 'victory' ? 'victoire' : 'chute', d: combatStats(c) });
     // Le Gobelin mimique a avalé de l'or.
     run.gold = Math.max(0, run.gold - (c.goldStolen ?? 0));
     c.goldStolen = 0;

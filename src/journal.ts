@@ -27,6 +27,10 @@ export interface RunJournal {
   paquet: string[];
   /** L'équipement porté à la fin (ids d'objets). */
   equipement: string[];
+  /** Les potions gardées à la fin (depuis le 5 décembre 2026). */
+  potions?: string[];
+  /** Les sorts de la barre à la fin (depuis le 5 décembre 2026). */
+  sorts?: string[];
   /** Durée en minutes (null si inconnue : run commencée avant les comptes). */
   dureeMin: number | null;
   /** Le code de la version du jeu (commit), pour comparer avant et après un changement. */
@@ -55,6 +59,8 @@ export function runJournal(run: RunState, summary: RunSummary | undefined, who: 
     score: summary?.score ?? 0,
     paquet: run.deck.map((c) => c.id + (c.upgraded ? '+' : '')),
     equipement: Object.values(run.equipment).filter((x): x is string => !!x),
+    potions: run.potions.filter((x): x is string => !!x),
+    sorts: [...(run.spells ?? [])],
     dureeMin: startMs ? Math.max(0, Math.round((now - startMs) / 60000)) : null,
     version,
     choix: [...(run.choix ?? [])],
