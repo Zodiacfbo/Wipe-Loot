@@ -18,12 +18,22 @@ export function emptyDebuffs(): PlayerDebuffs {
   return { demoralise: 0, impie: 0, arcane: 0, manaBurn: 0, panic: 0 };
 }
 
+/** Difficulté : le multiplicateur de PV ou de dégâts d'un ennemi. Un sbire (ennemi normal) d'un combat de gardien ou de
+ *  seigneur suit le taux de ce combat ; les ennemis normaux ailleurs ont leur propre taux, plus fort (NORMAL_SCALING). */
+export function scaleOf(c: CombatState, def: { boss?: boolean; elite?: boolean }, what: 'hp' | 'dmg'): number {
+  const m = c.mods;
+  if (!m) return 1;
+  const tier = def.boss ? 'boss' : def.elite ? 'elite' : c.tier ?? 'normal';
+  if (what === 'hp') return tier === 'boss' ? m.bossHp : tier === 'elite' ? m.eliteHp : m.normalHp;
+  return tier === 'boss' ? m.bossDmg ?? 1 : tier === 'elite' ? m.eliteDmg : m.normalDmg;
+}
+
 /** Crée un ennemi (au début du combat, ou quand un boss appelle des renforts). */
 export function makeEnemy(c: CombatState, id: string, hp?: number): EnemyState {
   const def = ENEMIES[id];
   let max = hp ?? def.hpMin + Math.floor(random(c) * (def.hpMax - def.hpMin + 1));
   // Difficulté : le même pourcentage de PV pour tous les ennemis d'une catégorie, sbires appelés en combat compris.
-  if (c.mods) max = Math.round(max * (def.boss ? c.mods.bossHp : def.elite ? c.mods.eliteHp : c.mods.normalHp));
+  if (c.mods) max = Math.round(max * scaleOf(c, def, 'hp'));
   return {
     uid: c.nextUid++, defId: id, name: def.name, hp: max, maxHp: max, block: 0,
     buffs: { puissance: 0, demoralise: 0, ralenti: 0, armureFracassee: 0, saignement: 0, saignementTours: 0 },

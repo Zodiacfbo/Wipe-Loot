@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCombat } from '../src/engine/combat';
-import { DIFFICULTY_TEXT, MAX_DIFFICULTY, SCALING, difficultyMods } from '../src/engine/difficulty';
+import { DIFFICULTY_TEXT, MAX_DIFFICULTY, NORMAL_SCALING, SCALING, difficultyMods } from '../src/engine/difficulty';
 import { BOSS_ENCOUNTER, ELITE_ENCOUNTERS } from '../src/engine/enemies';
 import { awardRun } from '../src/engine/progression';
 import { campfireHealAmount, newRun, repairBill } from '../src/engine/run';
@@ -16,7 +16,9 @@ describe('les niveaux de difficulté', () => {
     expect(difficultyMods(5).wipes).toBe(2);
     expect(difficultyMods(10).wipes).toBe(2);
     expect(difficultyMods(0).bossHp).toBe(1);
-    expect(difficultyMods(5).normalHp).toBeCloseTo(1 + 5 * SCALING.hpPerLevel);
+    expect(difficultyMods(5).normalHp).toBeCloseTo(1 + 5 * NORMAL_SCALING.hpPerLevel);
+    expect(difficultyMods(10).normalDmg).toBeCloseTo(1.3);
+    expect(difficultyMods(5).eliteHp).toBeCloseTo(1 + 5 * SCALING.hpPerLevel);
     expect(difficultyMods(5).eliteHp).toBeCloseTo(difficultyMods(5).bossHp);
     expect(difficultyMods(10).bossDmg).toBeCloseTo(1 + 10 * SCALING.dmgPerLevel);
     expect(difficultyMods(7).rewardCards).toBe(3);
@@ -86,5 +88,27 @@ describe('« Ce qui t\'attend » : les contraintes regroupées', () => {
     expect(d10.map((x) => x.label)).toEqual(['Seigneurs', 'Gardiens', 'Ennemis', 'Toi', 'Or et vendeur']);
     expect(d10[0].text).toContain('2 Puissance');
     expect(d10[3].text).toContain('2 cartes en récompense');
+  });
+});
+
+describe('les ennemis normaux montent plus vite (5 décembre 2026)', () => {
+  const molosses = { kind: 'combat' as const, name: 'Molosses', enemies: ['molosse', 'molosse'] };
+  const fight = (level: number) => createCombat(molosses, [], 80, 80, 3, 1, {}, [], difficultyMods(level), 'guerrier');
+
+  it('une attaque de 6 fait 7 dès la difficulté 1 (arrondi vers le haut), 8 en difficulté 10', async () => {
+    const { previewIntentDamage } = await import('../src/engine/combat');
+    for (const [level, dmg] of [[0, 6], [1, 7], [5, 7], [10, 8]] as const) {
+      const c = fight(level);
+      expect(previewIntentDamage(c, c.enemies[0])).toBe(dmg);
+    }
+  });
+
+  it('les PV : +4 % par niveau pour les normaux, les sbires d\'un seigneur gardent le taux du seigneur', async () => {
+    const { makeEnemy } = await import('../src/engine/actions');
+    const c = fight(10);
+    expect(makeEnemy(c, 'molosse', 20).maxHp).toBe(28);
+    const boss = createCombat(BOSS_ENCOUNTER, [], 80, 80, 3, 1, {}, [], difficultyMods(10), 'guerrier');
+    expect(boss.tier).toBe('boss');
+    expect(makeEnemy(boss, 'molosse', 20).maxHp).toBe(24);
   });
 });

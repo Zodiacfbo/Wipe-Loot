@@ -6,13 +6,16 @@
 export const MAX_DIFFICULTY = 10;
 
 /**
- * Refonte de décembre 2026 : 10 niveaux. Tous les ennemis (normaux, gardiens, seigneurs, sbires) gagnent le même
- * pourcentage de PV et de dégâts par niveau, toujours calculé sur la valeur de base (rien ne se cumule d'un niveau à l'autre).
+ * Refonte de décembre 2026 : 10 niveaux. Chaque niveau donne un pourcentage de PV et de dégâts, toujours calculé sur la
+ * valeur de base (rien ne se cumule d'un niveau à l'autre). Gardiens et seigneurs (et leurs sbires) : `SCALING`.
+ * Ennemis normaux (5 décembre 2026, l'usure) : `NORMAL_SCALING`, plus fort, dégâts arrondis vers le haut.
  */
 export const SCALING = { hpPerLevel: 0.02, dmgPerLevel: 0.015 };
+export const NORMAL_SCALING = { hpPerLevel: 0.04, dmgPerLevel: 0.03 };
+const pctText = (x: number) => (x * 100).toString().replace('.', ',');
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {
-  return `Chaque niveau : tous les ennemis ont +${Math.round(SCALING.hpPerLevel * 100)} % de PV et +${(SCALING.dmgPerLevel * 100).toString().replace('.', ',')} % de dégâts.`;
+  return `Chaque niveau : les ennemis normaux ont +${pctText(NORMAL_SCALING.hpPerLevel)} % de PV et +${pctText(NORMAL_SCALING.dmgPerLevel)} % de dégâts ; les gardiens, les seigneurs et leurs sbires +${pctText(SCALING.hpPerLevel)} % et +${pctText(SCALING.dmgPerLevel)} %.`;
 }
 
 export const DIFFICULTY_TEXT: string[] = [
@@ -97,14 +100,15 @@ export function difficultySummary(level: number): { icon: string; label: string;
 export function difficultyMods(level: number): DifficultyMods {
   level = Math.min(level, MAX_DIFFICULTY); // une expédition commencée à l'ancien niveau 11 à 20 vaut le niveau 10
   const at = (n: number) => level >= n;
-  const hp = 1 + SCALING.hpPerLevel * Math.max(0, level);
-  const dmg = 1 + SCALING.dmgPerLevel * Math.max(0, level);
+  const lv = Math.max(0, level);
+  const hp = 1 + SCALING.hpPerLevel * lv;
+  const dmg = 1 + SCALING.dmgPerLevel * lv;
   return {
     eliteWeight: at(1) ? 34 : 22,
-    normalHp: hp,
+    normalHp: 1 + NORMAL_SCALING.hpPerLevel * lv,
     eliteHp: hp,
     bossHp: hp,
-    normalDmg: dmg,
+    normalDmg: 1 + NORMAL_SCALING.dmgPerLevel * lv,
     eliteDmg: dmg,
     bossDmg: dmg,
     enrageEarlier: at(2) ? 2 : 0,

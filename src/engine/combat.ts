@@ -11,6 +11,7 @@ import {
   isBossEnemy,
   emptyDebuffs,
   makeEnemy,
+  scaleOf,
   damageEnemy,
   damagePlayer,
   drawCards,
@@ -107,6 +108,8 @@ export function createCombat(
   c.draw = [...innate, ...c.draw.filter((card) => !innate.includes(card))];
   // Difficulté : les PV se règlent à la création de chaque ennemi (makeEnemy), sbires appelés en combat compris.
   if (mods) c.mods = mods;
+  const defs = encounter.enemies.map((id) => ENEMIES[id]);
+  c.tier = defs.some((d) => d.boss) ? 'boss' : defs.some((d) => d.elite) ? 'elite' : 'normal';
   c.enemies = encounter.enemies.map((id) => makeEnemy(c, id));
   // Difficulté : Puissance de départ et enrage des ennemis.
   if (mods) {
@@ -1002,9 +1005,14 @@ function enemyDamage(c: CombatState, e: EnemyState, base: number, intent: Intent
   // Sanctuaire (Paladin) : chaque attaque ennemie inflige moins de dégâts.
   // Regard du dieu (Nebet) : plus fort si tu as 5 Folie ou plus.
   if (intent.kind === 'attack' && intent.madBonus && (c.folie ?? 0) >= 5) base += intent.madBonus;
-  // Difficulté : le pourcentage se calcule sur les dégâts de base, arrondi au plus proche (avant les bonus et les maléfices).
+  // Difficulté : le pourcentage se calcule sur les dégâts de base, avant les bonus et les maléfices : arrondi au plus proche
+  // pour les gardiens et les seigneurs, vers le haut pour les ennemis normaux (5 décembre 2026 : une attaque de 6 fait 7 dès le niveau 1).
   const def = ENEMIES[e.defId];
-  if (c.mods) base = Math.round(base * (def.boss ? c.mods.bossDmg ?? 1 : def.elite ? c.mods.eliteDmg : c.mods.normalDmg));
+  if (c.mods) {
+    const mult = scaleOf(c, def, 'dmg');
+    const normal = !def.boss && !def.elite && (c.tier ?? 'normal') === 'normal';
+    base = normal ? Math.ceil(base * mult - 1e-9) : Math.round(base * mult);
+  }
   let dmg = base + e.buffs.puissance + (e.giant ? 5 : 0) + 2 * (d?.ombre ?? 0) + (c.gear?.extraHurt ?? 0) - (e.fatigue ?? 0) - power(c, 'sanctuaire');
   if ((d?.fracasse ?? 0) > 0) dmg *= 1.5;
   if (d?.afflictions?.includes('noire')) dmg *= 1.2;

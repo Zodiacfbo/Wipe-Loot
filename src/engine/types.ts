@@ -373,6 +373,8 @@ export type FxEvent =
   | { kind: 'banner'; text: string };
 
 export interface CombatState {
+  /** La catégorie du combat pour la difficulté : un sbire appelé par un gardien ou un seigneur suit son taux (5 décembre 2026). */
+  tier?: 'normal' | 'elite' | 'boss';
   /** Le bilan détaillé du combat (combatlog.ts) : cartes, sorts, potions, dégâts infligés et reçus. */
   cs?: import('./combatlog').CombatStats;
   /** Acte 3 : la Folie du joueur (0 à 10), et la Crise de folie qui lui fera perdre son prochain tour. */
