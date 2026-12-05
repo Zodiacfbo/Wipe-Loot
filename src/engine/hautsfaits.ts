@@ -213,7 +213,7 @@ export function wonAt(p: HfProfile, cls: string): number {
   return Math.max(p.carnet?.cls[cls]?.maxWon ?? -1, fromUnlock);
 }
 
-function classWon(p: HfProfile, cls: string): boolean {
+export function classWon(p: HfProfile, cls: string): boolean {
   return (p.classes[cls]?.wins ?? 0) > 0 || wonAt(p, cls) >= 0;
 }
 

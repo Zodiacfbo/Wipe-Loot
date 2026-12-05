@@ -339,6 +339,10 @@ export interface Profile extends ProgressProfile, ArchiveProfile {
   hfIntro?: number;
   /** Hauts faits pas encore vus dans le carnet (pastille du bouton « Carnet »). */
   hfNew?: string[];
+  /** La tenue portée par classe (tenues.ts, lot 2 de la progression) : id de tenue. */
+  tenue?: Record<string, string>;
+  /** Tenues pas encore vues dans la garde-robe (« classe:tenue »), pour la pastille du Carnet. */
+  tenueNew?: string[];
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
   /** Refontes du Prêtre (1er décembre 2026, puis le Triangle de la grâce le 2 décembre) : ses points de talent ont été rendus, un message le dit une fois. */

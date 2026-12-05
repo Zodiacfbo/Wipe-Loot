@@ -172,6 +172,8 @@ Le choix se fait dans la garde-robe ; la tenue choisie est portée partout (comb
 
 **Fabrication** : un changement de palette dans `tools/pixel` (une table de couleurs par tenue), appliqué aux planches existantes. Pas de redessin.
 
+**Codé le 5 décembre 2026 (maquette C, le vestiaire)** : `tools/pixel/tenues.py` (couleurs automatiques par teinte de tissu, retouches pour la Braise du Guerrier et du Paladin, Voleur éclairci ; à relancer après tout changement d'un sprite de héros) écrit `tenue_<tenue>_<fichier>.png` et sa planche animée pour les 13 sprites de héros. `src/engine/tenues.ts` : tenues obtenues lues sur le profil (`ownedTenues` : seigneurs vaincus du carnet, ou classe déjà gagnante pour Braise, Écaille et Sable ; `masteryRank` pour l'Or du maître ; Givre attend Sarvok), tenue portée dans `profile.tenue` (`wornTenue`), sprites habillés par `dressed` dans `spriteAttrs` (`ui.ts`). Onglet « 👘 Garde-robe » du Carnet (6 tenues debout, toucher pour porter), tenues nouvelles annoncées sur l'écran de fin et par la pastille du Carnet (`tenueNew`). Tests : `tests/tenues.test.ts`.
+
 ### 4.3 Le légendaire visible
 Le légendaire forgé de la classe se voit sur le héros quand il est équipé : Brisemonts (Guerrier), Bâton du Veilleur (Mage, Démoniste, Druide), Équinoxe (Prêtre), Sillon d'orage (Voleur), l'Aurore ardente (Paladin), Corde-des-anciens (Chasseur), Marteau des ancêtres (Chaman).
 

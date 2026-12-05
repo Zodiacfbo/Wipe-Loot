@@ -61,6 +61,8 @@ export interface RunSummary {
   /** Hauts faits gagnés pendant l'expédition et à sa fin (ids), records battus (textes). */
   hf?: string[];
   records?: string[];
+  /** Tenues gagnées par la classe pendant l'expédition (ids). */
+  tenues?: string[];
 }
 
 /** Le bonus de score par niveau de difficulté. */

@@ -1239,3 +1239,20 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
   .bilan-gagne { min-width: 180px; }
 }
 .boutons-guilde .gros-bouton { white-space: nowrap; }
+/* ---------- Garde-robe (tenues, lot 2 de la progression, maquette C) ---------- */
+.carnet-classe { position: relative; }
+.carnet-classe .nouveau-hf, .tenue .nouveau-hf { position: absolute; top: 2px; left: 4px; right: 4px; font-size: 9px; font-weight: 800; border-radius: 6px; background: #c0392b; color: #fff; line-height: 13px; text-align: center; }
+.vestiaire { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; gap: 6px; padding: 10px 16px; border-radius: 14px; border: 1px solid #3a2a1f; background: radial-gradient(ellipse at 50% 80%, #4a3522, #1c1510 70%); }
+.tenue { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border: 2px solid transparent; border-radius: 14px; background: none; color: var(--texte); text-align: center; }
+.tenue:not(:disabled):hover { border-color: #5a4433; }
+.tenue.portee { border-color: var(--or); background: #3a2e1766; }
+.tenue-heros { width: 100%; display: grid; place-items: center; }
+.tenue-heros img { width: min(176px, 100%); aspect-ratio: 1; height: auto; }
+.tenue b { color: var(--or-clair); font-size: 16px; }
+.tenue-sous { font-size: 12px; color: var(--texte-2); min-height: 30px; }
+.tenue-sous .portee { color: var(--or); font-weight: 800; }
+.tenue.verrou { opacity: 1; }
+.tenue.verrou img { filter: brightness(0); opacity: 0.45; }
+.tenue.verrou b { color: var(--texte-2); }
+.icone-hf.tenue-icone img { width: 38px; height: 38px; }
+@media (max-height: 500px) { .tenue-heros img { width: min(120px, 100%); } .tenue-sous { min-height: 0; } }

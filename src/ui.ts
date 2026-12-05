@@ -109,6 +109,7 @@ import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { MAX_LEVEL, awardRun, classLevel, rackLegendary, type RunSummary } from './engine/progression';
+import { HERO_FILES, TENUES, dressedFile, ownedTenues, tenueCondition, wornTenue } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
 import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save';
@@ -176,12 +177,24 @@ function verifierTenue(): void {
   tenueHeros = tenue;
 }
 
+/** Les tenues portées (lot 2 de la progression), relues à chaque dessin de l'écran. */
+let wornCache: Record<string, string> | null = null;
+/** Un sprite de héros dans la tenue portée par sa classe. */
+function dressed(file: string): string {
+  const cls = HERO_FILES[file];
+  if (!cls) return file;
+  wornCache ??= {};
+  wornCache[cls] ??= wornTenue(loadProfile(), cls);
+  return dressedFile(file, wornCache[cls]);
+}
+
 /** Le src, la classe et le style d'un sprite : la planche animée s'il y en a une, sinon l'image fixe.
  *  `decale` décale le début de la boucle, pour que deux ennemis ne respirent pas en même temps. */
 function spriteAttrs(file: string, decale = 0): string {
   const n = ANIMES[file] ?? (file.startsWith('ennemi_') ? 4 : 0);
-  if (!n) return `src="${A(file)}"`;
-  return `src="${A(`anim_${file}`)}" data-anime style="--images:${n};--decalage:-${((decale * 0.37) % 1).toFixed(2)}"`;
+  const f = dressed(file);
+  if (!n) return `src="${A(f)}"`;
+  return `src="${A(`anim_${f}`)}" data-anime style="--images:${n};--decalage:-${((decale * 0.37) % 1).toFixed(2)}"`;
 }
 
 type Selection = { kind: 'card'; index: number } | { kind: 'spell'; index: number } | null;
@@ -250,11 +263,13 @@ interface UiState {
   archiveSel?: string | null;
   /** Le carnet du héros (lot 1 de la progression) : onglet, filtre de classe, haut fait touché. */
   carnetScreen?: boolean;
-  carnetTab?: 'carnet' | 'hf';
+  carnetTab?: 'carnet' | 'hf' | 'robe';
   carnetClass?: string | null;
   hfSel?: string | null;
   /** Les hauts faits encore « nouveaux » à l'ouverture du carnet (pastille dans la grille). */
   hfFresh?: string[];
+  /** La garde-robe : la classe regardée. */
+  robeClass?: string | null;
   /** Coffre détaillé et tables de loot : l'objet regardé. */
   itemSel?: string | null;
   /** Équipement : la case regardée (emplacement d'objet, ou « sort-<index> » pour la barre de sorts). */
@@ -1816,7 +1831,7 @@ function titleScreen(): string {
       <button type="button" class="bouton" data-action="voir-coffre">Voir le détail du coffre</button>`
         : '<p>Vide pour l\'instant : après une expédition gagnée, tu pourras y mettre un objet à l\'abri.</p>'}
       <div class="boutons-guilde">
-        <button type="button" class="gros-bouton secondaire" data-action="carnet">📜 Carnet${(profile.hfNew?.length ?? 0) > 0 ? `<span class="pastille">${profile.hfNew!.length}</span>` : ''}</button>
+        <button type="button" class="gros-bouton secondaire" data-action="carnet">📜 Carnet${(profile.hfNew?.length ?? 0) + (profile.tenueNew?.length ?? 0) > 0 ? `<span class="pastille">${(profile.hfNew?.length ?? 0) + (profile.tenueNew?.length ?? 0)}</span>` : ''}</button>
         <button type="button" class="gros-bouton secondaire" data-action="archives">Archives · ${archivesProgress()} %</button>
       </div>
       <div class="hall-stats">
@@ -1832,7 +1847,7 @@ function titleScreen(): string {
 /** L'icône d'un haut fait : un emoji, un sprite d'ennemi (« e:id ») ou de classe (« c:id »). */
 function hfIcon(h: HautFait): string {
   if (h.icon.startsWith('e:')) return `<img class="px" src="${A(`ennemi_${h.icon.slice(2)}.png`)}" alt="">`;
-  if (h.icon.startsWith('c:')) return `<img class="px" src="${A(CLASS_BY_ID[h.icon.slice(2)]?.sprite ?? 'guerrier.png')}" alt="">`;
+  if (h.icon.startsWith('c:')) return `<img class="px" src="${A(dressed(CLASS_BY_ID[h.icon.slice(2)]?.sprite ?? 'guerrier.png'))}" alt="">`;
   return h.icon;
 }
 
@@ -1872,7 +1887,7 @@ function historyLine(h: import('./engine/hautsfaits').HistoryEntry): string {
     : h.r === 'r' ? `🏠 Retour · après ${h.ch >= 3 ? 'Vhaeryx' : 'Vulkhar'}`
     : h.r === 'a' ? `🏳 Abandon · ${chapitre(h.ch).replace(/^C/, 'c')}`
     : `💀 Tombé · ${chapitre(h.ch).replace(/^C/, 'c')}${h.by ? ` · ${esc(h.by)}` : ''}`;
-  return `<div class="carnet-histo ${h.r}"><img class="px" src="${A(CLASS_BY_ID[h.c]?.sprite ?? 'guerrier.png')}" alt="${CLASS_NAME[h.c] ?? ''}"><span class="carnet-diff">D${h.d}</span><span class="carnet-issue">${issue}</span><span class="carnet-date">${frDate(h.t)}</span><b>${nb(h.s)}</b></div>`;
+  return `<div class="carnet-histo ${h.r}"><img class="px" src="${A(dressed(CLASS_BY_ID[h.c]?.sprite ?? 'guerrier.png'))}" alt="${CLASS_NAME[h.c] ?? ''}"><span class="carnet-diff">D${h.d}</span><span class="carnet-issue">${issue}</span><span class="carnet-date">${frDate(h.t)}</span><b>${nb(h.s)}</b></div>`;
 }
 
 function carnetScreen(): string {
@@ -1882,7 +1897,14 @@ function carnetScreen(): string {
   if (fresh.length) saveProfile(p);
   const got = Object.keys(p.hf ?? {}).filter((id) => HF_BY_ID[id]).length;
   const tab = ui.carnetTab ?? 'carnet';
-  const tabs = `<button type="button" class="onglet ${tab === 'carnet' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="carnet">📜 Carnet</button><button type="button" class="onglet ${tab === 'hf' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="hf">🏆 Hauts faits · ${got}/${HAUTS_FAITS.length}</button>`;
+  const newRobes = (p.tenueNew ?? []).length;
+  const tabs = `<button type="button" class="onglet ${tab === 'carnet' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="carnet">📜 Carnet</button><button type="button" class="onglet ${tab === 'hf' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="hf">🏆 Hauts faits · ${got}/${HAUTS_FAITS.length}</button><button type="button" class="onglet ${tab === 'robe' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="robe">👘 Garde-robe${newRobes && tab !== 'robe' ? ` · ${newRobes} nouvelle${newRobes > 1 ? 's' : ''}` : ''}</button>`;
+  if (tab === 'robe') {
+    const html = robeTab(p, tabs);
+    // Les tenues nouvelles sont vues : la pastille s'éteint (l'écran les a déjà marquées).
+    if (newRobes) { const q = loadProfile(); q.tenueNew = []; saveProfile(q); }
+    return html;
+  }
   return tab === 'hf' ? hfTab(p, tabs, got) : carnetTab(p, tabs);
 }
 
@@ -1904,7 +1926,7 @@ function carnetTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
     const w = Math.max(ct?.wins ?? 0, p.classes[c.id]?.wins ?? 0);
     const best = Math.max(ct?.maxWon ?? -1, Math.min(9, (p.difficulty?.[c.id] ?? 0) - 1));
     return `<button type="button" class="carnet-classe ${open ? '' : 'verrou'} ${cls === c.id ? 'actif' : ''}" data-action="carnet-classe" data-id="${cls === c.id ? '' : c.id}" aria-label="${c.name}">
-      <img class="px" src="${A(c.sprite ?? 'guerrier.png')}" alt=""><b>${c.name}</b><span>${open ? `Niveau ${classLevel(p, c.id).level}` : '🔒'}</span><span class="d">${w ? `🏆 ${w}${best >= 0 ? ` · D${best}` : ''}` : '—'}</span></button>`;
+      <img class="px" src="${A(dressed(c.sprite ?? 'guerrier.png'))}" alt=""><b>${c.name}</b><span>${open ? `Niveau ${classLevel(p, c.id).level}` : '🔒'}</span><span class="d">${w ? `🏆 ${w}${best >= 0 ? ` · D${best}` : ''}` : '—'}</span></button>`;
   }).join('');
   const rec: [string, string][] = [];
   rec.push(['Meilleur score', t.best ? nb(t.best) : '—']);
@@ -1939,6 +1961,34 @@ function carnetTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
         <div class="carnet-panneau"><h3>Dernières expéditions</h3>${hist.length ? hist.map(historyLine).join('') : '<p class="note">Aucune pour l\'instant : elles s\'écrivent ici à la fin de chaque expédition.</p>'}${since}</div>
       </div>
     </div>
+  </div>`;
+}
+
+/** L'onglet Garde-robe (maquette C, le vestiaire) : les 6 tenues de la classe, debout côte à côte ; toucher pour porter. */
+function robeTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
+  const playable = CLASSES.filter((c) => c.playable);
+  const cls = ui.robeClass && CLASS_BY_ID[ui.robeClass] ? ui.robeClass : activeClass(p);
+  const hero = CLASS_BY_ID[cls];
+  const file = hero.sprite ?? 'guerrier.png';
+  const owned = ownedTenues(p, cls);
+  const worn = wornTenue(p, cls);
+  const fresh = p.tenueNew ?? [];
+  const classes = playable.map((c) => `<button type="button" class="carnet-classe ${p.unlockedClasses.includes(c.id) ? '' : 'verrou'} ${c.id === cls ? 'actif' : ''}" data-action="robe-classe" data-id="${c.id}" aria-label="${c.name}">
+    <img class="px" src="${A(dressed(c.sprite ?? 'guerrier.png'))}" alt=""><b>${c.name}</b><span>${ownedTenues(p, c.id).length}/${TENUES.length}</span>${fresh.some((x) => x.startsWith(`${c.id}:`)) ? '<span class="nouveau-hf">Nouveau</span>' : ''}</button>`).join('');
+  const tiles = TENUES.map((t) => {
+    const ok = owned.includes(t.id);
+    const on = t.id === worn;
+    const f = dressedFile(file, t.id);
+    const img = `<img class="px" src="${A(`anim_${f}`)}" data-anime style="--images:4;--decalage:-${((TENUES.indexOf(t) * 0.37) % 1).toFixed(2)}" alt="">`;
+    const sub = !ok ? esc(tenueCondition(t.id, hero.name)) : on ? '<span class="portee">★ Portée</span>' : 'Toucher pour porter';
+    return `<button type="button" class="tenue ${ok ? '' : 'verrou'} ${on ? 'portee' : ''}" data-action="tenue-porter" data-cls="${cls}" data-id="${t.id}" ${ok ? '' : 'disabled'} aria-label="${t.name}">
+      <span class="tenue-heros">${img}</span><b>${ok ? '' : '🔒 '}${t.name}</b><span class="tenue-sous">${sub}</span>${fresh.includes(`${cls}:${t.id}`) ? '<span class="nouveau-hf">Nouvelle</span>' : ''}</button>`;
+  }).join('');
+  return `<div class="ecran ecran-carnet">
+    <div class="tete-talents"><h2>Carnet</h2><div class="onglets">${tabs}</div><button type="button" class="bouton bouton-retour" data-action="titre">Retour</button></div>
+    <div class="carnet-classes">${classes}</div>
+    <div class="vestiaire">${tiles}</div>
+    <p class="note">La tenue choisie est portée partout : combat, feu de camp, hall, écran des classes. Des couleurs seulement, aucune puissance.</p>
   </div>`;
 }
 
@@ -2528,20 +2578,23 @@ function summaryHtml(sum: RunSummary, classId = 'guerrier'): string {
       ${up ? `<p class="niveau-gagne">Niveau supérieur ! +${sum.levelAfter - sum.levelBefore} point${sum.levelAfter - sum.levelBefore > 1 ? 's' : ''} de talent</p>` : ''}
       ${sum.newDifficulty ? `<p class="niveau-gagne">Difficulté ${sum.newDifficulty} débloquée : ${DIFFICULTY_TEXT[sum.newDifficulty]}</p>` : ''}
     </div>
-    ${gainedHtml(sum)}
+    ${gainedHtml(sum, classId)}
   </div>`;
 }
 
 /** Écran de fin (maquette A) : les hauts faits gagnés pendant l'expédition et les records battus. */
-function gainedHtml(sum: RunSummary): string {
+function gainedHtml(sum: RunSummary, classId: string): string {
   const hf = (sum.hf ?? []).map((id) => HF_BY_ID[id]).filter(Boolean);
   const rec = sum.records ?? [];
-  if (!hf.length && !rec.length) return '';
+  const robes = (sum.tenues ?? []).map((id) => TENUES.find((t) => t.id === id)).filter((t): t is (typeof TENUES)[number] => !!t);
+  if (!hf.length && !rec.length && !robes.length) return '';
+  const file = CLASS_BY_ID[classId]?.sprite ?? 'guerrier.png';
   const shown = hf.slice(0, 3);
   return `<div class="bilan-gagne">
     <span class="butin-titre">Gagné cette fois</span>
     ${shown.map((h) => `<div class="gagne-hf"><span class="icone-hf">${hfIcon(h)}</span><div><b>${h.name}</b><span>${h.text}</span></div></div>`).join('')}
     ${hf.length > 3 ? `<p class="note">+ ${hf.length - 3} autre${hf.length - 3 > 1 ? 's' : ''} : à voir dans le 📜 Carnet</p>` : ''}
+    ${robes.map((t) => `<div class="gagne-hf"><span class="icone-hf tenue-icone"><img class="px" src="${A(dressedFile(file, t.id))}" alt=""></span><div><b>Tenue ${t.name}</b><span>À porter dans la garde-robe du 📜 Carnet</span></div></div>`).join('')}
     ${rec.map((r) => `<div class="gagne-record">📈 Record · <b>${esc(r)}</b></div>`).join('')}
   </div>`;
 }
@@ -3335,6 +3388,7 @@ function restoreScroll(saved: Map<string, number>): void {
 }
 
 export function render(): void {
+  wornCache = null;
   const scroll = saveScroll();
   const run = ui.run;
   if (!run || run.screen !== 'campfire') ui.spellSwap = undefined;
@@ -3419,7 +3473,14 @@ async function commit(): Promise<void> {
       recordKills(profile, run.kills ?? {});
       // Le carnet et les hauts faits (lot 1 de la progression).
       const owned = new Set(Object.keys(profile.hf ?? {}));
+      const robes = ownedTenues(profile, run.classId);
       const got = recordRun(profile, run, run.summary);
+      // Les tenues gagnées pendant l'expédition (un seigneur vaincu avec la classe).
+      const newRobes = ownedTenues(profile, run.classId).filter((t) => !robes.includes(t));
+      if (newRobes.length) {
+        run.summary.tenues = newRobes;
+        profile.tenueNew = [...new Set([...(profile.tenueNew ?? []), ...newRobes.map((t) => `${run.classId}:${t}`)])];
+      }
       run.summary.hf = got.hf;
       run.summary.records = got.records;
       const fresh = got.hf.filter((id) => !owned.has(id));
@@ -3758,7 +3819,15 @@ function handleClick(ev: MouseEvent): void {
       if (prof.hfNew?.length) { prof.hfNew = []; saveProfile(prof); }
       render(); return;
     }
-    case 'carnet-onglet': ui.carnetTab = el.dataset.tab === 'hf' ? 'hf' : 'carnet'; ui.hfSel = null; render(); return;
+    case 'carnet-onglet': ui.carnetTab = el.dataset.tab === 'hf' || el.dataset.tab === 'robe' ? el.dataset.tab : 'carnet'; ui.hfSel = null; render(); return;
+    case 'robe-classe': ui.robeClass = el.dataset.id ?? null; render(); return;
+    case 'tenue-porter': {
+      const prof = loadProfile();
+      const cls = el.dataset.cls ?? '';
+      const t = el.dataset.id ?? 'origine';
+      if (ownedTenues(prof, cls).includes(t)) { (prof.tenue ??= {})[cls] = t; saveProfile(prof); }
+      render(); return;
+    }
     case 'carnet-classe': ui.carnetClass = el.dataset.id || null; render(); return;
     case 'hf-voir': ui.hfSel = el.dataset.id ?? null; render(); return;
     case 'archives': ui.run = null; ui.overlay = null; ui.archivesScreen = true; ui.archiveSel = null; render(); return;
