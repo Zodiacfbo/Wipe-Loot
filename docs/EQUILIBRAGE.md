@@ -875,3 +875,25 @@ Réglage retenu (+2 % de PV, +1,5 % de dégâts par niveau). Un build par classe
 - **À vérifier sur le bot :** le Prêtre gagne plus en débutant (93 %) qu'en moyen (60 %) en difficulté 0 : les choix « au plus rare » du débutant lui conviennent mieux que le banc d'essai.
 
 Mesures : `tools/balance/difficulte.sim.ts` (variables `JEU`, `TALENTS`, `AUTRES`, `NIVEAUX`, `RUNS`).
+
+### 33.2 Les ennemis normaux montent plus vite (5 décembre 2026)
+
+**Constat (retour de jeu) :** le pourcentage ne se voyait presque pas, l'arrondi l'avalait (une attaque de 6 restait à 6 jusqu'à la difficulté 6). **Décidé :** ennemis normaux à **+4 % de PV et +3 % de dégâts par niveau**, dégâts **arrondis vers le haut** (`NORMAL_SCALING` dans `difficulty.ts`, `scaleOf` dans `actions.ts`) ; gardiens, seigneurs et leurs sbires inchangés (+2 % / +1,5 %, `c.tier` : un sbire appelé dans un combat de gardien ou de seigneur suit le taux du combat). Une attaque de 6 fait 7 dès la difficulté 1, 8 en difficulté 10 ; un ennemi à 30 PV en a 36 en difficulté 5.
+
+**Mesures** (personnage niveau 10, 40 runs par case, ± 15 points), victoires en difficulté 0 / 5 / 7 / 10, avant (§33.1) → après :
+
+| Build | Expert | Moyen |
+|---|---|---|
+| Guerrier Prot/Fur | 90/75/63/38 → 90/85/68/33 | 58/–/25/10 → 60/23/28/5 |
+| Guerrier Armes/Fur | 90/63/48/20 → 90/60/53/18 | 78/–/18/3 → 83/23/18/0 |
+| Mage Givre/Feu | 98/90/85/65 → 98/80/80/45 | 85/–/48/15 → 85/48/45/20 |
+| Mage Arcane/Feu | 100/95/83/55 → 100/85/73/43 | 73/–/15/5 → 73/35/20/3 |
+| Prêtre Disc/Sacré | 83/67/53/17 → 83/65/65/23 | 60/13/–/3 → 63/20/13/5 |
+| Voleur Assa/Combat | 90/87/77/50 → 90/85/78/48 | 53/35/–/3 → 53/15/8/0 |
+| Paladin Vind/Sacré | 90/80/77/30 → 93/80/60/25 | 70/43/–/8 → 85/33/20/3 |
+| Chasseur Bêtes/Survie | 73/40/27/20 → 83/48/35/23 | 60/18/–/8 → 58/13/8/3 |
+| Druide Équi/Resto | 97/87/100/67 → 98/93/93/68 | 88/78/–/35 → 88/68/68/38 |
+| Chaman Élém/Resto | 93/80/83/50 → 93/80/73/68 | 73/38/–/10 → 60/48/25/3 |
+| Démoniste Démo/Destr | 100/100/90/80 → 100/95/88/65 | 95/78/–/50 → 95/80/50/40 |
+
+**Lecture :** difficulté 0 inchangée ; les victoires bougent peu (dans la marge, sauf le Mage au bot expert en difficulté 10 : −12 et −20 points) : l'usure coûte des PV en route, mais les victoires se jouent sur les gardiens et les seigneurs. Pas de mur (difficulté 10 au bot expert : 18 à 68 %). **Suite :** juger avec le journal détaillé des testeurs (PV perdus par combat et par niveau) avant de monter aussi gardiens et seigneurs.
