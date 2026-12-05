@@ -112,7 +112,7 @@ import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
-import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
+import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
 import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save';
 // Outil de test (version dev seulement)
@@ -1928,10 +1928,10 @@ function showHfToast(ids: string[]): void {
 /** La ligne d'une expédition dans « Dernières expéditions ». */
 function historyLine(h: import('./engine/hautsfaits').HistoryEntry): string {
   const issue = h.r === 'v' ? '🏆 Victoire'
-    : h.r === 'r' ? `🏠 Retour · après ${h.ch >= 3 ? 'Vhaeryx' : 'Vulkhar'}`
+    : h.r === 'r' ? `🏠 Retour · après ${h.x === 'n' ? (h.ch >= 3 ? 'le Recouseur' : 'le Sonneur') : h.ch >= 3 ? 'Vhaeryx' : 'Vulkhar'}`
     : h.r === 'a' ? `🏳 Abandon · ${chapitre(h.ch).replace(/^C/, 'c')}`
     : `💀 Tombé · ${chapitre(h.ch).replace(/^C/, 'c')}${h.by ? ` · ${esc(h.by)}` : ''}`;
-  return `<div class="carnet-histo ${h.r}"><img class="px" src="${A(dressed(CLASS_BY_ID[h.c]?.sprite ?? 'guerrier.png'))}" alt="${CLASS_NAME[h.c] ?? ''}"><span class="carnet-diff">D${h.d}</span><span class="carnet-issue">${issue}</span><span class="carnet-date">${frDate(h.t)}</span><b>${nb(h.s)}</b></div>`;
+  return `<div class="carnet-histo ${h.r}"><img class="px" src="${A(dressed(CLASS_BY_ID[h.c]?.sprite ?? 'guerrier.png'))}" alt="${CLASS_NAME[h.c] ?? ''}"><span class="carnet-diff ${h.x === 'n' ? 'necro' : ''}" title="${h.x === 'n' ? 'Nécropole céleste' : 'Profondeurs Ardentes'} · difficulté ${h.d}">${h.x === 'n' ? '❄' : 'D'}${h.d}</span><span class="carnet-issue">${issue}</span><span class="carnet-date">${frDate(h.t)}</span><b>${nb(h.s)}</b></div>`;
 }
 
 function carnetScreen(): string {
@@ -1976,6 +1976,10 @@ function carnetTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
   rec.push(['Meilleur score', t.best ? nb(t.best) : '—']);
   const top = cls ? t.maxWon : Math.max(-1, ...CLASSES.filter((c) => c.playable).map((c) => Math.max(car?.cls[c.id]?.maxWon ?? -1, Math.min(9, (p.difficulty?.[c.id] ?? 0) - 1))));
   rec.push(['Plus haute difficulté battue', top >= 0 ? `D${top}` : '—']);
+  if (necropoleOpen(p)) {
+    const topN = cls ? necroWonAt(p, cls) : Math.max(-1, ...CLASSES.filter((c) => c.playable).map((c) => necroWonAt(p, c.id)));
+    rec.push(['Nécropole : difficulté battue', topN >= 0 ? `❄${topN}` : '—']);
+  }
   rec.push(['Plus gros coup', t.hit ? `${t.hit}${t.hitSrc ? ` · ${esc(sourceName(t.hitSrc))}` : ''}` : '—']);
   rec.push(['Dégâts en un tour', t.turn ? nb(t.turn) : '—']);
   rec.push(['Seigneur le plus vite', t.fast ? `${ENEMIES[t.fast.id]?.name ?? t.fast.id} · ${t.fast.t} tours` : '—']);
@@ -1989,7 +1993,7 @@ function carnetTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
     rec.push(['Ta bête noire', nem ? `💀 ${esc(nem[0])} · ${nem[1]} chute${nem[1] > 1 ? 's' : ''}` : '—']);
   }
   const records = `<div class="carnet-records">${rec.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
-  const lords = ['vulkhar', 'vhaeryx', 'yzhar'].map((id) => {
+  const lords = [...EXPEDITIONS.profondeurs.lords, ...(necropoleOpen(p) ? EXPEDITIONS.necropole.lords : [])].map((id) => {
     const n = cls ? (t.lords[id] ?? 0) : Math.max(kills[id] ?? 0, t.lords[id] ?? 0);
     return n ? `<div class="carnet-seigneur" title="${ENEMIES[id].name}"><img class="px" src="${A(`ennemi_${id}.png`)}" alt="${ENEMIES[id].name}"><span>×${n}</span></div>` : '<div class="carnet-seigneur vide">?</div>';
   }).join('');

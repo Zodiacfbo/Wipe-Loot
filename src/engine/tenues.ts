@@ -15,6 +15,8 @@ export const TENUES: Tenue[] = [
   { id: 'braise', name: 'Braise' },
   { id: 'ecaille', name: 'Écaille' },
   { id: 'sable', name: 'Sable' },
+  { id: 'glas', name: 'Glas' },
+  { id: 'suture', name: 'Suture' },
   { id: 'givre', name: 'Givre' },
   { id: 'or', name: 'Or du maître' },
 ];
@@ -57,7 +59,9 @@ export function tenueCondition(id: string, className: string): string {
     case 'braise': return `Vaincre Vulkhar avec le ${className}`;
     case 'ecaille': return `Vaincre Vhaeryx avec le ${className}`;
     case 'sable': return `Vaincre Yzhar avec le ${className}`;
-    case 'givre': return `Vaincre Sarvok avec le ${className} (Nécropole céleste, bientôt)`;
+    case 'glas': return `Vaincre le Sonneur de glas avec le ${className} (Nécropole céleste)`;
+    case 'suture': return `Vaincre le Recouseur avec le ${className} (Nécropole céleste)`;
+    case 'givre': return `Vaincre Sarvok avec le ${className} (Nécropole céleste)`;
     case 'or': return `Maîtrise ★★★ du ${className}`;
     default: return 'Portée dès le départ';
   }
@@ -71,6 +75,10 @@ export function ownedTenues(p: HfProfile, cls: string): string[] {
   if (won || (lords.vulkhar ?? 0) > 0) got.push('braise');
   if (won || (lords.vhaeryx ?? 0) > 0) got.push('ecaille');
   if (won || (lords.yzhar ?? 0) > 0) got.push('sable');
+  // La Nécropole céleste : un seigneur, une tenue (pas de raccourci par la victoire).
+  if ((lords.sonneur ?? 0) > 0) got.push('glas');
+  if ((lords.recouseur ?? 0) > 0) got.push('suture');
+  if ((lords.sarvok ?? 0) > 0) got.push('givre');
   if (masteryRank(p, cls) >= 3) got.push('or');
   return got;
 }

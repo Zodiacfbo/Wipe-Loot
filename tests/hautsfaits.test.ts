@@ -23,9 +23,9 @@ function profile() {
 }
 
 describe('les hauts faits', () => {
-  it('la liste : 67 hauts faits, ids uniques, deux défis par classe jouable', () => {
-    expect(HAUTS_FAITS.length).toBe(67);
-    expect(new Set(HAUTS_FAITS.map((h) => h.id)).size).toBe(67);
+  it('la liste : 80 hauts faits, ids uniques, deux défis par classe jouable', () => {
+    expect(HAUTS_FAITS.length).toBe(80);
+    expect(new Set(HAUTS_FAITS.map((h) => h.id)).size).toBe(80);
     expect(HAUTS_FAITS.filter((h) => h.group === 'classes').length).toBe(18);
     expect(HAUTS_FAITS.filter((h) => h.secret).length).toBeGreaterThan(0);
   });

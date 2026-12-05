@@ -211,6 +211,12 @@ export function foldCombat(run: RunState, c: CombatState, lord: string | null, f
     if (run.classId === 'pretre' && c.shadowForm) r.f.cl_pretre_2 = 1;
     if (run.classId === 'druide' && h.formChanges === 0) r.f.cl_druide_2 = 1;
   }
+  // Nécropole céleste : les exploits des seigneurs, et Vaelith libérée.
+  const m = c.necroMarks ?? {};
+  if (won && lord === 'sonneur' && (m.glasSkipped ?? 0) > 0) r.f.ne_cloche = 1;
+  if (won && lord === 'recouseur' && !m.sewn) r.f.ne_sans_couture = 1;
+  if (won && lord === 'sarvok' && !m.stolen) r.f.ne_rien_a_prendre = 1;
+  if (c.vaelithFreed) r.f.sc_vaelith = 1;
   if (r.halluc >= 5) r.f.sc_halluc = 1;
   runCheck(run);
 }

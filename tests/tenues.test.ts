@@ -37,7 +37,11 @@ describe('les tenues', () => {
     p.classes.voleur = { xp: xpForLevel(10) + 3 * 6800, wins: 1 } as never;
     expect(masteryRank(p, 'voleur')).toBe(3);
     expect(ownedTenues(p, 'voleur')).toContain('or');
-    expect(ownedTenues(p, 'voleur')).not.toContain('givre'); // la Nécropole n'existe pas encore
+    expect(ownedTenues(p, 'voleur')).not.toContain('givre'); // une victoire des Profondeurs ne donne pas les tenues de la Nécropole
+    p.carnet.cls.voleur.lords = { sonneur: 1, recouseur: 1 };
+    expect(ownedTenues(p, 'voleur')).toContain('glas');
+    expect(ownedTenues(p, 'voleur')).toContain('suture');
+    expect(ownedTenues(p, 'voleur')).not.toContain('givre');
   });
 
   it('le fichier d\'un sprite dans une tenue', () => {

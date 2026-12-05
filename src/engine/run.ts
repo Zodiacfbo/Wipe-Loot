@@ -3,7 +3,7 @@ import { CARDS, rewardPool } from './cards';
 import { classInfo } from './classes';
 import { createCombat } from './combat';
 import { type Encounter } from './enemies';
-import { EXPEDITIONS, actDef, chapterName, lastActOf, type Expedition } from './acts';
+import { EXPEDITIONS, actDef, chapterName, expeditionOf, lastActOf, type Expedition } from './acts';
 import { BLESSINGS, EVENTS, HIDDEN_FIGHTS, ownsChoice, tradeable } from './events';
 import { BOSS_LOOT, COMMON_POOL, ITEMS, itemFor, uselessFor, LOOT_TABLES, REPAIR_PRICE, SLOT_KEYS, emptyEquipment, gearEffects, slotsFor, type ItemEffects, type SlotKey } from './items';
 import { generateMap, reachable } from './map';
@@ -479,7 +479,9 @@ export function afterCombatAction(run: RunState): void {
   }
   if (c.phase === 'victory' || c.phase === 'defeat') {
     // Les hauts faits : records et marques du combat (avant le journal, pour savoir si c'était le premier combat).
-    const lordId = c.enemies.find((e) => ENEMIES[e.defId]?.boss)?.defId ?? null;
+    // Le seigneur du combat (la Cloche est un « boss » qui accompagne le Sonneur : on prend le seigneur de l'expédition d'abord).
+    const lords = EXPEDITIONS[expeditionOf(run)].lords;
+    const lordId = c.enemies.find((e) => lords.includes(e.defId))?.defId ?? c.enemies.find((e) => ENEMIES[e.defId]?.boss)?.defId ?? null;
     foldCombat(run, c, lordId, !(run.choix ?? []).some((x) => x.t === 'combat'));
     // Le journal des choix : le résumé du combat.
     const kind = run.encounter?.kind ?? (currentNode(run)?.type ?? 'combat');

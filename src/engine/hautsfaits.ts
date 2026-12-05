@@ -1,6 +1,6 @@
 // Les hauts faits et le carnet du héros (lot 1 de la progression, décembre 2026, docs/PROGRESSION.md).
 // Aucune puissance : seulement des défis à remplir et des statistiques.
-// - HAUTS_FAITS : la liste (67), par groupe.
+// - HAUTS_FAITS : la liste (80), par groupe.
 // - profileAchievements : ceux qui se lisent sur le profil (donnés aussi aux joueurs actuels, une fois).
 // - runAchievements : ceux d'une expédition (records et marques de hftrack.ts, et la fin de l'expédition).
 // - recordRun : le carnet (compteurs, records, dernières expéditions) et les hauts faits, en fin d'expédition.
@@ -9,6 +9,7 @@ import { CLASSES } from './classes';
 import { ENEMIES } from './enemies';
 import { ENEMIES_ACTE2 } from './enemies_acte2';
 import { ENEMIES_ACTE3 } from './enemies_acte3';
+import { ENEMIES_NECROPOLE } from './enemies_necropole';
 import { POTIONS } from './potions';
 import { classLevel, type ProgressProfile, type RunSummary } from './progression';
 import { mainTree } from './run';
@@ -17,12 +18,13 @@ import { MAX_LEVEL } from './xp';
 import type { RunState } from './types';
 import type { ArchiveProfile } from './archives';
 
-export type HfGroup = 'parcours' | 'exploits' | 'difficulte' | 'connaissance' | 'classes' | 'secrets';
+export type HfGroup = 'parcours' | 'exploits' | 'difficulte' | 'necropole' | 'connaissance' | 'classes' | 'secrets';
 
 export const HF_GROUPS: { id: HfGroup; name: string; icon: string }[] = [
   { id: 'parcours', name: 'Parcours', icon: '🗺' },
   { id: 'exploits', name: 'Exploits', icon: '⚔' },
   { id: 'difficulte', name: 'Difficulté', icon: '🛡' },
+  { id: 'necropole', name: 'Nécropole céleste', icon: '❄' },
   { id: 'connaissance', name: 'Connaissance', icon: '📖' },
   { id: 'classes', name: 'Défis de classe', icon: '🎓' },
   { id: 'secrets', name: 'Secrets', icon: '❔' },
@@ -100,6 +102,19 @@ export const HAUTS_FAITS: HautFait[] = [
   { id: 'di_trois_cinq', group: 'difficulte', name: 'Trois fois cinq', text: 'Gagner en difficulté 5 avec 3 classes', icon: '✋', goal: 3 },
   { id: 'di_legende', group: 'difficulte', name: 'Légende d\'Eldrava', text: 'Gagner en difficulté 10 avec les 9 classes', icon: '🌟', goal: 9 },
   { id: 'di_renforces', group: 'difficulte', name: 'Seigneurs renforcés', text: 'Vaincre Yzhar en difficulté 10 sans aucune chute', icon: '👁' },
+  // Nécropole céleste (docs/actes/NECROPOLE.md §11)
+  { id: 'ne_sonneur', group: 'necropole', name: 'Le glas s\'est tu', text: 'Vaincre le Sonneur de glas', icon: 'e:sonneur' },
+  { id: 'ne_recouseur', group: 'necropole', name: 'Fil coupé', text: 'Vaincre le Recouseur', icon: 'e:recouseur' },
+  { id: 'ne_sarvok', group: 'necropole', name: 'Le trône vide', text: 'Vaincre Sarvok (gagner la Nécropole)', icon: 'e:sarvok' },
+  { id: 'ne_trois', group: 'necropole', name: 'Trois voies célestes', text: 'Gagner la Nécropole avec 3 classes', icon: '🎖', goal: 3 },
+  { id: 'ne_neuf', group: 'necropole', name: 'Le ciel conquis', text: 'Gagner la Nécropole avec les 9 classes', icon: '👑', goal: 9 },
+  { id: 'ne_cloche', group: 'necropole', name: 'Cloche fêlée', text: 'Fêler la cloche pour faire taire un Glas, puis vaincre le Sonneur', icon: 'e:cloche' },
+  { id: 'ne_sans_couture', group: 'necropole', name: 'Sans couture', text: 'Vaincre le Recouseur sans qu\'il ait cousu un seul sbire', icon: '🧵' },
+  { id: 'ne_rien_a_prendre', group: 'necropole', name: 'Rien à prendre', text: 'Vaincre Sarvok sans qu\'il te vole un sort', icon: '🔒' },
+  { id: 'ne_di_1', group: 'necropole', name: 'Givre I', text: 'Gagner la Nécropole en difficulté 1', icon: 'Ⅰ' },
+  { id: 'ne_di_5', group: 'necropole', name: 'Givre V', text: 'Gagner la Nécropole en difficulté 5', icon: 'Ⅴ' },
+  { id: 'ne_di_10', group: 'necropole', name: 'Givre X', text: 'Gagner la Nécropole en difficulté 10', icon: 'Ⅹ' },
+  { id: 'co_bestiaire_4', group: 'necropole', name: 'Bestiaire de la Nécropole', text: 'Voir tous les ennemis de la Nécropole (archives)', icon: 'e:goule' },
   // Connaissance
   { id: 'co_bestiaire_1', group: 'connaissance', name: 'Bestiaire des Profondeurs', text: 'Voir tous les ennemis du chapitre I (archives)', icon: 'e:morvax' },
   { id: 'co_bestiaire_2', group: 'connaissance', name: 'Bestiaire de l\'Aire', text: 'Voir tous les ennemis du chapitre II (archives)', icon: 'e:skarn' },
@@ -123,6 +138,7 @@ export const HAUTS_FAITS: HautFait[] = [
   { id: 'sc_faux_depart', group: 'secrets', name: 'Faux départ', text: 'Tomber au premier combat de l\'expédition', icon: '🐌', secret: true },
   { id: 'sc_au_bord', group: 'secrets', name: 'Au bord du gouffre', text: 'Gagner un combat avec 1 PV', icon: '🫀', secret: true },
   { id: 'sc_trop_tard', group: 'secrets', name: 'Trop tard', text: 'Tomber pendant le tour où un seigneur se déchaîne', icon: '⏳', secret: true },
+  { id: 'sc_vaelith', group: 'secrets', name: 'La championne libérée', text: 'Libérer Vaelith de sa prison de glace', icon: 'e:vaelith', secret: true },
   { id: 'sc_retour_terre', group: 'secrets', name: 'Retour à la terre', text: 'Druide : rendre un objet à la terre', icon: '🌱', secret: true },
 ];
 
@@ -147,6 +163,8 @@ export interface Tally {
   /** Meilleur score, plus haute difficulté gagnée (-1 : aucune). */
   best: number;
   maxWon: number;
+  /** Plus haute difficulté gagnée dans la Nécropole céleste (absent : aucune). */
+  maxWonN?: number;
   /** Plus gros coup (et sa source « c:id », « s:id »…), dégâts en un tour, seigneur le plus vite. */
   hit: number;
   hitSrc?: string;
@@ -205,9 +223,16 @@ export interface HfProfile extends ProgressProfile, ArchiveProfile {
   carnet?: Carnet;
 }
 
-/** Les ids d'ennemis d'un chapitre (comme les archives : sans les copies). */
-export function bestiary(act: 1 | 2 | 3): string[] {
-  return Object.keys(ENEMIES).filter((id) => !ENEMIES[id].copyOf && (id in ENEMIES_ACTE3 ? 3 : id in ENEMIES_ACTE2 ? 2 : 1) === act);
+/** Les ids d'ennemis d'un chapitre (comme les archives : sans les copies). 4 : toute la Nécropole céleste. */
+export function bestiary(act: 1 | 2 | 3 | 4): string[] {
+  if (act === 4) return Object.keys(ENEMIES_NECROPOLE).filter((id) => !ENEMIES[id].copyOf);
+  return Object.keys(ENEMIES).filter((id) => !ENEMIES[id].copyOf && !(id in ENEMIES_NECROPOLE) && (id in ENEMIES_ACTE3 ? 3 : id in ENEMIES_ACTE2 ? 2 : 1) === act);
+}
+
+/** La plus haute difficulté gagnée dans la Nécropole avec une classe (-1 : aucune). */
+export function necroWonAt(p: HfProfile, cls: string): number {
+  const fromUnlock = Math.min(9, (p.difficultyNecro?.[cls] ?? 0) - 1);
+  return Math.max(p.carnet?.cls[cls]?.maxWonN ?? -1, fromUnlock);
 }
 
 /** La plus haute difficulté gagnée avec une classe (-1 : aucune). Les anciens profils : débloquer N = avoir gagné en N − 1. */
@@ -237,8 +262,10 @@ export function hfProgress(p: HfProfile, id: string): [number, number] | null {
     case 'di_legende': return n(PLAYABLE.filter((c) => wonAt(p, c) >= 10).length, 9);
     case 'co_primes': return n(kills, 500);
     case 'co_fleau': return n(kills, 2000);
-    case 'co_bestiaire_1': case 'co_bestiaire_2': case 'co_bestiaire_3': {
-      const ids = bestiary(Number(id.slice(-1)) as 1 | 2 | 3);
+    case 'ne_trois': return n(PLAYABLE.filter((c) => necroWonAt(p, c) >= 0).length, 3);
+    case 'ne_neuf': return n(PLAYABLE.filter((c) => necroWonAt(p, c) >= 0).length, 9);
+    case 'co_bestiaire_1': case 'co_bestiaire_2': case 'co_bestiaire_3': case 'co_bestiaire_4': {
+      const ids = bestiary(Number(id.slice(-1)) as 1 | 2 | 3 | 4);
       return [ids.filter((e) => p.seenEnemies.includes(e)).length, ids.length];
     }
     case 'co_alchimiste': { const ids = Object.keys(POTIONS); return [ids.filter((x) => p.seenPotions.includes(x)).length, ids.length]; }
@@ -261,10 +288,15 @@ export function profileAchievements(p: HfProfile): string[] {
   add('pa_vulkhar', (kills.vulkhar ?? 0) > 0);
   add('pa_vhaeryx', (kills.vhaeryx ?? 0) > 0);
   add('pa_yzhar', (kills.yzhar ?? 0) > 0 || p.stats.wins > 0);
-  for (const id of ['pa_trois_voies', 'pa_neuf_voies', 'pa_toute_guilde', 'pa_aguerri', 'pa_pilier', 'pa_maitre_forgeron', 'pa_coffre_plein', 'di_trois_cinq', 'di_legende', 'co_primes', 'co_fleau', 'co_bestiaire_1', 'co_bestiaire_2', 'co_bestiaire_3', 'co_alchimiste']) add(id, full(id));
+  for (const id of ['pa_trois_voies', 'pa_neuf_voies', 'pa_toute_guilde', 'pa_aguerri', 'pa_pilier', 'pa_maitre_forgeron', 'pa_coffre_plein', 'di_trois_cinq', 'di_legende', 'co_primes', 'co_fleau', 'co_bestiaire_1', 'co_bestiaire_2', 'co_bestiaire_3', 'co_bestiaire_4', 'ne_trois', 'ne_neuf', 'co_alchimiste']) add(id, full(id));
   add('pa_premiere_forge', PLAYABLE.some((c) => p.classes[c]?.legendary));
   const best = Math.max(-1, ...PLAYABLE.map((c) => wonAt(p, c)));
   for (const d of [1, 3, 5, 7, 10]) add(`di_${d}`, best >= d);
+  add('ne_sonneur', (kills.sonneur ?? 0) > 0);
+  add('ne_recouseur', (kills.recouseur ?? 0) > 0);
+  add('ne_sarvok', (kills.sarvok ?? 0) > 0);
+  const bestN = Math.max(-1, ...PLAYABLE.map((c) => necroWonAt(p, c)));
+  for (const d of [1, 5, 10]) add(`ne_di_${d}`, bestN >= d);
   return got;
 }
 
@@ -354,7 +386,8 @@ export function recordRun(p: HfProfile, run: RunState, sum: RunSummary, now = Da
     t.combats += run.stats.combats;
     t.elites += run.stats.elites;
     for (let i = 0; i < Math.min(lordsDown, LORDS.length); i++) bump(t.lords, LORDS[i]);
-    if (victory && (run.difficulty ?? 0) > t.maxWon) t.maxWon = run.difficulty ?? 0;
+    if (victory && run.expedition === 'necropole') t.maxWonN = Math.max(t.maxWonN ?? -1, run.difficulty ?? 0);
+    else if (victory && (run.difficulty ?? 0) > t.maxWon) t.maxWon = run.difficulty ?? 0;
     if (tree && t === tally) bump(t.trees, tree);
     for (const x of combats) {
       if (x.t !== 'combat' || !x.d) continue;
