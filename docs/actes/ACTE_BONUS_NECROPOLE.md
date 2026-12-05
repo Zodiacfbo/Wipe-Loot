@@ -1,5 +1,7 @@
 # Acte bonus : la Nécropole céleste
 
+> **Remplacée le 5 décembre 2026** par la fiche d'expédition [NECROPOLE.md](NECROPOLE.md) (version 0.2) : la Nécropole devient une expédition de 3 chapitres. Cette version 0.1 est gardée pour mémoire.
+
 > Wipe & Loot · Fiche d'acte · Version 0.1
 > Les chiffres sont **indicatifs** : ils serviront de base aux premiers tests d'équilibrage.
 

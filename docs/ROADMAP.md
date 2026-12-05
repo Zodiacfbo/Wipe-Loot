@@ -117,7 +117,7 @@
   - [x] Lot 3 : Yzhar, l'enchaînement après Vhaeryx et son butin épique
   - [x] Lot 4 : événements, combats cachés, les Veilleurs de l'Aurore
   - [x] Lot 5 : équilibrage sur 3 actes et difficulté
-- [ ] Acte bonus : la Nécropole céleste (éclats de clé, Gruthak, Sarvok)
+- [ ] Expédition de la Nécropole céleste (3 chapitres : Sonneur de glas, Recouseur, Sarvok ; fiche `docs/actes/NECROPOLE.md`)
 
 ### 3.2 Les classes (dans l'ordre de développement)
 - [x] Guerrier (prototype)
