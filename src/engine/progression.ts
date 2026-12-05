@@ -1,6 +1,8 @@
 // La progression entre les runs : le score d'une run, l'expérience et le niveau de chaque classe (1 à 10).
 // Référence : docs/CONCEPT.md (§9.1, §15.2 et §15.3)
+import { chapterIndex, EXPEDITIONS, expeditionOf } from './acts';
 import { MAX_DIFFICULTY } from './difficulty';
+import { ENEMIES } from './enemies';
 import { ITEMS } from './items';
 import { MAX_WIPES } from './run';
 import type { RunState } from './types';
@@ -22,6 +24,18 @@ export interface ProgressProfile {
   stats: { runs: number; wins: number };
   /** Le plus haut niveau de difficulté débloqué, par classe (0 au départ). */
   difficulty?: Record<string, number>;
+  /** La Nécropole céleste : sa propre échelle de difficulté, par classe (décembre 2026). */
+  difficultyNecro?: Record<string, number>;
+}
+
+/** La Nécropole céleste s'ouvre après une première victoire contre Yzhar, avec n'importe quelle classe. */
+export function necropoleOpen(profile: { stats: { wins: number }; classes: Record<string, ClassProgress>; kills?: Record<string, number> }): boolean {
+  return (profile.kills?.yzhar ?? 0) > 0 || profile.stats.wins > 0 || Object.values(profile.classes).some((c) => (c.wins ?? 0) > 0);
+}
+
+/** Le niveau de difficulté débloqué d'une classe dans une expédition. */
+export function unlockedDifficulty(profile: ProgressProfile, classId: string, exp?: string): number {
+  return ((exp === 'necropole' ? profile.difficultyNecro : profile.difficulty) ?? {})[classId] ?? 0;
 }
 
 /** Le légendaire forgé de la classe, gardé au râtelier de la guilde (null s'il n'a jamais été forgé). */
@@ -73,7 +87,9 @@ export const DIFFICULTY_SCORE = 0.1;
 export function scoreRun(run: RunState): ScoreLine[] {
   const victory = run.screen === 'victory' && !run.retreated;
   // Les seigneurs vaincus : ceux des chapitres finis (en rentrant à la guilde, celui du chapitre en cours aussi).
-  const lords = victory || run.retreated ? (run.act ?? 1) : (run.act ?? 1) - 1;
+  const ch = chapterIndex(run.act ?? 1);
+  const lords = victory || run.retreated ? ch : ch - 1;
+  const exp = EXPEDITIONS[expeditionOf(run)];
   const wipes = (run.maxWipes ?? MAX_WIPES) - run.wipesLeft;
   const floors = (run.floorsDone ?? 0) + run.path.length;
   const lines: ScoreLine[] = [
@@ -81,9 +97,10 @@ export function scoreRun(run: RunState): ScoreLine[] {
     { label: `Combats gagnés (${run.stats.combats})`, points: run.stats.combats * 5 },
     { label: `Gardiens vaincus (${run.stats.elites})`, points: run.stats.elites * 25 },
   ];
-  if (lords >= 1) lines.push({ label: 'Vulkhar vaincu', points: 100 });
-  if (lords >= 2) lines.push({ label: 'Vhaeryx vaincu', points: 150 });
-  if (lords >= 3) lines.push({ label: 'Yzhar vaincu', points: 200 });
+  // Les seigneurs de la Nécropole valent un peu plus (elle commence plus dure), et la vaincre donne un bonus.
+  const lordPoints = exp.first > 10 ? [120, 170, 250] : [100, 150, 200];
+  for (let i = 0; i < Math.min(3, lords); i++) lines.push({ label: `${ENEMIES[exp.lords[i]].name.replace(/^L'Archiliche /, '').replace(/^Le /, 'Le ')} vaincu`, points: lordPoints[i] });
+  if (victory && exp.first > 10) lines.push({ label: 'Vainqueur de la Nécropole', points: 100 });
   if (run.sourcesQuest === 'done') lines.push({ label: 'Quête : les Gardiens des Sources', points: 20 });
   if (victory && wipes === 0) lines.push({ label: 'Aucune chute', points: 30 });
   if (wipes > 0) lines.push({ label: `Chutes (${wipes})`, points: -15 * wipes });
@@ -115,10 +132,12 @@ export function awardRun(profile: ProgressProfile, run: RunState, classId = 'gue
   if (weapon && weapon !== run.heirloom && ITEMS[weapon]?.rarity === 'legendaire') entry.legendary = weapon;
   // Gagner au niveau de difficulté le plus haut débloque le suivant.
   let newDifficulty: number | null = null;
-  const unlocked = (profile.difficulty ??= {})[classId] ?? 0;
+  // La Nécropole a sa propre échelle (difficultyNecro).
+  const scale = run.expedition === 'necropole' ? (profile.difficultyNecro ??= {}) : (profile.difficulty ??= {});
+  const unlocked = scale[classId] ?? 0;
   if (victory && (run.difficulty ?? 0) >= unlocked && unlocked < MAX_DIFFICULTY) {
     newDifficulty = (run.difficulty ?? 0) + 1;
-    profile.difficulty[classId] = newDifficulty;
+    scale[classId] = newDifficulty;
   }
   return {
     victory, lines, score, xp, catchup,

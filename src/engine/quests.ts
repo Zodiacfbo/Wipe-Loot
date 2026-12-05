@@ -68,6 +68,8 @@ export function nextQuestStep(run: RunState): QuestStep | null {
 /** La quête de ta classe est-elle ouverte ? À partir de la difficulté 5, ou déjà commencée (expédition d'avant la règle), et pas arrêtée. */
 export function legendaryOpen(run: RunState): boolean {
   if (run.questLost) return false;
+  // Pas de quête légendaire dans la Nécropole céleste (le légendaire déjà forgé est emporté depuis le râtelier).
+  if (run.expedition === 'necropole') return false;
   const field = LEGENDARY_QUEST[run.classId ?? 'guerrier'];
   if (field && run[field]) return true;
   return (run.difficulty ?? 0) >= LEGENDARY_MIN_DIFFICULTY;

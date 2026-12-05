@@ -773,6 +773,13 @@ const WARRIOR_CARDS: Record<string, CardDef> = {
       damagePlayer(c, 2, false);
     },
   },
+  // La Nécropole : les Larmes de Morwen.
+  larme: {
+    id: 'larme', name: 'Larme', type: 'Statut', rarity: 'statut', cost: 0, needsTarget: false,
+    unplayable: true, ethereal: true, icon: 'pouvoir',
+    text: () => `Injouable. Gardée en main en fin de tour : 1 PV perdu. Éphémère.`,
+    play: () => {},
+  },
   fardeau: {
     id: 'fardeau', name: 'Fardeau', type: 'Statut', rarity: 'statut', cost: 0, needsTarget: false,
     unplayable: true, icon: 'pouvoir',
@@ -819,7 +826,7 @@ export function isEthereal(card: CardInstance): boolean {
 }
 
 /** Coût en énergie d'une carte, en tenant compte de l'amélioration et des réductions. */
-export function energyCost(c: CombatState, id: string, up: boolean): number {
+export function energyCost(c: CombatState, id: string, up: boolean, card?: CardInstance): number {
   const def = CARDS[id];
   if (id === 'vengeance' && c.player.blockedFullAttack) return 0;
   // Inspiration, Présence d'esprit
@@ -852,6 +859,7 @@ export function energyCost(c: CombatState, id: string, up: boolean): number {
   // Bâton du Veilleur : le premier Sort de chaque tour coûte 0.
   if (def.type === 'Sort' && c.gear?.firstSpellFree && (c.mageSpellsThisTurn ?? 0) === 0) return 0;
   if (d && d.arcane > 0 && def.type === 'Sort') cost += 1; // Malédiction arcanique
+  if (card?.gele) cost += 1; // Nécropole : Gelée par le Glas
   return cost;
 }
 

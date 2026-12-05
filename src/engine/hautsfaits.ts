@@ -4,6 +4,7 @@
 // - profileAchievements : ceux qui se lisent sur le profil (donnés aussi aux joueurs actuels, une fois).
 // - runAchievements : ceux d'une expédition (records et marques de hftrack.ts, et la fin de l'expédition).
 // - recordRun : le carnet (compteurs, records, dernières expéditions) et les hauts faits, en fin d'expédition.
+import { chapterIndex, EXPEDITIONS, expeditionOf } from './acts';
 import { CLASSES } from './classes';
 import { ENEMIES } from './enemies';
 import { ENEMIES_ACTE2 } from './enemies_acte2';
@@ -162,6 +163,8 @@ export interface HistoryEntry {
   d: number;
   r: 'v' | 'c' | 'r' | 'a';
   ch: number;
+  /** L'expédition : 'n' pour la Nécropole céleste (absent : les Profondeurs Ardentes). */
+  x?: 'n';
   by?: string;
   s: number;
   /** Date (ms). */
@@ -279,7 +282,7 @@ export function runAchievements(run: RunState): string[] {
   if (spent >= 600) got.add('ex_bon_client');
   // Vulkhar vaincu sans chute dans le chapitre I.
   const falls = (run.choix ?? []).filter((x) => x.t === 'combat' && x.fin === 'chute');
-  const vulkharDown = (run.kills?.vulkhar ?? 0) > 0 || (run.act ?? 1) >= 2 || !!run.retreated;
+  const vulkharDown = !run.expedition && ((run.kills?.vulkhar ?? 0) > 0 || (run.act ?? 1) >= 2 || !!run.retreated);
   if (vulkharDown && !falls.some((x) => x.t === 'combat' && x.e <= 10)) got.add('ex_sans_egratignure');
   if (run.retreated) got.add('ex_prudence');
   if (run.sourcesQuest === 'done') got.add('co_sources');
@@ -339,8 +342,8 @@ export function recordRun(p: HfProfile, run: RunState, sum: RunSummary, now = Da
   const victory = sum.victory;
   const back = !!run.retreated;
   const abandon = !!r.f.abandon;
-  const lordsDown = victory || back ? (run.act ?? 1) : (run.act ?? 1) - 1;
-  const LORDS = ['vulkhar', 'vhaeryx', 'yzhar'];
+  const lordsDown = victory || back ? chapterIndex(run.act ?? 1) : chapterIndex(run.act ?? 1) - 1;
+  const LORDS = EXPEDITIONS[expeditionOf(run)].lords;
   const tree = mainTree(run.classId, run.talents);
   const records: string[] = [];
   for (const t of [car.all, tally]) {
@@ -377,7 +380,8 @@ export function recordRun(p: HfProfile, run: RunState, sum: RunSummary, now = Da
   car.removed = Math.max(car.removed, r.removed);
   car.spent = Math.max(car.spent, choix.reduce((a, x) => a + (x.t === 'achat' ? x.prix : 0), 0));
   for (const x of falls) if (x.t === 'combat') bump(car.nemesis, x.n);
-  const entry: HistoryEntry = { c: run.classId, d: run.difficulty ?? 0, r: victory ? 'v' : back ? 'r' : abandon ? 'a' : 'c', ch: run.act ?? 1, s: sum.score, t: now };
+  const entry: HistoryEntry = { c: run.classId, d: run.difficulty ?? 0, r: victory ? 'v' : back ? 'r' : abandon ? 'a' : 'c', ch: chapterIndex(run.act ?? 1), s: sum.score, t: now };
+  if (run.expedition === 'necropole') entry.x = 'n';
   const by = !victory && !back && !abandon ? fallenTo(run) : null;
   if (by) entry.by = by;
   car.history.unshift(entry);

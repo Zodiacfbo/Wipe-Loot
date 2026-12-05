@@ -406,7 +406,7 @@ describe('la conversion de l\'ancien Paladin', () => {
     };
     (run.combat as CombatState).player.robustesse = 2;
     const m = migrate(JSON.parse(JSON.stringify(run)))!;
-    expect(m.version).toBe(32);
+    expect(m.version).toBe(33);
     expect(m.deck.map((k) => [k.id, k.upgraded])).toEqual([['parole_lumiere', true], ['courroux_vengeur', false], ['frappe_pal', false]]);
     expect(m.talents).toEqual(['fin_ere', 'pa_precision']);
     const c = m.combat!;

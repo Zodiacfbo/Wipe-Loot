@@ -2,6 +2,7 @@
 // Référence : docs/actes/ACTE1_PROFONDEURS_ARDENTES.md
 import { ENEMIES_ACTE2 } from './enemies_acte2';
 import { ENEMIES_ACTE3 } from './enemies_acte3';
+import { ENEMIES_NECROPOLE } from './enemies_necropole';
 import type { Intent } from './types';
 
 export interface EnemyDef {
@@ -22,7 +23,7 @@ export interface EnemyDef {
   /** Le passif affiché en phase 2 (boss qui change de forme). */
   passive2?: string;
   /** Dragon, Mort-vivant, Humanoïde, Expérience (acte 2), Démon. */
-  tags?: ('dragon' | 'mortvivant' | 'humanoide' | 'experience' | 'demon' | 'insecte' | 'construct' | 'aberration')[];
+  tags?: ('dragon' | 'mortvivant' | 'humanoide' | 'experience' | 'demon' | 'insecte' | 'construct' | 'aberration' | 'assemblage')[];
   /** Acte 3 : Résistance, il subit 50 % de dégâts en moins de ce type de cartes. */
   resist?: 'attaques' | 'sorts';
   /** Acte 3 (Rois-Jumeaux) : immunisé aux Attaques ou aux Sorts au début du combat. */
@@ -232,7 +233,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
   },
 };
 
-export const ENEMIES: Record<string, EnemyDef> = { ...ENEMIES_ACTE1, ...ENEMIES_ACTE2, ...ENEMIES_ACTE3 };
+export const ENEMIES: Record<string, EnemyDef> = { ...ENEMIES_ACTE1, ...ENEMIES_ACTE2, ...ENEMIES_ACTE3, ...ENEMIES_NECROPOLE };
 
 /** L'ennemi porte-t-il ce tag (Dragon, Mort-vivant…) ? */
 export function hasTag(id: string, tag: NonNullable<EnemyDef['tags']>[number]): boolean {
@@ -249,7 +250,7 @@ export function intentAt(def: EnemyDef, step: number, phase = 1, low = false): I
 
 /** Une incantation peut-elle être interrompue ? */
 export function isInterruptible(intent: Intent): boolean {
-  return !!intent.cast && !((intent.kind === 'attack' || intent.kind === 'curse') && intent.uninterruptible);
+  return !!intent.cast && !((intent.kind === 'attack' || intent.kind === 'curse' || intent.kind === 'necro') && intent.uninterruptible);
 }
 
 export interface Encounter {

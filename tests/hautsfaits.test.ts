@@ -122,7 +122,7 @@ describe('les hauts faits', () => {
     run.version = 31;
     delete run.hf;
     const m = migrate(JSON.parse(JSON.stringify(run)));
-    expect(m?.version).toBe(32);
+    expect(m?.version).toBe(33);
     expect(m?.hf).toBeTruthy();
   });
 });

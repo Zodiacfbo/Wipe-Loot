@@ -21,6 +21,7 @@ import { ENEMIES, TUNING, intentAt, isInterruptible } from './engine/enemies';
 import { AFFLICTIONS, ENEMIES_ACTE2, ELITE_ENCOUNTERS_2, GRIZZIK_POTIONS } from './engine/enemies_acte2';
 import { ELITE_ENCOUNTERS_3, ENEMIES_ACTE3, IREM, YZHAR } from './engine/enemies_acte3';
 import { turnsBeforeSwap } from './engine/irem';
+import { isNecro, necroChips, necroIntentText } from './engine/necropole';
 import { MUTATION_LABEL } from './engine/actions';
 import { cardBlockValue, cardHitValue } from './engine/preview';
 import { DIFF_CLOSE, DIFF_OPEN, markDiff, placeBlock, placeHit, splitRibbon } from './cardtext';
@@ -362,7 +363,7 @@ function cardHtml(real: CardInstance, opts: { action?: string; disabled?: boolea
   const unmasked = fake && !!opts.combat?.gear?.seeHallucinations;
   const def = CARDS[card.id];
   const frame = `cadre_${RARITY_FRAME[def.rarity]}${def.rageCost !== undefined ? '_rage' : ''}.png`;
-  const cost = opts.combat ? energyCost(opts.combat, card.id, card.upgraded) : card.upgraded && def.costUp !== undefined ? def.costUp : def.cost;
+  const cost = opts.combat ? energyCost(opts.combat, card.id, card.upgraded, card) : card.upgraded && def.costUp !== undefined ? def.costUp : def.cost;
   const reduced = cost < def.cost;
   const rage = def.rageCost === 'all' ? 'X' : def.rageCost ?? '';
   const gear = opts.combat?.gear ?? (ui.run ? runGear(ui.run) : undefined);
@@ -1048,6 +1049,8 @@ function enemyChips(e: EnemyState): string {
   if (e.sap) chips.push(`<span class="chip debuff" title="Ne fait rien ; se réveille s'il est blessé">Assommé ${e.sap}</span>`);
   if (e.disarmed) chips.push('<span class="chip debuff">Désarmé</span>');
   if (e.noHeal) chips.push('<span class="chip debuff">Insoignable</span>');
+  // La Nécropole : se relèvera, intangible, coutures, cartes retenues…
+  if (ui.run?.combat) for (const k of necroChips(ui.run.combat, e)) chips.push(`<span class="chip ${k.kind}" title="${attr(k.title)}">${k.text}</span>`);
   if (e.shield) chips.push(`<span class="chip bouclier-saldris">Anti-${e.shield} : renvoie 50 %</span><span class="chip">Ensuite : anti-${e.shield === 'coups' ? 'sorts' : 'coups'}</span>`);
   return chips.join('');
 }
@@ -1067,6 +1070,7 @@ function intentShort(i: Intent): string {
     case 'hatch': return i.label;
     case 'potion': return i.label;
     case 'burrow': return i.label;
+    case 'necro': return i.label;
   }
 }
 
@@ -1097,6 +1101,8 @@ function curseText(i: PlayerCurse): string {
   if (i.petStun) parts.push(`ton compagnon ou ton familier est étourdi ${i.petStun} tour`);
   if (i.regard) parts.push(`Regard sombre ${i.regard} tours : mets-toi à couvert ou subis des dégâts`);
   if (i.swallow) parts.push('il t\'avale : 2 tours dans ses entrailles');
+  if (i.givre) parts.push(`Givre de la mort +${i.givre} tour${i.givre > 1 ? 's' : ''} (ta 1re carte de chaque tour coûte 1 de plus)`);
+  if (i.larmes) parts.push(`${i.larmes} Larmes dans ta main (1 PV perdu par Larme gardée en fin de tour)`);
   if (i.lignee) {
     const cls = ui.run?.classId;
     parts.push(cls === 'mage' ? 'Malédiction de lignée : 1 carte de moins en main pendant 2 tours'
@@ -1148,6 +1154,7 @@ function castEffectText(c: CombatState, e: EnemyState, i: Intent): string {
     case 'block': return `À la fin de ce tour : +${i.amount} blocage`;
     case 'summon': return `À la fin de ce tour : ${i.label}`;
     case 'blink': return i.flight ? 'À la fin de ce tour, il s\'envole : tes Attaques à cible unique ne pourront plus le viser' : 'À la fin de ce tour, il Cligne : tu ne pourras plus le cibler pendant ton prochain tour';
+    case 'necro': return necroIntentText(c, e, i);
     case 'burrow': return `À la fin de ce tour, il s'enfouit dans le sable${i.turns > 1 ? ` pendant ${i.turns} tours` : ''}`;
     default: return 'Prend effet à la fin de ce tour';
   }
@@ -1205,6 +1212,8 @@ function intentNow(c: CombatState, e: EnemyState): string {
       return `<div class="intention malediction">${ICON.hausse}<span>${i.label}</span></div><div class="effet-intention">${i.self ? 'Il éclôt en Dragonnet noir' : i.count === 'all' ? 'Tous les Œufs éclosent' : `${i.count} Œufs éclosent`}</div>`;
     case 'potion':
       return `<div class="intention soutien">${ICON.hausse}<span>${i.label}</span></div><div class="effet-intention">${GRIZZIK_POTIONS[i.potion].split(' : ')[1] ?? ''}</div>`;
+    case 'necro':
+      return `<div class="intention malediction aide" title="${attr(necroIntentText(c, e, i) + '.')}">${i.act === 'domination' || i.act === 'glas' || i.act === 'couture' ? ICON.sablier : ICON.crane}<span>${i.label}</span></div><div class="effet-intention">${necroIntentText(c, e, i)}</div>`;
     case 'burrow':
       return `<div class="intention malediction">${ICON.charge}<span>${i.label}</span></div><div class="effet-intention">Il s'enfouit dans le sable${i.turns > 1 ? ` pendant ${i.turns} tours` : ''} : tu ne pourras plus le cibler (les DoT et les zones le touchent), puis il resurgira</div>`;
   }
@@ -1342,7 +1351,9 @@ function playerChips(c: CombatState): string {
   if (p.puissance > 0) chips.push(`<span class="chip">Puissance ${p.puissance}</span>`);
   if (p.robustesse > 0) chips.push(`<span class="chip">Robustesse ${p.robustesse}</span>`);
   if (d?.demoralise) chips.push(`<span class="chip debuff" title="Tes Attaques infligent 25 % de dégâts en moins">Démoralisé ${d.demoralise}</span>`);
-  if (d?.impie) chips.push(`<span class="chip debuff" title="Ta première carte de chaque tour coûte 1 de plus">Impie ${d.impie}</span>`);
+  if (d?.impie) chips.push(ui.run?.combat && isNecro(ui.run.combat)
+    ? `<span class="chip debuff gel" title="Givre de la mort : ta première carte de chaque tour coûte 1 de plus">Givre ${d.impie}</span>`
+    : `<span class="chip debuff" title="Ta première carte de chaque tour coûte 1 de plus">Impie ${d.impie}</span>`);
   if (d?.arcane) chips.push(`<span class="chip debuff" title="Tes Sorts coûtent 1 de plus">Malédiction arcanique ${d.arcane}</span>`);
   if (d?.manaBurn) chips.push(`<span class="chip debuff" title="−${d.manaBurn} énergie au prochain tour">Mana brûlé −${d.manaBurn}</span>`);
   if (d?.panic) chips.push(`<span class="chip debuff" title="${d.panic} cartes Paniquées au prochain tour">Terreur ${d.panic}</span>`);

@@ -117,7 +117,7 @@ describe('équiper et remplacer', () => {
     delete old.equipment;
     delete old.pendingItem;
     const run = migrate(old)!;
-    expect(run.version).toBe(32);
+    expect(run.version).toBe(33);
     expect(run.equipment.arme).toBeNull();
     expect(run.pendingItem).toBeNull();
   });

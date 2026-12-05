@@ -265,6 +265,7 @@ export interface ItemEffects {
   potionBoost?: number; // tes potions sont X % plus fortes
   luck?: number; // les effets au hasard choisissent le meilleur résultat 1 fois sur 2
   undeadBonus?: number; // +X dégâts contre les Morts-vivants
+  frostImmune?: number; // Nécropole : protégé du Givre de la mort
   dragonBonus?: number; // +X dégâts contre les Dragons
   cheatDeath?: number; // une fois par combat, tu restes à 1 PV au lieu de mourir
   pesteImmune?: number; // immunisé à la Peste
@@ -530,6 +531,88 @@ Object.assign(ITEMS, Object.fromEntries([
   item('sceptre_obsidienne', 'Sceptre d\'obsidienne', 'arme', 'rare', 'Tes Sorts infligent +2 dégâts, et +5 contre une cible qui a du blocage.', { spellBonus: 2, vsBlockBonus: 5 }),
   item('kriss_nebet', 'Kriss de Nebet', 'arme', 'rare', 'Tes Attaques infligent +2 dégâts. Au début de chaque combat, pioche 1 carte de plus.', { attackBonus: 2, firstTurnDraw: 1 }),
   item('baton_oubli', 'Bâton de l\'oubli', 'arme', 'epique', 'Tes Sorts infligent +8 dégâts. Au début de chaque combat, 2 cartes au hasard de ta pioche sont Épuisées.', { spellBonus: 8, startExhaust: 2 }),
+  // --- La Nécropole céleste (décembre 2026, docs/actes/NECROPOLE.md) ---
+  // Chapitre I : gardiens
+  item('os_sentinelle', 'Os de la Sentinelle', 'arme', 'rare', 'Tes Attaques infligent +3 dégâts. 6 blocage au début de chaque combat.', { attackBonus: 3, startBlock: 6 }),
+  item('baton_sentinelle', 'Bâton de la Sentinelle', 'arme', 'rare', 'Tes Sorts infligent +3 dégâts. 6 blocage au début de chaque combat.', { spellBonus: 3, startBlock: 6 }),
+  item('bague_passage', 'Bague du passage', 'bague', 'rare', 'Les maléfices que tu subis durent 1 tour de moins.', { debuffReduce: 1 }),
+  item('amulette_pont', 'Amulette du pont d\'os', 'amulette', 'rare', '+10 PV max. 4 blocage au début de chaque combat.', { maxHp: 10, startBlock: 4 }),
+  item('cle_pont', 'Clé du pont', 'bijou', 'rare', 'Pioche 1 carte de plus au premier tour de chaque combat.', { firstTurnDraw: 1 }),
+  item('lame_suaire', 'Lame de suaire', 'arme', 'rare', 'Tes Attaques infligent +2 dégâts. Tuer un ennemi te soigne de 3 PV.', { attackBonus: 2, healOnKill: 3 }),
+  item('baton_suaire', 'Bâton de suaire', 'arme', 'rare', 'Tes Sorts infligent +2 dégâts. Tuer un ennemi te soigne de 3 PV.', { spellBonus: 2, healOnKill: 3 }),
+  item('bague_jumelle', 'Bague jumelle', 'bague', 'rare', '+1 Puissance au début d\'un combat contre au moins 2 ennemis.', { multiPuissance: 1 }),
+  item('suaire_lie', 'Suaire lié', 'amulette', 'rare', 'Récupère 4 PV après chaque combat gagné.', { healAfterCombat: 4 }),
+  item('larme_jumeau', 'Larme du jumeau', 'bijou', 'rare', '1 Robustesse au début de chaque combat.', { startRobustesse: 1 }),
+  item('faux_pleureuse', 'Faux de la Pleureuse', 'arme', 'rare', 'Tes Attaques infligent +2 dégâts, et +4 contre une cible sous 50 % de PV.', { attackBonus: 2, lowHpBonus: 4 }),
+  item('sceptre_pleureuse', 'Sceptre de la Pleureuse', 'arme', 'rare', 'Tes Sorts infligent +2 dégâts, et +4 contre une cible sous 50 % de PV.', { spellBonus: 2, lowHpBonus: 4 }),
+  item('bague_larmes', 'Bague des larmes', 'bague', 'rare', 'Au début de ton tour, dissipe un maléfice.', { purify: 1 }),
+  item('amulette_pleureuse', 'Amulette de la Pleureuse', 'amulette', 'rare', 'Tuer un ennemi te soigne de 4 PV.', { healOnKill: 4 }),
+  item('mouchoir_morwen', 'Mouchoir de Morwen', 'bijou', 'rare', 'Les cartes Sable, Cendres et Hallucination sont retirées de ta main au début de ton tour.', { statusPurge: 1 }),
+  // Le Sonneur de glas
+  item('chaine_sonneur', 'Chaîne du Sonneur', 'arme', 'rare', 'Tes Attaques infligent +4 dégâts. Les ennemis commencent le combat Démoralisés 1 tour.', { attackBonus: 4, startDemoralise: 1 }),
+  item('baton_glas', 'Bâton du glas', 'arme', 'rare', 'Tes Sorts infligent +4 dégâts. Les ennemis commencent le combat Démoralisés 1 tour.', { spellBonus: 4, startDemoralise: 1 }),
+  item('battant_cloche', 'Battant de cloche', 'bijou', 'rare', 'Au début de chaque combat, inflige 6 dégâts à tous les ennemis.', { startAoe: 6 }),
+  item('anneau_glas', 'Anneau du glas', 'bague', 'rare', '+3 dégâts contre les Morts-vivants.', { undeadBonus: 3 }),
+  item('amulette_glas', 'Amulette du glas', 'amulette', 'rare', '+12 PV max. Les maléfices que tu subis durent 1 tour de moins.', { maxHp: 12, debuffReduce: 1 }),
+  item('glas_eternel', 'Glas éternel', 'arme', 'epique', 'Tes Attaques infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { attackBonus: 6, killEnergy: 1 }),
+  item('sceptre_glas', 'Sceptre du glas éternel', 'arme', 'epique', 'Tes Sorts infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { spellBonus: 6, killEnergy: 1 }),
+  item('cloche_felee', 'Cloche fêlée', 'bijou', 'epique', 'Au début de chaque combat : 10 blocage, et 10 dégâts à tous les ennemis.', { startBlock: 10, startAoe: 10 }),
+  item('couronne_glas', 'Couronne du glas', 'amulette', 'epique', '+1 carte piochée par tour. +10 PV max.', { turnDraw: 1, maxHp: 10 }),
+  item('bague_sonneur', 'Bague du Sonneur', 'bague', 'epique', '+1 Puissance au début de chaque combat. Les maléfices que tu subis durent 1 tour de moins.', { startPuissance: 1, debuffReduce: 1 }),
+  // Chapitre II : gardiens
+  item('crochet_gruthak', 'Crochet de Gruthak', 'arme', 'rare', 'Tes Attaques infligent +3 dégâts. +8 PV max.', { attackBonus: 3, maxHp: 8 }),
+  item('baton_gruthak', 'Bâton recousu', 'arme', 'rare', 'Tes Sorts infligent +3 dégâts. +8 PV max.', { spellBonus: 3, maxHp: 8 }),
+  item('coeur_recousu', 'Cœur recousu', 'bijou', 'rare', 'Récupère 6 PV après chaque combat gagné.', { healAfterCombat: 6 }),
+  item('bague_coutures', 'Bague des coutures', 'bague', 'rare', '1 Robustesse au début de chaque combat.', { startRobustesse: 1 }),
+  item('amulette_morceaux', 'Amulette des morceaux', 'amulette', 'rare', '+15 PV max.', { maxHp: 15 }),
+  item('aiguille_matrone', 'Aiguille de la Matrone', 'arme', 'rare', 'Tes Attaques infligent +2 dégâts. Les ennemis commencent le combat Démoralisés 1 tour.', { attackBonus: 2, startDemoralise: 1 }),
+  item('sceptre_bandelettes', 'Sceptre des bandelettes', 'arme', 'rare', 'Tes Sorts infligent +2 dégâts. Les ennemis commencent le combat Démoralisés 1 tour.', { spellBonus: 2, startDemoralise: 1 }),
+  item('bandelettes_sacrees', 'Bandelettes sacrées', 'amulette', 'rare', '8 blocage au début de chaque combat.', { startBlock: 8 }),
+  item('bague_embaumeur', 'Bague de l\'embaumeur', 'bague', 'rare', 'Immunisé à la Peste. +6 PV max.', { pesteImmune: 1, maxHp: 6 }),
+  item('fiole_embaumement', 'Fiole d\'embaumement', 'bijou', 'rare', 'Récupère 4 PV après chaque combat gagné.', { healAfterCombat: 4 }),
+  item('pelle_charnier', 'Pelle du charnier', 'arme', 'rare', 'Tes Attaques infligent +2 dégâts, et +3 contre les Morts-vivants.', { attackBonus: 2, undeadBonus: 3 }),
+  item('baton_charnier', 'Bâton du charnier', 'arme', 'rare', 'Tes Sorts infligent +2 dégâts, et +3 contre les Morts-vivants.', { spellBonus: 2, undeadBonus: 3 }),
+  item('bague_charnier', 'Bague du charnier', 'bague', 'rare', 'Tuer un ennemi te soigne de 3 PV.', { healOnKill: 3 }),
+  item('amulette_os', 'Amulette d\'os', 'amulette', 'rare', 'Au début de chaque combat, 3 blocage par ennemi.', { startBlockPerEnemy: 3 }),
+  item('dent_rat', 'Dent de rat de crypte', 'bijou', 'rare', 'Pioche 1 carte de plus au premier tour de chaque combat.', { firstTurnDraw: 1 }),
+  // Le Recouseur
+  item('scalpel_recouseur', 'Scalpel du Recouseur', 'arme', 'rare', 'Tes Attaques infligent +4 dégâts. Tuer un ennemi te soigne de 2 PV.', { attackBonus: 4, healOnKill: 2 }),
+  item('sceptre_recouseur', 'Sceptre du Recouseur', 'arme', 'rare', 'Tes Sorts infligent +4 dégâts. Tuer un ennemi te soigne de 2 PV.', { spellBonus: 4, healOnKill: 2 }),
+  item('fil_argent', 'Fil d\'argent', 'bague', 'rare', '1 Robustesse au début de chaque combat. +6 PV max.', { startRobustesse: 1, maxHp: 6 }),
+  item('tablier_recouseur', 'Tablier du Recouseur', 'amulette', 'rare', '+15 PV max. Récupère 3 PV après chaque combat gagné.', { maxHp: 15, healAfterCombat: 3 }),
+  item('cuve_vivante', 'Cuve vivante', 'bijou', 'rare', '10 blocage au début de chaque combat.', { startBlock: 10 }),
+  item('six_bras', 'Les Six Bras', 'arme', 'epique', 'Tes Attaques infligent +5 dégâts. +1 énergie au premier tour de chaque combat.', { attackBonus: 5, firstTurnEnergy: 1 }),
+  item('baton_six_bras', 'Bâton aux six bras', 'arme', 'epique', 'Tes Sorts infligent +5 dégâts. +1 énergie au premier tour de chaque combat.', { spellBonus: 5, firstTurnEnergy: 1 }),
+  item('coeur_abomination', 'Cœur d\'Abomination', 'bijou', 'epique', '+25 PV max. Récupère 5 PV après chaque combat gagné.', { maxHp: 25, healAfterCombat: 5 }),
+  item('aiguille_maitresse', 'Aiguille maîtresse', 'bague', 'epique', '+2 Puissance au début de chaque combat.', { startPuissance: 2 }),
+  item('masque_chirurgien', 'Masque du chirurgien', 'amulette', 'epique', '+1 carte piochée par tour. Les maléfices que tu subis durent 1 tour de moins.', { turnDraw: 1, debuffReduce: 1 }),
+  // Chapitre III : gardiens
+  item('hallebarde_trone', 'Hallebarde du trône', 'arme', 'rare', 'Tes Attaques infligent +3 dégâts. 6 blocage au début de chaque combat.', { attackBonus: 3, startBlock: 6 }),
+  item('sceptre_trone', 'Sceptre du trône', 'arme', 'rare', 'Tes Sorts infligent +3 dégâts. 6 blocage au début de chaque combat.', { spellBonus: 3, startBlock: 6 }),
+  item('bague_garde', 'Bague de la garde', 'bague', 'rare', 'Tes cartes de blocage donnent +2 blocage.', { blockBonus: 2 }),
+  item('amulette_trone', 'Amulette du trône', 'amulette', 'rare', '+1 Puissance au début d\'un combat contre au moins 2 ennemis. +6 PV max.', { multiPuissance: 1, maxHp: 6 }),
+  item('insigne_garde', 'Insigne de la garde', 'bijou', 'rare', '2 Robustesse au début de chaque combat.', { startRobustesse: 2 }),
+  item('lame_vaelith', 'Lame de Vaelith', 'arme', 'rare', 'Tes Attaques infligent +4 dégâts. Tu es protégé du Givre de la mort.', { attackBonus: 4, frostImmune: 1 }),
+  item('baton_vaelith', 'Bâton de Vaelith', 'arme', 'rare', 'Tes Sorts infligent +4 dégâts. Tu es protégé du Givre de la mort.', { spellBonus: 4, frostImmune: 1 }),
+  item('bague_captive', 'Bague de la captive', 'bague', 'rare', 'Les maléfices durent 1 tour de moins. Pioche 1 carte de plus au premier tour.', { debuffReduce: 1, firstTurnDraw: 1 }),
+  item('amulette_vaelith', 'Amulette de Vaelith', 'amulette', 'rare', '+12 PV max. Tuer un ennemi te soigne de 2 PV.', { maxHp: 12, healOnKill: 2 }),
+  item('chaine_brisee', 'Chaîne brisée', 'bijou', 'rare', '+1 énergie au premier tour de chaque combat.', { firstTurnEnergy: 1 }),
+  item('lance_oeil', 'Lance de l\'Œil', 'arme', 'rare', 'Tes Attaques infligent +3 dégâts. Pioche 1 carte de plus au premier tour de chaque combat.', { attackBonus: 3, firstTurnDraw: 1 }),
+  item('orbe_necropole', 'Orbe de la Nécropole', 'arme', 'rare', 'Tes Sorts infligent +3 dégâts. Pioche 1 carte de plus au premier tour de chaque combat.', { spellBonus: 3, firstTurnDraw: 1 }),
+  item('bague_oeil', 'Bague de l\'Œil', 'bague', 'rare', 'Tu vois les deux prochaines intentions des ennemis.', { seeTwoIntents: 1 }),
+  item('amulette_vigie', 'Amulette de la vigie', 'amulette', 'rare', '8 blocage au début de chaque combat. +5 PV max.', { startBlock: 8, maxHp: 5 }),
+  item('pupille_morte', 'Pupille morte', 'bijou', 'rare', 'Récupère 4 PV après chaque combat gagné.', { healAfterCombat: 4 }),
+  // L'Archiliche Sarvok
+  item('lame_liche', 'Lame de la liche', 'arme', 'rare', 'Tes Attaques infligent +5 dégâts, et +3 contre les Morts-vivants.', { attackBonus: 5, undeadBonus: 3 }),
+  item('baton_liche', 'Bâton de la liche', 'arme', 'rare', 'Tes Sorts infligent +5 dégâts, et +3 contre les Morts-vivants.', { spellBonus: 5, undeadBonus: 3 }),
+  item('phylactere_sarvok', 'Phylactère de Sarvok', 'bijou', 'rare', 'La première fois de chaque combat que tu tomberais à 0 PV, tu restes à 1 PV. +10 PV max.', { cheatDeath: 1, maxHp: 10 }),
+  item('couronne_glace', 'Couronne de glace', 'amulette', 'rare', 'Tu es protégé du Givre de la mort. +15 PV max.', { frostImmune: 1, maxHp: 15 }),
+  item('anneau_maitre_morts', 'Anneau du maître des morts', 'bague', 'rare', '+4 dégâts contre les Morts-vivants. Tuer un ennemi te soigne de 3 PV.', { undeadBonus: 4, healOnKill: 3 }),
+  item('givre_eternel', 'Givre éternel', 'arme', 'epique', 'Tes Attaques infligent +7 dégâts. Les ennemis commencent le combat Démoralisés 2 tours.', { attackBonus: 7, startDemoralise: 2 }),
+  item('sceptre_givre', 'Sceptre du givre éternel', 'arme', 'epique', 'Tes Sorts infligent +7 dégâts. Les ennemis commencent le combat Démoralisés 2 tours.', { spellBonus: 7, startDemoralise: 2 }),
+  item('coeur_liche', 'Cœur de la liche', 'bijou', 'epique', '2 Puissance et 2 Robustesse au début de chaque combat.', { startPuissance: 2, startRobustesse: 2 }),
+  item('couronne_archiliche', 'Couronne de l\'Archiliche', 'amulette', 'epique', '+1 carte piochée par tour. +10 PV max. Tu es protégé du Givre de la mort.', { turnDraw: 1, maxHp: 10, frostImmune: 1 }),
+  item('anneau_domination', 'Anneau de domination', 'bague', 'epique', '+1 Puissance au début de chaque combat. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { startPuissance: 1, killEnergy: 1 }),
 ].map((d) => [d.id, d])));
 
 /** La table de butin de chaque seigneurs, et son butin épique (un au choix parmi 3). */
@@ -556,6 +639,13 @@ export const WEAPON_TWINS: [string, string][] = [
   ['glaive_prophete', 'baton_prophete'], ['lame_asheth', 'sceptre_neshet'], ['dent_gharul', 'orbe_sismique'],
   ['dard_tazz', 'baguette_tazz'], ['masse_visqueuse', 'orbe_visqueux'], ['poing_obsidienne', 'sceptre_obsidienne'],
   ['kriss_nebet', 'baton_visions'], ['lame_oubli', 'baton_oubli'],
+  // La Nécropole céleste
+  ['os_sentinelle', 'baton_sentinelle'], ['lame_suaire', 'baton_suaire'], ['faux_pleureuse', 'sceptre_pleureuse'],
+  ['chaine_sonneur', 'baton_glas'], ['glas_eternel', 'sceptre_glas'],
+  ['crochet_gruthak', 'baton_gruthak'], ['aiguille_matrone', 'sceptre_bandelettes'], ['pelle_charnier', 'baton_charnier'],
+  ['scalpel_recouseur', 'sceptre_recouseur'], ['six_bras', 'baton_six_bras'],
+  ['hallebarde_trone', 'sceptre_trone'], ['lame_vaelith', 'baton_vaelith'], ['lance_oeil', 'orbe_necropole'],
+  ['lame_liche', 'baton_liche'], ['givre_eternel', 'sceptre_givre'],
 ];
 for (const [m, i] of WEAPON_TWINS) {
   Object.assign(ITEMS[m], { family: 'melee', twin: i });
@@ -595,6 +685,19 @@ export const BOSS_LOOT: Record<number, { table: string[]; epics: string[] }> = {
   3: {
     table: ['oeil_yzhar', 'tentacule_petrifie', 'amulette_reveur', 'bague_dieu_dormant'],
     epics: ['coeur_yzhar', 'carapace_divine', 'lame_oubli', 'couronne_irem'],
+  },
+  // La Nécropole céleste : le Sonneur de glas, le Recouseur, l'Archiliche Sarvok.
+  11: {
+    table: ['chaine_sonneur', 'battant_cloche', 'anneau_glas', 'amulette_glas'],
+    epics: ['glas_eternel', 'cloche_felee', 'couronne_glas', 'bague_sonneur'],
+  },
+  12: {
+    table: ['scalpel_recouseur', 'fil_argent', 'tablier_recouseur', 'cuve_vivante'],
+    epics: ['six_bras', 'coeur_abomination', 'aiguille_maitresse', 'masque_chirurgien'],
+  },
+  13: {
+    table: ['lame_liche', 'phylactere_sarvok', 'couronne_glace', 'anneau_maitre_morts'],
+    epics: ['givre_eternel', 'coeur_liche', 'couronne_archiliche', 'anneau_domination'],
   },
 };
 
@@ -681,6 +784,16 @@ export const LOOT_TABLES: Record<string, string[]> = {
   limon: ['fiole_limon', 'masse_visqueuse', 'amulette_gelatineuse', 'bague_primordiale'],
   sartaq: ['poing_obsidienne', 'coeur_colosse', 'eclat_supremacie', 'bague_obsidienne'],
   nebet: ['bandeau_oracle', 'baton_visions', 'bague_esprit_clair', 'larme_reveur'],
+  // La Nécropole céleste
+  sentinelle_pont: ['os_sentinelle', 'bague_passage', 'amulette_pont', 'cle_pont'],
+  jumeaux_suaire: ['lame_suaire', 'bague_jumelle', 'suaire_lie', 'larme_jumeau'],
+  morwen: ['faux_pleureuse', 'bague_larmes', 'amulette_pleureuse', 'mouchoir_morwen'],
+  gruthak: ['crochet_gruthak', 'coeur_recousu', 'bague_coutures', 'amulette_morceaux'],
+  matrone: ['aiguille_matrone', 'bandelettes_sacrees', 'bague_embaumeur', 'fiole_embaumement'],
+  charnier: ['pelle_charnier', 'bague_charnier', 'amulette_os', 'dent_rat'],
+  garde_trone: ['hallebarde_trone', 'bague_garde', 'amulette_trone', 'insigne_garde'],
+  vaelith: ['lame_vaelith', 'bague_captive', 'amulette_vaelith', 'chaine_brisee'],
+  oeil_necropole: ['lance_oeil', 'bague_oeil', 'amulette_vigie', 'pupille_morte'],
 };
 
 export type Equipment = Record<SlotKey, string | null>;

@@ -15,7 +15,7 @@ export function cardReady(c: CombatState, index: number): boolean {
   if (card && seenId(card) !== card.id) return cardReady(seenCombat(c, index), index);
   if (!card || c.phase !== 'player') return false;
   const def = CARDS[card.id];
-  if (def.unplayable || energyCost(c, card.id, card.upgraded) > c.player.energy) return false;
+  if (def.unplayable || energyCost(c, card.id, card.upgraded, card) > c.player.energy) return false;
   const text = def.text(card.upgraded, c.gear ?? {});
   // Voleur
   if (def.finisher) return (c.combo ?? 0) >= 5;

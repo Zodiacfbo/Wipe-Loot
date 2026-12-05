@@ -166,7 +166,7 @@ describe('trouver des sorts', () => {
     const old = { ...newRun(5), version: 29 } as Record<string, unknown>;
     delete old.spellReserve;
     const run = migrate(old)!;
-    expect(run.version).toBe(32);
+    expect(run.version).toBe(33);
     expect(run.spellReserve).toEqual([]);
   });
 
@@ -174,7 +174,7 @@ describe('trouver des sorts', () => {
     const old = { ...newRun(5), version: 8 } as Record<string, unknown>;
     delete old.spells;
     const run = migrate(old)!;
-    expect(run.version).toBe(32);
+    expect(run.version).toBe(33);
     expect(run.spells).toEqual(['charge']);
   });
 });

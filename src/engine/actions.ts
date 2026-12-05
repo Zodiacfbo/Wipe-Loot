@@ -7,6 +7,7 @@ import { absorbAegis, gainAegis, onPriestHealed } from './pretre';
 import { onRogueHit, rogueOnDeath } from './voleur';
 import { afterEnemyDamaged, immuneTo, onIremDeath, slimeDamage } from './irem';
 import { carapaceDamage, yzharAwakens } from './yzhar';
+import { necroAfterDamage, necroDamageMult, necroNoDamage, necroOnDeath, necroPreventDeath } from './necropole';
 import { isPaladin, lastOath, paladinAttackBonus, paladinDamageMult, paladinHealAmount, paladinOnDeath, paladinOnHeal } from './paladin';
 import { hunterAttackBonus, isHunter } from './chasseur';
 import { druidDamageBonus, druidDamageMult, druidHealAmount, druidOnHeal, isDruid } from './druide';
@@ -254,6 +255,8 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   if (target.surfaced && g.surfaceDouble) dmg *= 2;
   // Rois-Jumeaux : immunisé aux Attaques ou aux Sorts (les effets de zone passent).
   if (immuneTo(target, spell, !!c.playing?.aoe)) return 0;
+  // Nécropole : Spectre intangible, Archer au fond, Recouseur qui coud, Sarvok protégé par ses Gardiens.
+  dmg *= necroDamageMult(c, target, spell);
   // Carapace divine (objet) : tes coups sont un peu plus faibles.
   if (g.dealtCut) dmg *= 1 - g.dealtCut / 100;
   return Math.max(0, Math.floor(dmg));
@@ -286,6 +289,7 @@ export function playerAttack(c: CombatState, target: EnemyState, base: number, o
 
 export function damageEnemy(c: CombatState, target: EnemyState, amount: number, ignoreBlock = false): void {
   if (target.dead || target.submerged || amount <= 0) return;
+  if (necroNoDamage(c, target)) return;
   // Skarn est intouchable tant qu'il reste des Œufs de la couvée.
   if (target.defId === 'skarn' && (target.phase ?? 1) === 1 && c.enemies.some((e) => e.defId === 'oeuf_skarn' && !e.dead)) {
     log(c, 'Skarn est protégé par la magie de ses Œufs.');
@@ -337,6 +341,8 @@ export function damageEnemy(c: CombatState, target: EnemyState, amount: number, 
   }
   // L'Œil d'Yzhar se ferme : le Corps se réveille.
   if (yzharAwakens(c, target)) return;
+  // Nécropole : coutures de Gruthak, Vaelith libérée, le Recouseur et Sarvok qui changent de phase.
+  if (necroAfterDamage(c, target, Math.min(rest, Math.max(0, hpBefore)))) return;
   if (target.hp <= 0) killEnemy(c, target);
 }
 
@@ -396,6 +402,8 @@ export function emerge(c: CombatState, v: EnemyState): void {
 
 export function killEnemy(c: CombatState, target: EnemyState): void {
   if (target.dead) return;
+  // Nécropole : la Cloche se fêle, un mort se relève (niveau 9).
+  if (necroPreventDeath(c, target)) return;
   // Ossyrax a deux vies ; un Serviteur rapiécé se relève si un Alchimiste vit encore.
   if (target.defId === 'ossyrax' && !target.revived) {
     target.revived = true;
@@ -685,6 +693,7 @@ export const MUTATION_LABEL: Record<string, string> = {
 /** Ce qui se passe quand un ennemi meurt (actes 2 et 3). */
 function onEnemyDeath(c: CombatState, target: EnemyState): void {
   onIremDeath(c, target);
+  necroOnDeath(c, target);
   // Nuée (acte 3) : les autres scarabées gagnent 1 Puissance.
   if (target.defId === 'scarabee') {
     for (const o of livingEnemies(c)) {

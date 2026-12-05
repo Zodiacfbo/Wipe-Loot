@@ -33,6 +33,8 @@ export interface CardInstance {
   upgraded: boolean;
   /** Hallucination (acte 3) : la carte du deck dont elle prend l'apparence. */
   mimic?: string;
+  /** Nécropole (le Glas) : Gelée, elle coûte 1 de plus jusqu'à ce qu'elle soit jouée. */
+  gele?: boolean;
 }
 
 export interface EnemyBuffs {
@@ -123,7 +125,12 @@ export type Intent =
   /** Grizzik : une potion tirée au hasard (annoncée un tour à l'avance). */
   | { kind: 'potion'; potion: string; label: string; cast?: string }
   /** Acte 3 : l'ennemi s'enfouit dans le sable pendant `turns` tours (Ensevelissement). */
-  | { kind: 'burrow'; turns: number; label: string; cast?: string };
+  | { kind: 'burrow'; turns: number; label: string; cast?: string }
+  /** La Nécropole céleste : une mécanique propre (necropole.ts). */
+  | { kind: 'necro'; act: NecroAct; label: string; cast?: string; uninterruptible?: boolean; dmg?: number };
+
+/** Les mécaniques de la Nécropole qui passent par une intention. */
+export type NecroAct = 'glas' | 'couture' | 'injection' | 'embaumer' | 'devorer' | 'drain' | 'relever' | 'retourner' | 'domination' | 'detonation';
 
 /** Ce qu'une malédiction ennemie fait au joueur. */
 export interface PlayerCurse {
@@ -151,6 +158,9 @@ export interface PlayerCurse {
   sableHand?: number; // cartes Sable ajoutées à la main (Tempête de sable)
   hallucinations?: number; // Hallucinations ajoutées à la main (Vision partagée)
   domination?: boolean; // Domination mentale : pendant ton prochain tour, ta première Attaque te vise toi-même
+  // Nécropole
+  givre?: number; // tours de Givre de la mort en plus (il s'ajoute à celui en cours)
+  larmes?: number; // Larmes ajoutées à la main (Morwen)
   // Yzhar
   petStun?: number; // le Rayon oculaire rebondit sur ton familier, qui est étourdi X tour
   regard?: number; // Regard sombre : X tours, 12 dégâts à la fin de ton tour si tu ne te mets pas à couvert
@@ -195,6 +205,12 @@ export interface CombatMods {
   normalPuissance: number;
   elitePuissance: number;
   bossPuissance: number;
+  /** Nécropole : tours de Givre de la mort au début de chaque combat (0 ailleurs). */
+  frost?: number;
+  /** Nécropole, niveau 9 : un sbire sur quatre se relève à la moitié de ses PV. */
+  undeadRise?: boolean;
+  /** Nécropole, niveau 10 : la mécanique des seigneurs arrive un tour plus tôt. */
+  lordHaste?: boolean;
 }
 
 export interface EnemyState {
@@ -297,6 +313,27 @@ export interface EnemyState {
   surfaced?: boolean;
   /** Sartaq : Suprématie suspendue pendant ce nombre de tours (Cristal d'obsidienne). */
   suspended?: number;
+  // --- La Nécropole céleste (necropole.ts) ---
+  /** Niveau 9 : se relèvera à la moitié de ses PV la première fois qu'il meurt. */
+  rise?: boolean;
+  /** Un compte à rebours (le Glas du Sonneur, la Couture du Recouseur, la Domination de Sarvok, la Cloche fêlée). */
+  timer?: number;
+  /** La Cloche fêlée : tours avant qu'elle soit réparée. */
+  cracked?: number;
+  /** Intangible (Spectre du vent) : les Attaques ne le touchent pas. */
+  intangible?: boolean;
+  /** Abomination : les ennemis cousus en lui (ids), dont il additionne les coups ; les deux sbires annoncés pour la Couture. */
+  sewn?: string[];
+  stitch?: number[];
+  /** Morceau de Gruthak : tours avant de se recoudre à lui. */
+  rejoin?: number;
+  /** Gruthak : coutures déjà franchies (75, 50, 25 %). */
+  seams?: number;
+  /** La Sentinelle du pont : la carte retenue (uid) et les dégâts qu'elle a subis ce tour-ci. */
+  held?: number;
+  hurtThisTurn?: number;
+  /** Sarvok : les morts de la phase 1. */
+  deaths?: number;
 }
 
 export interface PlayerState {
@@ -443,6 +480,14 @@ export interface CombatState {
   goldStolen?: number;
   /** Les contraintes de difficulté qui touchent les ennemis. */
   mods?: CombatMods;
+  /** Le type de la dernière carte jouée (le Champion déchu la copie). */
+  lastCardType?: string;
+  /** Vaelith s'est libérée : le combat s'arrête, sans mort. */
+  vaelithFreed?: boolean;
+  /** Nécropole : les cartes retenues (Sentinelle du pont) ou emmaillotées (Matrone) jusqu'à leur libération. */
+  bound?: CardInstance[];
+  /** Nécropole : le Glas a sonné au moins une fois, la Couture a cousu, Sarvok a volé un sort (hauts faits). */
+  necroMarks?: { glas?: number; glasSkipped?: number; sewn?: number; stolen?: number };
   /** Ysolde : Adrénaline ardente (PV perdus à la fin de ton prochain tour). */
   adrenaline?: number;
   /** Phylactère brisé : déjà utilisé pendant ce combat. */
@@ -689,7 +734,11 @@ export interface ShopState {
 }
 
 export interface RunState {
-  version: 32;
+  version: 33;
+  /** L'expédition : les Profondeurs Ardentes (par défaut) ou la Nécropole céleste (chapitres 11 à 13, version 33). */
+  expedition?: 'necropole';
+  /** Nécropole : ce que l'expédition retient (le chien d'os, Vaelith libérée, les Attaques bénies de la chapelle). */
+  necro?: { dog?: boolean; vaelith?: boolean; blessed?: number[] };
   /** Les hauts faits de l'expédition (hftrack.ts) : records, marques, hauts faits déjà accordés (version 32). */
   hf?: import('./hftrack').RunHF;
   /** La classe jouée pendant cette run. */

@@ -403,7 +403,7 @@ export function playTurn(run: RunState): void {
       }
       // Sève vitale (Druide), Cri des ancêtres et Totem de mana (Chaman) : de l'énergie, si une carte de la main devient jouable.
       const seve = c.spells.findIndex((sp) => ['seve_vitale', 'cri_ancetres', 'totem_mana'].includes(sp.id) && canUseSpell(c, c.spells.indexOf(sp)));
-      const wanted = c.hand.some((k) => CARDS[k.id].type !== 'Statut' && !CARDS[k.id].unplayable && energyCost(c, k.id, k.upgraded) > c.player.energy && energyCost(c, k.id, k.upgraded) <= c.player.energy + 2);
+      const wanted = c.hand.some((k) => CARDS[k.id].type !== 'Statut' && !CARDS[k.id].unplayable && energyCost(c, k.id, k.upgraded, k) > c.player.energy && energyCost(c, k.id, k.upgraded, k) <= c.player.energy + 2);
       if (seve >= 0 && wanted && canUseSpell(c, seve)) {
         useSpell(c, seve);
         continue;

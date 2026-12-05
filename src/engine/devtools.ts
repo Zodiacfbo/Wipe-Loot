@@ -3,7 +3,7 @@
 import { CLASSES } from './classes';
 import { MAX_DIFFICULTY } from './difficulty';
 import { MAX_LEVEL, xpForLevel } from './xp';
-import { LAST_ACT } from './acts';
+import { lastActOf } from './acts';
 import { BOSS_ENCOUNTER_3, ELITE_ENCOUNTERS_3 } from './enemies_acte3';
 import { startEncounter, startNextAct } from './run';
 import { clampAlloc, emptyAlloc } from './talents';
@@ -65,7 +65,7 @@ export function devWinCombat(run: RunState): boolean {
 
 /** Saute à l'acte suivant (depuis la carte de l'acte en cours). */
 export function devNextAct(run: RunState): boolean {
-  if (run.act >= LAST_ACT || run.screen === 'combat') return false;
+  if (run.act >= lastActOf(run) || run.screen === 'combat') return false;
   run.combat = null;
   run.screen = 'act';
   return startNextAct(run);

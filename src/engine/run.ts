@@ -3,7 +3,7 @@ import { CARDS, rewardPool } from './cards';
 import { classInfo } from './classes';
 import { createCombat } from './combat';
 import { type Encounter } from './enemies';
-import { LAST_ACT, actDef, chapterName } from './acts';
+import { EXPEDITIONS, actDef, chapterName, lastActOf, type Expedition } from './acts';
 import { BLESSINGS, EVENTS, HIDDEN_FIGHTS, ownsChoice, tradeable } from './events';
 import { BOSS_LOOT, COMMON_POOL, ITEMS, itemFor, uselessFor, LOOT_TABLES, REPAIR_PRICE, SLOT_KEYS, emptyEquipment, gearEffects, slotsFor, type ItemEffects, type SlotKey } from './items';
 import { generateMap, reachable } from './map';
@@ -37,13 +37,13 @@ export const SERVICE_PRICE_STEP = 25;
  * `legendary` : le légendaire de la classe emporté depuis le râtelier de la guilde (jamais perdu).
  *   Il prend l'emplacement d'Arme, et sa quête est déjà faite pour cette expédition.
  */
-export function newRun(seed: number = Date.now() % 2147483647, heirloom: string | null = null, talents: string[] = [], difficulty = 0, classId = 'guerrier', legendary: string | null = null): RunState {
-  const mods = difficultyMods(difficulty);
+export function newRun(seed: number = Date.now() % 2147483647, heirloom: string | null = null, talents: string[] = [], difficulty = 0, classId = 'guerrier', legendary: string | null = null, expedition: Expedition = 'profondeurs'): RunState {
+  const mods = difficultyMods(difficulty, expedition);
   const info = classInfo(classId);
   let uid = 1;
   const deck: CardInstance[] = starterDeckFor(classId, talents).map((id) => ({ uid: uid++, id, upgraded: false }));
   const run: RunState = {
-    version: 32, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
+    version: 33, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
     removals: 0, upgradesBought: 0, shop: null, equipment: emptyEquipment(), pendingItem: null, pendingAlts: [], broken: [], heirloom, chestDone: false, chestDeposit: null, retreated: false, choix: [],
     potions: Array.from({ length: POTION_SLOTS }, () => null), pendingPotion: null, spells: [info.startSpell ?? 'charge'], spellReserve: [], pendingSpell: null, screen: 'map',
     map: { floors: 0, lanes: 0, nodes: [] }, position: null, path: [], encounter: null, combat: null, entry: null,
@@ -54,7 +54,13 @@ export function newRun(seed: number = Date.now() % 2147483647, heirloom: string 
     companion: 'loup', corde: null, reincarnated: false, marteau: null,
     runBuffs: {}, gong: false, nextFolie: 0,
   };
-  run.map = mapFor(run, 1);
+  // La Nécropole céleste : une expédition à part (chapitres 11 à 13), sans quête légendaire.
+  if (expedition === 'necropole') {
+    run.expedition = 'necropole';
+    run.necro = {};
+    run.act = EXPEDITIONS.necropole.first;
+  }
+  run.map = mapFor(run, run.act);
   applyTalents(run, talents);
   if (mods.startCurse) run.deck.push({ uid: run.nextUid++, id: 'malediction', upgraded: false });
   run.hp = Math.round(run.maxHp * mods.startHpRatio);
@@ -74,7 +80,7 @@ export { LEGENDARY_QUEST };
 /** La carte d'un acte. */
 function mapFor(run: RunState, act: number) {
   const def = actDef(act);
-  return generateMap(run, difficultyMods(run.difficulty ?? 0).eliteWeight, { early: def.earlyNodes, late: def.lateNodes, elites: def.elites.length });
+  return generateMap(run, mods(run).eliteWeight, { early: def.earlyNodes, late: def.lateNodes, elites: def.elites.length });
 }
 
 /** Le seigneurs est vaincu : sa table de butin, puis le butin de boss, puis l'acte suivant. */
@@ -84,7 +90,7 @@ function bossDefeated(run: RunState): void {
   offerCards(run, `${actDef(run.act).boss.name.split(',')[0]} est vaincu !`, 'rare');
   // Après le dernier seigneur, l'expédition s'arrête : une carte, une potion ou un sort ne serviraient plus à rien.
   // Seul l'équipement compte (il peut aller au coffre de la guilde). Décidé le 5 décembre 2026.
-  const last = run.act >= LAST_ACT;
+  const last = run.act >= lastActOf(run);
   if (last) {
     run.rewardChoices = [];
     run.pendingPotion = null;
@@ -166,7 +172,7 @@ export function isFullVictory(run: RunState): boolean {
 }
 
 export function startNextAct(run: RunState): boolean {
-  if (run.screen !== 'act' || run.act >= LAST_ACT) return false;
+  if (run.screen !== 'act' || run.act >= lastActOf(run)) return false;
   run.floorsDone += run.path.length;
   run.act += 1;
   run.map = mapFor(run, run.act);
@@ -268,7 +274,7 @@ export function runGear(run: RunState): ItemEffects {
 
 /** Les contraintes de difficulté de la run. */
 function mods(run: RunState) {
-  return difficultyMods(run.difficulty ?? 0);
+  return difficultyMods(run.difficulty ?? 0, run.expedition);
 }
 
 /** Ce que soigne le repos au feu de camp. */
@@ -333,7 +339,9 @@ export function chooseNode(run: RunState, nodeId: number): boolean {
       startEncounter(run, pick(run, node.floor <= 3 ? act.easy : act.hard));
       break;
     case 'elite': {
-      const enc = act.elites[(node.elite ?? Math.floor(random(run) * act.elites.length)) % act.elites.length];
+      let enc = act.elites[(node.elite ?? Math.floor(random(run) * act.elites.length)) % act.elites.length];
+      // Vaelith ne se libère qu'une fois par expédition.
+      if (enc.loot === 'vaelith' && run.necro?.vaelith) enc = act.elites.find((e) => e.loot !== 'vaelith') ?? enc;
       // Quête des Gardiens des Sources : le premier boss secondaire affronté porte la rune.
       if (run.sourcesQuest === 'active') {
         run.sourcesQuest = 'rune';
@@ -403,7 +411,7 @@ export function startEncounter(run: RunState, encounter: Encounter): void {
   }
   run.encounter = encounter;
   run.entry = { hp: run.hp, deck: run.deck.map((c) => ({ ...c })), potions: [...run.potions] };
-  run.combat = createCombat(encounter, run.deck, run.hp, run.maxHp, run.rng, run.nextUid, runGear(run), run.spells, difficultyMods(run.difficulty ?? 0), run.classId, { shards: run.shards ?? 0, pet: run.pet ?? 'diablotin' }, run.companion ?? 'loup', !run.reincarnated);
+  run.combat = createCombat(encounter, run.deck, run.hp, run.maxHp, run.rng, run.nextUid, runGear(run), run.spells, mods(run), run.classId, { shards: run.shards ?? 0, pet: run.pet ?? 'diablotin' }, run.companion ?? 'loup', !run.reincarnated);
   // Guerrier : le combat commence dans la posture de l'arbre principal.
   if (run.classId === 'guerrier') run.combat.player.posture = startPosture(run.talents ?? []);
   if (run.classId === 'paladin') run.combat.aura = startAura(run.talents ?? []);
@@ -425,7 +433,7 @@ function backToMap(run: RunState): void {
     run.rewardChoices = [];
     run.bossStage = null;
     // Après le dernier boss : la victoire (son butin reste équipé, pour le coffre de la guilde).
-    run.screen = run.act >= LAST_ACT ? 'victory' : 'act';
+    run.screen = run.act >= lastActOf(run) ? 'victory' : 'act';
     return;
   }
   run.combat = null;
@@ -491,6 +499,11 @@ export function afterCombatAction(run: RunState): void {
     // L'Observatoire : un combat de moins à voir les intentions. La fiole du laboratoire ne dure qu'un combat.
     if ((run.stargazing ?? 0) > 0) run.stargazing -= 1;
     delete run.actBuffs.startToxine;
+    // Vaelith s'est libérée : elle te soigne et te laisse un objet rare (une fois par expédition).
+    if (c.vaelithFreed) {
+      (run.necro ??= {}).vaelith = true;
+      run.hp = Math.min(run.maxHp, run.hp + 20);
+    }
     if (currentNode(run)?.type === 'boss') {
       if (BOSS_LOOT[run.act]) {
         bossDefeated(run);
@@ -613,7 +626,7 @@ function offerCards(run: RunState, title: string, min: Rarity): void {
   let guard = 0;
   // Couronne de cendres : une carte de moins.
   // Niveau 16 de difficulté : 2 cartes au lieu de 3 (une au moins).
-  const count = Math.max(1, (difficultyMods(run.difficulty ?? 0).rewardCards ?? 3) - (runGear(run).fewerCards ?? 0));
+  const count = Math.max(1, (mods(run).rewardCards ?? 3) - (runGear(run).fewerCards ?? 0));
   while (choices.length < count && guard++ < 100) {
     const rarity = rollRarity(run, min);
     const pool = rewardPool(run.classId).filter((id) => CARDS[id].rarity === rarity && !choices.includes(id) && cardUnlocked(run, id));
@@ -1319,6 +1332,87 @@ export function resolveEvent(run: RunState, choice: number): void {
     case 'reve:1':
       hurt(6);
       return outcome(run, 'Tu te mords la langue jusqu\'au sang pour te réveiller. Tu perds 6 PV, mais tu gardes la tête claire.');
+    // --- La Nécropole céleste ---
+    case 'chapelle_veilleurs:0':
+      run.runBuffs.undeadBonus = (run.runBuffs.undeadBonus ?? 0) + 3;
+      return outcome(run, 'Tu passes tes armes dans la flamme de la lampe. Elles infligent +3 dégâts aux Morts-vivants, jusqu\'à la fin de l\'expédition.');
+    case 'chapelle_veilleurs:1':
+      return outcome(run, `Tu dors quelques heures à l'abri du vent. Tu récupères ${heal(20)} PV.`);
+    case 'chien_os:0': {
+      const starters = run.deck.filter((c) => CARDS[c.id].rarity === 'depart');
+      const bone = starters.length ? pick(run, starters) : null;
+      if (bone) run.deck.splice(run.deck.indexOf(bone), 1);
+      run.actBuffs.startAoe = (run.actBuffs.startAoe ?? 0) + 3;
+      (run.necro ??= {}).dog = true;
+      return outcome(run, `${bone ? `Tu lui jettes ${CARDS[bone.id].name}. ` : ''}Le chien d'os te suit en remuant la queue : il mordra chaque ennemi (3 dégâts) au début de tes combats de ce chapitre.`);
+    }
+    case 'chien_os:1':
+      run.gold += 30;
+      return outcome(run, 'Le chien d\'os détale en laissant tomber une bourse rongée : 30 or.');
+    case 'pont_effondre:0':
+      if (random(run) < 0.5) return itemReward(run, 'De l\'autre côté du pont', rollItem(run, 'rare'), 'Tu retombes de justesse sur les vertèbres du pont. Le coffre d\'os s\'ouvre sous ta main.');
+      hurt(10);
+      return outcome(run, 'Ton pied glisse sur une vertèbre. Tu te rattrapes au dernier moment, mais tu perds 10 PV.');
+    case 'pont_effondre:1':
+      run.eventId = null;
+      startEncounter(run, { kind: 'combat', name: 'Le sentier de la falaise', enemies: ['archer_os', 'squelette_pont', 'archer_os'], bonusItem: 'rare' });
+      return;
+    case 'table_dissection:0': {
+      const names: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        const starters = run.deck.filter((c) => CARDS[c.id].rarity === 'depart');
+        if (!starters.length) break;
+        const card = pick(run, starters);
+        run.deck.splice(run.deck.indexOf(card), 1);
+        names.push(CARDS[card.id].name);
+      }
+      return outcome(run, names.length ? `Deux coups de scalpel, propres. Retirées de ton paquet : ${names.join(', ')}.` : 'Il ne reste rien à retirer.');
+    }
+    case 'table_dissection:1': {
+      const pool = run.deck.filter((c) => CARDS[c.id].rarity !== 'depart' && !CARDS[c.id].unplayable);
+      const model = pool.length ? pick(run, pool) : pick(run, run.deck);
+      run.deck.push({ uid: run.nextUid++, id: model.id, upgraded: model.upgraded });
+      run.maxHp = Math.max(1, run.maxHp - 8);
+      run.hp = Math.min(run.hp, run.maxHp);
+      return outcome(run, `Le fil d'argent coud une copie de ${CARDS[model.id].name} dans ton paquet. Il t'en coûte 8 PV max.`);
+    }
+    case 'table_dissection:2':
+      return outcome(run, 'Tu laisses les outils là où ils sont.');
+    case 'cuves:0':
+      run.eventId = null;
+      startEncounter(run, { kind: 'combat', name: 'La cuve renversée', enemies: ['assemblage', 'assemblage'], bonusItem: 'epique' });
+      return;
+    case 'cuves:1':
+      return outcome(run, 'Tu passes devant les cuves sans les regarder. Une silhouette te suit des yeux.');
+    case 'apothicaire:0':
+      run.maxHp += 6;
+      return outcome(run, `La sève a un goût de terre et de fer. +6 PV max, et tu récupères ${heal(6)} PV.`);
+    case 'apothicaire:1':
+      run.gold += 50;
+      return outcome(run, 'Un gobelin de passage t\'en donne 50 or sans poser de question.');
+    case 'champion_glace:0':
+      run.eventId = null;
+      startEncounter(run, actDef(13).elites.find((e) => e.loot === 'vaelith')!);
+      return;
+    case 'champion_glace:1':
+      addCurse(run);
+      return itemReward(run, 'L\'arme gelée', rollItem(run, 'rare'), 'Tu arraches l\'arme à la glace. Le froid te mord la main, et il ne te lâche plus.');
+    case 'trone_vide:0':
+      run.runBuffs.startPuissance = (run.runBuffs.startPuissance ?? 0) + 1;
+      run.maxHp = Math.max(1, run.maxHp - 10);
+      run.hp = Math.min(run.hp, run.maxHp);
+      return outcome(run, 'Le froid monte dans tes os et y reste. +1 Puissance au début de chaque combat, −10 PV max.');
+    case 'trone_vide:1':
+      run.gold += 70;
+      return outcome(run, 'Le trône vole en éclats. Tu ramasses les plus beaux : 70 or.');
+    case 'ames_perdues:0':
+      run.maxHp += 4;
+      return outcome(run, `Tu leur montres le chemin des ponts. En partant, elles te laissent un peu de chaleur : +4 PV max, et tu récupères ${heal(15)} PV.`);
+    case 'ames_perdues:1': {
+      hurt(8);
+      const names = upgradeRandom(run, 2);
+      return outcome(run, `Leur savoir te traverse comme une lame de froid. Tu perds 8 PV. Cartes améliorées : ${names.join(', ') || 'aucune'}.`);
+    }
     case 'fantome_raideur3:0':
       addCurse(run);
       return itemReward(run, 'L\'équipement du raideur', rollItem(run), '');

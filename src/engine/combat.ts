@@ -33,6 +33,7 @@ import { breakStealth, decayPoison, enterStealth, gainCombo, stealthed, stormStr
 import { addHallucination, folieStartTurn, gainFolie } from './folie';
 import { checkDebuffs, dominatedAttack, dreamEnergy, iremEnemyEnd, iremEnemyStart, iremPlayerTurn } from './irem';
 import { stunPet, swallow, yzharEndTurn, yzharEnemyStart, yzharPlayerTurn } from './yzhar';
+import { disperseCorpses, matroneWrap, necroEndTurn, necroEnemyEnd, necroEnemyStart, necroFixIntent, necroIntent, necroPlayerTurn, necroStartCombat } from './necropole';
 import { afterPaladinCard, afterSpend, auraBonus, auraOf, holyCostOf, holyResistActive, isPaladin, MAX_HOLY, paladinEndTurn, paladinOnAttacked, paladinStartTurn, spendPlan } from './paladin';
 import { afterHunterCard, flecheStartTurn, hunterDamageTaken, hunterEndTurn, hunterOnAttacked, hunterStartCombat, hunterStartTurn, isHunter, springTraps, trapCardBlock, trapTargetBlock } from './chasseur';
 import { afterDruidCard, druidDamageTaken, druidEndTurn, druidOnAttacked, druidStartCombat, druidStartTurn, enterForm, isDruid, setForm } from './druide';
@@ -169,6 +170,8 @@ export function createCombat(
     }
   }
   startPlayerTurn(c);
+  // La Nécropole : le Givre de la mort, les morts qui se relèveront, la hâte des seigneurs.
+  necroStartCombat(c);
   // Effets de l'équipement au début du combat.
   const p = c.player;
   p.puissance += gear.startPuissance ?? 0;
@@ -359,6 +362,7 @@ export function startPlayerTurn(c: CombatState): void {
   if (c.player.energy > 0 || c.hand.length > 0) {
     iremPlayerTurn(c);
     yzharPlayerTurn(c);
+    necroPlayerTurn(c);
   }
   // Embrasement de mana (Baron Vossk)
   if (d.manaBurn > 0) {
@@ -440,6 +444,9 @@ function applyCurse(c: CombatState, e: EnemyState, curse: PlayerCurse & { label:
   }
   if (curse.demoralise) d.demoralise = Math.max(d.demoralise, turns(curse.demoralise));
   if (curse.impie) d.impie = Math.max(d.impie, turns(curse.impie));
+  // Nécropole : le Givre de la mort s'ajoute à celui en cours ; les Larmes de Morwen.
+  if (curse.givre && !c.gear?.frostImmune) d.impie += curse.givre;
+  if (curse.larmes) addStatusToHand(c, 'larme', curse.larmes);
   if (curse.arcane) d.arcane = Math.max(d.arcane, turns(curse.arcane));
   if (curse.manaBurn) d.manaBurn += curse.manaBurn;
   if (curse.panic) d.panic += curse.panic;
@@ -505,7 +512,7 @@ export function canPlayCard(c: CombatState, handIndex: number): boolean {
   if (seenId(card) !== card.id) return canPlayCard(seenCombat(c, handIndex), handIndex);
   const def = CARDS[card.id];
   if (def.unplayable || c.panicked?.includes(card.uid)) return false;
-  if (energyCost(c, card.id, card.upgraded) > c.player.energy) return false;
+  if (energyCost(c, card.id, card.upgraded, card) > c.player.energy) return false;
   if (typeof def.rageCost === 'number' && def.rageCost > c.player.rage) return false;
   if (def.rageCost === 'all' && c.player.rage === 0) return false;
   const shards = shardCost(c, card.id, card.upgraded);
@@ -532,7 +539,7 @@ export function cardBlockReason(c: CombatState, handIndex: number): string | nul
   const def = CARDS[card.id];
   if (def.unplayable) return 'Cette carte ne se joue pas.';
   if (c.panicked?.includes(card.uid)) return 'Paniquée : elle ne se joue pas ce tour-ci.';
-  const cost = energyCost(c, card.id, card.upgraded);
+  const cost = energyCost(c, card.id, card.upgraded, card);
   if (cost > c.player.energy) return `Pas assez d'énergie : il en faut ${cost}, tu en as ${c.player.energy}.`;
   if (typeof def.rageCost === 'number' && def.rageCost > c.player.rage) return `Pas assez de rage : il en faut ${def.rageCost}, tu en as ${c.player.rage}.`;
   if (def.rageCost === 'all' && c.player.rage === 0) return 'Il te faut de la rage.';
@@ -591,7 +598,7 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
   if (target && trapTargetBlock(lookId, target)) return false;
 
   const p = c.player;
-  const cost = energyCost(c, lookId, card.upgraded);
+  const cost = energyCost(c, lookId, card.upgraded, card);
   p.energy -= cost;
   // Les éclats d'âme ; la cible retenue par le familier ; Contrecoup.
   const shards = shardCost(c, lookId, card.upgraded);
@@ -612,6 +619,9 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
   else if (c.freeNextSpell && look.type === 'Sort') c.freeNextSpell = false;
   c.cardsThisTurn = (c.cardsThisTurn ?? 0) + 1;
   c.firstCardDone = true;
+  // Nécropole : une carte Gelée par le Glas dégèle quand on la joue ; le Champion déchu retient son type.
+  card.gele = undefined;
+  c.lastCardType = def.type;
   // Guerrier : une Attaque jouée à rage maximale libère la pleine rage (§12 de la fiche).
   const releasing = def.type === 'Attaque' && isWarrior(c) && p.maxRage > 0 && p.rage >= p.maxRage;
   let rageSpent = 0;
@@ -670,6 +680,7 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
   c.playing = { cost, type: def.type, id: card.id, school: def.school, aoe: !def.needsTarget && (def.type === 'Attaque' || def.type === 'Sort'), opener: def.opener, form: def.form };
   if (spend) c.spending = true;
   def.play(ctx);
+  if (c.playing.aoe) disperseCorpses(c);
   if (twice && c.phase === 'player' && (!target || !target.dead)) def.play(ctx);
   for (let i = 0; i < windfury && c.phase === 'player' && (!target || !target.dead); i++) def.play(ctx);
   // Paladin : la Dépense doublée (Fin de l'ère ou Faveur divine), puis le bonus de l'Aura.
@@ -881,6 +892,9 @@ export function endTurn(c: CombatState): void {
   const p = c.player;
   // Yzhar : le Regard sombre, la Carapace qui se reforme, la sortie des entrailles.
   yzharEndTurn(c);
+  if (c.phase !== 'player') return;
+  // Nécropole : le Glas gèle la main, les Larmes glacent.
+  necroEndTurn(c);
   if (c.phase !== 'player') return;
 
   // Les Zones de feu encore en main brûlent le joueur.
@@ -1202,6 +1216,9 @@ function resolveIntent(c: CombatState, e: EnemyState, intent: Intent): void {
     case 'idle':
       log(c, `${e.name} : ${intent.label.toLowerCase()}.`);
       break;
+    case 'necro':
+      necroIntent(c, e, intent);
+      break;
     case 'hatch':
       hatch(c, e, intent);
       break;
@@ -1282,6 +1299,17 @@ function enemyTurnInner(c: CombatState): void {
     const frozen = iremEnemyStart(c, e);
     yzharEnemyStart(c, e);
     if (c.phase !== 'player') break;
+    // Nécropole : la Cloche, le Sonneur qui la soutient, les morceaux de Gruthak (ils ne font rien d'autre).
+    if (e.defId === 'matrone') matroneWrap(c, e);
+    if (e.defId === 'champion_dechu') championCopies(c, e);
+    if (necroEnemyStart(c, e)) {
+      if (!e.dead && e.defId !== 'cloche') {
+        e.step += 1;
+        e.intent = intentAt(ENEMIES[e.defId], e.step, e.phase ?? 1, e.hp < e.maxHp / 2);
+        fixIntent(c, e);
+      }
+      continue;
+    }
     // Passifs de début de tour
     if (e.defId === 'gardien') {
       e.block += TUNING.gardienBlock;
@@ -1441,6 +1469,19 @@ function enemyTurnInner(c: CombatState): void {
     saldris.shield = saldris.shield === 'coups' ? 'sorts' : 'coups';
   }
   if (c.phase === 'player') iremEnemyEnd(c);
+  if (c.phase === 'player') necroEnemyEnd(c);
+}
+
+/** Le Champion déchu copie ta dernière carte : une Attaque, +3 dégâts ; une Compétence, +6 blocage. */
+function championCopies(c: CombatState, e: EnemyState): void {
+  if (c.lastCardType === 'Attaque' && e.intent.kind === 'attack') {
+    e.intent = { ...e.intent, dmg: e.intent.dmg + 3 };
+    log(c, `${e.name} imite ta dernière Attaque : +3 dégâts.`);
+  } else if (c.lastCardType === 'Compétence') {
+    e.block += 6;
+    fx(c, { kind: 'block', who: e.uid, amount: 6 });
+    log(c, `${e.name} imite ta dernière Compétence : +6 blocage.`);
+  }
 }
 
 /** Tambour sismique : tes DoT frappent plus fort un ennemi qui ne peut pas être ciblé (enseveli). */
@@ -1482,6 +1523,7 @@ function fixIntent(c: CombatState, e: EnemyState): void {
       ? { kind: 'potion', potion, label, cast: 'Potion explosive' }
       : { kind: 'potion', potion, label };
   }
+  necroFixIntent(c, e);
 }
 
 /** Ce que font certains ennemis du chapitre II au début de leur tour. */

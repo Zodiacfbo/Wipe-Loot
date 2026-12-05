@@ -32,6 +32,18 @@ export const DIFFICULTY_TEXT: string[] = [
   'Les seigneurs se renforcent : ils commencent chaque combat avec 2 Puissance.',
 ];
 
+/** La Nécropole céleste (décembre 2026) : les mêmes niveaux, sauf trois contraintes changées pour le thème des morts. */
+export const DIFFICULTY_TEXT_NECRO: string[] = DIFFICULTY_TEXT.map((t, i) =>
+  i === 6 ? 'Le froid s\'installe : le Givre de la mort dure 3 tours au lieu de 2.'
+    : i === 9 ? 'Les morts se relèvent : un sbire sur quatre revient à la moitié de ses PV la première fois qu\'il meurt.'
+    : i === 10 ? 'Le glas presse : la mécanique de chaque seigneur arrive un tour plus tôt.'
+    : t);
+
+/** Le texte des niveaux d'une expédition. */
+export function difficultyTexts(exp?: string): string[] {
+  return exp === 'necropole' ? DIFFICULTY_TEXT_NECRO : DIFFICULTY_TEXT;
+}
+
 /** Tous les effets d'un niveau de difficulté, contraintes des niveaux précédents comprises. */
 export interface DifficultyMods {
   eliteWeight: number; // poids des gardiens sur la carte (22 normalement)
@@ -56,12 +68,16 @@ export interface DifficultyMods {
   normalPuissance: number;
   elitePuissance: number;
   bossPuissance: number;
+  /** Nécropole : Givre de la mort au début de chaque combat (tours), morts qui se relèvent, seigneurs pressés. */
+  frost: number;
+  undeadRise: boolean;
+  lordHaste: boolean;
 }
 
 /** « Ce qui t'attend » (hall, maquette C du 25 novembre 2026) : les contraintes d'un niveau, regroupées par cible. */
-export function difficultySummary(level: number): { icon: string; label: string; text: string }[] {
+export function difficultySummary(level: number, exp?: string): { icon: string; label: string; text: string }[] {
   if (level <= 0) return [];
-  const m = difficultyMods(level);
+  const m = difficultyMods(level, exp);
   const pct = (x: number) => `+${Math.round((x - 1) * 100)} %`;
   const at = (n: number) => level >= n;
   const out: { icon: string; label: string; text: string }[] = [];
@@ -73,6 +89,7 @@ export function difficultySummary(level: number): { icon: string; label: string;
     `${pct(m.bossHp)} de PV, ${pct(m.bossDmg)} de dégâts`,
     (m.enrageEarlier + m.bossEnrageEarlier) > 0 && `se déchaînent ${m.enrageEarlier + m.bossEnrageEarlier} tours plus tôt`,
     m.bossPuissance > 0 && `${m.bossPuissance} Puissance au départ`,
+    m.lordHaste && 'leur mécanique arrive un tour plus tôt',
   ]);
   add('🛡', 'Gardiens', [
     at(1) && 'plus fréquents',
@@ -80,12 +97,13 @@ export function difficultySummary(level: number): { icon: string; label: string;
     m.enrageEarlier > 0 && 'se déchaînent plus tôt',
     m.elitePuissance > 0 && `${m.elitePuissance} Puissance au départ`,
   ]);
-  add('👹', 'Ennemis', [m.normalHp > 1 && `${pct(m.normalHp)} de PV, ${pct(m.normalDmg)} de dégâts`]);
+  add('👹', 'Ennemis', [m.normalHp > 1 && `${pct(m.normalHp)} de PV, ${pct(m.normalDmg)} de dégâts`, m.undeadRise && 'un sbire sur quatre se relève']);
   add('❤', 'Toi', [
     m.startHpRatio < 1 && `${Math.round(m.startHpRatio * 100)} % de PV au départ`,
     m.campfireHeal < 0.3 && `feu de camp ${Math.round(m.campfireHeal * 100)} %`,
     m.wipes < 3 && `${m.wipes} relève${m.wipes > 1 ? 's' : ''}`,
     m.startCurse && 'une Malédiction dans ton paquet',
+    m.frost > 2 && `Givre de la mort ${m.frost} tours`,
     m.rewardCards < 3 && `${m.rewardCards} cartes en récompense`,
   ]);
   add('💰', 'Or et vendeur', [
@@ -97,7 +115,21 @@ export function difficultySummary(level: number): { icon: string; label: string;
   return out;
 }
 
-export function difficultyMods(level: number): DifficultyMods {
+export function difficultyMods(level: number, exp?: string): DifficultyMods {
+  const m = baseMods(level);
+  if (exp !== 'necropole') return m;
+  // La Nécropole : Givre de la mort, vendeur gobelin plus cher, et les niveaux 6, 9 et 10 changés.
+  const at = (n: number) => Math.min(level, MAX_DIFFICULTY) >= n;
+  return {
+    ...m,
+    startCurse: false, frost: at(6) ? 3 : 2,
+    elitePuissance: 0, undeadRise: at(9),
+    bossPuissance: 0, lordHaste: at(10),
+    shopMult: m.shopMult * 1.25,
+  };
+}
+
+function baseMods(level: number): DifficultyMods {
   level = Math.min(level, MAX_DIFFICULTY); // une expédition commencée à l'ancien niveau 11 à 20 vaut le niveau 10
   const at = (n: number) => level >= n;
   const lv = Math.max(0, level);
@@ -126,5 +158,8 @@ export function difficultyMods(level: number): DifficultyMods {
     elitePuissance: at(9) ? 1 : 0,
     normalPuissance: 0,
     bossPuissance: at(10) ? 2 : 0,
+    frost: 0,
+    undeadRise: false,
+    lordHaste: false,
   };
 }

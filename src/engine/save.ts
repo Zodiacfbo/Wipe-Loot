@@ -198,6 +198,10 @@ export function migrate(raw: unknown): RunState | null {
     run.hf = { hit: 0, turn: 0, kills: 0, def: 0, gold: (run.gold as number) ?? 0, removed: 0, halluc: 0, f: {}, got: [] };
     run.version = 32;
   }
+  if (run.version === 32) {
+    // La Nécropole céleste (décembre 2026) : une expédition en cours est dans les Profondeurs Ardentes.
+    run.version = 33;
+  }
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
   // Cartes converties : Forme d'Ombre (ancienne carte) → Ombrefiel (1er décembre 2026) ; Éveil du vide et Folie grandissante disparaissent (Triangle de la grâce, 2 décembre 2026).
@@ -214,7 +218,7 @@ export function migrate(raw: unknown): RunState | null {
   if (dc && dc.shards !== undefined && dc.legion === undefined) { dc.legion = 0; dc.impFrenzy = 0; }
   // Un combat de Prêtre commencé avant le Triangle : plus de Foi ni d'Insanité.
   if (run.combat) for (const k of ['faith', 'maxFaith', 'healedFlag', 'vampFaith', 'insanity', 'formTurns', 'tickInsanity', 'aegisInsanity']) delete (run.combat as Record<string, unknown>)[k];
-  return run.version === 32 ? (run as unknown as RunState) : null;
+  return run.version === 33 ? (run as unknown as RunState) : null;
 }
 
 /** Les talents du Démoniste retirés par la refonte « trois voies » (2 décembre 2026). */

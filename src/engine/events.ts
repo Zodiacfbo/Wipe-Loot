@@ -357,6 +357,90 @@ Object.assign(EVENTS, {
       { label: 'Te réveiller de force', detail: 'Perds 6 PV.' },
     ],
   },
+  // --- La Nécropole céleste (décembre 2026) ---
+  chapelle_veilleurs: {
+    id: 'chapelle_veilleurs', act: 11,
+    title: 'La chapelle des Veilleurs',
+    text: 'Une petite chapelle accrochée au flanc d\'un pont, encore éclairée. Ilvane y a laissé une lampe : « Les morts craignent ce qui brûle sans fumée. »',
+    choices: [
+      { label: 'Bénir tes armes', detail: 'Tes Attaques et tes Sorts infligent +3 dégâts aux Morts-vivants, jusqu\'à la fin de l\'expédition.' },
+      { label: 'Te reposer à l\'abri', detail: 'Récupère 20 PV.' },
+    ],
+  },
+  chien_os: {
+    id: 'chien_os', act: 11,
+    title: 'Le chien d\'os',
+    text: 'Un molosse squelette te suit à distance, la queue battant contre ses côtes. Il fixe ton sac avec insistance.',
+    choices: [
+      { label: 'Lui donner un os', detail: 'Retire une carte de départ au hasard de ton paquet. Il te suit : 3 dégâts à tous les ennemis au début de chaque combat de ce chapitre.' },
+      { label: 'Le chasser', detail: 'Il s\'enfuit en laissant tomber quelque chose : 30 or.' },
+    ],
+  },
+  pont_effondre: {
+    id: 'pont_effondre', act: 11,
+    title: 'Le pont effondré',
+    text: 'Le pont s\'arrête net au-dessus du vide. De l\'autre côté, un coffre d\'os ; en contrebas, un sentier longe la falaise.',
+    choices: [
+      { label: 'Sauter', detail: 'Une chance sur deux : un objet d\'équipement rare. Sinon, tu perds 10 PV.' },
+      { label: 'Prendre le sentier', detail: 'Un combat, puis un objet d\'équipement rare.' },
+    ],
+  },
+  table_dissection: {
+    id: 'table_dissection', act: 12,
+    title: 'La table de dissection',
+    text: 'Une table de pierre, des instruments rangés avec soin. Le Recouseur n\'est pas là, mais ses outils ne demandent qu\'à servir.',
+    choices: [
+      { label: 'T\'alléger', detail: 'Retire 2 cartes de départ au hasard de ton paquet.' },
+      { label: 'Te recoudre une copie', detail: 'Copie une carte au hasard de ton paquet (hors départ). −8 PV max.', locked: (run) => (run.deck.some((c) => !c.id.startsWith('malediction')) ? null : 'Rien à copier.') },
+      { label: 'Ne pas toucher', detail: 'Rien ne se passe.' },
+    ],
+  },
+  cuves: {
+    id: 'cuves', act: 12,
+    title: 'Les cuves du Recouseur',
+    text: 'Des cuves de verre trouble, chacune avec une silhouette qui flotte. L\'une d\'elles porte une armure intacte.',
+    choices: [
+      { label: 'Renverser la cuve', detail: 'Un combat contre deux Assemblages mineurs, puis un objet d\'équipement épique.' },
+      { label: 'Passer ton chemin', detail: 'Rien ne se passe.' },
+    ],
+  },
+  apothicaire: {
+    id: 'apothicaire', act: 12,
+    title: 'L\'étagère de l\'embaumeur',
+    text: 'Des fioles étiquetées d\'une écriture fine : « Sève de vie », « Fil de vigueur ». Certaines sont encore scellées.',
+    choices: [
+      { label: 'Boire la Sève de vie', detail: '+6 PV max, et récupère 6 PV.' },
+      { label: 'Les revendre', detail: '50 or.' },
+    ],
+  },
+  champion_glace: {
+    id: 'champion_glace', act: 13,
+    title: 'Le champion pris dans la glace',
+    text: 'Une guerrière figée dans un bloc de glace, les yeux ouverts. Son arme dépasse de la glace, à portée de main.',
+    available: (run) => !run.necro?.vaelith,
+    choices: [
+      { label: 'La libérer', detail: 'Un combat contre Vaelith, la Captive de glace. Sous 50 % de PV, elle se libère.' },
+      { label: 'Prendre son arme gelée', detail: 'Un objet d\'équipement rare, mais une Malédiction rejoint ton paquet.' },
+    ],
+  },
+  trone_vide: {
+    id: 'trone_vide', act: 13,
+    title: 'Le trône vide',
+    text: 'Un petit trône de glace, en retrait du grand. Il attend un serviteur, et le froid qui en monte promet de la force.',
+    choices: [
+      { label: 'T\'y asseoir', detail: '+1 Puissance au début de chaque combat jusqu\'à la fin de l\'expédition. −10 PV max.' },
+      { label: 'Le briser', detail: 'Ses éclats de glace se vendent bien : 70 or.' },
+    ],
+  },
+  ames_perdues: {
+    id: 'ames_perdues', act: 13,
+    title: 'Les âmes perdues',
+    text: 'Des lueurs pâles tournent autour de toi, sans colère. Ce sont des champions tombés avant toi, qui cherchent la sortie.',
+    choices: [
+      { label: 'Les guider', detail: 'Récupère 15 PV et +4 PV max.' },
+      { label: 'Leur prendre leur savoir', detail: 'Améliore 2 cartes au hasard. Perds 8 PV.' },
+    ],
+  },
   fantome_raideur3: {
     id: 'fantome_raideur3', act: 3,
     title: 'Le fantôme du raideur',
