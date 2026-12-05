@@ -897,3 +897,33 @@ Mesures : `tools/balance/difficulte.sim.ts` (variables `JEU`, `TALENTS`, `AUTRES
 | Démoniste Démo/Destr | 100/100/90/80 → 100/95/88/65 | 95/78/–/50 → 95/80/50/40 |
 
 **Lecture :** difficulté 0 inchangée ; les victoires bougent peu (dans la marge, sauf le Mage au bot expert en difficulté 10 : −12 et −20 points) : l'usure coûte des PV en route, mais les victoires se jouent sur les gardiens et les seigneurs. Pas de mur (difficulté 10 au bot expert : 18 à 68 %). **Suite :** juger avec le journal détaillé des testeurs (PV perdus par combat et par niveau) avant de monter aussi gardiens et seigneurs.
+
+## 34. La Nécropole céleste : premières passes (5 décembre 2026)
+
+Bot « moyen », 30 runs par case (± 17 points : un premier tri), `EXPEDITION=necropole JEU=moyen TALENTS=4,10 RUNS=30 npm run balance -- difficulte.sim --silent=false`. Cible décidée : **Nécropole 0 ≈ Profondeurs 2**.
+
+**Premier essai (chiffres de la fiche)** : beaucoup trop dur. Avec 10 points en Nécropole 0 : Guerrier 10-17 %, Prêtre 3 %, Paladin 3 % (Profondeurs 2 : 50-60 %, 53 %, 63 %). Presque tous atteignent le chapitre II ; les chutes viennent de trois murs (sonde de 20 runs) : **le Recouseur** (une Couture faisait sortir 2 Assemblages de 42 PV dès qu'il manquait des sbires : renfort sans fin), **Gruthak** (230 PV, déchaînement au tour 8) et **Sarvok** (420 PV, 4 Gardiens de glace qui résistent aux Attaques).
+
+**Changements** :
+- Gruthak 230 → 170 PV, déchaînement 8 → 10, coups 16 / 9×2 / 22 → 14 / 8×2 / 18, un morceau recousu soigne 20 (30).
+- Recouseur 300 → 240 PV, 3 sbires au lieu de 4, déchaînement 18 → 20 ; sans sbires à coudre, **un** Assemblage sort des cuves ; le coup d'une Abomination = somme des coups cousus × 0,75 (`sewnStrike`).
+- Sarvok 420 → 340 PV, **3** Gardiens de glace de 28 PV en phase 3 (`sarvokGuards`, `sarvokGuardHp`).
+- Combats sans fin trouvés par le bot : le Gardien du charnier compte 4 cadavres au plus (`charnierCorpses`), la Matrone emmaillote 3 cartes au plus (`matroneWraps`) ; la mort de la Matrone ou de la Sentinelle rend les cartes retenues.
+
+**Après** (victoire, et chapitre II atteint) :
+
+| Profil | 4 points, N0 | 10 points, N0 | 10 points, N5 | 10 points, N10 | Profondeurs 2, 10 points |
+|---|---|---|---|---|---|
+| Guerrier Prot/Fur | 27 % | 63 % | 27 % | 7 % | 50 % |
+| Guerrier Armes/Fur | 23 % | 40 % | 23 % | 0 % | 60 % |
+| Mage Givre/Feu | 60 % | 73 % | 57 % | 7 % | 77 % |
+| Mage Arcane/Feu | 37 % | 60 % | 20 % | 0 % | 70 % |
+| Prêtre Disc/Sacré | 17 % | 40 % | 23 % | | 53 % |
+| Voleur Assa/Combat | 30 % | 40 % | 17 % | | 33 % |
+| Paladin Vind/Sacré | 10 % | **20 %** | 13 % | | 63 % |
+| Chasseur Bêtes/Survie | 30 % | 33 % | 20 % | | 20 % |
+| Druide Équi/Resto | 27 % | 87 % | 83 % | | 87 % |
+| Chaman Élém/Resto | 27 % | 73 % | 63 % | | 80 % |
+| Démoniste Démo/Destr | 100 % | 97 % | 80 % | | 93 % |
+
+**Lecture** : la Nécropole 0 tient la cible pour 9 profils sur 11 (dans la marge). **À surveiller** : le **Paladin** (20 % contre 63 %), qui bute surtout sur Sarvok (Gardiens de glace résistants aux Attaques, Domination sur Jugement) ; le Démoniste Démonologie reste à part, comme aux Profondeurs. La Nécropole 10 est presque infranchissable au bot moyen (0 à 7 %) : à revoir avec le bot expert avant de toucher aux chiffres. Ensuite : 100 runs par classe et chaque seigneur pour les 9 classes.
