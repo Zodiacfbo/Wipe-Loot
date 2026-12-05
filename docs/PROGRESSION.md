@@ -198,11 +198,11 @@ Après le niveau 10, l'expérience continue de compter, en **rangs de maîtrise*
 
 | Rang | Récompense |
 |---|---|
-| ★ |  |
-| ★★ | la barre de maîtrise devient dorée dans le carnet (à préciser) |
+| ★ | une étoile de maîtrise sur la tuile de la classe (écran des classes, hall), une de plus à chaque rang |
+| ★★ | un cadre doré autour du portrait de la classe (écran des classes, carnet) |
 | ★★★ | tenue « Or du maître » |
 | ★★★★ | un liseré doré sur les cartes de la classe en combat |
-| ★★★★★ |  et une aura légère autour du héros |
+| ★★★★★ | une aura légère autour du héros |
 
 Monter en difficulté accélère la maîtrise (+10 % de score par niveau) : c'est la récompense naturelle de la difficulté, sans puissance.
 
