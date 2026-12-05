@@ -70,6 +70,7 @@ npm run build
 4. Vérifier que le déploiement GitHub est passé, puis donner l'adresse.
 
 **« Publication sur playtest »** (seulement des choses déjà publiées sur `dev`) :
+0. **D'abord, lister ce qui part en plus** du travail de la conversation (`git log origin/playtest..origin/dev`, en clair) et attendre mon accord : `playtest` reçoit tout `dev`. Leçon du 5 décembre 2026 : je voulais seulement l'outil admin, la refonte de la difficulté et les quêtes légendaires sont parties avec (gardées, news faite).
 1. `git fetch origin dev playtest`. Si `playtest` existe, vérifier qu'il est en retard sur `dev` (`git merge-base --is-ancestor origin/playtest origin/dev`).
 2. `git push origin origin/dev:playtest` : `playtest` devient une copie de `dev`, en avance rapide.
 3. Vérifier le déploiement, puis donner l'adresse et le numéro de version.
