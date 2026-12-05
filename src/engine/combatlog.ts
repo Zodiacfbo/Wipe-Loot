@@ -7,6 +7,7 @@ import { SPELLS } from './spells';
 import { ITEMS } from './items';
 import { POTIONS } from './potions';
 import { DOT_LABEL, MAJORS } from './demoniste';
+import { hfSourceEnd, hfSourceStart } from './hftrack';
 import type { CombatState, EnemyState, Intent } from './types';
 
 export interface CombatStats {
@@ -87,6 +88,7 @@ export function beginSource(c: CombatState, src: string): { prev?: string; snap:
   const s = st(c);
   const prev = s.src;
   s.src = src;
+  hfSourceStart(c, src);
   return { prev, snap: snapshot(c) };
 }
 
@@ -95,8 +97,9 @@ export function endSource(c: CombatState, b: { prev?: string; snap: Snap }, ok: 
   const s = st(c);
   const src = s.src;
   s.src = b.prev;
+  const [kind, id] = [src?.slice(0, 1), src?.slice(2) ?? ''];
+  hfSourceEnd(c, !!ok && kind === 'c' && c.classId === 'mage' && CARDS[id]?.type === 'Sort');
   if (!ok || !src) return;
-  const [kind, id] = [src.slice(0, 1), src.slice(2)];
   if (kind === 'c') row(s.cj, id, 4)[0] += 1;
   else if (kind === 's') row(s.sp, id, 3)[0] += 1;
   else if (kind === 'p') s.po.push({ id, t: c.turn });

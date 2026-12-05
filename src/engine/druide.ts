@@ -2,6 +2,7 @@
 // Référence : docs/classes/DRUIDE.md (§2 et §3)
 import { damageEnemy, fx, gainBlock, livingEnemies, log, power } from './actions';
 import { random } from './rng';
+import { hfForm } from './hftrack';
 import type { CombatState, EnemyState, FormId } from './types';
 
 export const MAX_BEAR_RAGE = 10;
@@ -55,6 +56,7 @@ export function enterForm(c: CombatState, form: FormId, free = true): boolean {
     return false;
   }
   setForm(c, form);
+  hfForm(c);
   return true;
 }
 

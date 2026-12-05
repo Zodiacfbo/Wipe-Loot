@@ -138,7 +138,7 @@ describe('les quêtes légendaires sur la carte', () => {
     delete run.questLost;
     delete run.questToast;
     const back = migrate(JSON.parse(JSON.stringify(run)))!;
-    expect(back.version).toBe(31);
+    expect(back.version).toBe(32);
     expect(back.questLost).toBe(false);
     expect(back.questTarget).toBeNull();
   });

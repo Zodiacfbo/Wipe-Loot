@@ -13,6 +13,7 @@ import { druidDamageBonus, druidDamageMult, druidHealAmount, druidOnHeal, isDrui
 import { isShaman, reincarnate, shamanDamageBonus, shamanHealAmount, shamanOnHeal } from './chaman';
 import type { CombatState, EnemyState, FxEvent, PlayerDebuffs } from './types';
 import { noteBlock, noteDamageDealt, noteDamageTaken, noteDraw } from './combatlog';
+import { hfDeath, hfDefense, hfHit, hfKill } from './hftrack';
 
 export function emptyDebuffs(): PlayerDebuffs {
   return { demoralise: 0, impie: 0, arcane: 0, manaBurn: 0, panic: 0 };
@@ -167,6 +168,7 @@ export function gainBlock(c: CombatState, amount: number, fromCard = true): void
   noteBlock(c, total);
   if (total > 0) p.blockGained = (p.blockGained ?? 0) + total;
   if (total > 0) fx(c, { kind: 'block', who: 'player', amount: total });
+  hfDefense(c);
 }
 
 export interface AttackOptions {
@@ -293,6 +295,7 @@ export function damageEnemy(c: CombatState, target: EnemyState, amount: number, 
   let rest = slimeDamage(target, amount);
   // Carapace divine (le Corps d'Yzhar) : 25 % des dégâts, ou double quand elle est tombée.
   rest = carapaceDamage(c, target, rest);
+  hfHit(c, rest, (c.cs as { src?: string } | undefined)?.src);
   if (!ignoreBlock) {
     const absorbed = Math.min(target.block, rest);
     target.block -= absorbed;
@@ -416,6 +419,7 @@ export function killEnemy(c: CombatState, target: EnemyState): void {
   target.block = 0;
   fx(c, { kind: 'death', who: target.uid });
   log(c, `${target.name} est vaincu.`);
+  hfKill(c, !!ENEMIES[target.defId]?.boss);
   onEnemyDeath(c, target);
   demonOnDeath(c, target, !!c.petActing);
   rogueOnDeath(c, target);
@@ -539,6 +543,7 @@ export function damagePlayer(c: CombatState, amount: number, isAttack: boolean):
     if (hpLoss === 0) p.blockedFullAttack = true;
   }
   deathSaves(c);
+  if (p.hp <= 0) hfDeath(c, tick?.label ?? null);
   // Cœur de la bombe : une grosse perte de PV fait exploser le joueur.
   const boom = c.gear?.bigHitAoe ?? 0;
   if (boom > 0 && hpLoss >= 10 && c.phase === 'player') {

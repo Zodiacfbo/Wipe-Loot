@@ -3,6 +3,7 @@
 import { addStatusToHand, applySaignement, damageEnemy, drawCards, fx, gainBlock, healPlayer, isBossEnemy, livingEnemies, log, power } from './actions';
 import { applyDot } from './demoniste';
 import { stun } from './voleur';
+import { hfTrap } from './hftrack';
 import type { AspectId, CombatState, CompanionId, EnemyState, Trap, TrapId } from './types';
 
 export const COMPANIONS: Record<CompanionId, { name: string; role: string; text: string; dmg: number; block: number; bleed: number }> = {
@@ -332,7 +333,7 @@ export function springTraps(c: CombatState, e: EnemyState, now = false): boolean
   e.traps = [];
   const times = power(c, 'maitre_pieges') ? 2 : 1;
   for (const trap of traps) {
-    for (let i = 0; i < times && c.phase === 'player' && !e.dead; i++) springTrap(c, trap, e);
+    for (let i = 0; i < times && c.phase === 'player' && !e.dead; i++) { springTrap(c, trap, e); hfTrap(c); }
   }
   if (now) return !e.dead;
   if (e.trapFrozen) {

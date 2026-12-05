@@ -406,7 +406,7 @@ describe('la conversion de l\'ancien Paladin', () => {
     };
     (run.combat as CombatState).player.robustesse = 2;
     const m = migrate(JSON.parse(JSON.stringify(run)))!;
-    expect(m.version).toBe(31);
+    expect(m.version).toBe(32);
     expect(m.deck.map((k) => [k.id, k.upgraded])).toEqual([['parole_lumiere', true], ['courroux_vengeur', false], ['frappe_pal', false]]);
     expect(m.talents).toEqual(['fin_ere', 'pa_precision']);
     const c = m.combat!;
@@ -425,7 +425,7 @@ describe('la conversion de l\'ancien Paladin', () => {
       talents: { paladin: { vindicte: ['A', 'B'], sacre_pal: [], protection_pal: [] }, guerrier: { armes: ['A'] } } };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(13);
+    expect(p.version).toBe(14);
     expect(p.talents.paladin).toBeUndefined();
     expect(p.talents.guerrier).toEqual({ armes: ['A'] });
     expect(p.paladinRework).toBe(true);

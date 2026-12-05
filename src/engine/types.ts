@@ -377,6 +377,8 @@ export interface CombatState {
   tier?: 'normal' | 'elite' | 'boss';
   /** Le bilan détaillé du combat (combatlog.ts) : cartes, sorts, potions, dégâts infligés et reçus. */
   cs?: import('./combatlog').CombatStats;
+  /** Les hauts faits pendant le combat (hftrack.ts) : records et marques. */
+  hf?: import('./hftrack').CombatHF;
   /** Acte 3 : la Folie du joueur (0 à 10), et la Crise de folie qui lui fera perdre son prochain tour. */
   folie?: number;
   crisis?: boolean;
@@ -687,7 +689,9 @@ export interface ShopState {
 }
 
 export interface RunState {
-  version: 31;
+  version: 32;
+  /** Les hauts faits de l'expédition (hftrack.ts) : records, marques, hauts faits déjà accordés (version 32). */
+  hf?: import('./hftrack').RunHF;
   /** La classe jouée pendant cette run. */
   classId: string;
   seed: number;

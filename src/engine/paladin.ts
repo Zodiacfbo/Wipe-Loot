@@ -5,6 +5,7 @@ import { damageEnemy, fx, gainBlock, healPlayer, livingEnemies, log, playerAttac
 import { hasTag } from './enemies';
 import { dispelDraw, dispelMagic, dispelPoison } from './pretre';
 import { random } from './rng';
+import { hfAura } from './hftrack';
 import type { AuraId, CombatState, EnemyState } from './types';
 
 /** La jauge de Puissance sacrée. */
@@ -73,6 +74,7 @@ export function changeAura(c: CombatState, aura: AuraId): boolean {
   c.player.energy -= auraChangeCost(c);
   c.auraChanges = (c.auraChanges ?? 0) + 1;
   c.aura = aura;
+  hfAura(c);
   fx(c, { kind: 'buff', who: 'player', label: AURAS[aura].name });
   log(c, `${AURAS[aura].name}.`);
   return true;

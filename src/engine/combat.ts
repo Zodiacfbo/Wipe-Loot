@@ -1,5 +1,6 @@
 // Le déroulement d'un combat : tours, cartes, sorts de barre, postures, tour des ennemis.
 import { beginSource, endSource, intentName, setFoe, startStats } from './combatlog';
+import { hfCheck, hfFullRage, hfHallucination, hfMark, hfOf, hfPosture, hfTurnStart } from './hftrack';
 import {
   addStatusToDraw,
   addStatusToHand,
@@ -247,12 +248,14 @@ export function createCombat(
     enemyTurn(c);
   }
   startStats(c);
+  hfOf(c);
   return c;
 }
 
 export function startPlayerTurn(c: CombatState): void {
   const p = c.player;
   c.turn += 1;
+  hfTurnStart(c);
   // Bouclier de mana : s'il reste du blocage, on pioche une carte de plus.
   const manaDraw = p.manaShield && p.block > 0 ? 1 : 0;
   p.manaShield = false;
@@ -559,6 +562,9 @@ export function cardNeedsTarget(c: CombatState, cardId: string): boolean {
 export function playCard(c: CombatState, handIndex: number, targetUid?: number): boolean {
   const id = c.hand[handIndex]?.id;
   if (!id) return false;
+  // Hauts faits : un coup final à 5 combos sur un seigneur (Voleur), les Hallucinations jouées.
+  const comboHeld = c.combo ?? 0;
+  const aimed = targetUid !== undefined ? c.enemies.find((e) => e.uid === targetUid) : undefined;
   const b = beginSource(c, `c:${id}`);
   let ok = false;
   try {
@@ -566,6 +572,9 @@ export function playCard(c: CombatState, handIndex: number, targetUid?: number):
   } finally {
     endSource(c, b, ok);
   }
+  if (ok && id === 'hallucination') hfHallucination(c);
+  if (ok && CARDS[id]?.finisher && comboHeld >= 5 && aimed && ENEMIES[aimed.defId]?.boss) hfMark(c, 'cl_voleur_1');
+  if (ok) hfCheck(c);
   return ok;
 }
 
@@ -643,6 +652,7 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
     return true;
   }
   if (card.id === 'hallucination') dreamEnergy(c);
+  if (releasing) hfFullRage(c);
   if (releasing) c.fullRage = { posture: p.posture, bonus: p.posture === 'combat' ? FULL_RAGE.combat : p.posture === 'berserker' ? FULL_RAGE.berserker : 0 };
   const ctx: PlayContext = { c, target, up: card.upgraded, rageSpent, dealt: false, shardsSpent, comboSpent };
   const attack = def.type === 'Attaque';
@@ -859,6 +869,7 @@ export function changePosture(c: CombatState, posture: Posture): boolean {
   if ((p.debuffs?.lignee ?? 0) > 0) return false; // Malédiction de lignée : forcé en Berserker
   p.posture = posture;
   p.postureChanged = true;
+  hfPosture(c);
   log(c, `Posture : ${posture === 'combat' ? 'Combat' : posture === 'berserker' ? 'Berserker' : 'Défensive'}.`);
   return true;
 }

@@ -67,7 +67,7 @@ Le joueur les voit dans le carnet, onglet « Hauts faits » : obtenus en couleur
 | Trois voies | Gagner avec 3 classes différentes | — | R |
 | Les neuf voies | Gagner avec les 9 classes | trophée | R |
 | Toute la guilde | Débloquer les 9 classes | — | R |
-| Aguerri | Une classe au niveau 10 | — | R |
+| Une voie accomplie | Une classe au niveau 10 | — | R |
 | Pilier de la guilde | Les 9 classes au niveau 10 | — | R |
 | Première forge | Forger un légendaire | — | R |
 | Maître forgeron | Forger le légendaire de chaque classe | trophée | R |
@@ -98,11 +98,11 @@ Le joueur les voit dans le carnet, onglet « Hauts faits » : obtenus en couleur
 
 | Haut fait | Condition | Récompense | R |
 |---|---|---|---|
-| Aguerri I | Gagner en difficulté 1 | écu de trophée | R |
-| Aguerri III | Gagner en difficulté 3 | écu | R |
-| Aguerri V | Gagner en difficulté 5 | écu | R |
-| Aguerri VII | Gagner en difficulté 7 | écu | R |
-| Aguerri X | Gagner en difficulté 10 | écu | R |
+| Épreuve I | Gagner en difficulté 1 | écu de trophée | R |
+| Épreuve III | Gagner en difficulté 3 | écu | R |
+| Épreuve V | Gagner en difficulté 5 | écu | R |
+| Épreuve VII | Gagner en difficulté 7 | écu | R |
+| Épreuve X | Gagner en difficulté 10 | écu | R |
 | Trois fois cinq | Gagner en difficulté 5 avec 3 classes | — | R |
 | Légende d'Eldrava | Gagner en difficulté 10 avec les 9 classes | trophée | R |
 | Seigneurs renforcés | Vaincre Yzhar en difficulté 10 sans chute | — | |
@@ -227,7 +227,7 @@ Une ligne par expédition : classe (sprite), difficulté, issue (victoire, chute
 
 ### 6.4 Ce qu'il faut ajouter au profil
 Les compteurs n'existent pas encore ; ils commencent le jour de la mise à jour (le carnet le dit : « depuis le … »).
-- `achievements` : les hauts faits obtenus (id → date).
+- `hf` : les hauts faits obtenus (id → date) ; `hfNew` (pastille du Carnet), `hfIntro` (message unique) ; `carnet` (compteurs, records, bête noire, 20 dernières expéditions).
 - `records` : meilleur score, plus gros coup, dégâts en un tour, seigneur le plus rapide.
 - `tally` par classe et au total : chutes, relèves, or gagné, cartes jouées, seigneurs vaincus, retours.
 - `nemesis` : chutes par ennemi.
@@ -269,11 +269,11 @@ Ce qui ne peut pas être retrouvé (records, bête noire, dernières expédition
 
 | Lot | Contenu |
 |---|---|
-| **1** | Hauts faits (moteur `src/engine/achievements.ts`, conditions, rétroactifs), compteurs et records, carnet (3 onglets), bandeau et écran de fin. Profil en version 14. |
+| **1** | **Codé le 5 décembre 2026** (branche de session, pas encore publié) : hauts faits (`src/engine/hautsfaits.ts` : liste, conditions, rétroactifs, carnet ; `src/engine/hftrack.ts` : suivi pendant le combat `c.hf` et la run `run.hf`), carnet en 2 onglets (Carnet en tableau de bord, Hauts faits en grille + fiche + « Tout près du but » ; la Garde-robe viendra au lot 2), bouton « 📜 Carnet » avec pastille dans le hall, bandeau en fin de combat, colonne « Gagné cette fois » sur l'écran de fin, message unique `hfIntro`. Run en version 32, profil en version 14. |
 | **2** | Tenues (palettes dans `tools/pixel`), trophées du hall, maîtrise de classe (rangs, étoiles, liseré, aura). |
 | **3** | Le légendaire visible (dessin des 7 légendaires sur les héros). |
 
-Chaque lot : maquettes d'abord, puis tests (`tests/achievements.test.ts`), puis publication sur commande.
+Chaque lot : maquettes d'abord, puis tests (`tests/hautsfaits.test.ts`), puis publication sur commande.
 
 ---
 

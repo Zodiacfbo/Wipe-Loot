@@ -6,6 +6,7 @@ import { random } from './rng';
 import { noteBlock } from './combatlog';
 import { triggerDots } from './demoniste';
 import { dispelFolie } from './folie';
+import { hfDefense } from './hftrack';
 import type { CombatState } from './types';
 
 export const BASE_AEGIS = 30;
@@ -18,6 +19,7 @@ export function gainAegis(c: CombatState, amount: number, fromCard = true): void
   c.aegis = Math.min(c.maxAegis ?? BASE_AEGIS, c.aegis + amount + bonus);
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
   noteBlock(c, c.aegis - before);
+  hfDefense(c);
 }
 
 /** Forme d'Ombre (carte) : tes DoT agissent tout de suite, puis la forme dure jusqu'à la fin du combat. */

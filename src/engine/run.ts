@@ -15,6 +15,8 @@ import { random } from './rng';
 import { LEGENDARY_QUEST, QUEST_EVENTS, legendaryOpen, questEncounter, updateQuest } from './quests';
 import { logChoice, stepOf } from './choices';
 import { combatStats } from './combatlog';
+import { foldCombat, runCheck, runHfOf, runMark } from './hftrack';
+import { ENEMIES } from './enemies';
 import type { AuraId, CardInstance, CompanionId, Posture, Rarity, RunState, ShopCard } from './types';
 
 export const MAX_WIPES = 3;
@@ -41,7 +43,7 @@ export function newRun(seed: number = Date.now() % 2147483647, heirloom: string 
   let uid = 1;
   const deck: CardInstance[] = starterDeckFor(classId, talents).map((id) => ({ uid: uid++, id, upgraded: false }));
   const run: RunState = {
-    version: 31, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
+    version: 32, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
     removals: 0, upgradesBought: 0, shop: null, equipment: emptyEquipment(), pendingItem: null, pendingAlts: [], broken: [], heirloom, chestDone: false, chestDeposit: null, retreated: false, choix: [],
     potions: Array.from({ length: POTION_SLOTS }, () => null), pendingPotion: null, spells: [info.startSpell ?? 'charge'], spellReserve: [], pendingSpell: null, screen: 'map',
     map: { floors: 0, lanes: 0, nodes: [] }, position: null, path: [], encounter: null, combat: null, entry: null,
@@ -280,6 +282,7 @@ function pick<T>(run: RunState, list: T[]): T {
 export function chooseNode(run: RunState, nodeId: number): boolean {
   if (run.screen !== 'map') return false;
   if (!reachable(run.map, run.position).some((n) => n.id === nodeId)) return false;
+  runCheck(run);
   run.position = nodeId;
   run.path.push(nodeId);
   const node = run.map.nodes[nodeId];
@@ -460,6 +463,9 @@ export function afterCombatAction(run: RunState): void {
     c.maxHpGain = 0;
   }
   if (c.phase === 'victory' || c.phase === 'defeat') {
+    // Les hauts faits : records et marques du combat (avant le journal, pour savoir si c'était le premier combat).
+    const lordId = c.enemies.find((e) => ENEMIES[e.defId]?.boss)?.defId ?? null;
+    foldCombat(run, c, lordId, !(run.choix ?? []).some((x) => x.t === 'combat'));
     // Le journal des choix : le résumé du combat.
     const kind = run.encounter?.kind ?? (currentNode(run)?.type ?? 'combat');
     logChoice(run, { t: 'combat', e: stepOf(run), n: run.encounter?.name ?? '?', k: String(kind), tours: c.turn, pv: Math.max(0, (run.entry?.hp ?? run.hp) - Math.max(0, c.player.hp)), fin: c.phase === 'victory' ? 'victoire' : 'chute', d: combatStats(c) });
@@ -686,6 +692,7 @@ export function buyRemoval(run: RunState, uid: number): boolean {
   const i = run.deck.findIndex((c) => c.uid === uid);
   if (i < 0) return false;
   logChoice(run, { t: 'achat', e: stepOf(run), k: 'retrait', id: run.deck[i].id, prix: price });
+  runHfOf(run).removed += 1;
   run.deck.splice(i, 1);
   run.gold -= price;
   run.removals += 1;
@@ -884,6 +891,7 @@ export function drinkPotion(run: RunState, slot: number): boolean {
     drinkInCombat(run.combat, id);
   } else {
     run.hp = Math.min(run.maxHp, run.hp + (POTIONS[id].heal ?? 0));
+    runMark(run, 'potion');
   }
   return true;
 }
@@ -1383,6 +1391,7 @@ export function chooseBlessing(run: RunState, id: string, uid?: number): boolean
       upgradeRandom(run, 2);
       break;
     case 'allegement':
+      if (run.deck.some((c) => c.uid === uid)) runHfOf(run).removed += 1;
       run.deck = run.deck.filter((c) => c.uid !== uid);
       break;
     case 'marche':
@@ -1456,6 +1465,7 @@ export function campfireBindStaffDruid(run: RunState, slot: SlotKey): boolean {
   run.broken = run.broken.filter((k) => k !== slot);
   putOn(run, 'baton_veilleur_druide', 'arme');
   run.veilleur = 'forged';
+  runMark(run, 'sc_retour_terre');
   backToMap(run);
   return true;
 }
@@ -1473,6 +1483,7 @@ export function campfireBindStaff(run: RunState, uid?: number): boolean {
   const i = run.deck.findIndex((c) => c.uid === uid && CARDS[c.id].rarity === 'rare');
   if (i < 0) return false;
   run.deck.splice(i, 1);
+  runHfOf(run).removed += 1;
   putOn(run, 'baton_veilleur', 'arme');
   run.veilleur = 'forged';
   backToMap(run);
@@ -1594,6 +1605,7 @@ export function retryAfterWipe(run: RunState, breakSlot?: SlotKey | null): void 
 }
 
 export function abandonRun(run: RunState): void {
+  runMark(run, 'abandon');
   run.screen = 'gameover';
   run.combat = null;
 }

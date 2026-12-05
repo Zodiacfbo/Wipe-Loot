@@ -2,6 +2,7 @@
 // le jeu marche sans réseau. La copie en ligne (src/cloud.ts) est prévenue à chaque écriture
 // par `onLocalSave`, et passe par exportLocal / importLocal / clearLocal.
 import type { ArchiveProfile } from './archives';
+import { grant, profileAchievements, type Carnet } from './hautsfaits';
 import type { ProgressProfile } from './progression';
 import { convertOldXp } from './xp';
 import { enforceTwoTrees, type TalentAlloc } from './talents';
@@ -192,6 +193,11 @@ export function migrate(raw: unknown): RunState | null {
     run.questToast = null;
     run.version = 31;
   }
+  if (run.version === 31) {
+    // Les hauts faits (décembre 2026) : une expédition en cours commence son suivi maintenant.
+    run.hf = { hit: 0, turn: 0, kills: 0, def: 0, gold: (run.gold as number) ?? 0, removed: 0, halluc: 0, f: {}, got: [] };
+    run.version = 32;
+  }
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
   // Cartes converties : Forme d'Ombre (ancienne carte) → Ombrefiel (1er décembre 2026) ; Éveil du vide et Folie grandissante disparaissent (Triangle de la grâce, 2 décembre 2026).
@@ -208,7 +214,7 @@ export function migrate(raw: unknown): RunState | null {
   if (dc && dc.shards !== undefined && dc.legion === undefined) { dc.legion = 0; dc.impFrenzy = 0; }
   // Un combat de Prêtre commencé avant le Triangle : plus de Foi ni d'Insanité.
   if (run.combat) for (const k of ['faith', 'maxFaith', 'healedFlag', 'vampFaith', 'insanity', 'formTurns', 'tickInsanity', 'aegisInsanity']) delete (run.combat as Record<string, unknown>)[k];
-  return run.version === 31 ? (run as unknown as RunState) : null;
+  return run.version === 32 ? (run as unknown as RunState) : null;
 }
 
 /** Les talents du Démoniste retirés par la refonte « trois voies » (2 décembre 2026). */
@@ -324,7 +330,15 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 13;
+  version: 14;
+  /** Les hauts faits obtenus : id → date (ms) (hautsfaits.ts, décembre 2026). */
+  hf?: Record<string, number>;
+  /** Le carnet du héros : compteurs, records, dernières expéditions (depuis la version 14). */
+  carnet?: Carnet;
+  /** Hauts faits donnés d'un coup à la mise à jour (version 14) : un message le dit une fois dans le hall. */
+  hfIntro?: number;
+  /** Hauts faits pas encore vus dans le carnet (pastille du bouton « Carnet »). */
+  hfNew?: string[];
   /** Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   paladinRework?: boolean;
   /** Refontes du Prêtre (1er décembre 2026, puis le Triangle de la grâce le 2 décembre) : ses points de talent ont été rendus, un message le dit une fois. */
@@ -442,7 +456,15 @@ export function loadProfile(): Profile {
         }
         p.version = 13;
       }
-      if (p.version === 13 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 13 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) {
+        // Les hauts faits (décembre 2026) : ce que le profil sait déjà est donné tout de suite, un message le dit une fois.
+        const prof = p as unknown as Profile;
+        prof.seenCards ??= []; prof.seenEnemies ??= []; prof.seenPotions ??= []; prof.kills ??= {};
+        const given = grant(prof, profileAchievements(prof));
+        if (given.length) { prof.hfIntro = given.length; prof.hfNew = given; }
+        p.version = 14;
+      }
+      if (p.version === 14 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -452,7 +474,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 13, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 14, hf: {}, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

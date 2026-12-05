@@ -58,6 +58,9 @@ export interface RunSummary {
   /** Niveau atteint après la run, pour la barre d'expérience. */
   into: number;
   needed: number;
+  /** Hauts faits gagnés pendant l'expédition et à sa fin (ids), records battus (textes). */
+  hf?: string[];
+  records?: string[];
 }
 
 /** Le bonus de score par niveau de difficulté. */
@@ -91,7 +94,7 @@ export function awardRun(profile: ProgressProfile, run: RunState, classId = 'gue
   const lines = scoreRun(run);
   // Difficulté : +10 % de score par niveau (+100 % en difficulté 10, décembre 2026).
   const base = lines.reduce((a, l) => a + l.points, 0);
-  if ((run.difficulty ?? 0) > 0 && base > 0) lines.push({ label: `Difficulté ${run.difficulty} (+${run.difficulty * DIFFICULTY_SCORE * 100} %)`, points: Math.round(base * DIFFICULTY_SCORE * run.difficulty) });
+  if ((run.difficulty ?? 0) > 0 && base > 0) lines.push({ label: `Difficulté ${run.difficulty} (+${Math.round(run.difficulty * DIFFICULTY_SCORE * 100)} %)`, points: Math.round(base * DIFFICULTY_SCORE * run.difficulty) });
   const score = Math.max(10, lines.reduce((a, l) => a + l.points, 0));
   const before = classLevel(profile, classId);
   const catchup = before.level < bestOtherLevel(profile, classId);

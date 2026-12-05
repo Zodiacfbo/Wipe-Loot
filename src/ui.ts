@@ -109,6 +109,7 @@ import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { MAX_LEVEL, awardRun, classLevel, rackLegendary, type RunSummary } from './engine/progression';
+import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
 import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save';
 // Outil de test (version dev seulement)
@@ -247,6 +248,13 @@ interface UiState {
   deckSort?: 'deck' | 'cout' | 'nom';
   /** Archives : l'icône regardée (sa fiche s'affiche à droite). */
   archiveSel?: string | null;
+  /** Le carnet du héros (lot 1 de la progression) : onglet, filtre de classe, haut fait touché. */
+  carnetScreen?: boolean;
+  carnetTab?: 'carnet' | 'hf';
+  carnetClass?: string | null;
+  hfSel?: string | null;
+  /** Les hauts faits encore « nouveaux » à l'ouverture du carnet (pastille dans la grille). */
+  hfFresh?: string[];
   /** Coffre détaillé et tables de loot : l'objet regardé. */
   itemSel?: string | null;
   /** Équipement : la case regardée (emplacement d'objet, ou « sort-<index> » pour la barre de sorts). */
@@ -1807,12 +1815,180 @@ function titleScreen(): string {
         : '<p>Touche un objet pour voir son effet et l\'emporter lors de la prochaine expédition (un seul).</p>'}
       <button type="button" class="bouton" data-action="voir-coffre">Voir le détail du coffre</button>`
         : '<p>Vide pour l\'instant : après une expédition gagnée, tu pourras y mettre un objet à l\'abri.</p>'}
-      <button type="button" class="gros-bouton secondaire" data-action="archives">Archives de la guilde · ${archivesProgress()} %</button>
+      <div class="boutons-guilde">
+        <button type="button" class="gros-bouton secondaire" data-action="carnet">📜 Carnet${(profile.hfNew?.length ?? 0) > 0 ? `<span class="pastille">${profile.hfNew!.length}</span>` : ''}</button>
+        <button type="button" class="gros-bouton secondaire" data-action="archives">Archives · ${archivesProgress()} %</button>
+      </div>
       <div class="hall-stats">
         <span>Expéditions <b>${stats.runs}</b></span><span>Victoires <b>${stats.wins}</b></span><span>Objets découverts <b>${profile.discoveredItems.length}</b></span>
       </div>
       <p class="hall-version">${versionLabel(siteOf(location.pathname, location.hostname))}</p>
     </section>
+  </div>`;
+}
+
+// ---------- Le carnet du héros (lot 1 de la progression, docs/PROGRESSION.md §6) ----------
+
+/** L'icône d'un haut fait : un emoji, un sprite d'ennemi (« e:id ») ou de classe (« c:id »). */
+function hfIcon(h: HautFait): string {
+  if (h.icon.startsWith('e:')) return `<img class="px" src="${A(`ennemi_${h.icon.slice(2)}.png`)}" alt="">`;
+  if (h.icon.startsWith('c:')) return `<img class="px" src="${A(CLASS_BY_ID[h.icon.slice(2)]?.sprite ?? 'guerrier.png')}" alt="">`;
+  return h.icon;
+}
+
+/** Le nom d'une source de dégâts (« c:id », « s:id », « o:id », « p:id », « e:texte »). */
+function sourceName(src: string | undefined): string {
+  if (!src) return '';
+  const id = src.slice(2);
+  switch (src[0]) {
+    case 'c': return CARDS[id]?.name ?? id;
+    case 's': return SPELLS[id]?.name ?? id;
+    case 'o': return ITEMS[id]?.name ?? id;
+    case 'p': return POTIONS[id]?.name ?? id;
+    default: return id;
+  }
+}
+
+const frDate = (t: number, year = false) => new Date(t).toLocaleDateString('fr-FR', year ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short' });
+const nb = (n: number) => n.toLocaleString('fr-FR');
+
+/** Le bandeau « 🏆 Haut fait » (fin de combat) : discret, ne bloque rien, part tout seul. */
+function showHfToast(ids: string[]): void {
+  const list = ids.map((id) => HF_BY_ID[id]).filter(Boolean);
+  if (!list.length) return;
+  document.querySelector('.bandeau-hf')?.remove();
+  const div = document.createElement('div');
+  div.className = 'bandeau-hf';
+  div.setAttribute('role', 'status');
+  div.innerHTML = `<span class="icone-hf">${hfIcon(list[0])}</span><div><small>🏆 Haut fait${list.length > 1 ? 's' : ''}</small><b>${list.map((h) => h.name).join(' · ')}</b></div>`;
+  document.body.appendChild(div);
+  setTimeout(() => div.classList.add('part'), 4000);
+  setTimeout(() => div.remove(), 4600);
+}
+
+/** La ligne d'une expédition dans « Dernières expéditions ». */
+function historyLine(h: import('./engine/hautsfaits').HistoryEntry): string {
+  const issue = h.r === 'v' ? '🏆 Victoire'
+    : h.r === 'r' ? `🏠 Retour · après ${h.ch >= 3 ? 'Vhaeryx' : 'Vulkhar'}`
+    : h.r === 'a' ? `🏳 Abandon · ${chapitre(h.ch).replace(/^C/, 'c')}`
+    : `💀 Tombé · ${chapitre(h.ch).replace(/^C/, 'c')}${h.by ? ` · ${esc(h.by)}` : ''}`;
+  return `<div class="carnet-histo ${h.r}"><img class="px" src="${A(CLASS_BY_ID[h.c]?.sprite ?? 'guerrier.png')}" alt="${CLASS_NAME[h.c] ?? ''}"><span class="carnet-diff">D${h.d}</span><span class="carnet-issue">${issue}</span><span class="carnet-date">${frDate(h.t)}</span><b>${nb(h.s)}</b></div>`;
+}
+
+function carnetScreen(): string {
+  const p = loadProfile();
+  // Les hauts faits du profil (coffre plein, niveaux…) : accordés à l'ouverture s'il y a du nouveau.
+  const fresh = grant(p, profileAchievements(p));
+  if (fresh.length) saveProfile(p);
+  const got = Object.keys(p.hf ?? {}).filter((id) => HF_BY_ID[id]).length;
+  const tab = ui.carnetTab ?? 'carnet';
+  const tabs = `<button type="button" class="onglet ${tab === 'carnet' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="carnet">📜 Carnet</button><button type="button" class="onglet ${tab === 'hf' ? 'actif' : ''}" data-action="carnet-onglet" data-tab="hf">🏆 Hauts faits · ${got}/${HAUTS_FAITS.length}</button>`;
+  return tab === 'hf' ? hfTab(p, tabs, got) : carnetTab(p, tabs);
+}
+
+/** L'onglet Carnet (tableau de bord, maquette C) : les chiffres, une carte par classe, les records, les dernières expéditions. */
+function carnetTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
+  const car = p.carnet;
+  const cls = ui.carnetClass && CLASS_BY_ID[ui.carnetClass] ? ui.carnetClass : null;
+  const t: Tally = (cls ? car?.cls[cls] : car?.all) ?? emptyTally();
+  const kills = p.kills ?? {};
+  // Les expéditions et victoires d'avant le carnet sont dans le profil : on garde le plus grand.
+  const runs = cls ? t.runs : Math.max(t.runs, p.stats.runs);
+  const wins = cls ? Math.max(t.wins, p.classes[cls]?.wins ?? 0) : Math.max(t.wins, p.stats.wins);
+  const killed = Object.values(kills).reduce((a, b) => a + b, 0);
+  const stat = (b: string, s: string) => `<div class="carnet-stat"><b>${b}</b><span>${s}</span></div>`;
+  const stats = `<div class="carnet-stats">${stat(nb(runs), 'Expéditions')}${stat(nb(wins), `Victoires${runs ? ` · ${Math.round((wins / runs) * 100)} %` : ''}`)}${stat(nb(t.back), 'Retours')}${stat(nb(t.falls), 'Chutes')}${cls ? stat(nb(t.played), 'Cartes jouées') : stat(nb(killed), 'Ennemis vaincus')}</div>`;
+  const cards = CLASSES.filter((c) => c.playable).map((c) => {
+    const open = p.unlockedClasses.includes(c.id);
+    const ct = car?.cls[c.id];
+    const w = Math.max(ct?.wins ?? 0, p.classes[c.id]?.wins ?? 0);
+    const best = Math.max(ct?.maxWon ?? -1, Math.min(9, (p.difficulty?.[c.id] ?? 0) - 1));
+    return `<button type="button" class="carnet-classe ${open ? '' : 'verrou'} ${cls === c.id ? 'actif' : ''}" data-action="carnet-classe" data-id="${cls === c.id ? '' : c.id}" aria-label="${c.name}">
+      <img class="px" src="${A(c.sprite ?? 'guerrier.png')}" alt=""><b>${c.name}</b><span>${open ? `Niveau ${classLevel(p, c.id).level}` : '🔒'}</span><span class="d">${w ? `🏆 ${w}${best >= 0 ? ` · D${best}` : ''}` : '—'}</span></button>`;
+  }).join('');
+  const rec: [string, string][] = [];
+  rec.push(['Meilleur score', t.best ? nb(t.best) : '—']);
+  const top = cls ? t.maxWon : Math.max(-1, ...CLASSES.filter((c) => c.playable).map((c) => Math.max(car?.cls[c.id]?.maxWon ?? -1, Math.min(9, (p.difficulty?.[c.id] ?? 0) - 1))));
+  rec.push(['Plus haute difficulté battue', top >= 0 ? `D${top}` : '—']);
+  rec.push(['Plus gros coup', t.hit ? `${t.hit}${t.hitSrc ? ` · ${esc(sourceName(t.hitSrc))}` : ''}` : '—']);
+  rec.push(['Dégâts en un tour', t.turn ? nb(t.turn) : '—']);
+  rec.push(['Seigneur le plus vite', t.fast ? `${ENEMIES[t.fast.id]?.name ?? t.fast.id} · ${t.fast.t} tours` : '—']);
+  if (cls) {
+    const tree = Object.entries(t.trees).sort((a, b) => b[1] - a[1])[0];
+    const card = Object.entries(t.cards).sort((a, b) => b[1] - a[1])[0];
+    rec.push(['Arbre préféré', tree ? `${treesFor(cls).find((x) => x.id === tree[0])?.name ?? tree[0]} · ${tree[1]} exp.` : '—']);
+    rec.push(['Carte la plus jouée', card ? `${CARDS[card[0]]?.name ?? card[0]} · ${nb(card[1])} fois` : '—']);
+  } else {
+    const nem = Object.entries(car?.nemesis ?? {}).sort((a, b) => b[1] - a[1])[0];
+    rec.push(['Ta bête noire', nem ? `💀 ${esc(nem[0])} · ${nem[1]} chute${nem[1] > 1 ? 's' : ''}` : '—']);
+  }
+  const records = `<div class="carnet-records">${rec.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+  const lords = ['vulkhar', 'vhaeryx', 'yzhar'].map((id) => {
+    const n = cls ? (t.lords[id] ?? 0) : Math.max(kills[id] ?? 0, t.lords[id] ?? 0);
+    return n ? `<div class="carnet-seigneur" title="${ENEMIES[id].name}"><img class="px" src="${A(`ennemi_${id}.png`)}" alt="${ENEMIES[id].name}"><span>×${n}</span></div>` : '<div class="carnet-seigneur vide">?</div>';
+  }).join('');
+  const hist = (car?.history ?? []).filter((h) => !cls || h.c === cls).slice(0, 10);
+  const since = car ? `<p class="note">Records et dernières expéditions tenus depuis le ${frDate(car.since, true)}.</p>` : '';
+  return `<div class="ecran ecran-carnet">
+    <div class="tete-talents"><h2>Carnet${cls ? ` · ${CLASS_NAME[cls]}` : ''}</h2><div class="onglets">${tabs}</div><button type="button" class="bouton bouton-retour" data-action="titre">Retour</button></div>
+    <div class="contenu-carnet" data-scroll="carnet">
+      ${stats}
+      <div class="carnet-classes">${cards}</div>
+      <div class="carnet-bas">
+        <div class="carnet-panneau"><h3>Records${cls ? ` du ${CLASS_NAME[cls]}` : ''}</h3>${records}<h3>Seigneurs vaincus</h3><div class="carnet-seigneurs">${lords}</div></div>
+        <div class="carnet-panneau"><h3>Dernières expéditions</h3>${hist.length ? hist.map(historyLine).join('') : '<p class="note">Aucune pour l\'instant : elles s\'écrivent ici à la fin de chaque expédition.</p>'}${since}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/** L'onglet Hauts faits (maquette A) : la grille par groupe, la fiche à droite, « Tout près du but ». */
+function hfTab(p: ReturnType<typeof loadProfile>, tabs: string, got: number): string {
+  const owned = p.hf ?? {};
+  const freshIds = ui.hfFresh ?? [];
+  const tile = (h: HautFait) => {
+    const ok = owned[h.id] !== undefined;
+    const pr = ok ? null : hfProgress(p, h.id);
+    const hidden = !ok && h.secret;
+    const pct = pr ? Math.round((pr[0] / pr[1]) * 100) : 0;
+    const st = ok ? '' : hidden ? 'secret' : pr && pr[0] > 0 ? 'non prog' : 'non';
+    return `<button type="button" class="tuile-hf ${st} ${ui.hfSel === h.id ? 'choisie' : ''}" data-action="hf-voir" data-id="${h.id}" aria-label="${hidden ? 'Secret' : h.name}"><span class="ic">${hidden ? '?' : hfIcon(h)}</span>${pr && pr[0] > 0 ? `<span class="barre-mini"><i style="width:${pct}%"></i></span>` : ''}${freshIds.includes(h.id) ? '<span class="nouveau-hf">Nouveau</span>' : ''}</button>`;
+  };
+  const body = HF_GROUPS.map((g) => {
+    const list = HAUTS_FAITS.filter((h) => h.group === g.id);
+    return `<section class="groupe-archives"><h3>${g.icon} ${g.name} · ${list.filter((h) => owned[h.id] !== undefined).length}/${list.length}</h3><div class="grille-hf">${list.map(tile).join('')}</div></section>`;
+  }).join('');
+  const sel = ui.hfSel ? HF_BY_ID[ui.hfSel] : null;
+  let side: string;
+  if (sel) {
+    const ok = owned[sel.id] !== undefined;
+    const hidden = !ok && sel.secret;
+    const pr = ok ? null : hfProgress(p, sel.id);
+    const group = HF_GROUPS.find((g) => g.id === sel.group)!;
+    const tags = `<span class="type-talent">${group.name}</span>${sel.classId ? `<span class="type-talent">${CLASS_NAME[sel.classId]}</span>` : ''}`;
+    const car = p.carnet;
+    const extra = sel.id === 'ex_coup_maitre' && car?.all.hit ? `<p class="note">Ton record : <b>${car.all.hit}</b>${car.all.hitSrc ? ` (${esc(sourceName(car.all.hitSrc))})` : ''}.</p>` : '';
+    side = `<aside class="fiche-talent"><div class="haut-fiche"><span class="tuile-hf grande ${ok ? '' : hidden ? 'secret' : 'non'}">${hidden ? '?' : hfIcon(sel)}</span><div><div class="titre-fiche">${hidden ? '???' : sel.name}</div><div class="etiquettes">${tags}</div></div></div>
+      <div class="texte-fiche"><p>${hidden ? 'Un secret : il se découvre en jouant.' : sel.text}.</p>
+      ${ok ? `<p class="hf-obtenu">✔ Obtenu le ${frDate(owned[sel.id], true)}</p>` : pr ? `<div class="barre-hf"><i style="width:${Math.round((pr[0] / pr[1]) * 100)}%"></i></div><p class="note">${nb(pr[0])} / ${nb(pr[1])}</p>` : ''}${extra}</div></aside>`;
+  } else {
+    // Tout près du but : les hauts faits chiffrés les plus avancés (pas encore obtenus).
+    const near = HAUTS_FAITS.filter((h) => owned[h.id] === undefined && !h.secret)
+      .map((h) => ({ h, pr: hfProgress(p, h.id) }))
+      .filter((x): x is { h: HautFait; pr: [number, number] } => !!x.pr && x.pr[0] > 0)
+      .sort((a, b) => b.pr[0] / b.pr[1] - a.pr[0] / a.pr[1]).slice(0, 3);
+    side = `<aside class="fiche-talent"><div class="titre-fiche">Hauts faits</div><p>Des défis à remplir, sans aucune puissance en jeu : seulement pour la gloire. Touche une icône pour voir sa fiche.</p>
+      ${near.length ? `<h3 class="titre-proche">Tout près du but</h3>${near.map(({ h, pr }) => `<button type="button" class="hf-proche" data-action="hf-voir" data-id="${h.id}"><span class="ic">${hfIcon(h)}</span><div><b>${h.name}</b><span>${nb(pr[0])} / ${nb(pr[1])}</span></div></button>`).join('')}` : ''}</aside>`;
+  }
+  return `<div class="ecran ecran-archives">
+    <div class="archives-gauche">
+      <div class="tete-talents"><h2>Carnet</h2><div class="onglets">${tabs}</div><span class="points-talent">${got} / ${HAUTS_FAITS.length}</span></div>
+      <div class="contenu-archives" data-scroll="carnet:hf">${body}</div>
+    </div>
+    <div class="archives-droite">
+      <button type="button" class="bouton bouton-retour" data-action="titre">Retour</button>
+      ${side}
+    </div>
   </div>`;
 }
 
@@ -2352,6 +2528,21 @@ function summaryHtml(sum: RunSummary, classId = 'guerrier'): string {
       ${up ? `<p class="niveau-gagne">Niveau supérieur ! +${sum.levelAfter - sum.levelBefore} point${sum.levelAfter - sum.levelBefore > 1 ? 's' : ''} de talent</p>` : ''}
       ${sum.newDifficulty ? `<p class="niveau-gagne">Difficulté ${sum.newDifficulty} débloquée : ${DIFFICULTY_TEXT[sum.newDifficulty]}</p>` : ''}
     </div>
+    ${gainedHtml(sum)}
+  </div>`;
+}
+
+/** Écran de fin (maquette A) : les hauts faits gagnés pendant l'expédition et les records battus. */
+function gainedHtml(sum: RunSummary): string {
+  const hf = (sum.hf ?? []).map((id) => HF_BY_ID[id]).filter(Boolean);
+  const rec = sum.records ?? [];
+  if (!hf.length && !rec.length) return '';
+  const shown = hf.slice(0, 3);
+  return `<div class="bilan-gagne">
+    <span class="butin-titre">Gagné cette fois</span>
+    ${shown.map((h) => `<div class="gagne-hf"><span class="icone-hf">${hfIcon(h)}</span><div><b>${h.name}</b><span>${h.text}</span></div></div>`).join('')}
+    ${hf.length > 3 ? `<p class="note">+ ${hf.length - 3} autre${hf.length - 3 > 1 ? 's' : ''} : à voir dans le 📜 Carnet</p>` : ''}
+    ${rec.map((r) => `<div class="gagne-record">📈 Record · <b>${esc(r)}</b></div>`).join('')}
   </div>`;
 }
 
@@ -2808,7 +2999,7 @@ function messagesHtml(): string {
 /** Un message de l'organisateur ou du jeu (compte bloqué, progression remise à zéro). */
 function noticeHtml(): string {
   return `<div class="overlay fenetre-centree"><div class="boite-connexion"><p style="white-space: pre-line">${esc(cloud.notice ?? '')}</p>
-    <button type="button" class="gros-bouton" data-action="avis-ok">Compris</button></div></div>`;
+    <div class="boutons-avis">${loadProfile().hfIntro ? '<button type="button" class="gros-bouton secondaire" data-action="avis-carnet">📜 Voir le carnet</button>' : ''}<button type="button" class="gros-bouton" data-action="avis-ok">Compris</button></div></div></div>`;
 }
 
 /** Nouvelle version en ligne : seulement dans le hall (jamais en expédition), sans fenêtre ni bulle de tuto ouverte. */
@@ -2917,11 +3108,12 @@ function overlayHtml(run: RunState | null): string {
   // Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, on le dit une fois, hors expédition.
   if (!ui.overlay && !run && !tutoActive()) {
     const prof = loadProfile();
-    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
+    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.hfIntro) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
       cloud.notice = [
         prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
         prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
         prof.pretreRework ? 'Le Prêtre a changé : plus de jauge de Foi ni d\'Insanité. Trois façons de convertir : le Sacré transforme les soins en dégâts, la Discipline les dégâts en Égide, l\'Ombre les dégâts en soins. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
+        prof.hfIntro ? `🏆 La guilde tient maintenant tes hauts faits : ${prof.hfIntro} déjà gagné${prof.hfIntro > 1 ? 's' : ''} ! Retrouve-les avec tes records dans le 📜 Carnet.` : '',
       ].filter(Boolean).join('\n\n');
       ui.overlay = 'avis';
     }
@@ -3148,7 +3340,7 @@ export function render(): void {
   if (!run || run.screen !== 'campfire') ui.spellSwap = undefined;
   if (!run) {
     stage.dataset.acte = '1';
-    const hall = !ui.archivesScreen && !ui.classScreen && !ui.talentScreen;
+    const hall = !ui.archivesScreen && !ui.classScreen && !ui.talentScreen && !ui.carnetScreen;
     if (hall) refreshNews(); // au plus une lecture toutes les 10 minutes
     if (hall) void checkUpdate(render); // au plus une lecture par minute
     else ui.updateLater = false;
@@ -3158,7 +3350,7 @@ export function render(): void {
       const profile = loadProfile();
       if (profile.startClass && !profile.tuto?.hall) startHallTuto();
     }
-    stage.innerHTML = (ui.archivesScreen ? archivesScreen() : ui.classScreen ? classScreen() : ui.talentScreen ? talentScreen() : titleScreen()) + overlayHtml(null) + (hall ? tutoHtml() : '') + (hall ? updateHtml() : '');
+    stage.innerHTML = (ui.carnetScreen ? carnetScreen() : ui.archivesScreen ? archivesScreen() : ui.classScreen ? classScreen() : ui.talentScreen ? talentScreen() : titleScreen()) + overlayHtml(null) + (hall ? tutoHtml() : '') + (hall ? updateHtml() : '');
     restoreScroll(scroll);
     afterRender();
     syncLoginMode();
@@ -3207,12 +3399,31 @@ async function commit(): Promise<void> {
     }
   }
   if (run) {
+    const before = run.choix?.[run.choix.length - 1];
     afterCombatAction(run);
+    // Un combat vient de finir : les hauts faits gagnés pendant l'expédition, annoncés par un bandeau.
+    const last = run.choix?.[run.choix.length - 1];
+    if (last && last !== before && last.t === 'combat' && !run.summary) {
+      const profile = loadProfile();
+      const fresh = grantDuringRun(profile, run);
+      if (fresh.length > 0) {
+        profile.hfNew = [...new Set([...(profile.hfNew ?? []), ...fresh])];
+        saveProfile(profile);
+        showHfToast(fresh);
+      }
+    }
     // Fin de run : score, expérience et niveau de classe (une seule fois).
     if ((run.screen === 'victory' || run.screen === 'gameover') && !run.summary) {
       const profile = loadProfile();
       run.summary = awardRun(profile, run, run.classId);
       recordKills(profile, run.kills ?? {});
+      // Le carnet et les hauts faits (lot 1 de la progression).
+      const owned = new Set(Object.keys(profile.hf ?? {}));
+      const got = recordRun(profile, run, run.summary);
+      run.summary.hf = got.hf;
+      run.summary.records = got.records;
+      const fresh = got.hf.filter((id) => !owned.has(id));
+      if (fresh.length) profile.hfNew = [...new Set([...(profile.hfNew ?? []), ...fresh])];
       saveProfile(profile);
       logRun(run, run.summary); // le journal de l'expédition, pour la page admin
     }
@@ -3445,17 +3656,25 @@ function handleClick(ev: MouseEvent): void {
       });
       return;
     }
+    case 'avis-carnet':
     case 'avis-ok': {
       cloud.notice = null;
       ui.overlay = null;
       // Refonte du Paladin : le message n'est montré qu'une fois.
       const prof = loadProfile();
-      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule) {
+      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.hfIntro) {
+        delete prof.hfIntro;
         delete prof.paladinRework;
         delete prof.pretreRework;
         delete prof.demonisteRework;
         delete prof.talentRule;
         saveProfile(prof);
+      }
+      // « Voir le carnet » (message des hauts faits) : on ouvre le carnet sur les hauts faits.
+      if (action === 'avis-carnet') {
+        ui.carnetScreen = true; ui.carnetTab = 'hf'; ui.hfSel = null;
+        ui.hfFresh = prof.hfNew ?? [];
+        if (prof.hfNew?.length) { prof.hfNew = []; saveProfile(prof); }
       }
       render();
       return;
@@ -3531,7 +3750,17 @@ function handleClick(ev: MouseEvent): void {
       // Une victoire ou un wipe sauvegardé pendant l'animation : commit() termine le combat et fait le bilan.
       void commit();
       return;
-    case 'titre': ui.run = null; ui.overlay = null; ui.talentScreen = false; ui.classScreen = false; ui.archivesScreen = false; render(); return;
+    case 'titre': ui.run = null; ui.overlay = null; ui.talentScreen = false; ui.classScreen = false; ui.archivesScreen = false; ui.carnetScreen = false; render(); return;
+    case 'carnet': {
+      ui.run = null; ui.overlay = null; ui.carnetScreen = true; ui.carnetTab ??= 'carnet'; ui.hfSel = null;
+      const prof = loadProfile();
+      ui.hfFresh = prof.hfNew ?? [];
+      if (prof.hfNew?.length) { prof.hfNew = []; saveProfile(prof); }
+      render(); return;
+    }
+    case 'carnet-onglet': ui.carnetTab = el.dataset.tab === 'hf' ? 'hf' : 'carnet'; ui.hfSel = null; render(); return;
+    case 'carnet-classe': ui.carnetClass = el.dataset.id || null; render(); return;
+    case 'hf-voir': ui.hfSel = el.dataset.id ?? null; render(); return;
     case 'archives': ui.run = null; ui.overlay = null; ui.archivesScreen = true; ui.archiveSel = null; render(); return;
     case 'archives-onglet': ui.archiveTab = el.dataset.tab as UiState['archiveTab']; ui.archiveSel = null; render(); return;
     case 'archives-voir': ui.archiveSel = el.dataset.id ?? null; render(); return;
