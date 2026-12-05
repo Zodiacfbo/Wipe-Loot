@@ -1274,3 +1274,15 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 /* Garde-robe : montrer ou non le légendaire forgé (progression, lot 3). */
 .option-leg { display: block; margin: 10px auto 0; font-size: 15px; }
 .option-leg.actif { border-color: #ff9628; color: #ffd66e; }
+
+/* Nécropole céleste (décembre 2026) : le choix de l'expédition dans le hall. */
+.onglets-exp { display: flex; gap: 6px; margin: 0 0 8px; }
+.onglet-exp {
+  flex: 1; padding: 6px 8px; border-radius: 6px; border: 2px solid #4a3a2a; background: rgba(20, 16, 12, .7);
+  color: var(--texte, #e8dcc0); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.onglet-exp.actif { border-color: var(--or-clair, #f0c860); background: rgba(80, 56, 20, .8); }
+.onglet-exp.verrou { opacity: .55; cursor: help; }
+.onglet-exp[data-exp="necropole"].actif { border-color: #7ec8e8; background: rgba(30, 50, 70, .85); color: #dff4ff; }
+.note-necro { font-size: 12px; color: #a8d8ec; margin: 4px 0; }
+.carnet-diff.necro { color: #7ec8e8; }

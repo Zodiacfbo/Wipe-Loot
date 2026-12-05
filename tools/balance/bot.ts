@@ -21,7 +21,7 @@ import {
 import { previewIntentDamage } from '../../src/engine/combat';
 import type { CardInstance, CombatState, EnemyState, RunState } from '../../src/engine/types';
 import type { SlotKey } from '../../src/engine/items';
-import { actDef } from '../../src/engine/acts';
+import { actDef, type Expedition } from '../../src/engine/acts';
 import { classInfo } from '../../src/engine/classes';
 import type { Encounter } from '../../src/engine/enemies';
 
@@ -713,9 +713,10 @@ export interface RunResult {
 
 /** Joue une run entière. */
 /** `onBoss` : appelé à l'entrée de chaque boss de fin d'acte (pour copier la run à ce moment-là). */
-export function simulateRun(seed: number, talents: string[], difficulty = 0, classId = 'guerrier', onBoss?: (run: RunState) => void): RunResult {
+/** `expedition` : 'necropole' pour la Nécropole céleste (variable EXPEDITION des simulations). */
+export function simulateRun(seed: number, talents: string[], difficulty = 0, classId = 'guerrier', onBoss?: (run: RunState) => void, expedition: Expedition = 'profondeurs'): RunResult {
   const rnd = chooser(seed * 7919);
-  const run = newRun(seed, null, talents, difficulty, classId);
+  const run = newRun(seed, null, talents, difficulty, classId, null, expedition);
   offerBlessing(run);
   const blessing = BLESSING_ORDER.find((b) => run.blessings.includes(b))!;
   if (blessing === 'allegement') chooseBlessing(run, blessing, removalTarget(run) ?? run.deck.find((k) => k.id === classInfo(classId).starterDeck![0])!.uid);
