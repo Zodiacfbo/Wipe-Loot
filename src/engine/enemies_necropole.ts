@@ -138,12 +138,12 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Gardiens du chapitre II
   gruthak: {
-    id: 'gruthak', name: 'Gruthak, l\'Abomination', hpMin: 230, hpMax: 230, elite: true, tags: ['assemblage'],
+    id: 'gruthak', name: 'Gruthak, l\'Abomination', hpMin: 170, hpMax: 170, elite: true, tags: ['assemblage'],
     passive: 'Coutures à 75, 50 et 25 % : un morceau tombe ; s\'il vit 2 tours, il se recoud et rend 30 PV à Gruthak.',
     cycle: [
-      { kind: 'attack', dmg: 16, label: 'Crochet' },
-      { kind: 'attack', dmg: 9, times: 2, label: 'Hachoirs' },
-      { kind: 'attack', dmg: 22, label: 'Écrasement' },
+      { kind: 'attack', dmg: 14, label: 'Crochet' },
+      { kind: 'attack', dmg: 8, times: 2, label: 'Hachoirs' },
+      { kind: 'attack', dmg: 18, label: 'Écrasement' },
     ],
   },
   morceau: {
@@ -171,7 +171,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Le seigneur du chapitre II
   recouseur: {
-    id: 'recouseur', name: 'Le Recouseur', hpMin: 300, hpMax: 300, boss: true, tags: ['mortvivant'],
+    id: 'recouseur', name: 'Le Recouseur', hpMin: 240, hpMax: 240, boss: true, tags: ['mortvivant'],
     passive: 'Couture : coud les deux sbires marqués en une Abomination. Il subit +50 % de dégâts le tour où il coud.',
     passive2: 'Cousu à son Abomination : un seul corps, plus fort.',
     cycle: [
@@ -259,7 +259,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Le seigneur du chapitre III
   sarvok: {
-    id: 'sarvok', name: 'L\'Archiliche Sarvok', hpMin: 420, hpMax: 420, boss: true, tags: ['mortvivant'],
+    id: 'sarvok', name: 'L\'Archiliche Sarvok', hpMin: 340, hpMax: 340, boss: true, tags: ['mortvivant'],
     passive: 'L\'armée de la Nécropole : il ne peut pas être ciblé pendant 4 tours, ou jusqu\'à 12 morts.',
     passive2: 'Domination : il s\'empare d\'un de tes sorts et le retourne contre toi. Sous 40 %, ses Gardiens de glace le protègent.',
     cycle: [{ kind: 'summon', id: 'squelette_pont', max: 6, count: 2, label: 'Lever l\'armée' }],
@@ -313,12 +313,12 @@ export const HARD_ENCOUNTERS_12: Encounter[] = [
   { kind: 'combat', name: 'La nuée et la liche', enemies: ['rat_crypte', 'rat_crypte', 'liche_novice', 'rat_crypte', 'rat_crypte'] },
 ];
 export const ELITE_ENCOUNTERS_12: Encounter[] = [
-  { kind: 'combat', name: 'Gruthak, l\'Abomination', enemies: ['gruthak'], enrageTurn: 8, loot: 'gruthak' },
+  { kind: 'combat', name: 'Gruthak, l\'Abomination', enemies: ['gruthak'], enrageTurn: 10, loot: 'gruthak' },
   { kind: 'combat', name: 'La Matrone des bandelettes', enemies: ['momie_garde', 'matrone', 'momie_garde'], enrageTurn: 12, loot: 'matrone' },
   { kind: 'combat', name: 'Le Gardien du charnier', enemies: ['rat_crypte', 'charnier', 'rat_crypte'], enrageTurn: 12, loot: 'charnier' },
 ];
 export const BOSS_ENCOUNTER_12: Encounter = {
-  kind: 'combat', name: 'Le Recouseur', enemies: ['momie_garde', 'assemblage', 'recouseur', 'assemblage', 'momie_garde'], enrageTurn: 18,
+  kind: 'combat', name: 'Le Recouseur', enemies: ['momie_garde', 'recouseur', 'assemblage', 'momie_garde'], enrageTurn: 20,
 };
 export const HIDDEN_FIGHTS_12: Encounter[] = [
   { kind: 'combat', name: 'La table renversée', enemies: ['assemblage', 'rat_crypte', 'rat_crypte'], ambush: true },

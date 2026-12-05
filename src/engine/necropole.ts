@@ -21,12 +21,15 @@ export const NECRO = {
   twinHeal: 30,
   twinRage: 3,
   gruthakRejoin: 2, // tours avant qu'un morceau se recouse
-  gruthakHeal: 30,
+  gruthakHeal: 20,
   charnierBlock: 3,
-  recouseurCut: 0.3, // sous 30 % : il se coud lui-même
+  recouseurCut: 0.3,
+  sewnStrike: 0.75, // coup d'une Abomination : la somme des coups cousus × 0,75 // sous 30 % : il se coud lui-même
   sarvokTurns: 4, // durée de la phase 1
   sarvokDeaths: 12,
   sarvokPhase3: 0.4,
+  sarvokGuards: 3, // Gardiens de glace de la phase 3
+  sarvokGuardHp: 28, // leurs PV (40 dans les combats ordinaires)
   dominationHit: 15,
   dominationBlock: 20,
   oeilHit: 8,
@@ -243,10 +246,10 @@ export function necroIntent(c: CombatState, e: EnemyState, i: Extract<Intent, { 
     case 'couture': {
       const pair = (e.stitch ?? []).map((uid) => c.enemies.find((x) => x.uid === uid && !x.dead)).filter((x): x is EnemyState => !!x);
       if (pair.length < 2) {
-        const n = 2 - livingEnemies(c).filter((x) => SEWABLE.has(x.defId)).length;
-        for (let k = 0; k < Math.max(2, n); k++) spawn(c, 'assemblage', e);
+        // Plus assez de sbires : un seul Assemblage sort de ses cuves (tuer les sbires doit payer).
+        spawn(c, 'assemblage', e);
         fx(c, { kind: 'buff', who: e.uid, label: 'Sort de ses cuves' });
-        log(c, 'Le Recouseur sort deux Assemblages de ses cuves.');
+        log(c, 'Le Recouseur sort un Assemblage de ses cuves.');
       } else {
         sew(c, e, pair[0], pair[1]);
       }
@@ -400,7 +403,8 @@ function strikeOf(id: string): number {
 export function necroFixIntent(c: CombatState, e: EnemyState): void {
   if (e.dead) return;
   if (e.defId === 'abomination') {
-    const dmg = (e.sewn ?? []).reduce((a, id) => a + strikeOf(id), 0);
+    // Les coups des morceaux cousus, à 75 % (ils frappent moins bien ensemble).
+    const dmg = Math.round((e.sewn ?? []).reduce((a, id) => a + strikeOf(id), 0) * NECRO.sewnStrike);
     e.intent = { kind: 'attack', dmg, label: 'Coups cousus' };
   }
   if (e.defId === 'cloche') {
@@ -517,10 +521,10 @@ export function necroAfterDamage(c: CombatState, target: EnemyState, lost: numbe
   if (target.defId === 'sarvok' && (target.phase ?? 1) === 2 && target.hp > 0 && target.hp < target.maxHp * NECRO.sarvokPhase3) {
     target.phase = 3;
     target.step = 0;
-    for (let k = 0; k < 4; k++) spawn(c, 'gardien_glace', target);
+    for (let k = 0; k < NECRO.sarvokGuards; k++) spawn(c, 'gardien_glace', target, NECRO.sarvokGuardHp);
     necroFixIntent(c, target);
     fx(c, { kind: 'banner', text: 'Les Gardiens de glace se dressent !' });
-    log(c, 'Sarvok appelle quatre Gardiens de glace : tant que deux au moins tiennent, il subit moitié moins de dégâts.');
+    log(c, 'Sarvok appelle trois Gardiens de glace : tant que deux au moins tiennent, il subit moitié moins de dégâts.');
   }
   return false;
 }

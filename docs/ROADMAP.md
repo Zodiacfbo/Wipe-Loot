@@ -117,7 +117,12 @@
   - [x] Lot 3 : Yzhar, l'enchaînement après Vhaeryx et son butin épique
   - [x] Lot 4 : événements, combats cachés, les Veilleurs de l'Aurore
   - [x] Lot 5 : équilibrage sur 3 actes et difficulté
-- [ ] Expédition de la Nécropole céleste (3 chapitres : Sonneur de glas, Recouseur, Sarvok ; fiche `docs/actes/NECROPOLE.md`)
+- [x] Expédition de la Nécropole céleste (3 chapitres : Sonneur de glas, Recouseur, Sarvok ; fiche `docs/actes/NECROPOLE.md`, §12 « Ce qui est en jeu »), faite le 5 décembre 2026
+  - [x] Lot 1 : le socle (choix dans le hall, échelle de difficulté à part, Givre de la mort, Ilvane) et le chapitre I
+  - [x] Lot 2 : le chapitre II (Gruthak, le Recouseur)
+  - [x] Lot 3 : le chapitre III (Vaelith, Sarvok) et la fin
+  - [x] Lot 4 : 13 hauts faits, tenues Glas, Suture et Givre, carnet, archives, sprites animés, premières passes du bot (`EQUILIBRAGE.md` §34)
+  - [ ] À suivre : passes à 100 runs par classe, chaque seigneur pour les 9 classes, retours des testeurs
 
 ### 3.2 Les classes (dans l'ordre de développement)
 - [x] Guerrier (prototype)

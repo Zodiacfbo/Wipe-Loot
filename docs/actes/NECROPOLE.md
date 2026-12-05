@@ -1,6 +1,6 @@
 # Expédition : la Nécropole céleste
 
-> Wipe & Loot · Fiche d'expédition · Version 0.2 (5 décembre 2026)
+> Wipe & Loot · Fiche d'expédition · Version 1.0 (5 décembre 2026, mise en jeu : voir §12)
 > Remplace l'acte bonus de 4 étapes (`ACTE_BONUS_NECROPOLE.md`, version 0.1, gardée pour mémoire).
 > Les chiffres sont **indicatifs** : ils serviront de base aux premières passes du bot.
 
@@ -237,3 +237,31 @@ Cinq par chapitre au plus, à écrire au moment de chaque lot. Premières idées
 | **2** | Le chapitre II : 6 ennemis, 3 gardiens (dont Gruthak retravaillé), le Recouseur, événements, butin, hauts faits et tenue. |
 | **3** | Le chapitre III : 5 ennemis, 3 gardiens, Sarvok, événements, fin de l'expédition, hauts faits, tenue Givre, archives. |
 | **4** | Équilibrage au bot (départ « comme une difficulté 2 », chaque seigneur pour les 9 classes), carnet, news. |
+
+---
+
+## 12. Ce qui est en jeu (5 décembre 2026, lots 1 à 4)
+
+**Le socle.**
+- Chapitres = actes 11, 12 et 13 (`ACTS`), affichés I à III (`chapterIndex`). `EXPEDITIONS` dans `acts.ts` : premier et dernier acte, seigneurs. `run.expedition = 'necropole'` (sauvegarde de la run en version 33), `expeditionOf`, `lastActOf` (remplace `LAST_ACT`).
+- Hall : deux onglets « 🔥 Profondeurs Ardentes » et « 💀 Nécropole céleste » (`expeditionTabs`), le second verrouillé (bulle) tant qu'Yzhar n'est pas vaincu (`necropoleOpen`). Difficulté, « Ce qui t'attend » et la fenêtre des 10 niveaux suivent l'onglet. Pas de quête légendaire : une phrase le dit (`note-necro`) ; le légendaire forgé est emporté comme d'habitude.
+- Échelle à part dans le profil (`difficultyNecro`, `lastDifficultyNecro`), `unlockedDifficulty(profile, classe, expédition)`.
+- Difficulté (`difficultyMods(niveau, 'necropole')`) : mêmes pourcentages ; niveau 6 = Givre 3 tours (au lieu de la Malédiction), niveau 9 = un sbire sur quatre se relève à 50 % (`undeadRise`, au lieu de la Puissance des gardiens), niveau 10 = mécanique des seigneurs un tour plus tôt (`lordHaste`) ; le vendeur coûte 25 % de plus partout (le départ « comme une difficulté 2 »). Aucune malédiction de départ.
+- **Givre de la mort** = le maléfice `impie` existant (la première carte du tour coûte 1 de plus), posé par `necroStartCombat` ; pastille « Givre N ». Objet `frostImmune` pour y échapper.
+- Ilvane, la dernière Veilleuse, remplace Brégan pour la bénédiction.
+- Score : seigneurs 120 / 170 / 250 points, plus 100 « Vainqueur de la Nécropole ».
+
+**Les mécaniques** (`src/engine/necropole.ts`, réglages dans `NECRO`, ennemis dans `enemies_necropole.ts`) :
+- Une intention nouvelle `{ kind: 'necro', act }` (glas, couture, injection, embaumer, dévorer, drain, relever, retourner, domination, détonation).
+- Cartes **gelées** (`CardInstance.gele`) : +1 au coût (`energyCost(c, id, up, carte)`), dégelées une fois jouées.
+- Chapitre I : Spectre intangible un tour sur deux (les Attaques ne passent pas), Archer protégé (−25 % aux Attaques tant qu'il a un allié), Sentinelle qui retient une carte (20 dégâts dans le tour pour la libérer), Jumeaux du suaire (le survivant +30 PV et +3 Puissance), Morwen et ses Larmes (1 PV par Larme en main en fin de tour). **Sonneur de glas** : le Glas gèle toute ta main et lui donne 1 Puissance par carte ; la **Cloche** ne meurt pas tant qu'il vit : à 0 PV elle se fêle 2 tours et le prochain Glas saute ; elle tombe avec lui.
+- Chapitre II : Embaumeur (injection), Charnier (blocage par cadavre ; une carte de zone disperse les cadavres), Matrone (emmaillote une carte tant qu'une Momie vit), **Gruthak** (à 75, 50 et 25 % une couture lâche : un morceau rampe vers lui et le soigne de 30 s'il le rejoint ; déchaînement au tour 8). **Recouseur** : la Couture fusionne deux sbires en une Abomination (PV additionnés, coup = somme), il subit +50 % ce tour-là ; sous 30 % il se coud à sa plus grosse Abomination (phase 2).
+- Chapitre III : Champion déchu (copie le type de ta dernière carte), Gardien de glace (résiste aux Attaques), Âmes liées, Nécromancien (relève), Wyrm d'os, Gardes du trône (Puissance partagée), **Vaelith** (gardienne ou événement : sous 50 % elle se libère, le combat est gagné, +20 PV), Œil de la Nécropole. **Sarvok** : phase 1 hors d'atteinte sur son trône, son armée arrive par vagues (4 tours, 3 au niveau 10, ou 12 morts) ; phase 2 il vole un sort de ta barre ; sous 40 %, quatre Gardiens de glace se dressent (moitié des dégâts tant que deux tiennent) et il alterne Domination et Éclair de givre.
+- 9 événements (3 par chapitre) : chapelle des Veilleurs, chien d'os, pont effondré ; table de dissection, cuves, apothicaire ; champion pris dans la glace, trône vide, âmes perdues.
+- Butin : environ 60 objets, 9 tables de gardiens, `BOSS_LOOT` 11 à 13, armes jumelles.
+
+**La progression** : 13 hauts faits (groupe « Nécropole céleste », plus le secret de Vaelith : `necroMarks` du combat), tenues **Glas**, **Suture** et **Givre** (une par seigneur, sans raccourci par la victoire), carnet (❄ devant la difficulté, seigneurs de la Nécropole, « Nécropole : difficulté battue »), archives (trois groupes « Nécropole · Chapitre … » et lore de chaque ennemi).
+
+**Les dessins** : `tools/pixel/necropole.py` (32 ennemis, Ilvane, la Larme), animés par `animations.py`.
+
+**Bot** : `simulateRun(..., expedition)` et `EXPEDITION=necropole` pour `difficulte.sim`. Mesures dans `EQUILIBRAGE.md` §34.
