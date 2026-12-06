@@ -2306,16 +2306,15 @@ function attenteHtml(): string {
       ? 'L\'étape 1 sera marquée sur ta carte. Chaque étape réussie révèle la suivante. Si tu passes à côté d\'une étape, la quête s\'arrête pour cette expédition.'
       : `Elle s'ouvre à partir de la <b>difficulté ${LEGENDARY_MIN_DIFFICULTY}</b>. L'étape 1 sera alors marquée sur ta carte.`}</span></div>` : '';
   const max = maxDifficulty();
-  const rows = difficultyTexts(exp).map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === d ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
+  const rows = difficultyTexts(exp).map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === d ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`);
   return `<div class="overlay opaque"><div class="ecran fenetre-difficulte">
       <h2>Ce qui t'attend en difficulté ${d}</h2>
       ${list}
       ${quest}
-      <details class="dix-niveaux"><summary>Les ${difficultyTexts(exp).length - 1} niveaux${exp === 'necropole' ? ' de la Nécropole' : ''}</summary>
-        <p>Chaque niveau ajoute une contrainte à celles d'avant. Gagner une expédition débloque le suivant. +10 % de score par niveau.</p>
+      <div class="dix-niveaux">
         <p class="ligne-seigneurs">⚔️ ${lordScalingText()}</p>
-        <ol class="liste-difficultes">${rows}</ol>
-      </details>
+        <div class="deux-colonnes"><ol class="liste-difficultes">${rows.slice(1, 7).join('')}</ol><ol class="liste-difficultes">${rows.slice(7).join('')}</ol></div>
+      </div>
       <button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button>
     </div></div>`;
 }

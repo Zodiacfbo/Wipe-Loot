@@ -1306,6 +1306,6 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 /* Une seule fenêtre de difficulté : ce qui t'attend, puis les niveaux repliés. */
 .fenetre-difficulte { justify-content: flex-start; padding-top: 28px; gap: 12px; overflow-y: auto; }
 .dix-niveaux { width: 1100px; max-width: 100%; text-align: center; }
-.dix-niveaux summary { cursor: pointer; color: var(--or-clair); font-weight: 700; margin-bottom: 6px; }
 .dix-niveaux p { margin: 4px auto; max-width: none; text-align: center; }
-.dix-niveaux .liste-difficultes { width: 100%; }
+.dix-niveaux .deux-colonnes { display: flex; gap: 18px; align-items: flex-start; }
+.dix-niveaux .liste-difficultes { flex: 1; width: auto; grid-template-columns: 1fr; }
