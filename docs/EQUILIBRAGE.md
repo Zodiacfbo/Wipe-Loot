@@ -927,3 +927,17 @@ Bot « moyen », 30 runs par case (± 17 points : un premier tri), `EXPEDITION=n
 | Démoniste Démo/Destr | 100 % | 97 % | 80 % | | 93 % |
 
 **Lecture** : la Nécropole 0 tient la cible pour 9 profils sur 11 (dans la marge). **À surveiller** : le **Paladin** (20 % contre 63 %), qui bute surtout sur Sarvok (Gardiens de glace résistants aux Attaques, Domination sur Jugement) ; le Démoniste Démonologie reste à part, comme aux Profondeurs. La Nécropole 10 est presque infranchissable au bot moyen (0 à 7 %) : à revoir avec le bot expert avant de toucher aux chiffres. Ensuite : 100 runs par classe et chaque seigneur pour les 9 classes.
+
+### 34.1 Les Gardiens de glace de Sarvok deviennent mixtes (6 décembre 2026)
+
+**Problème** : en phase 3, les 3 Gardiens résistaient tous aux Attaques, et Sarvok prend moitié moins de dégâts tant que deux tiennent : le Paladin (et un peu le Guerrier), qui tape presque seulement avec des Attaques, n'en venait pas à bout. **Choix B** : un Gardien résiste aux Attaques, un aux Sorts, le dernier à rien (`EnemyState.resist`, qui remplace la résistance de la fiche ; `'aucune'` = sans résistance) ; ils frappent 8 au lieu de 10 (`sarvokGuardHit`). Les Gardiens des combats ordinaires ne changent pas.
+
+Sonde, 40 runs, 10 points, Nécropole 0, mêmes graines avant et après :
+
+| Profil | Avant | Après | Chutes contre Sarvok |
+|---|---|---|---|
+| Paladin Vind/Sacré | 11/40 (28 %) | **26/40 (65 %)** | 98 → 40 |
+| Guerrier Prot/Fur | 26/40 (65 %) | 29/40 (73 %) | 21 → 1 |
+| Prêtre Disc/Sacré | 16/40 | 16/40 | (bute sur le Recouseur avant) |
+
+Le Paladin rejoint sa valeur des Profondeurs en difficulté 2 (63 %). À surveiller ensuite : le Prêtre contre le Recouseur.
