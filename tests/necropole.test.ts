@@ -184,3 +184,21 @@ describe('le contenu', () => {
     }
   });
 });
+
+describe('la Cloche fêlée (6 décembre 2026)', () => {
+  it('chaque tour, premier compris : 5 dégâts à l\'ennemi qui a le plus de PV, ou 5 blocage', () => {
+    const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, id: 'parade', upgraded: false }));
+    const enc: Encounter = { kind: 'combat', name: 'Test', enemies: ['rat_crypte', 'momie_garde'] };
+    let hits = 0, blocks = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const c = createCombat(enc, deck, 80, 80, seed, 100, { bellToll: 5 }, [], undefined, 'guerrier');
+      const [rat, momie] = c.enemies;
+      expect(rat.hp).toBe(rat.maxHp); // jamais le petit, plus de dégâts à tous
+      if (momie.hp === momie.maxHp - 5 && c.player.block === 0) hits++;
+      else if (momie.hp === momie.maxHp && c.player.block === 5) blocks++;
+    }
+    expect(hits + blocks).toBe(40);
+    expect(hits).toBeGreaterThan(8);
+    expect(blocks).toBeGreaterThan(8);
+  });
+});

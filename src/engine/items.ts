@@ -49,6 +49,7 @@ export interface ItemEffects {
   healOnKill?: number; // soigne X PV quand un ennemi meurt
   onKillAoe?: number; // quand un ennemi meurt, X dégâts à tous les autres
   startAoe?: number; // au début du combat, X dégâts à tous les ennemis
+  bellToll?: number; // Cloche fêlée : au début de chaque tour, X dégâts à l'ennemi le plus en vie ou X blocage (une chance sur deux)
   startBlock?: number; // commence chaque combat avec X blocage
   startPuissance?: number; // commence chaque combat avec X Puissance
   startRobustesse?: number; // commence chaque combat avec X Robustesse
@@ -556,7 +557,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('amulette_glas', 'Amulette du glas', 'amulette', 'rare', '+12 PV max. Les maléfices que tu subis durent 1 tour de moins.', { maxHp: 12, debuffReduce: 1 }),
   item('glas_eternel', 'Glas éternel', 'arme', 'epique', 'Tes Attaques infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { attackBonus: 6, killEnergy: 1 }),
   item('sceptre_glas', 'Sceptre du glas éternel', 'arme', 'epique', 'Tes Sorts infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { spellBonus: 6, killEnergy: 1 }),
-  item('cloche_felee', 'Cloche fêlée', 'bijou', 'epique', 'Au début de chaque combat : 10 blocage, et 10 dégâts à tous les ennemis.', { startBlock: 10, startAoe: 10 }),
+  item('cloche_felee', 'Cloche fêlée', 'bijou', 'epique', 'Chaque tour, une chance sur deux : 5 dégâts à l\'ennemi le plus en vie, ou 5 blocage.', { bellToll: 5 }),
   item('couronne_glas', 'Couronne du glas', 'amulette', 'epique', '+1 carte piochée par tour. +10 PV max.', { turnDraw: 1, maxHp: 10 }),
   item('bague_sonneur', 'Bague du Sonneur', 'bague', 'epique', '+1 Puissance au début de chaque combat. Les maléfices que tu subis durent 1 tour de moins.', { startPuissance: 1, debuffReduce: 1 }),
   // Chapitre II : gardiens

@@ -388,6 +388,16 @@ export function startPlayerTurn(c: CombatState): void {
   }
   p.fearless = false;
   if (c.gear?.turnRage) gainRage(c, c.gear.turnRage); // Colère intérieure
+  // Cloche fêlée (6 décembre 2026) : une chance sur deux, des dégâts à l'ennemi qui a le plus de PV, sinon du blocage.
+  if (c.gear?.bellToll) {
+    const n = c.gear.bellToll;
+    const foes = livingEnemies(c).filter((e) => !e.submerged);
+    if (foes.length > 0 && random(c) < 0.5) {
+      const t = foes.reduce((a, e) => (e.hp > a.hp ? e : a));
+      fx(c, { kind: 'tick', who: t.uid, amount: n, label: 'Cloche fêlée' });
+      damageEnemy(c, t, n);
+    } else gainBlock(c, n, false);
+  }
   // Pouvoirs de début de tour
   if (power(c, 'furie_inextinguible')) gainRage(c, power(c, 'furie_inextinguible'));
   if (power(c, 'concentration') && p.rage >= 5) {
