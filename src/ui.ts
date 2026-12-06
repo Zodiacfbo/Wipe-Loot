@@ -220,7 +220,7 @@ interface UiState {
   selection: Selection;
   /** « Plus tard » sur la fenêtre de nouvelle version : cachée jusqu'au prochain retour au hall. */
   updateLater?: boolean;
-  overlay: 'deck' | 'menu' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
+  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
@@ -2855,14 +2855,15 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
       <div class="legende-talents">
         <span><i class="forme k-passif"></i>Passif</span><span><i class="forme k-sort"></i>Sort de barre</span><span><i class="forme k-epique"></i>Carte épique</span>
       </div>
-      <ul>
+      <p class="resume-talents">1 point par niveau. Un talent par palier, de haut en bas. Deux arbres au plus. Gratuit à changer entre deux expéditions.</p>
+      <details class="regles-talents"><summary>Toutes les règles</summary><ul>
         <li>1 point par niveau de classe.</li>
         <li>Un palier coûte 1 point, la carte épique ${EPIC_TIER_COST} : un arbre complet en coûte ${4 + EPIC_TIER_COST}, tu ne peux en finir qu'un seul.</li>
         <li>Un seul talent par palier.</li>
         <li>Deux arbres au plus : un principal (jusqu'à ${4 + EPIC_TIER_COST} points), un secondaire à ${SECONDARY_MAX_POINTS} points au plus.</li>
         <li>Un talent dans un palier ouvre le suivant.</li>
         <li>Changer ses talents est gratuit entre deux expéditions.</li>
-      </ul>
+      </ul></details>
     </aside>`;
   }
   const tree = treesFor(cls).find((tr) => tr.id === sel.tree)!;
@@ -3247,7 +3248,7 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'difficultes') {
     const max = maxDifficulty();
     const rows = difficultyTexts(chosenExpedition()).map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === chosenDifficulty() ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
-    return `<div class="overlay"><div class="ecran" style="justify-content:flex-start;padding-top:28px;gap:10px">
+    return `<div class="overlay opaque"><div class="ecran" style="justify-content:flex-start;padding-top:28px;gap:10px">
       <h2>Les niveaux de difficulté${chosenExpedition() === 'necropole' ? ' de la Nécropole' : ''}</h2>
       <p>Chaque niveau ajoute une contrainte à toutes celles des niveaux précédents. Gagner une expédition débloque le niveau suivant. Chaque niveau donne +10 % de score.</p>
       <p class="ligne-seigneurs">⚔️ ${lordScalingText()}</p>
@@ -3329,13 +3330,34 @@ function overlayHtml(run: RunState | null): string {
     });
     return itemGridOverlay('Tables de butin', 'Les gardiens de cette carte, et ce qu\'ils peuvent faire tomber. Un objet reste caché tant que tu ne l\'as jamais obtenu.', groups);
   }
+  if (ui.overlay === 'talents-run' && run) {
+    const groups = treesFor(run.classId).map((tree) => {
+      const mine = tree.tiers.flat().filter((d) => run.talents.includes(d.id));
+      if (!mine.length) return '';
+      const rows = mine.map((d) => {
+        const kind = talentKind(d);
+        let text = d.text;
+        if (d.card && CARDS[d.card]) text = `Carte <b>${CARDS[d.card].name}</b> dans ton paquet : ${CARDS[d.card].text(false)}`;
+        else if (d.spell) text = d.text.replace(/^Ajoute ce sort à ta barre(?: \([^)]*\))? : /, 'Sort de barre : ');
+        return `<li class="k-${kind}"><span class="icone-talent k-${kind} pris"><img class="px" src="${A(talentIcon(d))}" alt=""></span><div><b>${d.name}</b><span>${text}</span></div></li>`;
+      }).join('');
+      return `<section class="talents-run-arbre"><h3>${tree.name} <small>${mine.length} talent${mine.length > 1 ? 's' : ''}</small></h3><ul>${rows}</ul></section>`;
+    }).join('');
+    return `<div class="overlay"><div class="ecran talents-run">
+      <h2>Mes talents</h2>
+      <p>Fixés pour toute l'expédition : tu pourras les changer au hall.</p>
+      <div class="talents-run-liste">${groups}</div>
+      <button type="button" class="gros-bouton secondaire" data-action="menu">Retour</button>
+    </div></div>`;
+  }
   if (ui.overlay === 'menu') {
     return `<div class="overlay"><div class="ecran">
       <h2>Menu</h2>
       <p>La partie est sauvegardée après chaque action : tu peux fermer le navigateur et revenir plus tard.</p>
       <div class="actions">
         <button type="button" class="gros-bouton" data-action="fermer">Reprendre</button>
-        <button type="button" class="gros-bouton secondaire" data-action="titre">Retour au hall de la guilde</button>
+        ${ui.run?.talents.length ? `<button type="button" class="gros-bouton secondaire" data-action="talents-run">Mes talents · ${ui.run.talents.length}</button>` : ''}
+        <button type="button" class="gros-bouton secondaire" data-action="titre">Retour au hall<small>la partie est gardée</small></button>
         ${cloud.user ? '<button type="button" class="gros-bouton secondaire" data-action="ouvrir-messages">💡 Signaler un bug</button>' : ''}
         ${isDevBuild() ? '<button type="button" class="gros-bouton secondaire bouton-test" data-action="test">🛠 Outil de test</button>' : ''}
       </div>
@@ -4045,6 +4067,7 @@ function handleClick(ev: MouseEvent): void {
     case 'deck-type': ui.deckType = el.dataset.type || null; render(); return;
     case 'deck-tri': ui.deckSort = el.dataset.tri as UiState['deckSort']; render(); return;
     case 'menu': ui.overlay = 'menu'; render(); return;
+    case 'talents-run': ui.overlay = 'talents-run'; render(); return;
     case 'fermer': ui.overlay = null; render(); return;
     case 'equipement': ui.overlay = 'equipement'; ui.equipSel = null; render(); return;
     case 'equip-voir': ui.equipSel = el.dataset.id ?? null; render(); return;

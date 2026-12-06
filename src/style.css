@@ -1288,3 +1288,20 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .onglet-exp[data-exp="necropole"].actif { border-color: #7ec8e8; background: rgba(30, 50, 70, .85); color: #dff4ff; }
 .note-necro { font-size: 12px; color: #a8d8ec; margin: 4px 0; }
 .carnet-diff.necro { color: #7ec8e8; }
+
+/* Mes talents, pendant l'expédition (Menu) */
+.ecran.talents-run { justify-content: flex-start; padding-top: 28px; gap: 10px; }
+.talents-run-liste { display: flex; gap: 16px; width: 1100px; max-height: 500px; overflow-y: auto; justify-content: center; }
+.talents-run-arbre { flex: 1; max-width: 520px; background: var(--panneau-sombre); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; }
+.talents-run-arbre h3 { margin: 0 0 8px; font-family: Cinzel, serif; color: var(--or-clair); font-size: 18px; }
+.talents-run-arbre h3 small { font-family: Nunito, sans-serif; font-size: 12px; color: #c9bcab; margin-left: 6px; }
+.talents-run-arbre ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.talents-run-arbre li { display: flex; gap: 10px; align-items: center; text-align: left; }
+.talents-run-arbre li .icone-talent { width: 44px; height: 44px; flex: none; }
+.talents-run-arbre li .icone-talent img { width: 30px; height: 30px; }
+.talents-run-arbre li div { display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; color: #d8cbb8; }
+.talents-run-arbre li b { color: var(--texte); font-size: 14px; }
+.gros-bouton small { display: block; font-size: 11px; font-weight: 600; opacity: 0.75; }
+.overlay.opaque { background: #120c09; }
+.fiche-talent .resume-talents { font-size: 14px; line-height: 1.35; color: #d8cbb8; margin: 6px 0; }
+.regles-talents summary { cursor: pointer; color: var(--or-clair); font-size: 13px; font-weight: 700; }
