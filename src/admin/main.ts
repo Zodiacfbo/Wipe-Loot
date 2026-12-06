@@ -197,7 +197,7 @@ function dashboard(d: Data): string {
   const lw = usageLevel(use.writes, LIMITE_ECRITURES);
   const max = Math.max(1, ...days.map((x) => x.players));
   const courbe = `<div class="a-courbe">${days.map((x) => `<div title="${x.day} : ${x.players} joueur(s), ${x.runs} run(s)"><i style="height:${(100 * x.players) / max}%"></i><span>${x.day === today ? 'auj.' : x.day.slice(8)}</span></div>`).join('')}</div>`;
-  const recent = d.runs.slice(0, 10).map((r) => `<tr><td>${esc(r.pseudo)}</td><td>${className(r.classe)}</td><td>${wherePill(r)}</td><td>${resultPill(r, true)}</td><td>${fmtDateHeure(r.finMs)}</td><td><code>${esc(r.version)}</code></td></tr>`).join('');
+  const recent = d.runs.slice(0, 10).map((r) => `<tr><td>${esc(r.pseudo)}</td><td>${className(r.classe)}</td><td>${wherePill(r)}</td><td>${r.difficulte}</td><td>${resultPill(r, true)}</td><td>${fmtDateHeure(r.finMs)}</td><td><code>${esc(r.version)}</code></td></tr>`).join('');
   const stops = stopsByEncounter(d.runs).slice(0, 8);
   const smax = Math.max(1, ...stops.map((s) => s.count));
   const retreats = retreatsByLord(d.runs);
@@ -211,7 +211,7 @@ function dashboard(d: Data): string {
     <p class="a-note">Consommation : estimation grossière ; les vrais chiffres sont dans la console Firebase, onglet Utilisation.</p>
     <div class="a-grille2">
       ${card('Joueurs actifs, jour par jour (14 jours)', courbe)}
-      ${card('Dernières runs', recent ? `<div class="a-defile"><table><tr><th>Joueur</th><th>Classe</th><th>Expédition</th><th>Résultat</th><th>Fin</th><th>Version</th></tr>${recent}</table></div>` : '<p class="a-note">Aucune run sur la période.</p>')}
+      ${card('Dernières runs', recent ? `<div class="a-defile"><table><tr><th>Joueur</th><th>Classe</th><th>Expédition</th><th>Diff.</th><th>Résultat</th><th>Fin</th><th>Version</th></tr>${recent}</table></div>` : '<p class="a-note">Aucune run sur la période.</p>')}
     </div>
     ${card('Où les expéditions s\'arrêtent', (stops.length ? `<table>${stops.map((s) => `<tr><td>${esc(s.cause)} <small>(${whereLabel(s)})</small></td><td>${s.count}</td><td class="a-large">${bar((100 * s.count) / smax)}</td></tr>`).join('')}</table>` : '<p class="a-note">Aucune défaite sur la période.</p>') + (retreats.length ? `<p class="a-orange">🏠 Retours à la guilde : ${retreats.map((x) => `${x.count} après ${x.lord}`).join(', ')}</p>` : ''))}
     ${card('Joueurs qui décrochent', drop.length ? `<p>${drop.map((p) => `${esc(p.pseudo)} <small>(vu le ${fmtDate(p.majMs)})</small>`).join(' · ')}</p>` : '<p class="a-note">Personne.</p>')}
