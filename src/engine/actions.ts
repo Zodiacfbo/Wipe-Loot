@@ -249,7 +249,7 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   if (isPaladin(c)) dmg *= paladinDamageMult(c, target); // Aura de concentration, l'Aurore ardente
   if (target.buffs.armureFracassee > 0) dmg *= 1.5;
   // Acte 3 : Résistance aux Attaques ou aux Sorts.
-  const resist = ENEMIES[target.defId]?.resist;
+  const resist = target.resist ?? ENEMIES[target.defId]?.resist;
   if ((resist === 'sorts' && spell) || (resist === 'attaques' && !spell)) dmg *= 0.5;
   // Dent de Gharul : la première Attaque contre un ennemi qui vient de resurgir inflige double dégâts.
   if (target.surfaced && g.surfaceDouble) dmg *= 2;

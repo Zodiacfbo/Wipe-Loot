@@ -1010,8 +1010,8 @@ function enemyChips(e: EnemyState): string {
   }
   if (e.buried) chips.push(`<span class="chip" title="Ne peut pas être ciblé ; les DoT et les zones le touchent. Resurgit dans ${e.buried} tour${e.buried > 1 ? 's' : ''}">Enseveli</span>`);
   else if (e.untargetable) chips.push('<span class="chip">Insaisissable</span>');
-  const resist = ENEMIES[e.defId].resist;
-  if (resist) chips.push(`<span class="chip">Résistance (${resist === 'sorts' ? 'Sorts' : 'Attaques'})</span>`);
+  const resist = e.resist ?? ENEMIES[e.defId].resist;
+  if (resist && resist !== 'aucune') chips.push(`<span class="chip">Résistance (${resist === 'sorts' ? 'Sorts' : 'Attaques'})</span>`);
   for (const d of e.dots ?? []) chips.push(`<span class="chip ombre" title="${d.dmg} dégâts au début de son tour${d.grow ? `, +${d.grow} à chaque fois` : ''}, encore ${d.turns} tours">${DOT_LABEL[d.id] ?? 'DoT'} ${d.dmg} · ${d.turns}t</span>`);
   if (e.curses?.includes('fatigue')) chips.push(`<span class="chip ombre">Fatigue : −${e.fatigue} dégâts (${e.fatigueTurns}t)</span>`);
   if (e.curses?.includes('elements')) chips.push(`<span class="chip ombre">Éléments : Sorts +${e.elements} % (${e.elementsTurns}t)</span>`);

@@ -32,6 +32,7 @@ export const NECRO = {
   sarvokPhase3: 0.4,
   sarvokGuards: 3, // Gardiens de glace de la phase 3
   sarvokGuardHp: 28, // leurs PV (40 dans les combats ordinaires)
+  sarvokGuardHit: 8, // leur coup (10 dans les combats ordinaires)
   dominationHit: 15,
   dominationBlock: 20,
   oeilHit: 8,
@@ -410,6 +411,8 @@ export function necroFixIntent(c: CombatState, e: EnemyState): void {
     const dmg = Math.round((e.sewn ?? []).reduce((a, id) => a + strikeOf(id), 0) * NECRO.sewnStrike);
     e.intent = { kind: 'attack', dmg, label: 'Coups cousus' };
   }
+  // Les Gardiens appelés par Sarvok frappent moins fort que ceux des combats ordinaires.
+  if (e.defId === 'gardien_glace' && e.resist && e.intent.kind === 'attack') e.intent = { ...e.intent, dmg: NECRO.sarvokGuardHit };
   if (e.defId === 'cloche') {
     const s = alive(c, 'sonneur');
     const label = (e.cracked ?? 0) > 0 ? `Fêlée (${e.cracked} tour${e.cracked! > 1 ? 's' : ''})` : s ? glasLabel(s) : 'Se tait';
@@ -524,10 +527,16 @@ export function necroAfterDamage(c: CombatState, target: EnemyState, lost: numbe
   if (target.defId === 'sarvok' && (target.phase ?? 1) === 2 && target.hp > 0 && target.hp < target.maxHp * NECRO.sarvokPhase3) {
     target.phase = 3;
     target.step = 0;
-    for (let k = 0; k < NECRO.sarvokGuards; k++) spawn(c, 'gardien_glace', target, NECRO.sarvokGuardHp);
+    // Trois Gardiens mixtes : un résiste aux Attaques, un aux Sorts, le dernier à rien (chaque classe a une cible à sa portée).
+    const kinds = ['attaques', 'sorts', 'aucune'] as const;
+    for (let k = 0; k < NECRO.sarvokGuards; k++) {
+      const g = spawn(c, 'gardien_glace', target, NECRO.sarvokGuardHp);
+      g.resist = kinds[k % kinds.length];
+      necroFixIntent(c, g);
+    }
     necroFixIntent(c, target);
     fx(c, { kind: 'banner', text: 'Les Gardiens de glace se dressent !' });
-    log(c, 'Sarvok appelle trois Gardiens de glace : tant que deux au moins tiennent, il subit moitié moins de dégâts.');
+    log(c, 'Sarvok appelle trois Gardiens de glace (l\'un résiste aux Attaques, un autre aux Sorts) : tant que deux au moins tiennent, il subit moitié moins de dégâts.');
   }
   return false;
 }

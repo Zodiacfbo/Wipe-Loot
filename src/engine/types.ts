@@ -322,6 +322,8 @@ export interface EnemyState {
   cracked?: number;
   /** Intangible (Spectre du vent) : les Attaques ne le touchent pas. */
   intangible?: boolean;
+  /** Nécropole : une résistance propre à cet ennemi, qui remplace celle de sa fiche ('aucune' : sans résistance). Les Gardiens de Sarvok. */
+  resist?: 'sorts' | 'attaques' | 'aucune';
   /** Abomination : les ennemis cousus en lui (ids), dont il additionne les coups ; les deux sbires annoncés pour la Couture. */
   sewn?: string[];
   stitch?: number[];

@@ -138,6 +138,17 @@ describe('les seigneurs', () => {
     expect(sv.hp).toBe(hp);
   });
 
+  it('phase 3 : trois Gardiens mixtes (Attaques, Sorts, aucune), qui frappent moins fort', () => {
+    const c = fight(BOSS_ENCOUNTER_13);
+    const sv = enemy(c, 'sarvok');
+    sv.phase = 2;
+    sv.untargetable = false;
+    damageEnemy(c, sv, sv.hp - Math.floor(sv.maxHp * NECRO.sarvokPhase3) + 1);
+    const guards = c.enemies.filter((e) => e.defId === 'gardien_glace' && !e.dead);
+    expect(guards.map((g) => g.resist).sort()).toEqual(['attaques', 'aucune', 'sorts']);
+    for (const g of guards) expect(g.intent.kind === 'attack' && g.intent.dmg).toBe(NECRO.sarvokGuardHit);
+  });
+
   it('Vaelith se libère sous la moitié de ses PV : le combat est gagné', () => {
     const c = fight({ kind: 'combat', name: 'Vaelith', enemies: ['vaelith'] });
     const v = enemy(c, 'vaelith');
