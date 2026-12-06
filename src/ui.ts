@@ -105,7 +105,7 @@ import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, P
 import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
-import { CLASSES, CLASS_BY_ID, bestLevel, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
+import { CLASSES, CLASS_BY_ID, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
 import { difficultySummary, difficultyTexts, lordScalingText, MAX_DIFFICULTY } from './engine/difficulty';
 import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
@@ -2034,7 +2034,7 @@ function robeTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
     <div class="carnet-classes">${classes}</div>
     <div class="vestiaire">${tiles}</div>
     ${hasLeg ? `<button type="button" class="bouton option-leg ${legOn ? 'actif' : ''}" data-action="leg-montrer" data-cls="${cls}">${legOn ? '☑' : '☐'} Montrer le légendaire forgé sur le héros</button>` : ''}
-    <p class="note">La tenue choisie est portée partout : combat, feu de camp, hall, écran des classes. Des couleurs seulement, aucune puissance.</p>
+    <p class="note">Des couleurs seulement, aucune puissance.</p>
   </div>`;
 }
 
@@ -2073,7 +2073,7 @@ function hfTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
       .map((h) => ({ h, pr: hfProgress(p, h.id) }))
       .filter((x): x is { h: HautFait; pr: [number, number] } => !!x.pr && x.pr[0] > 0)
       .sort((a, b) => b.pr[0] / b.pr[1] - a.pr[0] / a.pr[1]).slice(0, 3);
-    side = `<aside class="fiche-talent"><div class="titre-fiche">Hauts faits</div><p>Des défis à remplir, sans aucune puissance en jeu : seulement pour la gloire. Touche une icône pour voir sa fiche.</p>
+    side = `<aside class="fiche-talent"><div class="titre-fiche">Hauts faits</div><p>Pour la gloire, aucune puissance. Touche une icône.</p>
       ${near.length ? `<h3 class="titre-proche">Tout près du but</h3>${near.map(({ h, pr }) => `<button type="button" class="hf-proche" data-action="hf-voir" data-id="${h.id}"><span class="ic">${hfIcon(h)}</span><div><b>${h.name}</b><span>${nb(pr[0])} / ${nb(pr[1])}</span></div></button>`).join('')}` : ''}</aside>`;
   }
   return `<div class="ecran ecran-archives">
@@ -2181,19 +2181,18 @@ function archivesScreen(): string {
     .map(([id, label]) => `<button type="button" class="onglet ${tab === id ? 'actif' : ''}" data-action="archives-onglet" data-tab="${id}">${label} · ${archiveTabProgress(id).pct} %</button>`).join('')
     + `<button type="button" class="onglet ${tab === 'mots' ? 'actif' : ''}" data-action="archives-onglet" data-tab="mots">Glossaire</button>`;
   if (tab === 'mots') return glossaryScreen(tabs);
-  const { seen, total } = archiveTabProgress(tab);
   const groups = archiveGroups(tab);
   const body = groups.map((g) => `<section class="groupe-archives"><h3>${g.title} · ${g.entries.filter((e) => e.seen).length}/${g.entries.length}</h3><div class="tuiles-archives">${g.entries.map((e) =>
     `<button type="button" class="tuile-archive ${tab} ${e.cls} ${e.seen ? '' : 'inconnue'} ${ui.archiveSel === e.key ? 'choisie' : ''}" data-action="archives-voir" data-id="${e.key}" aria-label="${e.seen ? archiveName(tab, e.key) : 'Pas encore découvert'}">${e.icon}${e.seen && e.badge ? `<span class="compteur-archive">${e.badge}</span>` : ''}${!e.seen && tab !== 'monstres' ? '<span class="compteur-archive">?</span>' : ''}</button>`).join('')}</div></section>`).join('');
   const entry = groups.flatMap((g) => g.entries).find((e) => e.key === ui.archiveSel);
   return `<div class="ecran ecran-archives">
     <div class="archives-gauche">
-      <div class="tete-talents"><h2>Archives</h2><div class="onglets">${tabs}</div><span class="points-talent">${seen} / ${total}</span></div>
+      <div class="tete-talents"><h2>Archives</h2><div class="onglets">${tabs}</div></div>
       <div class="contenu-archives" data-scroll="archives:${tab}">${body}</div>
     </div>
     <div class="archives-droite">
       <button type="button" class="bouton bouton-retour" data-action="titre">Retour</button>
-      ${entry ? archiveSheet(tab, entry) : `<aside class="fiche-talent vide"><div class="titre-fiche">Archives de la guilde</div><p>Touche une icône pour voir sa fiche.</p><p>Ce que tu n'as pas encore découvert reste caché : une silhouette pour les monstres, un « ? » pour le reste.</p></aside>`}
+      ${entry ? archiveSheet(tab, entry) : `<aside class="fiche-talent vide"><div class="titre-fiche">Archives de la guilde</div><p>Touche une icône pour voir sa fiche.</p></aside>`}
     </div>
   </div>`;
 }
@@ -2693,7 +2692,7 @@ function classScreen(): string {
   const n = unlocksAvailable(profile);
   const [button, note] = {
     libre: [`<button type="button" class="gros-bouton" data-action="classe-depart-voir" data-id="${c.id}">Choisir le ${c.name}</button>`, 'Tu arriveras ensuite au hall de la guilde, d\'où partent les expéditions. Les autres classes se débloqueront en montant de niveau.'],
-    jouee: ['<button type="button" class="gros-bouton" disabled>Classe jouée</button>', 'C\'est la classe de tes prochaines expéditions.'],
+    jouee: ['<button type="button" class="gros-bouton" disabled>Classe jouée</button>', ''],
     debloquee: [`<button type="button" class="gros-bouton" data-action="classe-active" data-id="${c.id}">Jouer le ${c.name}</button>`, ''],
     'a-debloquer': [`<button type="button" class="gros-bouton" data-action="debloquer" data-id="${c.id}">Débloquer le ${c.name}</button>`, `Tu peux débloquer ${n} classe${n > 1 ? 's' : ''} : c'est toi qui choisis.`],
     verrouillee: ['<button type="button" class="gros-bouton" disabled>À débloquer</button>', next ? `Prochaine classe quand l\'une de tes classes atteint le niveau ${next}.` : ''],
@@ -2701,7 +2700,7 @@ function classScreen(): string {
   }[st];
   const sub = first
     ? 'Choisis <b>une seule</b> classe pour commencer. Les autres se débloquent en montant de niveau.'
-    : `Meilleur niveau : ${bestLevel(profile)}${next ? ` · prochaine classe au niveau ${next}` : ''}`;
+    : next ? `Prochaine classe au niveau ${next}` : '';
   return `<div class="ecran ecran-classes">
     <div class="tete-talents">
       <h2>${first ? 'Choisis ta classe' : 'Les classes'}</h2>
