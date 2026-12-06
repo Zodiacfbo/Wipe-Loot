@@ -264,6 +264,8 @@ img[data-anime] {
   text-shadow: 2px 2px 0 #1a0f08, -1px -1px 0 #1a0f08;
 }
 .fx-projectile { position: absolute; z-index: 39; border-radius: 50%; pointer-events: none; }
+.fx-carte { position: absolute; margin: 0; z-index: 38; pointer-events: none; transform-origin: 50% 50%; }
+.fx-eclat { position: absolute; z-index: 39; pointer-events: none; }
 
 /* ---------- Carte de l'acte ---------- */
 .carte-acte { position: absolute; inset: 52px 0 0 0; }

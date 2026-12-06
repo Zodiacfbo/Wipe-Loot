@@ -123,7 +123,7 @@ import { FORMS, FORM_IDS, MAX_BEAR_RAGE, MAX_CAT_COMBO, canShift, shiftCost } fr
 import { ASPECTS, COMPANIONS, COMPANION_IDS, TRAPS, actionOrder, companionDamage, companionTarget, markBonus, trapDotBonus, trapTargetBlock } from './engine/chasseur';
 import { BOSS_LOOT, FAMILY_LABEL, ITEMS, REPAIR_PRICE, SLOT_KEYS, SLOT_LABEL, LOOT_TABLES, itemFor, slotOf, slotsFor, uselessFx, withTwins, type Slot, type SlotKey } from './engine/items';
 import { ELITE_ENCOUNTERS } from './engine/enemies';
-import { initFx, playFx, transformation } from './fx';
+import { cardFlight, dealCards, discardCards, initFx, playFx, transformation, type CardDest } from './fx';
 import type { AuraId, CardInstance, CombatState, CompanionId, EnemyState, FormId, Intent, PlayerCurse, Posture, RunState, Trap } from './engine/types';
 
 const A = (file: string) => `${import.meta.env.BASE_URL}assets/${file}`;
@@ -1690,7 +1690,7 @@ function combatScreen(run: RunState, c: CombatState): string {
 
   const hand = c.hand.map((card, i) => cardHtml(card, {
     panicked: c.panicked?.includes(card.uid),
-    action: `data-action="carte" data-index="${i}"`,
+    action: `data-action="carte" data-index="${i}" data-uid="${card.uid}"`,
     disabled: !canPlayCard(c, i),
     reason: cardBlockReason(c, i),
     ready: cardReady(c, i),
@@ -3495,6 +3495,7 @@ export function render(): void {
   const tuto = run.screen === 'combat' && !ui.overlay ? tutoHtml() + miniHtml(loadProfile(), run.classId) : '';
   stage.innerHTML = html + overlayHtml(run) + tuto;
   if (run.screen === 'combat') fitEnemies(stage);
+  animateDraws(run.screen === 'combat' ? run.combat ?? undefined : undefined);
   restoreScroll(scroll);
   verifierTenue();
   afterRender();
@@ -3502,14 +3503,15 @@ export function render(): void {
   placeTuto(stage);
 }
 
-async function commit(): Promise<void> {
+async function commit(before?: Promise<void>): Promise<void> {
   const run = ui.run;
   const events = run?.combat?.fx?.splice(0) ?? [];
   // On sauvegarde tout de suite : fermer le jeu pendant une animation ne perd pas l'action.
   if (run) localSave.save(run);
-  if (events.length > 0) {
+  if (before || events.length > 0) {
     busy = true;
     try {
+      if (before) await before; // la carte jouée vole vers sa cible avant ses effets
       await playFx(events);
     } finally {
       busy = false;
@@ -3564,9 +3566,51 @@ async function commit(): Promise<void> {
 }
 
 /** Cache tout de suite la carte jouée, pendant que l'animation se joue. */
-function hideCard(index: number): void {
+/** La couleur d'une carte jouée : rouge pour une Attaque, bleu pour une Compétence, or pour un Pouvoir, celle de l'école pour un Sort. */
+const SCHOOL_COLOR: Record<string, string> = { arcane: '#c07bff', feu: '#ff8a2a', givre: '#8fdcff', sacre: '#ffe48a', ombre: '#a065e0' };
+function cardColor(id: string): string {
+  const def = CARDS[id];
+  if (def.school) return SCHOOL_COLOR[def.school] ?? '#c07bff';
+  switch (def.type) {
+    case 'Attaque': return '#ff5a3a';
+    case 'Sort': return '#c07bff';
+    case 'Pouvoir': return '#e6c36a';
+    default: return '#6fb4ff';
+  }
+}
+
+/** La carte jouée s'envole (lot 1 des animations de cartes) : vers sa cible, vers les ennemis si elle frappe sans cible, sinon vers le héros (au-dessus de lui pour un Pouvoir).
+ *  À appeler avant `playCard` : la main n'a pas encore changé. */
+function flyCard(c: CombatState, index: number, targetUid?: number): Promise<void> {
+  const card = c.hand[index];
   const el = stage.querySelector<HTMLElement>(`.main [data-index="${index}"]`);
-  if (el) el.style.visibility = 'hidden';
+  if (!card || !el) return Promise.resolve();
+  const id = seenId(card);
+  const def = CARDS[id];
+  const alive = c.enemies.filter((e) => !e.dead && !e.submerged && !e.untargetable);
+  let dest: CardDest;
+  if (targetUid !== undefined) dest = targetUid;
+  else if (def.type === 'Pouvoir') dest = 'pouvoir';
+  else if (cardNeedsTarget(c, id) && alive.length === 1) dest = alive[0].uid;
+  else if (cardHitValue(c, index) !== null || def.type === 'Attaque') dest = alive.length === 1 ? alive[0].uid : 'zone';
+  else dest = 'player';
+  return cardFlight(el, dest, cardColor(id));
+}
+
+/** Les cartes déjà vues dans la main : celles qui n'y étaient pas arrivent de la pioche. */
+let handSeen: Set<number> | null = null;
+
+function animateDraws(c: CombatState | undefined): void {
+  if (!c) {
+    handSeen = null;
+    return;
+  }
+  const fresh: HTMLElement[] = [];
+  stage.querySelectorAll<HTMLElement>('.main .carte[data-uid]').forEach((el) => {
+    if (!handSeen?.has(Number(el.dataset.uid))) fresh.push(el);
+  });
+  handSeen = new Set(c.hand.map((k) => k.uid));
+  dealCards(fresh);
 }
 
 /** Le plus haut niveau de difficulté débloqué pour la classe jouée. */
@@ -3643,10 +3687,10 @@ function onCard(index: number): void {
     render();
     return;
   }
-  hideCard(index);
+  const flight = flyCard(c, index);
   playCard(c, index);
   ui.selection = null;
-  void commit();
+  void commit(flight);
 }
 
 function onSpell(index: number): void {
@@ -3675,14 +3719,15 @@ function onTarget(uid: number): void {
   const c = ui.run?.combat;
   const sel = ui.selection;
   if (!c || !sel) return;
+  let flight: Promise<void> | undefined;
   if (sel.kind === 'card') {
-    hideCard(sel.index);
+    flight = flyCard(c, sel.index, uid);
     playCard(c, sel.index, uid);
   } else {
     useSpell(c, sel.index, uid);
   }
   ui.selection = null;
-  commit();
+  void commit(flight);
 }
 
 /** Les boutons du tutoriel : « ? », Suivant, Retour, Passer, Tout revoir. */
@@ -4028,11 +4073,15 @@ function handleClick(ev: MouseEvent): void {
       ui.selection = null;
       commit();
       break;
-    case 'fin-tour':
+    case 'fin-tour': {
+      // La main part à la défausse avant le tour des ennemis.
+      const flight = discardCards([...stage.querySelectorAll<HTMLElement>('.main .carte')]);
       if (run.combat) endTurn(run.combat);
+      handSeen = new Set();
       ui.selection = null;
-      commit();
+      void commit(flight);
       break;
+    }
     case 'recompense': chooseReward(run, el.dataset.id || null); commit(); break;
     case 'noeud': chooseNode(run, Number(el.dataset.id)); render(); commit(); break; // le combat s'affiche avant ses animations (embuscade, rune)
     case 'choix': resolveEvent(run, Number(el.dataset.index)); render(); commit(); break;

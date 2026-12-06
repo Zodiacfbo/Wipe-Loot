@@ -286,6 +286,194 @@ export function transformation(el: HTMLElement, color: string): void {
   anim.finished.then(() => onde.remove()).catch(() => onde.remove());
 }
 
+// ---------- Les cartes ----------
+// Lot 1 des animations de cartes (6 décembre 2026) : la carte jouée s'envole vers sa cible et se
+// dissout en éclats de sa couleur ; les cartes piochées arrivent de la pioche, la main part à la défausse.
+
+/** Où va une carte jouée : un ennemi, le groupe d'ennemis (zone), le héros, ou au-dessus de lui (Pouvoir). */
+export type CardDest = FxTarget | 'zone' | 'pouvoir';
+
+/** Position et taille (coordonnées 1280 × 720) d'un élément, transformations comprises. */
+function box(el: HTMLElement): { x: number; y: number; w: number; h: number } {
+  const s = stage.getBoundingClientRect();
+  const k = s.width / 1280;
+  const r = el.getBoundingClientRect();
+  return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k, w: r.width / k, h: r.height / k };
+}
+
+/** Une copie de la carte, posée sur la zone de jeu à la place de l'originale (cachée). */
+function cardGhost(el: HTMLElement): { ghost: HTMLElement; x: number; y: number; scale: number } {
+  const b = box(el);
+  const ghost = el.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute('data-action');
+  ghost.removeAttribute('data-index');
+  ghost.classList.remove('choisie', 'prete', 'injouable');
+  ghost.classList.add('fx-carte');
+  ghost.tabIndex = -1;
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.style.left = `${b.x - 70}px`;
+  ghost.style.top = `${b.y - 98}px`;
+  stage.appendChild(ghost);
+  el.style.visibility = 'hidden';
+  return { ghost, x: b.x, y: b.y, scale: b.w / 140 };
+}
+
+/** Des éclats carrés (pixel art) qui jaillissent d'un point et retombent en s'effaçant. */
+function burst(x: number, y: number, color: string, count = 14, spread = 90): void {
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement('div');
+    d.className = 'fx-eclat';
+    const size = 5 + Math.round(Math.random() * 5);
+    d.style.width = `${size}px`;
+    d.style.height = `${size}px`;
+    d.style.left = `${x - size / 2}px`;
+    d.style.top = `${y - size / 2}px`;
+    d.style.background = i % 3 === 0 ? '#fff6e0' : color;
+    d.style.boxShadow = `0 0 6px ${color}`;
+    stage.appendChild(d);
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const dist = spread * (0.5 + Math.random() * 0.6);
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist * 0.8;
+    const anim = d.animate(
+      [
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.75}px, ${dy * 0.75}px) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy + 26}px) scale(0.4)`, opacity: 0 },
+      ],
+      { duration: ms(420 + Math.random() * 160), easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+    );
+    anim.finished.then(() => d.remove()).catch(() => d.remove());
+  }
+}
+
+/** Un anneau de lumière qui s'élargit (arrivée d'une carte, Pouvoir posé). */
+function ring(x: number, y: number, color: string, size = 120): void {
+  const o = document.createElement('div');
+  o.className = 'fx-onde';
+  o.style.width = `${size}px`;
+  o.style.height = `${size}px`;
+  o.style.borderWidth = '4px';
+  o.style.left = `${x}px`;
+  o.style.top = `${y}px`;
+  o.style.borderColor = color;
+  o.style.boxShadow = `0 0 14px ${color}, inset 0 0 14px ${color}`;
+  stage.appendChild(o);
+  const anim = o.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(0.2)', opacity: 1 },
+      { transform: 'translate(-50%, -50%) scale(1.3)', opacity: 0 },
+    ],
+    { duration: ms(380), easing: 'ease-out' },
+  );
+  anim.finished.then(() => o.remove()).catch(() => o.remove());
+}
+
+/** Le point d'arrivée d'une carte jouée. */
+function destPoint(dest: CardDest): { x: number; y: number } | null {
+  if (dest === 'zone') {
+    const zone = stage.querySelector<HTMLElement>('.ennemis');
+    if (!zone) return null;
+    const imgs = [...zone.querySelectorAll<HTMLElement>('[data-fx]')];
+    if (imgs.length === 0) return center(zone);
+    const pts = imgs.map(center);
+    return { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
+  }
+  if (dest === 'pouvoir') {
+    const hero = node('player');
+    if (!hero) return null;
+    const c = center(hero);
+    return { x: c.x, y: c.y - 150 };
+  }
+  const el = node(dest);
+  return el ? center(el) : null;
+}
+
+/** La carte jouée : elle se soulève, file vers sa destination et éclate. Renvoie à l'arrivée. */
+export async function cardFlight(el: HTMLElement | null, dest: CardDest, color: string): Promise<void> {
+  if (!el || !stage) return;
+  if (reduceMotion) {
+    el.style.visibility = 'hidden';
+    return;
+  }
+  const to = destPoint(dest);
+  const { ghost, x, y, scale } = cardGhost(el);
+  ghost.style.setProperty('--lueur', color);
+  if (!to) {
+    ghost.remove();
+    return;
+  }
+  const dx = to.x - x;
+  const dy = to.y - y;
+  const tilt = Math.max(-18, Math.min(18, dx / 30));
+  const power = dest === 'pouvoir';
+  const lift = ghost.animate(
+    [
+      { transform: `translate(0, 0) scale(${scale})`, filter: 'brightness(1)' },
+      { transform: `translate(0, -70px) scale(${Math.max(scale, 1.3)})`, filter: `brightness(1.25) drop-shadow(0 0 12px ${color})` },
+    ],
+    { duration: ms(power ? 260 : 170), easing: 'ease-out', fill: 'forwards' },
+  );
+  await lift.finished.catch(() => undefined);
+  const fly = ghost.animate(
+    [
+      { transform: `translate(0, -70px) scale(${Math.max(scale, 1.3)}) rotate(0deg)`, filter: `brightness(1.25) drop-shadow(0 0 12px ${color})`, opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${power ? 0.9 : 0.35}) rotate(${tilt}deg)`, filter: `brightness(2.2) drop-shadow(0 0 22px ${color})`, opacity: power ? 0.2 : 0.85 },
+    ],
+    { duration: ms(power ? 280 : 230), easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)', fill: 'forwards' },
+  );
+  await fly.finished.catch(() => undefined);
+  ghost.remove();
+  burst(to.x, to.y, color, power ? 22 : 14, power ? 120 : 80);
+  ring(to.x, to.y, color, power ? 200 : 110);
+  if (power) glow('player', color);
+}
+
+/** Les cartes qui arrivent en main : elles partent de la pioche, l'une après l'autre. */
+export function dealCards(els: HTMLElement[]): void {
+  if (reduceMotion || !stage || els.length === 0) return;
+  const pile = stage.querySelector<HTMLElement>('.pile[data-pile="draw"]');
+  if (!pile) return;
+  const from = box(pile);
+  els.forEach((el, i) => {
+    const b = box(el);
+    const k = 140 / Math.max(1, b.w);
+    el.animate(
+      [
+        { transform: `translate(${(from.x - b.x) * k}px, ${(from.y - b.y) * k}px) scale(0.25) rotate(-12deg)`, opacity: 0 },
+        { opacity: 1, offset: 0.25 },
+        { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 },
+      ],
+      { duration: ms(260), delay: ms(i * 55), easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'backwards' },
+    );
+  });
+}
+
+/** Fin du tour : les cartes de la main filent vers la défausse. Renvoie quand elles y sont. */
+export async function discardCards(els: HTMLElement[]): Promise<void> {
+  if (!stage || els.length === 0) return;
+  if (reduceMotion) {
+    els.forEach((el) => (el.style.visibility = 'hidden'));
+    return;
+  }
+  const pile = stage.querySelector<HTMLElement>('.pile[data-pile="discard"]');
+  if (!pile) return;
+  const to = box(pile);
+  const flights = els.map((el, i) => {
+    const { ghost, x, y, scale } = cardGhost(el);
+    const anim = ghost.animate(
+      [
+        { transform: `translate(0, 0) scale(${scale}) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${to.x - x}px, ${to.y - y}px) scale(0.2) rotate(14deg)`, opacity: 0.3 },
+      ],
+      { duration: ms(240), delay: ms(i * 40), easing: 'ease-in', fill: 'forwards' },
+    );
+    return anim.finished.catch(() => undefined).then(() => ghost.remove());
+  });
+  await Promise.all(flights);
+  pile.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: ms(200) });
+}
+
 /** Joue une liste d'événements, dans l'ordre. */
 export async function playFx(events: FxEvent[]): Promise<void> {
   let i = 0;
