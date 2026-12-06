@@ -182,10 +182,12 @@ function verifierTenue(): void {
 /** Les tenues portées (lot 2 de la progression) et le légendaire visible (lot 3), relus à chaque dessin de l'écran. */
 let wornCache: Record<string, string> | null = null;
 let legCache: Record<string, boolean> | null = null;
-/** L'arme d'une classe : celle de l'expédition en cours si c'est la sienne, sinon le légendaire forgé (au râtelier). */
+/** L'arme d'une classe : celle de l'expédition en cours si c'est la sienne, sinon le légendaire forgé (sauf s'il est laissé au râtelier). */
 function heroWeapon(p: ReturnType<typeof loadProfile>, cls: string): string | null | undefined {
   const run = ui.run;
   if (run && run.classId === cls) return run.equipment.arme;
+  // Laissé au râtelier dans le hall : le héros ne le tient plus.
+  if (ui.leaveLegendary && cls === activeClass(p)) return null;
   return p.classes[cls]?.legendary;
 }
 /** Un sprite de héros dans la tenue portée par sa classe, avec son légendaire s'il le tient. */
