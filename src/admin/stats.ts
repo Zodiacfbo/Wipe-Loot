@@ -77,8 +77,32 @@ export function droppingOut(players: PlayerRow[], now = Date.now(), days = 3): P
 
 /** Rentrée à la guilde après un seigneur (ni victoire ni chute). */
 export const isRetreat = (r: RunJournal): boolean => !r.victoire && r.cause === 'Retour à la guilde';
-/** Le seigneur vaincu avant un retour : Vulkhar à la fin du chapitre 1, Vhaeryx à la fin du 2. */
-export const retreatLord = (chapitre: number): string => (chapitre >= 2 ? 'Vhaeryx' : 'Vulkhar');
+/** Le seigneur vaincu avant un retour : Vulkhar ou Vhaeryx aux Profondeurs, le Sonneur de glas ou le Recouseur dans la Nécropole. */
+export const retreatLord = (chapitre: number): string => (chapitre >= 11 ? (chapitre >= 12 ? 'le Recouseur' : 'le Sonneur de glas') : chapitre >= 2 ? 'Vhaeryx' : 'Vulkhar');
+
+// ---------- Les deux expéditions (Profondeurs Ardentes, Nécropole céleste) ----------
+
+export type Expedition = 'profondeurs' | 'necropole';
+/** L'expédition d'une run : le champ du journal (depuis le 6 décembre 2026), sinon son chapitre (11 à 13 dans la Nécropole). */
+export const expeditionOf = (r: { chapitre: number; expedition?: string }): Expedition => (r.expedition === 'necropole' || r.chapitre >= 11 ? 'necropole' : 'profondeurs');
+const ROMAN = ['I', 'II', 'III'];
+/** Le chapitre affiché (I à III), quelle que soit l'expédition. */
+export const chapterRoman = (chapitre: number): string => ROMAN[(chapitre >= 11 ? chapitre - 10 : chapitre) - 1] ?? String(chapitre);
+export const EXPEDITION_LABEL: Record<Expedition, string> = { profondeurs: '🔥 Profondeurs', necropole: '❄ Nécropole' };
+/** « ❄ Nécropole · chap. II ». */
+export const whereLabel = (r: { chapitre: number; expedition?: string }): string => `${EXPEDITION_LABEL[expeditionOf(r)]} · chap. ${chapterRoman(r.chapitre)}`;
+
+/** Où en est un joueur, d'après la run de sa sauvegarde en ligne : null s'il est au hall (pas de run, ou run finie). */
+export function whereNow(runJson: string | null): { expedition: Expedition; classe: string; text: string } | null {
+  if (!runJson) return null;
+  let run: { classId?: string; act?: number; expedition?: string; screen?: string; chestDone?: boolean; position?: number | null; map?: { nodes?: { floor: number }[] }; difficulty?: number };
+  try { run = JSON.parse(runJson); } catch { return null; }
+  if (!run || run.screen === 'gameover' || (run.screen === 'victory' && run.chestDone)) return null;
+  const chapitre = run.act ?? 1;
+  const floor = run.position == null ? null : run.map?.nodes?.[run.position]?.floor;
+  const step = floor == null ? 'entrée' : `étape ${floor + 1}`;
+  return { expedition: expeditionOf({ chapitre, expedition: run.expedition }), classe: run.classId ?? '?', text: `${whereLabel({ chapitre, expedition: run.expedition })} · ${step}${run.difficulty ? ` · diff. ${run.difficulty}` : ''}` };
+}
 
 /** Les retours à la guilde, comptés par seigneur vaincu. */
 export function retreatsByLord(runs: RunJournal[]): { lord: string; count: number }[] {

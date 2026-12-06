@@ -17,7 +17,7 @@ import type { Choice } from '../engine/choices';
 import { CLASSES, CLASS_BY_ID } from '../engine/classes';
 import { classLevel } from '../engine/progression';
 import { convertOldXp } from '../engine/xp';
-import { DAY_MS, LIMITE_ECRITURES, LIMITE_LECTURES, cardOfferRates, cardPickRates, cardPlayStats, costlyFights, fightDealt, hurtfulAttacks, potionStats, runBilan, spellUseStats, dailyActivity, droppingOut, estimateUsage, isRetreat, retreatLord, retreatsByLord, stopsByEncounter, suspicious, usageLevel, winsByClass, winsByDifficulty, winsByTree, winsByVersion, type Rate } from './stats';
+import { DAY_MS, LIMITE_ECRITURES, LIMITE_LECTURES, cardOfferRates, cardPickRates, cardPlayStats, costlyFights, fightDealt, hurtfulAttacks, potionStats, runBilan, spellUseStats, dailyActivity, droppingOut, estimateUsage, EXPEDITION_LABEL, expeditionOf, isRetreat, retreatLord, retreatsByLord, whereLabel, whereNow, type Expedition, stopsByEncounter, suspicious, usageLevel, winsByClass, winsByDifficulty, winsByTree, winsByVersion, type Rate } from './stats';
 
 /** L'organisateur (même liste que admin() dans firestore.rules). */
 const ADMIN_UIDS = ['PUomfoQPqgX5FYny6rz1Z2pVgry1'];
@@ -67,6 +67,8 @@ const state = {
   /** Le combat déplié dans le journal (sa place dans le journal des choix). */
   fightOpen: null as number | null,
   classSel: 'guerrier',
+  /** L'expédition regardée : toutes, ou une seule (les runs de tous les onglets sont filtrées). */
+  exp: (['profondeurs', 'necropole'].includes(store.get('exp') ?? '') ? store.get('exp') : 'toutes') as Expedition | 'toutes',
   msgType: 'tous',
   msgState: 'tous',
   newsEdit: null as number | null,
@@ -149,10 +151,10 @@ function render(): void {
       <button class="a-lien" data-act="deconnexion">Se déconnecter</button></header>
     <nav class="a-onglets">${TABS.map(([id, label]) => `<button class="${id === state.tab ? 'on' : ''}" data-act="onglet" data-v="${id}">${label}${id === 'messages' && nouveaux > 0 ? `<span class="a-badge">${nouveaux}</span>` : ''}</button>`).join('')}</nav>
     <main class="a-main">
-      <div class="a-barre"><label>Période <select data-act="periode">${[1, 7, 14, 30, 90].map((n) => `<option value="${n}" ${n === state.days ? 'selected' : ''}>${n === 1 ? 'aujourd\'hui' : `${n} jours`}</option>`).join('')}</select></label>
+      <div class="a-barre"><div class="a-site a-exp">${([['toutes', 'Toutes'], ['profondeurs', EXPEDITION_LABEL.profondeurs], ['necropole', EXPEDITION_LABEL.necropole]] as const).map(([v, l]) => `<button class="${v === state.exp ? 'on' : ''}" data-act="expedition" data-v="${v}">${l}</button>`).join('')}</div><label>Période <select data-act="periode">${[1, 7, 14, 30, 90].map((n) => `<option value="${n}" ${n === state.days ? 'selected' : ''}>${n === 1 ? 'aujourd\'hui' : `${n} jours`}</option>`).join('')}</select></label>
         <button class="a-bouton" data-act="rafraichir">↻ Rafraîchir</button>${d ? '<button class="a-bouton" data-act="exporter" title="Un fichier anonymisé (Joueur 1, 2…) de la période, à envoyer à Claude pour une analyse">📦 Exporter pour analyse</button>' : ''}${state.loading ? '<span class="a-note">Chargement…</span>' : ''}${state.flash ? `<span class="a-flash">${esc(state.flash)}</span>` : ''}</div>
       ${state.error ? `<p class="a-erreur">${esc(state.error)}</p>` : ''}
-      ${d ? tabHtml(d) : ''}
+      ${d ? tabHtml(state.exp === 'toutes' ? d : { ...d, runs: d.runs.filter((r) => expeditionOf(r) === state.exp) }) : ''}
     </main>`;
 }
 
@@ -187,12 +189,15 @@ function dashboard(d: Data): string {
   const todayStats = days[days.length - 1];
   const week = new Set([...d.players.filter((p) => Date.now() - p.majMs < 7 * DAY_MS).map((p) => p.uid), ...d.runs.filter((r) => Date.now() - r.finMs < 7 * DAY_MS).map((r) => r.uid)]);
   const drop = droppingOut(d.players);
-  const use = estimateUsage(todayStats.players, todayStats.runs, adminReadsToday());
+  // La consommation compte toutes les runs, quelle que soit l'expédition regardée.
+  const all = state.data ?? d;
+  const allToday = dailyActivity(all.players, all.runs, 1)[0];
+  const use = estimateUsage(allToday.players, allToday.runs, adminReadsToday());
   const lr = usageLevel(use.reads, LIMITE_LECTURES);
   const lw = usageLevel(use.writes, LIMITE_ECRITURES);
   const max = Math.max(1, ...days.map((x) => x.players));
   const courbe = `<div class="a-courbe">${days.map((x) => `<div title="${x.day} : ${x.players} joueur(s), ${x.runs} run(s)"><i style="height:${(100 * x.players) / max}%"></i><span>${x.day === today ? 'auj.' : x.day.slice(8)}</span></div>`).join('')}</div>`;
-  const recent = d.runs.slice(0, 10).map((r) => `<tr><td>${esc(r.pseudo)}</td><td>${className(r.classe)}</td><td>${resultPill(r, true)}</td><td>${fmtDateHeure(r.finMs)}</td><td><code>${esc(r.version)}</code></td></tr>`).join('');
+  const recent = d.runs.slice(0, 10).map((r) => `<tr><td>${esc(r.pseudo)}</td><td>${className(r.classe)}</td><td>${wherePill(r)}</td><td>${resultPill(r, true)}</td><td>${fmtDateHeure(r.finMs)}</td><td><code>${esc(r.version)}</code></td></tr>`).join('');
   const stops = stopsByEncounter(d.runs).slice(0, 8);
   const smax = Math.max(1, ...stops.map((s) => s.count));
   const retreats = retreatsByLord(d.runs);
@@ -206,9 +211,9 @@ function dashboard(d: Data): string {
     <p class="a-note">Consommation : estimation grossière ; les vrais chiffres sont dans la console Firebase, onglet Utilisation.</p>
     <div class="a-grille2">
       ${card('Joueurs actifs, jour par jour (14 jours)', courbe)}
-      ${card('Dernières runs', recent ? `<div class="a-defile"><table><tr><th>Joueur</th><th>Classe</th><th>Résultat</th><th>Fin</th><th>Version</th></tr>${recent}</table></div>` : '<p class="a-note">Aucune run sur la période.</p>')}
+      ${card('Dernières runs', recent ? `<div class="a-defile"><table><tr><th>Joueur</th><th>Classe</th><th>Expédition</th><th>Résultat</th><th>Fin</th><th>Version</th></tr>${recent}</table></div>` : '<p class="a-note">Aucune run sur la période.</p>')}
     </div>
-    ${card('Où les expéditions s\'arrêtent', (stops.length ? `<table>${stops.map((s) => `<tr><td>${esc(s.cause)} <small>(chap. ${s.chapitre})</small></td><td>${s.count}</td><td class="a-large">${bar((100 * s.count) / smax)}</td></tr>`).join('')}</table>` : '<p class="a-note">Aucune défaite sur la période.</p>') + (retreats.length ? `<p class="a-orange">🏠 Retours à la guilde : ${retreats.map((x) => `${x.count} après ${x.lord}`).join(', ')}</p>` : ''))}
+    ${card('Où les expéditions s\'arrêtent', (stops.length ? `<table>${stops.map((s) => `<tr><td>${esc(s.cause)} <small>(${whereLabel(s)})</small></td><td>${s.count}</td><td class="a-large">${bar((100 * s.count) / smax)}</td></tr>`).join('')}</table>` : '<p class="a-note">Aucune défaite sur la période.</p>') + (retreats.length ? `<p class="a-orange">🏠 Retours à la guilde : ${retreats.map((x) => `${x.count} après ${x.lord}`).join(', ')}</p>` : ''))}
     ${card('Joueurs qui décrochent', drop.length ? `<p>${drop.map((p) => `${esc(p.pseudo)} <small>(vu le ${fmtDate(p.majMs)})</small>`).join(' · ')}</p>` : '<p class="a-note">Personne.</p>')}
     ${card('Scores suspects', sus.length ? `<table>${sus.map((s) => `<tr><td>${esc(s.run.pseudo)}</td><td>${className(s.run.classe)}</td><td>${esc(s.why)}</td><td>${fmtDateHeure(s.run.finMs)}</td></tr>`).join('')}</table>` : '<p class="a-note">Rien de suspect.</p>')}`;
 }
@@ -221,9 +226,10 @@ function playersTable(d: Data): string {
     for (const r of mine) classes.set(r.classe, (classes.get(r.classe) ?? 0) + 1);
     const fav = [...classes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
     const blocked = d.blocked.some((b) => b.uid === p.uid);
-    return `<tr class="a-clic" data-act="joueur" data-v="${esc(p.uid)}"><td>${esc(p.pseudo)}${blocked ? ' <span class="a-pill r">bloqué</span>' : ''}</td><td>${fmtDateHeure(p.majMs)}</td><td>${mine.length}</td><td>${wins}</td><td>${fav ? className(fav) : '—'}</td><td><code>${esc(p.version)}</code></td></tr>`;
+    const now = whereNow(p.run);
+    return `<tr class="a-clic" data-act="joueur" data-v="${esc(p.uid)}"><td>${esc(p.pseudo)}${blocked ? ' <span class="a-pill r">bloqué</span>' : ''}</td><td>${now ? `<span class="a-pill ${now.expedition === 'necropole' ? 'b' : ''}">${className(now.classe)} · ${esc(now.text)}</span>` : '<span class="a-note">au hall</span>'}</td><td>${fmtDateHeure(p.majMs)}</td><td>${mine.length}</td><td>${wins}</td><td>${fav ? className(fav) : '—'}</td><td><code>${esc(p.version)}</code></td></tr>`;
   }).join('');
-  return card(`Joueurs (${d.players.length})`, `<div class="a-defile"><table><tr><th>Pseudo</th><th>Dernière activité</th><th>Runs (période)</th><th>Victoires</th><th>Classe préférée</th><th>Version</th></tr>${rows}</table></div><p class="a-note">Touche un joueur pour voir sa fiche.</p>`);
+  return card(`Joueurs (${d.players.length})`, `<div class="a-defile"><table><tr><th>Pseudo</th><th>En ce moment</th><th>Dernière activité</th><th>Runs (période)</th><th>Victoires</th><th>Classe préférée</th><th>Version</th></tr>${rows}</table></div><p class="a-note">Touche un joueur pour voir sa fiche.</p>`);
 }
 
 function playerSheet(d: Data, uid: string): string {
@@ -242,12 +248,12 @@ function playerSheet(d: Data, uid: string): string {
   const others = d.players.filter((x) => x.uid !== uid);
   return `<button class="a-lien" data-act="joueur" data-v="">← Tous les joueurs</button>
     <div class="a-grille2">
-      ${card(`👤 ${esc(p.pseudo)}`, `<p>Dernière activité : ${fmtDateHeure(p.majMs)} · version <code>${esc(p.version)}</code></p><p>${levels}</p>
+      ${card(`👤 ${esc(p.pseudo)}`, `<p>Dernière activité : ${fmtDateHeure(p.majMs)} · version <code>${esc(p.version)}</code></p><p>En ce moment : ${(() => { const n = whereNow(p.run); return n ? `<span class="a-pill ${n.expedition === 'necropole' ? 'b' : ''}">${className(n.classe)} · ${esc(n.text)}</span>` : 'au hall'; })()}</p><p>${levels}</p>
         <p>Depuis toujours : ${profile?.stats?.runs ?? 0} expédition(s), ${profile?.stats?.wins ?? 0} victoire(s). Sur la période : ${mine.length} run(s), meilleur score ${best}${bestWin >= 0 ? `, meilleure victoire en difficulté ${bestWin}` : ''}.</p>
         <p class="a-note">UID : <code>${esc(uid)}</code></p>`)}
       ${card('Runs jour par jour (14 jours)', `<div class="a-courbe">${perDay}</div>`)}
     </div>
-    ${card('Ses runs (période)', mine.length ? `<div class="a-defile"><table><tr><th>Fin</th><th>Classe</th><th>Arbre</th><th>Diff.</th><th>Résultat</th><th>Étapes</th><th>Durée</th><th>Score</th></tr>${mine.map((r) => `<tr class="a-cliquable ${state.runSel === r.finMs ? 'choisie' : ''}" data-act="run-voir" data-v="${r.finMs}"><td>${fmtDateHeure(r.finMs)}</td><td>${className(r.classe)}</td><td>${esc(r.talents.length)} talents</td><td>${r.difficulte}</td><td>${resultPill(r, false)}</td><td>${r.etapes}</td><td>${r.dureeMin ?? '?'} min</td><td>${r.score}</td></tr>`).join('')}</table></div><p class="a-note">Touche une run pour lire son journal des choix.</p>` : '<p class="a-note">Aucune run sur la période.</p>')}
+    ${card('Ses runs (période)', mine.length ? `<div class="a-defile"><table><tr><th>Fin</th><th>Classe</th><th>Expédition</th><th>Arbre</th><th>Diff.</th><th>Résultat</th><th>Étapes</th><th>Durée</th><th>Score</th></tr>${mine.map((r) => `<tr class="a-cliquable ${state.runSel === r.finMs ? 'choisie' : ''}" data-act="run-voir" data-v="${r.finMs}"><td>${fmtDateHeure(r.finMs)}</td><td>${className(r.classe)}</td><td>${wherePill(r)}</td><td>${esc(r.talents.length)} talents</td><td>${r.difficulte}</td><td>${resultPill(r, false)}</td><td>${r.etapes}</td><td>${r.dureeMin ?? '?'} min</td><td>${r.score}</td></tr>`).join('')}</table></div><p class="a-note">Touche une run pour lire son journal des choix.</p>` : '<p class="a-note">Aucune run sur la période.</p>')}
     ${(() => { const r = mine.find((x) => x.finMs === state.runSel); return r ? bilanHtml(r) + card(`Journal de la run du ${fmtDateHeure(r.finMs)}`, choicesHtml(r) + (runBilan(r) ? '<p class="a-note">Touche un combat ▸ pour voir son détail.</p>' : '')) : ''; })()}
     ${card('🛡️ Actions', `<div class="a-actions">
       <button class="a-bouton" data-act="renommer" data-v="${esc(uid)}">Renommer</button>
@@ -326,11 +332,14 @@ function bilanHtml(r: RunJournal): string {
   const tile = (label: string, value: string, cls = '') => `<div class="a-tuile"><small>${label}</small><b class="${cls}">${value}</b></div>`;
   const max = b.hurts[0]?.pv ?? 1;
   const rows = b.sources.slice(0, 25).map((l) => `<tr><td>${sourceName(l.key)}</td><td>${l.key.startsWith('c:') || l.key.startsWith('s:') ? l.plays : '—'}</td><td>${l.plays && l.dmg ? (Math.round((10 * l.dmg) / l.plays) / 10).toLocaleString('fr-FR') : l.dmg ? `${l.dmg} en tout` : '—'}</td><td>${l.idle ? `<span class="a-rouge">${l.idle} combat${l.idle > 1 ? 's' : ''}</span>` : ''}</td></tr>`).join('');
-  return card(`Bilan de la run · ${className(r.classe)} · difficulté ${r.difficulte} · ${resultPill(r, true)}`, `<div class="a-tuiles">${tile('Combats détaillés', String(b.fights))}${tile('Dégâts infligés', b.dealt.toLocaleString('fr-FR'))}${tile('PV perdus', b.taken.toLocaleString('fr-FR'), 'danger')}${tile('Potions bues / gardées', `${b.drunk} / ${b.kept}`, 'attention')}</div>
+  return card(`Bilan de la run · ${className(r.classe)} · ${wherePill(r)} · difficulté ${r.difficulte} · ${resultPill(r, true)}`, `<div class="a-tuiles">${tile('Combats détaillés', String(b.fights))}${tile('Dégâts infligés', b.dealt.toLocaleString('fr-FR'))}${tile('PV perdus', b.taken.toLocaleString('fr-FR'), 'danger')}${tile('Potions bues / gardées', `${b.drunk} / ${b.kept}`, 'attention')}</div>
     <div class="a-grille2 a-espace"><div class="a-defile"><b>Ses cartes et sorts</b><table><tr><th>Source</th><th>Jouée</th><th>Dégâts / jeu</th><th>Piochée, jamais jouée</th></tr>${rows}</table></div>
     <div class="a-defile"><b>Ce qui lui a fait mal</b><table><tr><th>Ennemi · attaque</th><th>PV perdus</th><th class="a-large"></th></tr>${b.hurts.slice(0, 12).map((h) => `<tr><td>${esc(h.key)}</td><td>${h.pv}</td><td>${bar((100 * h.pv) / max)}</td></tr>`).join('')}</table></div></div>
     <p class="a-note">Les dégâts d'un DoT, d'un piège, d'un totem ou d'une invocation comptent pour la carte qui l'a posé. En italique : ce qui ne vient d'aucune carte (compagnon, familier, renvoi…).</p>`);
 }
+
+/** Pastille de l'expédition et du chapitre atteint : « ❄ Nécropole · chap. II ». */
+const wherePill = (r: RunJournal) => `<span class="a-pill ${expeditionOf(r) === 'necropole' ? 'b' : ''}">${whereLabel(r)}</span>`;
 
 /** Pastille du résultat d'une run : victoire (vert), retour à la guilde (orange), abandon, chute (rouge). */
 function resultPill(r: RunJournal, chutePrefix: boolean): string {
@@ -368,14 +377,14 @@ function balance(d: Data): string {
   const picks = cardPickRates(d.runs, cls);
   const offers = cardOfferRates(d.runs, cls);
   const fights = costlyFights(d.runs);
-  const chapters = [1, 2, 3].map((n) => ({ n, c: d.runs.filter((r) => !r.victoire && !isRetreat(r) && r.chapitre === n).length }));
+  const chapters = [1, 2, 3, 11, 12, 13].map((n) => ({ n, c: d.runs.filter((r) => !r.victoire && !isRetreat(r) && r.chapitre === n).length })).filter((x) => x.c > 0);
   return `<div class="a-grille2">
       ${card('Taux de victoire par classe', rateTable(winsByClass(d.runs), className))}
       ${card('Par difficulté', rateTable(winsByDifficulty(d.runs), (k) => `Difficulté ${k}`))}
     </div>
     <div class="a-grille2">
       ${card('Par arbre principal', rateTable(winsByTree(d.runs), (k) => { const [c, t] = k.split(' · '); return `${className(c)} · ${t}`; }))}
-      ${card('Par version du jeu', rateTable(winsByVersion(d.runs), (k) => k) + `<p class="a-note">Défaites par chapitre : ${chapters.map((x) => `chap. ${x.n} : ${x.c}`).join(' · ')}</p>`)}
+      ${card('Par version du jeu', rateTable(winsByVersion(d.runs), (k) => k) + `<p class="a-note">Défaites par chapitre : ${chapters.length ? chapters.map((x) => `${whereLabel({ chapitre: x.n })} : ${x.c}`).join(' · ') : 'aucune'}</p>`)}
     </div>
     ${card('Cartes les moins prises', `<label>Classe <select data-act="classe">${CLASSES.filter((c) => c.playable).map((c) => `<option value="${c.id}" ${c.id === cls ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
       ${picks.length ? `<p class="a-note">Part des runs de cette classe dont le paquet final contient la carte. En rouge : moins de 15 %.</p><div class="a-cartes">${picks.map((p) => `<span class="${p.pct < 15 ? 'rouge' : ''}">${esc(CARDS[p.id]?.name ?? p.id)} <b>${p.pct} %</b></span>`).join('')}</div>` : '<p class="a-note">Pas encore de runs avec cette classe.</p>'}`)}
@@ -434,6 +443,7 @@ root.addEventListener('click', (ev) => {
   const d = state.data;
   switch (el.dataset.act) {
     case 'deconnexion': void signOut(auth!); return;
+    case 'expedition': state.exp = v as Expedition | 'toutes'; store.set('exp', v); render(); return;
     case 'site': state.site = v as Site; store.set('site', v); state.playerSel = null; void load(); return;
     case 'onglet': state.tab = v as Tab; state.playerSel = null; state.flash = null; render(); return;
     case 'rafraichir': state.flash = null; void load(); return;

@@ -62,3 +62,29 @@ describe('page admin : les calculs', () => {
     expect(s.map((x) => x.why)).toEqual(['victoire en 4 min', 'score 900, plus de 2 fois sa médiane (120)']);
   });
 });
+
+describe('les deux expéditions dans l\'admin', () => {
+  it('reconnaît la Nécropole à son champ ou à ses chapitres 11 à 13', async () => {
+    const { expeditionOf, whereLabel, retreatLord } = await import('../src/admin/stats');
+    expect(expeditionOf({ chapitre: 2 })).toBe('profondeurs');
+    expect(expeditionOf({ chapitre: 12 })).toBe('necropole');
+    expect(expeditionOf({ chapitre: 1, expedition: 'necropole' })).toBe('necropole');
+    expect(whereLabel({ chapitre: 12 })).toBe('❄ Nécropole · chap. II');
+    expect(whereLabel({ chapitre: 3 })).toBe('🔥 Profondeurs · chap. III');
+    expect(retreatLord(1)).toBe('Vulkhar');
+    expect(retreatLord(2)).toBe('Vhaeryx');
+    expect(retreatLord(11)).toBe('le Sonneur de glas');
+    expect(retreatLord(12)).toBe('le Recouseur');
+  });
+
+  it('dit où en est un joueur d\'après sa sauvegarde en ligne', async () => {
+    const { whereNow } = await import('../src/admin/stats');
+    expect(whereNow(null)).toBeNull();
+    expect(whereNow('pas du json')).toBeNull();
+    expect(whereNow(JSON.stringify({ screen: 'gameover', act: 1 }))).toBeNull();
+    expect(whereNow(JSON.stringify({ screen: 'victory', chestDone: true, act: 3 }))).toBeNull();
+    const run = { classId: 'mage', act: 12, expedition: 'necropole', screen: 'map', position: 1, map: { nodes: [{ floor: 0 }, { floor: 3 }] }, difficulty: 2 };
+    expect(whereNow(JSON.stringify(run))).toEqual({ expedition: 'necropole', classe: 'mage', text: '❄ Nécropole · chap. II · étape 4 · diff. 2' });
+    expect(whereNow(JSON.stringify({ classId: 'guerrier', act: 1, screen: 'map', position: null }))?.text).toBe('🔥 Profondeurs · chap. I · entrée');
+  });
+});

@@ -11,6 +11,8 @@ export interface RunJournal {
   classe: string;
   talents: string[];
   difficulte: number;
+  /** L'expédition (depuis le 6 décembre 2026 ; avant, la Nécropole se reconnaît à ses chapitres 11 à 13). */
+  expedition?: 'profondeurs' | 'necropole';
   victoire: boolean;
   /** Le chapitre atteint (1 à 3) et le nombre d'étapes franchies en tout. */
   chapitre: number;
@@ -48,6 +50,7 @@ export function runJournal(run: RunState, summary: RunSummary | undefined, who: 
     classe: run.classId,
     talents: [...(run.talents ?? [])],
     difficulte: run.difficulty ?? 0,
+    expedition: run.expedition === 'necropole' ? 'necropole' : 'profondeurs',
     victoire: victory,
     chapitre: run.act ?? 1,
     etapes: (run.floorsDone ?? 0) + run.path.length,

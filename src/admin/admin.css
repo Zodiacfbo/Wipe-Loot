@@ -87,3 +87,8 @@ th { color: var(--texte-2); font-weight: 600; white-space: nowrap; }
 .a-puces span { padding: 3px 8px; border-radius: 8px; background: #120d0a; border: 1px solid #3a2a1f; }
 .a-bleu { color: var(--blocage); }
 .a-espace { margin-top: 12px; }
+
+/* Les deux expéditions : pastille bleu glacé pour la Nécropole, choix dans la barre. */
+.a-pill.b { background: rgba(120, 190, 240, 0.2); color: #b8e2ff; }
+.a-site.a-exp { margin-left: 0; }
+.a-pill { white-space: nowrap; }
