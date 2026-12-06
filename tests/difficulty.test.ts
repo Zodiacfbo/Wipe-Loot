@@ -18,6 +18,12 @@ describe('les niveaux de difficulté', () => {
     expect(difficultyMods(0).bossHp).toBe(1);
     expect(difficultyMods(5).normalHp).toBeCloseTo(1 + 5 * NORMAL_SCALING.hpPerLevel);
     expect(difficultyMods(10).normalDmg).toBeCloseTo(1.3);
+    // 6 décembre 2026 : ennemis normaux +6 % de PV par niveau ; la Nécropole +20 % en plus, gardiens et seigneurs inchangés.
+    expect(difficultyMods(10).normalHp).toBeCloseTo(1.6);
+    expect(difficultyMods(0, 'necropole').normalHp).toBeCloseTo(1.2);
+    expect(difficultyMods(10, 'necropole').normalHp).toBeCloseTo(1.6 * 1.2);
+    expect(difficultyMods(5, 'necropole').eliteHp).toBeCloseTo(difficultyMods(5).eliteHp);
+    expect(difficultyMods(5, 'necropole').bossHp).toBeCloseTo(difficultyMods(5).bossHp);
     expect(difficultyMods(5).eliteHp).toBeCloseTo(1 + 5 * SCALING.hpPerLevel);
     expect(difficultyMods(5).eliteHp).toBeCloseTo(difficultyMods(5).bossHp);
     expect(difficultyMods(10).bossDmg).toBeCloseTo(1 + 10 * SCALING.dmgPerLevel);
@@ -103,10 +109,10 @@ describe('les ennemis normaux montent plus vite (5 décembre 2026)', () => {
     }
   });
 
-  it('les PV : +4 % par niveau pour les normaux, les sbires d\'un seigneur gardent le taux du seigneur', async () => {
+  it('les PV : +6 % par niveau pour les normaux, les sbires d\'un seigneur gardent le taux du seigneur', async () => {
     const { makeEnemy } = await import('../src/engine/actions');
     const c = fight(10);
-    expect(makeEnemy(c, 'molosse', 20).maxHp).toBe(28);
+    expect(makeEnemy(c, 'molosse', 20).maxHp).toBe(32);
     const boss = createCombat(BOSS_ENCOUNTER, [], 80, 80, 3, 1, {}, [], difficultyMods(10), 'guerrier');
     expect(boss.tier).toBe('boss');
     expect(makeEnemy(boss, 'molosse', 20).maxHp).toBe(24);

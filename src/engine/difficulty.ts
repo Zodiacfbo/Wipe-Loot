@@ -11,7 +11,10 @@ export const MAX_DIFFICULTY = 10;
  * Ennemis normaux (5 décembre 2026, l'usure) : `NORMAL_SCALING`, plus fort, dégâts arrondis vers le haut.
  */
 export const SCALING = { hpPerLevel: 0.02, dmgPerLevel: 0.015 };
-export const NORMAL_SCALING = { hpPerLevel: 0.04, dmgPerLevel: 0.03 };
+// 6 décembre 2026 : PV 4 → 6 % par niveau (les combats normaux raccourcissaient en montant, export du 6 décembre).
+export const NORMAL_SCALING = { hpPerLevel: 0.06, dmgPerLevel: 0.03 };
+/** La Nécropole : les ennemis normaux ont +20 % de PV à tous les niveaux (un combat sur deux fini au premier tour). */
+export const NECRO_NORMAL_HP = 1.2;
 const pctText = (x: number) => (x * 100).toString().replace('.', ',');
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {
@@ -122,6 +125,7 @@ export function difficultyMods(level: number, exp?: string): DifficultyMods {
   const at = (n: number) => Math.min(level, MAX_DIFFICULTY) >= n;
   return {
     ...m,
+    normalHp: m.normalHp * NECRO_NORMAL_HP,
     startCurse: false, frost: at(6) ? 3 : 2,
     elitePuissance: 0, undeadRise: at(9),
     bossPuissance: 0, lordHaste: at(10),
