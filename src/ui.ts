@@ -676,6 +676,7 @@ function topbar(run: RunState, hp: number): string {
     <div class="groupe">
       ${fullscreenButton('bouton')}
       <button type="button" class="bouton" data-action="equipement">Équipement · ${SLOT_KEYS.filter((k) => run.equipment[k]).length}/6${run.broken.length > 0 ? ` <span class="mention-brise">· ${run.broken.length} brisé${run.broken.length > 1 ? 's' : ''}</span>` : ''}</button>
+      ${run.talents.length ? '<button type="button" class="bouton" data-action="talents-run">Talents</button>' : ''}
       <button type="button" class="bouton" data-action="deck">Paquet · ${run.deck.length}</button>
       ${run.screen === 'combat' ? `<button type="button" class="bouton tuto-bouton ${combatTutoDone(loadProfile(), run.classId) ? '' : 'brille'}" data-action="tuto" aria-label="Tutoriel du combat" title="Tutoriel du combat">?</button>` : ''}
       <button type="button" class="bouton" data-action="menu">Menu</button>
@@ -1841,7 +1842,7 @@ function titleScreen(): string {
       ${lvl.needed ? `<div class="barre-xp"><div style="width:${pct}%"></div><span>${lvl.into} / ${lvl.needed} expérience</span></div>` : masteryBar(masteryOfXp(profile.classes[cls]?.xp ?? 0))}
       <div class="hall-arbres">${trees}</div>
       <button type="button" class="gros-bouton secondaire" data-action="talents">Talents · ${pointsUsed(alloc)}/${lvl.level} points</button>
-      <button type="button" class="bouton" data-action="classes">Classes${unlocks > 0 ? ` · ${unlocks} à débloquer` : ''}</button>
+      <button type="button" class="gros-bouton secondaire" data-action="classes">Classes${unlocks > 0 ? ` · ${unlocks} à débloquer` : ''}</button>
     </section>
     <section class="hall-expedition">
       ${expeditionTabs(profile)}
@@ -1853,6 +1854,7 @@ function titleScreen(): string {
       <p class="emporte-texte">${takeText}</p>
     </section>
     <section class="hall-coffre">
+      <div class="hall-cadre hall-cadre-coffre">
       ${rack}
       <span class="butin-titre">Coffre de la guilde · ${chest.length}/${CHEST_SIZE}</span>
       ${chest.length ? `<div class="grille-coffre">${tiles}</div>
@@ -1860,12 +1862,16 @@ function titleScreen(): string {
         : '<p>Touche un objet pour voir son effet et l\'emporter lors de la prochaine expédition (un seul).</p>'}
       <button type="button" class="bouton" data-action="voir-coffre">Voir le détail du coffre</button>`
         : '<p>Vide pour l\'instant : après une expédition gagnée, tu pourras y mettre un objet à l\'abri.</p>'}
+      </div>
+      <div class="hall-cadre">
+      <span class="butin-titre">Ta progression</span>
       <div class="boutons-guilde">
         <button type="button" class="gros-bouton secondaire" data-action="carnet">📜 Carnet${(profile.hfNew?.length ?? 0) + (profile.tenueNew?.length ?? 0) > 0 ? `<span class="pastille">${(profile.hfNew?.length ?? 0) + (profile.tenueNew?.length ?? 0)}</span>` : ''}</button>
         <button type="button" class="gros-bouton secondaire" data-action="archives">Archives · ${archivesProgress()} %</button>
       </div>
       <div class="hall-stats">
         <span>Expéditions <b>${stats.runs}</b></span><span>Victoires <b>${stats.wins}</b></span><span>Objets découverts <b>${profile.discoveredItems.length}</b></span>
+      </div>
       </div>
       <p class="hall-version">${versionLabel(siteOf(location.pathname, location.hostname))}</p>
     </section>
@@ -2799,12 +2805,28 @@ function talentRunNotice(cls: string): string {
   return `<div class="encart-expedition"><b>⚔ Expédition en cours</b><p>Ton ${classInfo(cls).name} est déjà parti avec ses talents. Ce que tu changes ici comptera à la <b>prochaine</b> expédition.</p></div>`;
 }
 
-function talentScreen(): string {
+/** Les talents d'une expédition (des ids) remis en arbres, pour les afficher. */
+function allocOfRun(run: RunState): TalentAlloc {
+  const alloc: TalentAlloc = {};
+  for (const tree of treesFor(run.classId)) {
+    const picks: Choice[] = [];
+    for (const options of tree.tiers) {
+      const i = options.findIndex((d) => run.talents.includes(d.id));
+      if (i < 0) break;
+      picks.push(i === 0 ? 'A' : 'B');
+    }
+    alloc[tree.id] = picks;
+  }
+  return alloc;
+}
+
+/** L'écran des talents. Avec une expédition : l'arbre de ses talents, en lecture seule (bouton « Talents » de la barre du haut). */
+function talentScreen(run?: RunState): string {
   const profile = loadProfile();
-  const cls = activeClass(profile);
-  const points = classLevel(profile, cls).level;
-  const alloc = myAlloc();
-  const left = points - pointsUsed(alloc);
+  const cls = run ? run.classId : activeClass(profile);
+  const alloc = run ? allocOfRun(run) : myAlloc();
+  const points = run ? pointsUsed(alloc) : classLevel(profile, cls).level;
+  const left = run ? 0 : points - pointsUsed(alloc);
   const trees = treesFor(cls);
   const sel = ui.talentSel && trees.some((tr) => tr.id === ui.talentSel!.tree) ? ui.talentSel : null;
   const cols = trees.map((tree) => {
@@ -2813,7 +2835,7 @@ function talentScreen(): string {
       const nodes = options.map((d, i) => {
         const choice: Choice = i === 0 ? 'A' : 'B';
         const blocked = tier === picks.length && !!talentBlockReason(alloc, tree.id, cls);
-        const state = picks[tier] === choice ? 'pris' : tier < picks.length ? 'ecarte' : tier === picks.length ? (blocked ? 'bloque' : left >= tierCost(tier) ? 'dispo' : '') : 'ferme';
+        const state = run ? (picks[tier] === choice ? 'pris' : tier < picks.length ? 'ecarte' : 'ferme') : picks[tier] === choice ? 'pris' : tier < picks.length ? 'ecarte' : tier === picks.length ? (blocked ? 'bloque' : left >= tierCost(tier) ? 'dispo' : '') : 'ferme';
         const chosen = sel?.tree === tree.id && sel.tier === tier && sel.choice === choice;
         return `<button type="button" class="noeud-talent k-${talentKind(d)} ${state} ${chosen ? 'choisi' : ''}" data-action="talent-voir" data-tree="${tree.id}" data-tier="${tier}" data-choice="${choice}">
           <span class="icone-talent"><img class="px" src="${A(talentIcon(d))}" alt="">${d.card ? `<span class="cout-palier">${EPIC_TIER_COST} pts</span>` : ''}</span><span class="nom-talent">${d.name}</span></button>`;
@@ -2824,6 +2846,16 @@ function talentScreen(): string {
     const role = pts > SECONDARY_MAX_POINTS ? 'Principal' : pts > 0 ? 'Secondaire' : '';
     return `<section class="arbre-icones"><h3>${tree.name} <span>${pts}/${treePoints(['A', 'A', 'A', 'A', 'A'])} points</span>${role ? `<em class="role-arbre">${role}</em>` : ''}</h3>${tiers}</section>`;
   }).join('');
+  if (run) {
+    return `<div class="ecran ecran-talents lecture-seule">
+    <div class="tete-talents">
+      <h2>Talents du ${classInfo(cls).name}</h2>
+      <span class="points-talent">Fixés pour cette expédition · ${points} point${points > 1 ? 's' : ''}</span>
+      <button type="button" class="bouton" data-action="fermer">Retour</button>
+    </div>
+    <div class="corps-talents"><div class="arbres-icones">${cols}</div>${talentCard(cls, alloc, 0, sel, true)}</div>
+  </div>`;
+  }
   return `<div class="ecran ecran-talents">
     <div class="tete-talents">
       <h2>Talents du ${classInfo(cls).name}</h2>
@@ -2846,7 +2878,17 @@ function talentRefs(id: string): string {
 }
 
 /** La fiche d'un talent : ce qu'il fait, et le bouton qui le prend (c'est la confirmation). */
-function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: TreeId; tier: number; choice: Choice } | null): string {
+function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: TreeId; tier: number; choice: Choice } | null, readOnly = false): string {
+  if (!sel && readOnly) {
+    return `<aside class="fiche-talent vide">
+      <b class="titre-fiche">Touche un talent</b>
+      <p>pour revoir ce qu'il fait.</p>
+      <div class="legende-talents">
+        <span><i class="forme k-passif"></i>Passif</span><span><i class="forme k-sort"></i>Sort de barre</span><span><i class="forme k-epique"></i>Carte épique</span>
+      </div>
+      <p class="resume-talents">Tes talents ne changent pas pendant l'expédition. Tu pourras les modifier au hall de la guilde.</p>
+    </aside>`;
+  }
   if (!sel) {
     return `<aside class="fiche-talent vide">
       ${talentRunNotice(cls)}
@@ -2892,10 +2934,16 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
     body = `<p>${d.text}</p>`;
   }
   const taken = picks[sel.tier] === sel.choice;
-  let button: string;
+  let button = '';
   let note = '';
+  if (readOnly) {
+    button = '';
+    note = taken ? 'Pris pour cette expédition.' : 'Pas pris pour cette expédition.';
+  }
   const act = `data-action="talent" data-tree="${tree.id}" data-tier="${sel.tier}" data-choice="${sel.choice}"`;
-  if (taken && sel.tier === picks.length - 1) {
+  if (readOnly) {
+    // rien à prendre ni à retirer
+  } else if (taken && sel.tier === picks.length - 1) {
     button = `<button type="button" class="gros-bouton secondaire" ${act}>Retirer ce talent</button>`;
     note = `Tu récupères ${cost} point${cost > 1 ? 's' : ''}.`;
   } else if (taken) {
@@ -2922,7 +2970,7 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
   }
   return `<aside class="fiche-talent">
     <button type="button" class="fermer-fiche" data-action="talent-fermer" aria-label="Fermer">✕</button>
-    ${talentRunNotice(cls)}
+    ${readOnly ? '' : talentRunNotice(cls)}
     <div class="haut-fiche"><span class="icone-talent grande k-${kind} ${taken ? 'pris' : ''}"><img class="px" src="${A(talentIcon(d))}" alt=""></span>
       <div><b class="titre-fiche">${d.name}</b><div class="etiquettes">${chips.join('')}</div></div></div>
     <div class="texte-fiche">${body}</div>
@@ -3330,33 +3378,13 @@ function overlayHtml(run: RunState | null): string {
     });
     return itemGridOverlay('Tables de butin', 'Les gardiens de cette carte, et ce qu\'ils peuvent faire tomber. Un objet reste caché tant que tu ne l\'as jamais obtenu.', groups);
   }
-  if (ui.overlay === 'talents-run' && run) {
-    const groups = treesFor(run.classId).map((tree) => {
-      const mine = tree.tiers.flat().filter((d) => run.talents.includes(d.id));
-      if (!mine.length) return '';
-      const rows = mine.map((d) => {
-        const kind = talentKind(d);
-        let text = d.text;
-        if (d.card && CARDS[d.card]) text = `Carte <b>${CARDS[d.card].name}</b> dans ton paquet : ${CARDS[d.card].text(false)}`;
-        else if (d.spell) text = d.text.replace(/^Ajoute ce sort à ta barre(?: \([^)]*\))? : /, 'Sort de barre : ');
-        return `<li class="k-${kind}"><span class="icone-talent k-${kind} pris"><img class="px" src="${A(talentIcon(d))}" alt=""></span><div><b>${d.name}</b><span>${text}</span></div></li>`;
-      }).join('');
-      return `<section class="talents-run-arbre"><h3>${tree.name} <small>${mine.length} talent${mine.length > 1 ? 's' : ''}</small></h3><ul>${rows}</ul></section>`;
-    }).join('');
-    return `<div class="overlay"><div class="ecran talents-run">
-      <h2>Mes talents</h2>
-      <p>Fixés pour toute l'expédition : tu pourras les changer au hall.</p>
-      <div class="talents-run-liste">${groups}</div>
-      <button type="button" class="gros-bouton secondaire" data-action="menu">Retour</button>
-    </div></div>`;
-  }
+  if (ui.overlay === 'talents-run' && run) return `<div class="overlay opaque">${talentScreen(run)}</div>`;
   if (ui.overlay === 'menu') {
     return `<div class="overlay"><div class="ecran">
       <h2>Menu</h2>
       <p>La partie est sauvegardée après chaque action : tu peux fermer le navigateur et revenir plus tard.</p>
       <div class="actions">
         <button type="button" class="gros-bouton" data-action="fermer">Reprendre</button>
-        ${ui.run?.talents.length ? `<button type="button" class="gros-bouton secondaire" data-action="talents-run">Mes talents · ${ui.run.talents.length}</button>` : ''}
         <button type="button" class="gros-bouton secondaire" data-action="titre">Retour au hall<small>la partie est gardée</small></button>
         ${cloud.user ? '<button type="button" class="gros-bouton secondaire" data-action="ouvrir-messages">💡 Signaler un bug</button>' : ''}
         ${isDevBuild() ? '<button type="button" class="gros-bouton secondaire bouton-test" data-action="test">🛠 Outil de test</button>' : ''}
@@ -4067,7 +4095,7 @@ function handleClick(ev: MouseEvent): void {
     case 'deck-type': ui.deckType = el.dataset.type || null; render(); return;
     case 'deck-tri': ui.deckSort = el.dataset.tri as UiState['deckSort']; render(); return;
     case 'menu': ui.overlay = 'menu'; render(); return;
-    case 'talents-run': ui.overlay = 'talents-run'; render(); return;
+    case 'talents-run': ui.overlay = 'talents-run'; ui.talentSel = null; render(); return;
     case 'fermer': ui.overlay = null; render(); return;
     case 'equipement': ui.overlay = 'equipement'; ui.equipSel = null; render(); return;
     case 'equip-voir': ui.equipSel = el.dataset.id ?? null; render(); return;
