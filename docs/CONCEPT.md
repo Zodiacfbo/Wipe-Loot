@@ -244,7 +244,7 @@ L'**Incantation** est la mécanique signature du combat. Un boss commence à lan
 
 **Mots-clés propres à une classe ou à un acte** (définis dans leur fiche) :
 - **Classes :** Brûlure, Gel et Fracasser (Mage), Poison et Ouverture (Voleur), Égide (Prêtre), Résonance (Chaman), Piège (Chasseur), tags de forme [Ours] / [Félin] / [Astrale] (Druide).
-- **Actes :** Zone de feu et Bombe vivante (acte 1), Souffle, Mutation et Envol (acte 2), Folie, Hallucination, Ensevelissement et Résistance (acte 3), Givre de la mort (acte bonus).
+- **Actes :** Zone de feu et Bombe vivante (acte 1), Souffle, Mutation et Envol (acte 2), Folie, Hallucination, Ensevelissement et Résistance (acte 3), Givremort (acte bonus).
 - **Tags d'ennemis :** Mort-vivant, Démon, Dragon, Élémentaire, Bête, Humanoïde, Insecte, Construct, Aberration. Certaines cartes sont plus fortes contre certains tags.
 | **Contrôle** | La cible saute son prochain tour. Les boss y sont immunisés. |
 | **Épuisé** | La carte est retirée pour le reste du combat une fois jouée. |
@@ -486,7 +486,7 @@ Chaque raid est un acte, avec ses monstres de trash, un pool de boss secondaires
 | **1** | [Les Profondeurs Ardentes](actes/ACTE1_PROFONDEURS_ARDENTES.md) | Apprentissage : une mécanique par boss | Le feu (Zones de feu), interruption, adds | 9 : Morvax, Croc-de-lave, Sœur Cendrine, Gorlok, Baron Vossk, Zhaal, Héraut Brannoc, Krâgg, Grand Intendant Saldris | **Vulkhar, Souverain des flammes** (300 PV, enrage tour 14) |
 | **2** | [L'Aire de Vhaeryx](actes/ACTE2_AIRE_DE_VHAERYX.md) | Maîtrise : anticiper ce qu'on ne peut pas interrompre | Souffles non interruptibles, mutations, morts-vivants | 8 : Skarn, Ysolde la Rouge, Contremaître Draksis, les Trois Souffles, Prismagor, Grizzik, Ossyrax, Vashka | **Vhaeryx, le Dragon-Alchimiste** (420 PV, enrage tour 16) |
 | **3** | [Irem, la cité ensevelie](actes/ACTE3_IREM.md) | Test final : un build complet | Folie et Hallucinations, ensevelissement, immunités | 7 : Prophète Méhkar, Rois-Jumeaux, Gharul, Triade de la Ruche, Limon primordial, Sartaq, Nebet | **Yzhar, le Dieu dormant** (Œil 200 PV + Corps 340 PV, enrage tour 18) |
-| **Bonus** | [La Nécropole céleste](actes/ACTE_BONUS_NECROPOLE.md) | La vraie fin, avec les 3 éclats de clé | Uniquement des morts-vivants, Givre de la mort | 1 fixe : Gruthak, l'Abomination | **L'Archiliche Sarvok** (480 PV, enrage tour 20) |
+| **Bonus** | [La Nécropole céleste](actes/ACTE_BONUS_NECROPOLE.md) | La vraie fin, avec les 3 éclats de clé | Uniquement des morts-vivants, Givremort | 1 fixe : Gruthak, l'Abomination | **L'Archiliche Sarvok** (480 PV, enrage tour 20) |
 
 **Règles communes aux boss secondaires :** 70 à 160 PV selon l'acte, enrage au tour 10, une table de loot de 4 objets propres plus 1 sort de barre de la classe du joueur.
 

@@ -1,4 +1,4 @@
-// La Nécropole céleste (docs/actes/NECROPOLE.md) : l'expédition, sa difficulté, le Givre de la mort et ses seigneurs.
+// La Nécropole céleste (docs/actes/NECROPOLE.md) : l'expédition, sa difficulté, le Givremort et ses seigneurs.
 import { describe, expect, it } from 'vitest';
 import { damageEnemy, makeEnemy } from '../src/engine/actions';
 import { ACTS, EXPEDITIONS, chapterIndex, lastActOf } from '../src/engine/acts';
@@ -72,7 +72,7 @@ describe('la difficulté de la Nécropole', () => {
     expect(difficultyMods(10).frost ?? 0).toBe(0);
   });
 
-  it('le Givre de la mort pèse au début de chaque combat', () => {
+  it('le Givremort pèse au début de chaque combat', () => {
     const c = fight({ kind: 'combat', name: 'Goules', enemies: ['goule'] });
     expect(c.player.debuffs!.impie).toBe(2);
   });

@@ -34,7 +34,7 @@ export const DIFFICULTY_TEXT: string[] = [
 
 /** La Nécropole céleste (décembre 2026) : les mêmes niveaux, sauf trois contraintes changées pour le thème des morts. */
 export const DIFFICULTY_TEXT_NECRO: string[] = DIFFICULTY_TEXT.map((t, i) =>
-  i === 6 ? 'Le froid s\'installe : le Givre de la mort dure 3 tours au lieu de 2.'
+  i === 6 ? 'Le froid s\'installe : le Givremort dure 3 tours au lieu de 2.'
     : i === 9 ? 'Les morts se relèvent : un sbire sur quatre revient à la moitié de ses PV la première fois qu\'il meurt.'
     : i === 10 ? 'Le glas presse : la mécanique de chaque seigneur arrive un tour plus tôt.'
     : t);
@@ -68,7 +68,7 @@ export interface DifficultyMods {
   normalPuissance: number;
   elitePuissance: number;
   bossPuissance: number;
-  /** Nécropole : Givre de la mort au début de chaque combat (tours), morts qui se relèvent, seigneurs pressés. */
+  /** Nécropole : Givremort au début de chaque combat (tours), morts qui se relèvent, seigneurs pressés. */
   frost: number;
   undeadRise: boolean;
   lordHaste: boolean;
@@ -103,7 +103,7 @@ export function difficultySummary(level: number, exp?: string): { icon: string; 
     m.campfireHeal < 0.3 && `feu de camp ${Math.round(m.campfireHeal * 100)} %`,
     m.wipes < 3 && `${m.wipes} relève${m.wipes > 1 ? 's' : ''}`,
     m.startCurse && 'une Malédiction dans ton paquet',
-    m.frost > 2 && `Givre de la mort ${m.frost} tours`,
+    m.frost > 2 && `Givremort ${m.frost} tours`,
     m.rewardCards < 3 && `${m.rewardCards} cartes en récompense`,
   ]);
   add('💰', 'Or et vendeur', [
@@ -118,7 +118,7 @@ export function difficultySummary(level: number, exp?: string): { icon: string; 
 export function difficultyMods(level: number, exp?: string): DifficultyMods {
   const m = baseMods(level);
   if (exp !== 'necropole') return m;
-  // La Nécropole : Givre de la mort, vendeur gobelin plus cher, et les niveaux 6, 9 et 10 changés.
+  // La Nécropole : Givremort, vendeur gobelin plus cher, et les niveaux 6, 9 et 10 changés.
   const at = (n: number) => Math.min(level, MAX_DIFFICULTY) >= n;
   return {
     ...m,

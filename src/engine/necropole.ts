@@ -1,6 +1,6 @@
-// La Nécropole céleste : le Givre de la mort, les contraintes de sa difficulté et les mécaniques de ses ennemis.
+// La Nécropole céleste : le Givremort, les contraintes de sa difficulté et les mécaniques de ses ennemis.
 // Référence : docs/actes/NECROPOLE.md (§2.1, §3, §5 à §7)
-// - Givre de la mort : au début de chaque combat, ta première carte de chaque tour coûte 1 de plus (2 tours, 3 au niveau 6).
+// - Givremort : au début de chaque combat, ta première carte de chaque tour coûte 1 de plus (2 tours, 3 au niveau 6).
 // - Niveau 9 : un sbire sur quatre se relève à la moitié de ses PV la première fois qu'il meurt.
 // - Niveau 10 : la mécanique de chaque seigneur arrive un tour plus tôt.
 // - Le Sonneur de glas et sa Cloche, le Recouseur et ses Abominations, l'Archiliche Sarvok et son armée.
@@ -13,7 +13,7 @@ import type { CombatState, EnemyState, Intent } from './types';
 
 /** Les réglages de la Nécropole (repris par le bot et les tests). */
 export const NECRO = {
-  frost: 2, // tours de Givre de la mort au début de chaque combat
+  frost: 2, // tours de Givremort au début de chaque combat
   frostCold: 3, // au niveau 6 de la Nécropole
   riseShare: 0.25, // part des sbires qui se relèvent (niveau 9)
   clocheRepair: 2, // tours avant que la Cloche fêlée soit réparée
@@ -68,14 +68,14 @@ function spawn(c: CombatState, id: string, near: EnemyState, hp?: number): Enemy
 
 // --- Le début du combat ---
 
-/** Le Givre de la mort, les sbires qui se relèveront, la hâte des seigneurs. */
+/** Le Givremort, les sbires qui se relèveront, la hâte des seigneurs. */
 export function necroStartCombat(c: CombatState): void {
   if (!isNecro(c)) return;
   const d = c.player.debuffs!;
   const frost = Math.max(0, (c.mods!.frost ?? 0) - (c.gear?.frostImmune ? 99 : 0));
   if (frost > 0) {
     d.impie = Math.max(d.impie, frost);
-    log(c, `Givre de la mort : ta première carte de chaque tour coûte 1 de plus (${frost} tours).`);
+    log(c, `Givremort : ta première carte de chaque tour coûte 1 de plus (${frost} tours).`);
   }
   // Niveau 9 : un sbire sur quatre (au moins un s'il y en a quatre) se relèvera.
   if (c.mods!.undeadRise) {

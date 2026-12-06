@@ -19,7 +19,7 @@
 
 **Mécaniques signatures de l'acte :**
 1. **Tout est mort-vivant.** Les classes et l'équipement qui frappent fort les Morts-vivants (Paladin, Prêtre, bénédiction des Veilleurs de l'Aurore, l'Aurore ardente…) brillent.
-2. **Le froid de la mort.** Au début de chaque combat de l'acte, le joueur reçoit **Givre de la mort** : sa première carte de chaque tour coûte 1 de plus, pendant 2 tours. Les classes de feu et de lumière s'en débarrassent avec une Dissipation (Magie).
+2. **Le froid de la mort.** Au début de chaque combat de l'acte, le joueur reçoit **Givremort** : sa première carte de chaque tour coûte 1 de plus, pendant 2 tours. Les classes de feu et de lumière s'en débarrassent avec une Dissipation (Magie).
 
 ---
 
@@ -112,7 +112,7 @@ Vaincre Sarvok termine **la vraie fin** de Wipe & Loot :
 |---|---|---|
 | **Phylactère de Sarvok** | Bijou | La première fois de chaque combat que tu tomberais à 0 PV, reviens à 30 % de tes PV max. |
 | **Lame de la liche** | Arme | Tes Attaques et tes Sorts infligent +5 dégâts et appliquent Ralenti 1 tour. |
-| **Couronne de glace** | Amulette | +15 PV max. Tu es immunisé au Givre de la mort. |
+| **Couronne de glace** | Amulette | +15 PV max. Tu es immunisé au Givremort. |
 | **Anneau du maître des morts** | Bague | Quand un ennemi meurt, gagne 4 blocage. |
 
 Ces objets pourront avoir une vraie utilité plus tard, dans le **mode infini** (voir le concept, §4.4), où les raids recommencent après la Nécropole.
@@ -126,12 +126,12 @@ Ces objets pourront avoir une vraie utilité plus tard, dans le **mode infini** 
 | **Guerrier** | Gruthak (dégâts), phase 1 (Tourbillon, Tempête d'acier) | La Domination lui vole souvent Rempart ou Témérité |
 | **Mage** | Phase 1 (effets de zone), Contresort sur l'Éclair de givre | Fragile face à Gruthak |
 | **Démoniste** | Phase 3 (DoT sur les gardiens), Pluie de feu en phase 1 | Gruthak (enrage trop court pour des DoT lents) |
-| **Prêtre** | Dégâts sacrés, dissipation du Givre de la mort | Gruthak (dégâts) |
+| **Prêtre** | Dégâts sacrés, dissipation du Givremort | Gruthak (dégâts) |
 | **Voleur** | Gruthak (dégâts explosifs), interruption | Phase 1 (peu d'effets de zone selon le build) |
 | **Paladin** | **Tout l'acte** : Exorcisme, Colère sacrée, Croisade, l'Aurore ardente | — |
 | **Chasseur** | Phase 1 (pièges, Salve), Gruthak (Flèche apaisante contre l'enrage) | La Domination lui vole Fureur bestiale ou Feindre la mort |
 | **Chaman** | Phase 1 (Totem de lave, Chaîne d'éclairs), interruption | Gruthak (démarrage lent) |
-| **Druide** | Polyvalence : forme Astrale en phase 1, Félin contre Gruthak | Beaucoup de changements de forme sous Givre de la mort |
+| **Druide** | Polyvalence : forme Astrale en phase 1, Félin contre Gruthak | Beaucoup de changements de forme sous Givremort |
 
 ---
 

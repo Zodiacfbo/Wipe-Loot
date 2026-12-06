@@ -1106,7 +1106,7 @@ function curseText(i: PlayerCurse): string {
   if (i.petStun) parts.push(`ton compagnon ou ton familier est étourdi ${i.petStun} tour`);
   if (i.regard) parts.push(`Regard sombre ${i.regard} tours : mets-toi à couvert ou subis des dégâts`);
   if (i.swallow) parts.push('il t\'avale : 2 tours dans ses entrailles');
-  if (i.givre) parts.push(`Givre de la mort +${i.givre} tour${i.givre > 1 ? 's' : ''} (ta 1re carte de chaque tour coûte 1 de plus)`);
+  if (i.givre) parts.push(`Givremort +${i.givre} tour${i.givre > 1 ? 's' : ''} (ta 1re carte de chaque tour coûte 1 de plus)`);
   if (i.larmes) parts.push(`${i.larmes} Larmes dans ta main (1 PV perdu par Larme gardée en fin de tour)`);
   if (i.lignee) {
     const cls = ui.run?.classId;
@@ -1357,7 +1357,7 @@ function playerChips(c: CombatState): string {
   if (p.robustesse > 0) chips.push(`<span class="chip">Robustesse ${p.robustesse}</span>`);
   if (d?.demoralise) chips.push(`<span class="chip debuff" title="Tes Attaques infligent 25 % de dégâts en moins">Démoralisé ${d.demoralise}</span>`);
   if (d?.impie) chips.push(ui.run?.combat && isNecro(ui.run.combat)
-    ? `<span class="chip debuff gel" title="Givre de la mort : ta première carte de chaque tour coûte 1 de plus">Givre ${d.impie}</span>`
+    ? `<span class="chip debuff gel" title="Givremort : ta première carte de chaque tour coûte 1 de plus">Givremort ${d.impie}</span>`
     : `<span class="chip debuff" title="Ta première carte de chaque tour coûte 1 de plus">Impie ${d.impie}</span>`);
   if (d?.arcane) chips.push(`<span class="chip debuff" title="Tes Sorts coûtent 1 de plus">Malédiction arcanique ${d.arcane}</span>`);
   if (d?.manaBurn) chips.push(`<span class="chip debuff" title="−${d.manaBurn} énergie au prochain tour">Mana brûlé −${d.manaBurn}</span>`);
@@ -2266,7 +2266,7 @@ function difficultyPicker(): string {
   const d = chosenDifficulty();
   const exp = chosenExpedition();
   const text = d === 0
-    ? (max === 0 ? 'Gagne une expédition pour débloquer la difficulté 1.' : exp === 'necropole' ? 'Le Givre de la mort, et des ennemis plus coriaces qu\'aux Profondeurs.' : 'Difficulté normale.')
+    ? (max === 0 ? 'Gagne une expédition pour débloquer la difficulté 1.' : exp === 'necropole' ? 'Le Givremort, et des ennemis plus coriaces qu\'aux Profondeurs.' : 'Difficulté normale.')
     : `${difficultyTexts(exp)[d]}${d > 1 ? ` <i>(+ les ${d - 1} contrainte${d > 2 ? 's' : ''} précédente${d > 2 ? 's' : ''})</i>` : ''}`;
   return `<div class="choix-difficulte">
     <div class="ligne-difficulte">
@@ -2298,7 +2298,7 @@ function attenteHtml(): string {
   const cls = activeClass(profile);
   const exp = chosenExpedition();
   const field = exp === 'necropole' ? null : LEGENDARY_QUEST[cls];
-  const list = d === 0 ? (exp === 'necropole' ? '<p>Le Givre de la mort : ta première carte de chaque tour coûte 1 de plus pendant les 2 premiers tours de chaque combat.</p>' : '<p>Difficulté normale : aucune contrainte.</p>')
+  const list = d === 0 ? (exp === 'necropole' ? '<p>Le Givremort : ta première carte de chaque tour coûte 1 de plus pendant les 2 premiers tours de chaque combat.</p>' : '<p>Difficulté normale : aucune contrainte.</p>')
     : `<ul class="attente-detail">${difficultySummary(d, exp).map((x) => `<li><span>${x.icon}</span><div><b>${x.label}</b><br>${x.text}</div></li>`).join('')}</ul>`;
   const quest = field && !rackLegendary(profile, cls)
     ? `<div class="hall-quete ${d >= LEGENDARY_MIN_DIFFICULTY ? '' : 'fermee'}"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${LEGENDARY_NAME[field]}</b><br>${d >= LEGENDARY_MIN_DIFFICULTY

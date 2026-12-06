@@ -159,7 +159,7 @@ export interface PlayerCurse {
   hallucinations?: number; // Hallucinations ajoutées à la main (Vision partagée)
   domination?: boolean; // Domination mentale : pendant ton prochain tour, ta première Attaque te vise toi-même
   // Nécropole
-  givre?: number; // tours de Givre de la mort en plus (il s'ajoute à celui en cours)
+  givre?: number; // tours de Givremort en plus (il s'ajoute à celui en cours)
   larmes?: number; // Larmes ajoutées à la main (Morwen)
   // Yzhar
   petStun?: number; // le Rayon oculaire rebondit sur ton familier, qui est étourdi X tour
@@ -205,7 +205,7 @@ export interface CombatMods {
   normalPuissance: number;
   elitePuissance: number;
   bossPuissance: number;
-  /** Nécropole : tours de Givre de la mort au début de chaque combat (0 ailleurs). */
+  /** Nécropole : tours de Givremort au début de chaque combat (0 ailleurs). */
   frost?: number;
   /** Nécropole, niveau 9 : un sbire sur quatre se relève à la moitié de ses PV. */
   undeadRise?: boolean;

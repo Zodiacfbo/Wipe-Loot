@@ -170,7 +170,7 @@ export function createCombat(
     }
   }
   startPlayerTurn(c);
-  // La Nécropole : le Givre de la mort, les morts qui se relèveront, la hâte des seigneurs.
+  // La Nécropole : le Givremort, les morts qui se relèveront, la hâte des seigneurs.
   necroStartCombat(c);
   // Effets de l'équipement au début du combat.
   const p = c.player;
@@ -444,7 +444,7 @@ function applyCurse(c: CombatState, e: EnemyState, curse: PlayerCurse & { label:
   }
   if (curse.demoralise) d.demoralise = Math.max(d.demoralise, turns(curse.demoralise));
   if (curse.impie) d.impie = Math.max(d.impie, turns(curse.impie));
-  // Nécropole : le Givre de la mort s'ajoute à celui en cours ; les Larmes de Morwen.
+  // Nécropole : le Givremort s'ajoute à celui en cours ; les Larmes de Morwen.
   if (curse.givre && !c.gear?.frostImmune) d.impie += curse.givre;
   if (curse.larmes) addStatusToHand(c, 'larme', curse.larmes);
   if (curse.arcane) d.arcane = Math.max(d.arcane, turns(curse.arcane));

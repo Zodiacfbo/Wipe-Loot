@@ -28,9 +28,9 @@
 - **Ennemis :** des **morts-vivants** (tag Mort-vivant, déjà utilisé à l'acte 2) et quelques **assemblages** (tag Assemblage, nouveau).
 - **Brégan le Passeur** ne va pas jusque-là : c'est **Ilvane, la dernière Veilleuse**, qui mène les champions jusqu'au premier pont et donne la bénédiction d'entrée (mêmes 8 bénédictions, textes réécrits).
 
-### 2.1 La mécanique de toute l'expédition : le Givre de la mort
+### 2.1 La mécanique de toute l'expédition : le Givremort
 
-Au début de chaque combat de la Nécropole, le joueur reçoit **Givre de la mort** : **ta première carte de chaque tour coûte 1 de plus, pendant 2 tours**.
+Au début de chaque combat de la Nécropole, le joueur reçoit **Givremort** : **ta première carte de chaque tour coûte 1 de plus, pendant 2 tours**.
 - Une **Dissipation** (Magie) l'enlève, comme les autres maléfices.
 - La **Couronne de glace** (butin de Sarvok) en protège.
 - Sur une carte à 0 énergie, il la fait passer à 1 : il gêne surtout les tours où l'on joue beaucoup de petites cartes.
@@ -44,7 +44,7 @@ Au début de chaque combat de la Nécropole, le joueur reçoit **Givre de la mor
 | Niveau | Expédition actuelle | Nécropole |
 |---|---|---|
 | 1 à 5 | gardiens plus fréquents, déchaînement plus tôt, feu de camp 25 %, départ à 80 %, une relève de moins | **identiques** |
-| **6** | Malédiction | **Le froid s'installe** : le Givre de la mort dure 3 tours au lieu de 2. |
+| **6** | Malédiction | **Le froid s'installe** : le Givremort dure 3 tours au lieu de 2. |
 | 7, 8 | or −25 % et vendeur +20 %, 2 cartes en récompense | **identiques** |
 | **9** | gardiens à 1 Puissance | **Les morts se relèvent** : un sbire sur quatre (au hasard, annoncé par une pastille « ☠ Se relèvera ») revient à la moitié de ses PV la première fois qu'il meurt. |
 | **10** | les seigneurs se renforcent | **Le glas presse** : la mécanique de chaque seigneur arrive un tour plus tôt (le glas, la couture, la Domination). |
@@ -82,7 +82,7 @@ Même découpage que les chapitres actuels : **10 étapes par chapitre**, un cof
 | **Squelette des ponts** | 💀 | 14 | Coup d'épée (6) en boucle | En groupe de 3. |
 | **Archer d'os** | 💀 | 16 | Flèche (5) → Flèche (5) → Volée (3 × 3) | Reste au fond : les Attaques de mêlée lui infligent −25 % tant qu'un autre ennemi est en vie. |
 | **Goule affamée** | 💀 | 24 | Griffes (7) → **Dévorer** (mange un cadavre : +8 PV, +1 Puissance) | Plus forte quand ses alliés meurent avant elle. |
-| **Spectre du vent** | 👻 | 20 | Hurlement (+1 Givre de la mort) → Toucher glacé (8) | **Intangible** un tour sur deux : les Attaques ne le touchent pas, les Sorts oui. |
+| **Spectre du vent** | 👻 | 20 | Hurlement (+1 Givremort) → Toucher glacé (8) | **Intangible** un tour sur deux : les Attaques ne le touchent pas, les Sorts oui. |
 | **Porte-cloche** | 💀 | 30 | Coup de cloche (9) → **Sonnerie** (tous les alliés +1 Puissance) | La Sonnerie est **interruptible**. |
 | **Chevalier des nuées** | 💀 | 48 | Charge (14) → Garde (+12 blocage) → Taillade (10) | Le gros danger des étapes 6 à 8. |
 
@@ -127,7 +127,7 @@ Même découpage que les chapitres actuels : **10 étapes par chapitre**, un cof
 | **Rat de crypte** | 🐀 | 8 | Morsure (3 + Peste) | En nuée de 4 à 5. |
 | **Assemblage mineur** | 🧩 | 40 | Coup de hachoir (12) → Coup de hachoir (12) → Recousu (+10 PV) | |
 | **Porte-cercueil** | 💀 | 50 | Charge (13) → **Ouvrir le cercueil** (appelle une Momie de garde) | |
-| **Liche novice** | 💀 | 30 | Trait de givre (9) → **Incantation : Mort lente** (+2 Givre de la mort, interruptible) | |
+| **Liche novice** | 💀 | 30 | Trait de givre (9) → **Incantation : Mort lente** (+2 Givremort, interruptible) | |
 
 ### 6.2 Gardiens (étapes 6 à 8, un au hasard)
 
@@ -165,7 +165,7 @@ Même découpage que les chapitres actuels : **10 étapes par chapitre**, un cof
 |---|---|---|---|---|
 | **Champion déchu** | 💀 | 55 | Frappe (14) → Parade (+15 blocage) → Frappe double (8 × 2) | Il **copie** le type de la dernière carte jouée (Attaque : +3 dégâts ; Compétence : +6 blocage). |
 | **Gardien de glace** | 🧊 | 40 | Coup glacé (10 + Ralenti 1 tour) | Résistance (Attaques). |
-| **Âme liée** | 👻 | 18 | Plainte (+1 Givre de la mort) → Drain (6, soigne Sarvok s'il est présent) | |
+| **Âme liée** | 👻 | 18 | Plainte (+1 Givremort) → Drain (6, soigne Sarvok s'il est présent) | |
 | **Nécromancien** | 👤 | 34 | Trait de l'ombre (9) → **Relever** (un mort revient à 50 %) | Interruptible. |
 | **Wyrm d'os** | 🐉 | 70 | Souffle glacé (6 à tous) → Morsure (16) | Rare, étapes 6 à 8. |
 
@@ -217,7 +217,7 @@ Cinq par chapitre au plus, à écrire au moment de chaque lot. Premières idées
 | Classe | Points forts | Points faibles |
 |---|---|---|
 | **Guerrier** | Gruthak, la Cloche (gros coups) | Le Glas si la main reste pleine |
-| **Mage** | Les sbires du Recouseur (zone), Contresort sur l'Éclair de givre | Le Givre de la mort sur les petites cartes |
+| **Mage** | Les sbires du Recouseur (zone), Contresort sur l'Éclair de givre | Le Givremort sur les petites cartes |
 | **Démoniste** | Les DoT sur les Abominations (PV additionnés) | Gruthak (déchaînement court) |
 | **Prêtre** | Dégâts sacrés contre les Morts-vivants, dissipation du Givre | Les coups bruts de Gruthak |
 | **Voleur** | Coups finaux sur le Recouseur pendant la Couture | Les nuées de rats |
@@ -233,7 +233,7 @@ Cinq par chapitre au plus, à écrire au moment de chaque lot. Premières idées
 | Lot | Contenu |
 |---|---|
 | **0** | Cette fiche, validée. |
-| **1** | **Le socle** : choix de l'expédition dans le hall (verrouillée avant la première victoire sur Yzhar), champ de la run (`expedition`, migration de la sauvegarde), échelle de difficulté à part dans le profil (migration du profil), les 3 contraintes changées, Givre de la mort, journal et admin par expédition. **Le chapitre I complet** : 6 ennemis, 3 gardiens, le Sonneur de glas et sa Cloche, 2 à 5 événements, sprites animés, illustrations, butin. Tant que la suite n'existe pas, l'expédition se termine après le Sonneur. Hauts faits et tenue du Sonneur. |
+| **1** | **Le socle** : choix de l'expédition dans le hall (verrouillée avant la première victoire sur Yzhar), champ de la run (`expedition`, migration de la sauvegarde), échelle de difficulté à part dans le profil (migration du profil), les 3 contraintes changées, Givremort, journal et admin par expédition. **Le chapitre I complet** : 6 ennemis, 3 gardiens, le Sonneur de glas et sa Cloche, 2 à 5 événements, sprites animés, illustrations, butin. Tant que la suite n'existe pas, l'expédition se termine après le Sonneur. Hauts faits et tenue du Sonneur. |
 | **2** | Le chapitre II : 6 ennemis, 3 gardiens (dont Gruthak retravaillé), le Recouseur, événements, butin, hauts faits et tenue. |
 | **3** | Le chapitre III : 5 ennemis, 3 gardiens, Sarvok, événements, fin de l'expédition, hauts faits, tenue Givre, archives. |
 | **4** | Équilibrage au bot (départ « comme une difficulté 2 », chaque seigneur pour les 9 classes), carnet, news. |
@@ -247,7 +247,7 @@ Cinq par chapitre au plus, à écrire au moment de chaque lot. Premières idées
 - Hall : deux onglets « 🔥 Profondeurs Ardentes » et « 💀 Nécropole céleste » (`expeditionTabs`), le second verrouillé (bulle) tant qu'Yzhar n'est pas vaincu (`necropoleOpen`). Difficulté, « Ce qui t'attend » et la fenêtre des 10 niveaux suivent l'onglet. Pas de quête légendaire : une phrase le dit (`note-necro`) ; le légendaire forgé est emporté comme d'habitude.
 - Échelle à part dans le profil (`difficultyNecro`, `lastDifficultyNecro`), `unlockedDifficulty(profile, classe, expédition)`.
 - Difficulté (`difficultyMods(niveau, 'necropole')`) : mêmes pourcentages ; niveau 6 = Givre 3 tours (au lieu de la Malédiction), niveau 9 = un sbire sur quatre se relève à 50 % (`undeadRise`, au lieu de la Puissance des gardiens), niveau 10 = mécanique des seigneurs un tour plus tôt (`lordHaste`) ; le vendeur coûte 25 % de plus partout (le départ « comme une difficulté 2 »). Aucune malédiction de départ.
-- **Givre de la mort** = le maléfice `impie` existant (la première carte du tour coûte 1 de plus), posé par `necroStartCombat` ; pastille « Givre N ». Objet `frostImmune` pour y échapper.
+- **Givremort** = le maléfice `impie` existant (la première carte du tour coûte 1 de plus), posé par `necroStartCombat` ; pastille « Givre N ». Objet `frostImmune` pour y échapper.
 - Ilvane, la dernière Veilleuse, remplace Brégan pour la bénédiction.
 - Score : seigneurs 120 / 170 / 250 points, plus 100 « Vainqueur de la Nécropole ».
 

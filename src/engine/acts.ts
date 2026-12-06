@@ -81,7 +81,7 @@ export const EXPEDITIONS: Record<Expedition, { name: string; first: number; last
   },
   necropole: {
     name: 'La Nécropole céleste', first: 11, last: 13, lords: ['sonneur', 'recouseur', 'sarvok'],
-    intro: 'Une citadelle d\'os flotte au-dessus d\'Eldrava. Le Givre de la mort pèse sur chaque combat : ta première carte de chaque tour coûte 1 de plus pendant 2 tours.',
+    intro: 'Une citadelle d\'os flotte au-dessus d\'Eldrava. Le Givremort pèse sur chaque combat : ta première carte de chaque tour coûte 1 de plus pendant 2 tours.',
   },
 };
 

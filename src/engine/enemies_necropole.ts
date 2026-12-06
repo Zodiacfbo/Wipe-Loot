@@ -224,7 +224,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   wyrm_os: {
     id: 'wyrm_os', name: 'Wyrm d\'os', hpMin: 70, hpMax: 74, tags: ['mortvivant', 'dragon'],
     cycle: [
-      { kind: 'attack', dmg: 6, label: 'Souffle glacé', effect: { label: 'Givre de la mort', givre: 1 } },
+      { kind: 'attack', dmg: 6, label: 'Souffle glacé', effect: { label: 'Givremort', givre: 1 } },
       { kind: 'attack', dmg: 16, label: 'Morsure' },
     ],
   },

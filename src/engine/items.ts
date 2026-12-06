@@ -265,7 +265,7 @@ export interface ItemEffects {
   potionBoost?: number; // tes potions sont X % plus fortes
   luck?: number; // les effets au hasard choisissent le meilleur résultat 1 fois sur 2
   undeadBonus?: number; // +X dégâts contre les Morts-vivants
-  frostImmune?: number; // Nécropole : protégé du Givre de la mort
+  frostImmune?: number; // Nécropole : protégé du Givremort
   dragonBonus?: number; // +X dégâts contre les Dragons
   cheatDeath?: number; // une fois par combat, tu restes à 1 PV au lieu de mourir
   pesteImmune?: number; // immunisé à la Peste
@@ -592,8 +592,8 @@ Object.assign(ITEMS, Object.fromEntries([
   item('bague_garde', 'Bague de la garde', 'bague', 'rare', 'Tes cartes de blocage donnent +2 blocage.', { blockBonus: 2 }),
   item('amulette_trone', 'Amulette du trône', 'amulette', 'rare', '+1 Puissance au début d\'un combat contre au moins 2 ennemis. +6 PV max.', { multiPuissance: 1, maxHp: 6 }),
   item('insigne_garde', 'Insigne de la garde', 'bijou', 'rare', '2 Robustesse au début de chaque combat.', { startRobustesse: 2 }),
-  item('lame_vaelith', 'Lame de Vaelith', 'arme', 'rare', 'Tes Attaques infligent +4 dégâts. Tu es protégé du Givre de la mort.', { attackBonus: 4, frostImmune: 1 }),
-  item('baton_vaelith', 'Bâton de Vaelith', 'arme', 'rare', 'Tes Sorts infligent +4 dégâts. Tu es protégé du Givre de la mort.', { spellBonus: 4, frostImmune: 1 }),
+  item('lame_vaelith', 'Lame de Vaelith', 'arme', 'rare', 'Tes Attaques infligent +4 dégâts. Tu es protégé du Givremort.', { attackBonus: 4, frostImmune: 1 }),
+  item('baton_vaelith', 'Bâton de Vaelith', 'arme', 'rare', 'Tes Sorts infligent +4 dégâts. Tu es protégé du Givremort.', { spellBonus: 4, frostImmune: 1 }),
   item('bague_captive', 'Bague de la captive', 'bague', 'rare', 'Les maléfices durent 1 tour de moins. Pioche 1 carte de plus au premier tour.', { debuffReduce: 1, firstTurnDraw: 1 }),
   item('amulette_vaelith', 'Amulette de Vaelith', 'amulette', 'rare', '+12 PV max. Tuer un ennemi te soigne de 2 PV.', { maxHp: 12, healOnKill: 2 }),
   item('chaine_brisee', 'Chaîne brisée', 'bijou', 'rare', '+1 énergie au premier tour de chaque combat.', { firstTurnEnergy: 1 }),
@@ -606,12 +606,12 @@ Object.assign(ITEMS, Object.fromEntries([
   item('lame_liche', 'Lame de la liche', 'arme', 'rare', 'Tes Attaques infligent +5 dégâts, et +3 contre les Morts-vivants.', { attackBonus: 5, undeadBonus: 3 }),
   item('baton_liche', 'Bâton de la liche', 'arme', 'rare', 'Tes Sorts infligent +5 dégâts, et +3 contre les Morts-vivants.', { spellBonus: 5, undeadBonus: 3 }),
   item('phylactere_sarvok', 'Phylactère de Sarvok', 'bijou', 'rare', 'La première fois de chaque combat que tu tomberais à 0 PV, tu restes à 1 PV. +10 PV max.', { cheatDeath: 1, maxHp: 10 }),
-  item('couronne_glace', 'Couronne de glace', 'amulette', 'rare', 'Tu es protégé du Givre de la mort. +15 PV max.', { frostImmune: 1, maxHp: 15 }),
+  item('couronne_glace', 'Couronne de glace', 'amulette', 'rare', 'Tu es protégé du Givremort. +15 PV max.', { frostImmune: 1, maxHp: 15 }),
   item('anneau_maitre_morts', 'Anneau du maître des morts', 'bague', 'rare', '+4 dégâts contre les Morts-vivants. Tuer un ennemi te soigne de 3 PV.', { undeadBonus: 4, healOnKill: 3 }),
   item('givre_eternel', 'Givre éternel', 'arme', 'epique', 'Tes Attaques infligent +7 dégâts. Les ennemis commencent le combat Démoralisés 2 tours.', { attackBonus: 7, startDemoralise: 2 }),
   item('sceptre_givre', 'Sceptre du givre éternel', 'arme', 'epique', 'Tes Sorts infligent +7 dégâts. Les ennemis commencent le combat Démoralisés 2 tours.', { spellBonus: 7, startDemoralise: 2 }),
   item('coeur_liche', 'Cœur de la liche', 'bijou', 'epique', '2 Puissance et 2 Robustesse au début de chaque combat.', { startPuissance: 2, startRobustesse: 2 }),
-  item('couronne_archiliche', 'Couronne de l\'Archiliche', 'amulette', 'epique', '+1 carte piochée par tour. +10 PV max. Tu es protégé du Givre de la mort.', { turnDraw: 1, maxHp: 10, frostImmune: 1 }),
+  item('couronne_archiliche', 'Couronne de l\'Archiliche', 'amulette', 'epique', '+1 carte piochée par tour. +10 PV max. Tu es protégé du Givremort.', { turnDraw: 1, maxHp: 10, frostImmune: 1 }),
   item('anneau_domination', 'Anneau de domination', 'bague', 'epique', '+1 Puissance au début de chaque combat. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { startPuissance: 1, killEnergy: 1 }),
 ].map((d) => [d.id, d])));
 
