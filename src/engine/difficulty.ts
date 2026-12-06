@@ -15,6 +15,8 @@ export const SCALING = { hpPerLevel: 0.02, dmgPerLevel: 0.015 };
 export const NORMAL_SCALING = { hpPerLevel: 0.06, dmgPerLevel: 0.03 };
 /** La Nécropole : les ennemis normaux ont +20 % de PV à tous les niveaux (un combat sur deux fini au premier tour). */
 export const NECRO_NORMAL_HP = 1.2;
+/** La Nécropole : +5 PV de base à chaque ennemi normal, avant le pourcentage (les petits ennemis tombaient d'un coup de zone). */
+export const NECRO_NORMAL_FLAT = 5;
 const pctText = (x: number) => (x * 100).toString().replace('.', ',');
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {
@@ -51,6 +53,7 @@ export function difficultyTexts(exp?: string): string[] {
 export interface DifficultyMods {
   eliteWeight: number; // poids des gardiens sur la carte (22 normalement)
   normalHp: number; // multiplicateur de PV
+  normalFlat?: number; // PV ajoutés aux ennemis normaux avant le multiplicateur (la Nécropole)
   eliteHp: number;
   bossHp: number;
   normalDmg: number; // multiplicateur de dégâts
@@ -126,6 +129,7 @@ export function difficultyMods(level: number, exp?: string): DifficultyMods {
   return {
     ...m,
     normalHp: m.normalHp * NECRO_NORMAL_HP,
+    normalFlat: NECRO_NORMAL_FLAT,
     startCurse: false, frost: at(6) ? 3 : 2,
     elitePuissance: 0, undeadRise: at(9),
     bossPuissance: 0, lordHaste: at(10),

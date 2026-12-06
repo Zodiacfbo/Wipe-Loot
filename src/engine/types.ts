@@ -195,6 +195,8 @@ export interface PlayerDebuffs {
 /** Les contraintes de difficulté appliquées aux ennemis d'un combat. */
 export interface CombatMods {
   normalHp: number;
+  /** PV ajoutés à chaque ennemi normal avant le pourcentage (la Nécropole). */
+  normalFlat?: number;
   eliteHp: number;
   bossHp: number;
   normalDmg: number;
