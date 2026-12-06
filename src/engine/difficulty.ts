@@ -15,8 +15,8 @@ export const SCALING = { hpPerLevel: 0.02, dmgPerLevel: 0.015 };
 export const NORMAL_SCALING = { hpPerLevel: 0.06, dmgPerLevel: 0.03 };
 /** La Nécropole : les ennemis normaux ont +20 % de PV à tous les niveaux (un combat sur deux fini au premier tour). */
 export const NECRO_NORMAL_HP = 1.2;
-/** La Nécropole : +5 PV de base à chaque ennemi normal, avant le pourcentage (les petits ennemis tombaient d'un coup de zone). */
-export const NECRO_NORMAL_FLAT = 5;
+/** La Nécropole : +10 PV de base à chaque ennemi normal, avant le pourcentage (les petits ennemis tombaient d'un coup de zone). */
+export const NECRO_NORMAL_FLAT = 10;
 const pctText = (x: number) => (x * 100).toString().replace('.', ',');
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {
