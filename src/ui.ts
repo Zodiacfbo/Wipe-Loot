@@ -220,7 +220,7 @@ interface UiState {
   selection: Selection;
   /** « Plus tard » sur la fenêtre de nouvelle version : cachée jusqu'au prochain retour au hall. */
   updateLater?: boolean;
-  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'difficultes' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
+  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
@@ -674,7 +674,6 @@ function topbar(run: RunState, hp: number): string {
       <span class="pips">${run.difficulty ? `<b class="badge-difficulte">Difficulté ${run.difficulty}</b>` : ''}Relèves ${pips} <span>${run.wipesLeft} restante${run.wipesLeft > 1 ? 's' : ''}</span>${enrageChip(run)}</span>
     </div>
     <div class="groupe">
-      ${fullscreenButton('bouton')}
       <button type="button" class="bouton" data-action="equipement">Équipement · ${SLOT_KEYS.filter((k) => run.equipment[k]).length}/6${run.broken.length > 0 ? ` <span class="mention-brise">· ${run.broken.length} brisé${run.broken.length > 1 ? 's' : ''}</span>` : ''}</button>
       ${run.talents.length ? '<button type="button" class="bouton" data-action="talents-run">Talents</button>' : ''}
       <button type="button" class="bouton" data-action="deck">Paquet · ${run.deck.length}</button>
@@ -1814,10 +1813,9 @@ function titleScreen(): string {
       <div class="ratelier">
         <button type="button" class="case-equipement legendaire ${carried ? 'choisie' : ''}" data-action="ratelier" aria-pressed="${!!carried}" aria-label="${ITEMS[legendary].name} : ${carried ? 'emporté' : 'laissé au râtelier'}">${SLOT_ICON[ITEMS[legendary].slot]}${carried ? '<em>Emporté</em>' : ''}</button>
         <div><b>${ITEMS[legendary].name}</b><span>${ITEMS[legendary].text}</span>
-          <em>Gardé pour toujours, jamais perdu. Il prend l'emplacement d'Arme ; sa quête est déjà faite.</em>
           <button type="button" class="lien" data-action="ratelier">${carried ? 'Le laisser au râtelier' : 'L\'emporter'}</button></div>
       </div>` : '';
-  const takes = [carried ? `<b>${carried.name}</b> (jamais perdu)` : '', chosen ? `<b>${chosen.name}</b> (perdu si l'expédition échoue)` : ''].filter(Boolean);
+  const takes = [carried ? `<b>${carried.name}</b>` : '', chosen ? `<b>${chosen.name}</b> (perdu si l'expédition échoue)` : ''].filter(Boolean);
   const takeText = takes.length
     ? `Tu emportes : ${takes.join(' et ')}.${carried && !chosen && chest.length ? ' Tu peux ajouter un objet du coffre (pas une arme).' : ''}`
     : chest.length ? 'Tu peux emporter un objet du coffre : touche-le.' : '';
@@ -1826,7 +1824,6 @@ function titleScreen(): string {
       <p><span>${chapitre(saved.act ?? 1)} · ${saved.position === null ? 'Entrée' : `Étape ${saved.map.nodes[saved.position].floor + 1} sur ${FLOORS}`}</span><span class="pv">${ICON.coeur} ${saved.hp}/${saved.maxHp}</span><span class="or">${ICON.piece} ${saved.gold} or</span><span>${saved.wipesLeft} relève${saved.wipesLeft > 1 ? 's' : ''} restante${saved.wipesLeft > 1 ? 's' : ''}</span></p>
       <button type="button" class="gros-bouton" data-action="continuer">Continuer</button>
     </div>` : '';
-  const stats = profile.stats;
   return `<div class="hall">
     <header class="hall-tete"><span class="titre-jeu petit">Wipe &amp; Loot</span><span class="hall-nom">Hall de la guilde</span>
       <div class="hall-options"><button type="button" class="bouton tuto-bouton" data-action="tuto" aria-label="Revoir la visite du hall" title="Revoir la visite du hall">?</button>${isDevBuild() ? '<button type="button" class="bouton bouton-test" data-action="test">🛠 Test</button>' : ''}${cloud.user ? `<span class="hall-pseudo">👤 <b>${esc(cloud.user.pseudo)}</b></span>` : ''}<button type="button" class="bouton bouton-roue ${ui.overlay === 'roue' ? 'actif' : ''}" data-action="roue" aria-label="Menu" title="Menu">⚙${gearCount() > 0 ? `<span class="pastille">${gearCount()}</span>` : ''}</button></div></header>
@@ -1859,7 +1856,7 @@ function titleScreen(): string {
       <span class="butin-titre">Coffre de la guilde · ${chest.length}/${CHEST_SIZE}</span>
       ${chest.length ? `<div class="grille-coffre">${tiles}</div>
       ${chosen ? `<div class="fiche-coffre ${chosen.rarity}"><b>${chosen.name}</b> <span class="type-talent r-${chosen.rarity}">${RARITY_LABEL[chosen.rarity]}</span><p>${chosen.text}</p><p class="emporte">Emporté pour la prochaine expédition : il revient au coffre si tu gagnes, il est perdu sinon.</p></div>`
-        : '<p>Touche un objet pour voir son effet et l\'emporter lors de la prochaine expédition (un seul).</p>'}
+        : '<p>Touche un objet pour l\'emporter (un seul).</p>'}
       <button type="button" class="bouton" data-action="voir-coffre">Voir le détail du coffre</button>`
         : '<p>Vide pour l\'instant : après une expédition gagnée, tu pourras y mettre un objet à l\'abri.</p>'}
       </div>
@@ -1868,9 +1865,6 @@ function titleScreen(): string {
       <div class="boutons-guilde">
         <button type="button" class="gros-bouton secondaire" data-action="carnet">📜 Carnet${(profile.hfNew?.length ?? 0) + (profile.tenueNew?.length ?? 0) > 0 ? `<span class="pastille">${(profile.hfNew?.length ?? 0) + (profile.tenueNew?.length ?? 0)}</span>` : ''}</button>
         <button type="button" class="gros-bouton secondaire" data-action="archives">Archives · ${archivesProgress()} %</button>
-      </div>
-      <div class="hall-stats">
-        <span>Expéditions <b>${stats.runs}</b></span><span>Victoires <b>${stats.wins}</b></span><span>Objets découverts <b>${profile.discoveredItems.length}</b></span>
       </div>
       </div>
       <p class="hall-version">${versionLabel(siteOf(location.pathname, location.hostname))}</p>
@@ -1956,7 +1950,7 @@ function carnetScreen(): string {
     if (newRobes) { const q = loadProfile(); q.tenueNew = []; saveProfile(q); }
     return html;
   }
-  return tab === 'hf' ? hfTab(p, tabs, got) : carnetTab(p, tabs);
+  return tab === 'hf' ? hfTab(p, tabs) : carnetTab(p, tabs);
 }
 
 /** L'onglet Carnet (tableau de bord, maquette C) : les chiffres, une carte par classe, les records, les dernières expéditions. */
@@ -2052,7 +2046,7 @@ function robeTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
 }
 
 /** L'onglet Hauts faits (maquette A) : la grille par groupe, la fiche à droite, « Tout près du but ». */
-function hfTab(p: ReturnType<typeof loadProfile>, tabs: string, got: number): string {
+function hfTab(p: ReturnType<typeof loadProfile>, tabs: string): string {
   const owned = p.hf ?? {};
   const freshIds = ui.hfFresh ?? [];
   const tile = (h: HautFait) => {
@@ -2091,7 +2085,7 @@ function hfTab(p: ReturnType<typeof loadProfile>, tabs: string, got: number): st
   }
   return `<div class="ecran ecran-archives">
     <div class="archives-gauche">
-      <div class="tete-talents"><h2>Carnet</h2><div class="onglets">${tabs}</div><span class="points-talent">${got} / ${HAUTS_FAITS.length}</span></div>
+      <div class="tete-talents"><h2>Carnet</h2><div class="onglets">${tabs}</div></div>
       <div class="contenu-archives" data-scroll="carnet:hf">${body}</div>
     </div>
     <div class="archives-droite">
@@ -2287,9 +2281,8 @@ function difficultyPicker(): string {
       <button type="button" class="bouton" data-action="difficulte" data-delta="-1" ${d === 0 ? 'disabled' : ''} aria-label="Difficulté plus basse">◀</button>
       <b>Difficulté ${d}</b><span class="max-difficulte">/ ${max}</span>
       <button type="button" class="bouton" data-action="difficulte" data-delta="1" ${d >= max ? 'disabled' : ''} aria-label="Difficulté plus haute">▶</button>
-      <button type="button" class="bouton" data-action="voir-difficultes">Les 10 niveaux</button>
     </div>
-    ${d === 0 ? `<p>${text}</p>` : `<button type="button" class="attente-ligne" data-action="voir-attente"><b>Ce qui t'attend en difficulté ${d}</b><span>${difficultySummary(d, exp).map((x) => x.icon).join(' ')}</span><u>Voir le détail</u></button>`}
+    <button type="button" class="attente-ligne" data-action="voir-attente">${d === 0 ? `<b>${text}</b>` : `<b>Ce qui t'attend en difficulté ${d}</b><span>${difficultySummary(d, exp).map((x) => x.icon).join(' ')}</span>`}<u>Voir le détail</u></button>
     ${exp === 'necropole' ? '<p class="note-necro">Pas de quête légendaire dans la Nécropole : ton légendaire forgé t\'accompagne.</p>' : hallLegendary(d)}
   </div>`;
 }
@@ -2319,10 +2312,17 @@ function attenteHtml(): string {
     ? `<div class="hall-quete ${d >= LEGENDARY_MIN_DIFFICULTY ? '' : 'fermee'}"><span class="q-ico">⚔</span><span><b>Quête légendaire : ${LEGENDARY_NAME[field]}</b><br>${d >= LEGENDARY_MIN_DIFFICULTY
       ? 'L\'étape 1 sera marquée sur ta carte. Chaque étape réussie révèle la suivante. Si tu passes à côté d\'une étape, la quête s\'arrête pour cette expédition.'
       : `Elle s'ouvre à partir de la <b>difficulté ${LEGENDARY_MIN_DIFFICULTY}</b>. L'étape 1 sera alors marquée sur ta carte.`}</span></div>` : '';
-  return `<div class="overlay"><div class="ecran" style="justify-content:flex-start;padding-top:28px;gap:12px">
+  const max = maxDifficulty();
+  const rows = difficultyTexts(exp).map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === d ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
+  return `<div class="overlay opaque"><div class="ecran fenetre-difficulte">
       <h2>Ce qui t'attend en difficulté ${d}</h2>
       ${list}
       ${quest}
+      <details class="dix-niveaux"><summary>Les ${difficultyTexts(exp).length - 1} niveaux${exp === 'necropole' ? ' de la Nécropole' : ''}</summary>
+        <p>Chaque niveau ajoute une contrainte à celles d'avant. Gagner une expédition débloque le suivant. +10 % de score par niveau.</p>
+        <p class="ligne-seigneurs">⚔️ ${lordScalingText()}</p>
+        <ol class="liste-difficultes">${rows}</ol>
+      </details>
       <button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button>
     </div></div>`;
 }
@@ -3293,17 +3293,6 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'test') return devPanelHtml(run); // Outil de test
   if (ui.overlay === 'abandon') return confirmAbandonHtml();
   if (ui.overlay === 'attente') return attenteHtml();
-  if (ui.overlay === 'difficultes') {
-    const max = maxDifficulty();
-    const rows = difficultyTexts(chosenExpedition()).map((t, i) => `<li class="${i <= max ? 'debloque' : ''} ${i === chosenDifficulty() ? 'choisi' : ''}"><b>${i}</b><span>${t}</span>${i > max ? '<em>verrouillé</em>' : ''}</li>`).join('');
-    return `<div class="overlay opaque"><div class="ecran" style="justify-content:flex-start;padding-top:28px;gap:10px">
-      <h2>Les niveaux de difficulté${chosenExpedition() === 'necropole' ? ' de la Nécropole' : ''}</h2>
-      <p>Chaque niveau ajoute une contrainte à toutes celles des niveaux précédents. Gagner une expédition débloque le niveau suivant. Chaque niveau donne +10 % de score.</p>
-      <p class="ligne-seigneurs">⚔️ ${lordScalingText()}</p>
-      <ol class="liste-difficultes">${rows}</ol>
-      <button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button>
-    </div></div>`;
-  }
   if (ui.overlay === 'coffre') {
     const chest = loadProfile().guildChest;
     return itemGridOverlay(`Le coffre de la guilde · ${chest.length}/${CHEST_SIZE}`,
@@ -3382,10 +3371,10 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'menu') {
     return `<div class="overlay"><div class="ecran">
       <h2>Menu</h2>
-      <p>La partie est sauvegardée après chaque action : tu peux fermer le navigateur et revenir plus tard.</p>
       <div class="actions">
         <button type="button" class="gros-bouton" data-action="fermer">Reprendre</button>
         <button type="button" class="gros-bouton secondaire" data-action="titre">Retour au hall<small>la partie est gardée</small></button>
+        ${fullscreenButton('gros-bouton secondaire')}
         ${cloud.user ? '<button type="button" class="gros-bouton secondaire" data-action="ouvrir-messages">💡 Signaler un bug</button>' : ''}
         ${isDevBuild() ? '<button type="button" class="gros-bouton secondaire bouton-test" data-action="test">🛠 Outil de test</button>' : ''}
       </div>
@@ -3986,7 +3975,6 @@ function handleClick(ev: MouseEvent): void {
       render();
       return;
     }
-    case 'voir-difficultes': ui.overlay = 'difficultes'; render(); return;
     case 'voir-attente': ui.overlay = 'attente'; render(); return;
     case 'heritage': {
       const i = Number(el.dataset.index);
