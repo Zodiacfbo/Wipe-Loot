@@ -38,6 +38,11 @@ export function devUnlockDifficulties(profile: Profile, classId: string): void {
   (profile.difficulty ??= {})[classId] = MAX_DIFFICULTY;
 }
 
+/** Ouvre la Nécropole céleste (comme une première victoire contre Yzhar, sans toucher aux victoires ni au score). */
+export function devUnlockNecropole(profile: Profile): void {
+  profile.kills = { ...profile.kills, yzhar: Math.max(1, profile.kills?.yzhar ?? 0) };
+}
+
 /** Pendant une run : de l'or. */
 export function devGold(run: RunState, n = 500): void {
   run.gold += n;

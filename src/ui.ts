@@ -116,7 +116,7 @@ import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, g
 import { CHEST_SIZE, chestRoomAfterReturn, depositableSlots, heirloomSlot, settleChest, takeHeirloom } from './engine/guild';
 import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save';
 // Outil de test (version dev seulement)
-import { DEV_IREM_FIGHTS, devFightIrem, devGold, devHeal, devNextAct, devResetClass, devSetLevel, devUnlockClasses, devUnlockDifficulties, devWinCombat } from './engine/devtools';
+import { DEV_IREM_FIGHTS, devFightIrem, devGold, devHeal, devNextAct, devResetClass, devSetLevel, devUnlockClasses, devUnlockDifficulties, devUnlockNecropole, devWinCombat } from './engine/devtools';
 import { AURA_IDS, AURAS, auraChangeCost, auraOf, canChangeAura, changeAura, holyCostOf, MAX_HOLY } from './engine/paladin';
 import { ELEMENTS, ELEMENT_NAME, IMBUES, TOTEMS, totemDescription } from './engine/chaman';
 import { FORMS, FORM_IDS, MAX_BEAR_RAGE, MAX_CAT_COMBO, canShift, shiftCost } from './engine/druide';
@@ -1433,6 +1433,7 @@ function playerChips(c: CombatState): string {
   if (c.bladeDance?.turns) chips.push(`<span class="chip">Danse des lames : +${c.bladeDance.bonus} (${c.bladeDance.turns}t)</span>`);
   if (c.coldBlood) chips.push('<span class="chip" title="Prochaine Attaque ×2">Sang-froid</span>');
   if (c.shadowStep) chips.push('<span class="chip ombre">Bond de l\'ombre</span>');
+  if (c.stealth) chips.push(`<span class="chip ombre" title="Tu peux jouer tes Ouvertures. Une Attaque qui n'en est pas une te fait sortir de l'ombre.">Camouflé${(c.stealthTurns ?? 1) > 1 ? ` · ${c.stealthTurns}t` : ''}</span>`);
   if (c.stealthNext) chips.push('<span class="chip ombre">Camouflé au prochain tour</span>');
   if (c.openersFree) chips.push('<span class="chip" title="Tes Ouvertures sont gratuites">Plan parfait</span>');
   if (p.evasion) chips.push('<span class="chip">Évasion : dégâts ÷ 2</span>');
@@ -3386,6 +3387,7 @@ function devPanelHtml(run: RunState | null): string {
       <span class="butin-titre">Profil</span>
       <div class="test-boutons">
         <button type="button" class="bouton" data-action="test-classes">Débloquer toutes les classes jouables</button>
+        ${necropoleOpen(profile) ? '' : '<button type="button" class="bouton" data-action="test-necropole">Débloquer la Nécropole céleste</button>'}
         <button type="button" class="bouton danger" data-action="test-reset-tout">Tout remettre à zéro (profil et expédition)</button>
       </div>
     </div>
@@ -3407,6 +3409,7 @@ function devAction(action: string, el: HTMLElement): boolean {
     case 'test-difficultes': devUnlockDifficulties(profile, cls); saveProfile(profile); break;
     case 'test-reset-classe': devResetClass(profile, cls); saveProfile(profile); break;
     case 'test-classes': devUnlockClasses(profile); saveProfile(profile); break;
+    case 'test-necropole': devUnlockNecropole(profile); saveProfile(profile); break;
     case 'test-reset-tout':
       if (!confirm('Tout remettre à zéro : le profil (niveaux, talents, coffre, archives) et l\'expédition en cours ?')) return true;
       saveProfile(emptyProfile());

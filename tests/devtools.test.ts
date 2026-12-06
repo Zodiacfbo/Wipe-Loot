@@ -1,13 +1,21 @@
 // Outil de test (version dev seulement) : à retirer avec src/engine/devtools.ts.
 import { describe, expect, it } from 'vitest';
-import { devGold, devHeal, devNextAct, devResetClass, devSetLevel, devUnlockClasses, devUnlockDifficulties, devWinCombat, xpForLevel } from '../src/engine/devtools';
+import { devGold, devHeal, devNextAct, devResetClass, devSetLevel, devUnlockClasses, devUnlockNecropole, devUnlockDifficulties, devWinCombat, xpForLevel } from '../src/engine/devtools';
 import { emptyProfile } from '../src/engine/save';
-import { classLevel } from '../src/engine/progression';
+import { classLevel, necropoleOpen } from '../src/engine/progression';
 import { CLASSES } from '../src/engine/classes';
 import { createCombat } from '../src/engine/combat';
 import { afterCombatAction, newRun } from '../src/engine/run';
 
 describe('l\'outil de test', () => {
+  it('ouvre la Nécropole céleste sans compter de victoire', () => {
+    const p = emptyProfile();
+    expect(necropoleOpen(p)).toBe(false);
+    devUnlockNecropole(p);
+    expect(necropoleOpen(p)).toBe(true);
+    expect(p.stats.wins).toBe(0);
+  });
+
   it('met une classe au niveau voulu, et retire les talents en trop', () => {
     const p = emptyProfile();
     devSetLevel(p, 'paladin', 10);
