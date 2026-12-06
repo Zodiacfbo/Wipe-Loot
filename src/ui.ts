@@ -1788,11 +1788,6 @@ function titleScreen(): string {
   const lvl = classLevel(profile, cls);
   const pct = lvl.needed ? Math.round((lvl.into / lvl.needed) * 100) : 100;
   const alloc = myAlloc();
-  const trees = treesFor(cls).map((t) => `<span class="${(alloc[t.id] ?? []).length === 5 ? 'complet' : ''}">${t.name} <b>${(alloc[t.id] ?? []).length}</b></span>`).join('');
-  const playable = profile.unlockedClasses.filter((id) => CLASS_BY_ID[id]?.playable);
-  const switcher = playable.length > 1
-    ? `<div class="choix-classe-hall" role="group" aria-label="Classe jouée">${playable.map((id) => `<button type="button" class="${id === cls ? 'actif' : ''}" data-action="classe-active" data-id="${id}" aria-pressed="${id === cls}" style="--couleur:${CLASS_BY_ID[id].color}">${CLASS_BY_ID[id].name}</button>`).join('')}</div>`
-    : '';
   const unlocks = unlocksAvailable(profile);
   const chest = profile.guildChest;
   if (ui.heirloom !== null && !chest[ui.heirloom]) ui.heirloom = null;
@@ -1828,7 +1823,6 @@ function titleScreen(): string {
     <header class="hall-tete"><span class="titre-jeu petit">Wipe &amp; Loot</span><span class="hall-nom">Hall de la guilde</span>
       <div class="hall-options"><button type="button" class="bouton tuto-bouton" data-action="tuto" aria-label="Revoir la visite du hall" title="Revoir la visite du hall">?</button>${isDevBuild() ? '<button type="button" class="bouton bouton-test" data-action="test">🛠 Test</button>' : ''}${cloud.user ? `<span class="hall-pseudo">👤 <b>${esc(cloud.user.pseudo)}</b></span>` : ''}<button type="button" class="bouton bouton-roue ${ui.overlay === 'roue' ? 'actif' : ''}" data-action="roue" aria-label="Menu" title="Menu">⚙${gearCount() > 0 ? `<span class="pastille">${gearCount()}</span>` : ''}</button></div></header>
     <section class="hall-heros">
-      ${switcher}
       <img class="px" ${spriteAttrs(hero.sprite ?? 'guerrier.png')} alt="Le ${hero.name}" width="160" height="160">
       <h3>${hero.name} · niveau ${lvl.level} ${masteryMark(masteryRank(profile, cls))}</h3>
       <div class="description-hall">
@@ -1837,7 +1831,6 @@ function titleScreen(): string {
         <span><img class="px" src="${A('icone_pouvoir.png')}" alt="">${hero.resource}</span>
       </div>
       ${lvl.needed ? `<div class="barre-xp"><div style="width:${pct}%"></div><span>${lvl.into} / ${lvl.needed} expérience</span></div>` : masteryBar(masteryOfXp(profile.classes[cls]?.xp ?? 0))}
-      <div class="hall-arbres">${trees}</div>
       <button type="button" class="gros-bouton secondaire" data-action="talents">Talents · ${pointsUsed(alloc)}/${lvl.level} points</button>
       <button type="button" class="gros-bouton secondaire" data-action="classes">Classes${unlocks > 0 ? ` · ${unlocks} à débloquer` : ''}</button>
     </section>
