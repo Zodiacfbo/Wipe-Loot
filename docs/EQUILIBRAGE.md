@@ -949,3 +949,45 @@ Constat (export playtest du 7 décembre) : le Voleur Combat finit ses combats en
 Changement : **6 dégâts à tous, 2 fois** (8 améliorée), un coup de plus avec *Maître d'armes* (au lieu de 3 × 4, 4 × 4 améliorée). Même total sans bonus (12) ; avec *Maître d'armes* et +9 de bonus, 45 au lieu de 60.
 
 Bot (sonde jetable, 50 runs, ± 14 points) : 1 point (Précision) en difficulté 0 : 6 % → 6 % ; 4 points Combat : 20 % → 14 % ; build du joueur (Assassinat 3, Combat 5) en difficulté 10 : 0 % → 0 %, Nécropole 5 : 4 % → 0 %. Rien au-delà de la marge. **Le bot joue mal ce Voleur** (0 % là où le joueur gagne sans chute) : le juge, c'est le prochain export.
+
+## 36. État des lieux : les ennemis meurent avant de montrer leurs mécaniques (7 décembre 2026)
+
+Source : export playtest du 7 décembre (76 runs, 9 joueurs, 891 combats ; journal détaillé seulement depuis le 5 décembre). La Nécropole y est surtout jouée **avant** le +10 PV des ennemis normaux (une seule run sur `cebba25`).
+
+**1. Durée des combats (tours, moyenne / part finie en 2 tours ou moins)**
+
+| Chapitre | Normal facile | Normal difficile | Gardien | Seigneur |
+|---|---|---|---|---|
+| I Profondeurs | 2,2 / 70 % | 3,0 / 27 % | 3,9 | 9,1 (Vulkhar) |
+| II | 2,2 / 65 % | 3,2 / 27 % | 4,1 | 6,6 (Vhaeryx) |
+| III | 2,4 / 60 % | 2,6 / 52 % | 4,3 | 10,1 (Yzhar) |
+| Nécropole I | 1,4 / 92 % | 1,8 / 88 % | 2,2 | 5,2 (Sonneur) |
+| Nécropole II | 1,3 / 100 % | 1,5 / 90 % | 2,7 | 3,5 (Recouseur) |
+| Nécropole III | 1,3 / 100 % | 1,6 / 87 % | 1,8 | 7,2 (Sarvok) |
+
+**2. Mécaniques vues** : la plupart des ennemis jouent leur mécanique (invocation, maléfice, bienfait) à leur 2ᵉ ou 3ᵉ action, donc au tour 3 ou 4 ; or un combat normal dure 2 tours. Sur 71 cas mesurés, **30 montrent leur mécanique dans moins de la moitié des combats**, 10 jamais (Goule « Dévorer », Porte-cercueil, Nécromancien « Relever », Champion déchu, Assemblage mineur, Vaelith « Chaînes de glace »…).
+
+**3. Déchaînement** : atteint dans **13 combats sur 302** (Vulkhar 9, Yzhar 2, Limon 2). Les gardiens se déchaînent au tour 10 (12 dans la Nécropole) et durent 2 à 6 tours : jamais atteint.
+
+**4. Dégâts du joueur par tour (combats normaux) face aux PV de base du combat**
+
+| Classe | Chap. I | II | III | Néc. I | II | III |
+|---|---|---|---|---|---|---|
+| Voleur | 33 / 36 | 75 / 76 | 85 / 92 | 50 / 51 | 61 / 68 | 83 / 78 |
+| Chasseur | 26 / 31 | 52 / 80 | 80 / 76 | 37 / 47 | 55 / 66 | 55 / 79 |
+| Mage | 31 / 43 | 39 / 83 | 40 / 80 | 38 / 56 | 54 / 64 | 51 / 93 |
+| Guerrier | 14 / 37 | 17 / 67 | 26 / 82 | | | |
+| Prêtre | 9 / 34 | 23 / 92 | 20 / 89 | | | |
+
+Le Voleur (et souvent le Chasseur) fait **en un tour les PV de tout le combat** ; le Guerrier et le Prêtre en font le tiers ou le quart. Tours par combat, toutes runs : Voleur 2,1, Chasseur 2,9, Mage 3,3, Démoniste 4,0, Guerrier 4,9, Prêtre 5,8, Paladin 6,2. **L'écart vient d'abord des classes (×3 à ×4), pas des PV** : monter les PV pour tout le monde rallonge surtout les combats des classes déjà lentes.
+
+**5. Objets** : les runs qui finissent avec +6 de bonus de dégâts ou plus ont des combats à peine plus courts (4,1 tours contre 4,4 sans bonus). Les objets ne sont pas la cause principale ; ils le deviennent avec les cartes à plusieurs coups (chaque bonus compte à chaque coup : §35) et dans la Nécropole (armes plus fortes, *Lame de la liche* rare à +8 contre les Morts-vivants).
+
+**6. Effets des ennemis** : PV perdus par combat normal ≈ 4 dans les Profondeurs, 0,5 à 3,6 dans la Nécropole. 13 attaques souvent jouées passent moins d'un quart de leurs dégâts (blocage) : Vulkhar · Attaque, Étincelle vivante, Dragonnet noir, Rayon oculaire, Squelette des ponts… Les plus coûteuses : Vulkhar, **Magma** (100 % des dégâts passent), Coup glacé du Gardien de glace, Souffle de Vhaeryx. Les maléfices (Gel, Peste, Démoralisé) ne sont pas mesurés par le journal.
+
+**Leviers, dans l'ordre conseillé** (un à la fois, mesuré après chacun) :
+1. **Les mécaniques plus tôt** : la mécanique signature de chaque ennemi à sa première ou deuxième action (`firstIntents`), surtout ceux qui ne la montrent jamais. Ne change presque pas la difficulté, change ce qu'on voit.
+2. **Réduire l'écart entre classes** : les cartes de zone à plusieurs coups (Valse des lames prête, Tempête d'acier, Salve, Tempête de neige, Ouragan) en moins de coups plus gros ; relever les zones faibles (Paladin, Prêtre).
+3. **Déchaînement lié à la difficulté** (option B de l'issue #6) : gardiens au tour 6 à 7 en difficulté 0, plus tôt en montant.
+4. **Puis seulement les PV** : remesurer avec les +10 de la Nécropole et les sbires (+10, rats +5), et ajuster les Profondeurs si les combats normaux restent sous 3 tours.
+5. **Armes de la Nécropole** ramenées au niveau de celles des Profondeurs.
