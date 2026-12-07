@@ -48,7 +48,7 @@ export const TUNING = {
 
 const ENEMIES_ACTE1: Record<string, EnemyDef> = {
   molosse: {
-    id: 'molosse', name: 'Molosse de braise', hpMin: 18, hpMax: 22, tags: ['demon'],
+    id: 'molosse', name: 'Molosse de braise', hpMin: 23, hpMax: 29, tags: ['demon'],
     cycle: [
       { kind: 'attack', dmg: 6 },
       { kind: 'attack', dmg: 6 },
@@ -56,25 +56,25 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
     ],
   },
   eclaireur: {
-    id: 'eclaireur', name: 'Éclaireur cendreux', hpMin: 14, hpMax: 16,
+    id: 'eclaireur', name: 'Éclaireur cendreux', hpMin: 18, hpMax: 21,
     firstIntents: [{ kind: 'attack', dmg: 9 }],
     cycle: [{ kind: 'attack', dmg: 5 }],
   },
   etincelle: {
-    id: 'etincelle', name: 'Étincelle vivante', hpMin: 8, hpMax: 8,
+    id: 'etincelle', name: 'Étincelle vivante', hpMin: 10, hpMax: 10,
     passive: 'Explose à sa mort : 4 dégâts sur toi.',
     cycle: [{ kind: 'attack', dmg: 3 }],
   },
   seigneur: {
-    id: 'seigneur', name: 'Seigneur des cendres', hpMin: 36, hpMax: 36,
+    id: 'seigneur', name: 'Seigneur des cendres', hpMin: 47, hpMax: 47,
     cycle: [
       { kind: 'attack', dmg: 15, cast: 'Boule de lave' },
-      { kind: 'attack', dmg: 7 },
       { kind: 'buff', puissance: 2, target: 'allies' },
+      { kind: 'attack', dmg: 7 },
     ],
   },
   lieutenant: {
-    id: 'lieutenant', name: 'Lieutenant ardent', hpMin: 30, hpMax: 30,
+    id: 'lieutenant', name: 'Lieutenant ardent', hpMin: 39, hpMax: 39,
     cycle: [
       { kind: 'attack', dmg: 7 },
       { kind: 'attack', dmg: 7 },
@@ -82,7 +82,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
     ],
   },
   cendrine: {
-    id: 'cendrine', name: 'Sœur Cendrine', hpMin: 75, hpMax: 75, elite: true,
+    id: 'cendrine', name: 'Sœur Cendrine', hpMin: 86, hpMax: 86, elite: true,
     passive: 'Sous 50 % de PV : 3 Zones de feu au lieu de 2.',
     cycle: [
       { kind: 'attack', dmg: 5, addZone: 2 },
@@ -97,12 +97,12 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
   },
   gardien: {
     // Au début de son tour : +6 blocage. Tant qu'il a du blocage, il renvoie 3 dégâts à chaque Attaque reçue.
-    id: 'gardien', name: 'Gardien de lave', hpMin: 32, hpMax: 32,
+    id: 'gardien', name: 'Gardien de lave', hpMin: 42, hpMax: 42,
     passive: '+4 blocage à chaque tour. Tant qu\'il a du blocage, renvoie 3 dégâts par Attaque reçue.',
     cycle: [{ kind: 'attack', dmg: 5 }],
   },
   pretre: {
-    id: 'pretre', name: 'Prêtre de la flamme', hpMin: 22, hpMax: 22,
+    id: 'pretre', name: 'Prêtre de la flamme', hpMin: 29, hpMax: 29,
     cycle: [
       { kind: 'heal', amount: 10 },
       { kind: 'attack', dmg: 4 },
@@ -110,7 +110,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
     ],
   },
   morvax: {
-    id: 'morvax', name: 'Morvax le Maudisseur', hpMin: 85, hpMax: 85, elite: true, tags: ['demon'],
+    id: 'morvax', name: 'Morvax le Maudisseur', hpMin: 98, hpMax: 98, elite: true, tags: ['demon'],
     passive: 'Sous 50 % de PV : ajoute la Malédiction de l\'impie à son cycle.',
     cycle: [
       { kind: 'curse', label: 'Malédiction de faiblesse', demoralise: 4 },
@@ -127,12 +127,12 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
     ],
   },
   croc: {
-    id: 'croc', name: 'Croc-de-lave', hpMin: 90, hpMax: 90, elite: true, tags: ['demon'],
+    id: 'croc', name: 'Croc-de-lave', hpMin: 103, hpMax: 103, elite: true, tags: ['demon'],
     passive: 'Sous 50 % de PV : ses Morsures frappent deux fois.',
     cycle: [
       { kind: 'attack', dmg: 10 },
-      { kind: 'attack', dmg: 10 },
       { kind: 'curse', label: 'Hurlement de terreur', panic: 2 },
+      { kind: 'attack', dmg: 10 },
     ],
     cycleLow: [
       { kind: 'attack', dmg: 10, times: 2 },
@@ -142,7 +142,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
   },
   gorlok: {
     // Au début de son tour : +4 blocage par Éclat encore en vie.
-    id: 'gorlok', name: 'Gorlok le Fragmenté', hpMin: 70, hpMax: 70, elite: true,
+    id: 'gorlok', name: 'Gorlok le Fragmenté', hpMin: 80, hpMax: 80, elite: true,
     passive: '+3 blocage par Éclat en vie, au début de son tour.',
     cycle: [
       { kind: 'attack', dmg: 10 },
@@ -157,7 +157,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
     cycle: [{ kind: 'attack', dmg: 3 }],
   },
   vossk: {
-    id: 'vossk', name: 'Baron Vossk', hpMin: 95, hpMax: 95, elite: true,
+    id: 'vossk', name: 'Baron Vossk', hpMin: 109, hpMax: 109, elite: true,
     cycle: [
       { kind: 'curse', label: 'Bombe vivante', bomb: 1 },
       { kind: 'attack', dmg: 11 },
@@ -168,7 +168,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
   },
   zhaal: {
     // Passif : Contresort, la 3e carte de Sort de chaque tour est contrée.
-    id: 'zhaal', name: 'Zhaal le Tisseur', hpMin: 80, hpMax: 80, elite: true,
+    id: 'zhaal', name: 'Zhaal le Tisseur', hpMin: 92, hpMax: 92, elite: true,
     passive: 'Contresort : ta 3e carte de Sort de chaque tour est annulée.',
     cycle: [
       { kind: 'attack', dmg: 12 },
@@ -179,23 +179,23 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
   },
   kragg: {
     // Passif : gagne 1 Puissance au début de chacun de ses tours.
-    id: 'kragg', name: 'Krâgg le Mange-roche', hpMin: 95, hpMax: 95, elite: true,
+    id: 'kragg', name: 'Krâgg le Mange-roche', hpMin: 109, hpMax: 109, elite: true,
     passive: 'Gagne 1 Puissance au début de chacun de ses tours. Ses Molosses s\'enfuient s\'il meurt.',
     cycle: [
       { kind: 'attack', dmg: 10 },
-      { kind: 'attack', dmg: 10 },
       { kind: 'heal', amount: 10, self: true },
+      { kind: 'attack', dmg: 10 },
     ],
   },
   molosse_enrage: {
     // Tant que Krâgg est en vie, se relève 2 tours après sa mort avec la moitié de ses PV.
-    id: 'molosse_enrage', name: 'Molosse enragé', hpMin: 24, hpMax: 24, tags: ['demon'],
+    id: 'molosse_enrage', name: 'Molosse enragé', hpMin: 31, hpMax: 31, tags: ['demon'],
     passive: 'Se relève 2 tours après sa mort, tant que Krâgg est en vie.',
     cycle: [{ kind: 'attack', dmg: 5 }],
   },
   saldris: {
     // Alterne Bouclier anti-coups / anti-sorts, donne 8 blocage à un garde chaque tour, se rend sans ses gardes.
-    id: 'saldris', name: 'Grand Intendant Saldris', hpMin: 60, hpMax: 60, elite: true,
+    id: 'saldris', name: 'Grand Intendant Saldris', hpMin: 69, hpMax: 69, elite: true,
     passive: 'Bouclier qui renvoie 50 % des dégâts. Se rend quand ses 4 gardes sont tombés, ou sous 10 % de PV.',
     cycle: [{ kind: 'attack', dmg: 6 }],
   },
@@ -226,7 +226,7 @@ const ENEMIES_ACTE1: Record<string, EnemyDef> = {
     ],
   },
   brannoc: {
-    id: 'brannoc', name: 'Héraut Brannoc', hpMin: 70, hpMax: 70, elite: true,
+    id: 'brannoc', name: 'Héraut Brannoc', hpMin: 80, hpMax: 80, elite: true,
     cycle: [
       { kind: 'heal', amount: 25, cast: 'Soins de flamme' },
       { kind: 'buff', puissance: 3, target: 'allies' },
@@ -302,18 +302,18 @@ export const HARD_ENCOUNTERS: Encounter[] = [
 
 /** Boss secondaires. */
 export const ELITE_ENCOUNTERS: Encounter[] = [
-  { kind: 'combat', name: 'Sœur Cendrine', enemies: ['cendrine'], enrageTurn: 10, loot: 'cendrine' },
-  { kind: 'combat', name: 'Le Héraut Brannoc', enemies: ['lieutenant', 'brannoc', 'lieutenant'], enrageTurn: 10, loot: 'brannoc' },
-  { kind: 'combat', name: 'Morvax le Maudisseur', enemies: ['morvax'], enrageTurn: 10, loot: 'morvax' },
-  { kind: 'combat', name: 'Croc-de-lave, le Molosse ancestral', enemies: ['croc'], enrageTurn: 10, loot: 'croc' },
-  { kind: 'combat', name: 'Gorlok le Fragmenté', enemies: ['eclat', 'eclat', 'gorlok', 'eclat', 'eclat'], enrageTurn: 10, loot: 'gorlok' },
-  { kind: 'combat', name: 'Le Baron Vossk', enemies: ['vossk'], enrageTurn: 10, loot: 'vossk' },
-  { kind: 'combat', name: 'Zhaal le Tisseur d\'arcanes', enemies: ['zhaal'], enrageTurn: 10, loot: 'zhaal' },
-  { kind: 'combat', name: 'Krâgg le Mange-roche', enemies: ['molosse_enrage', 'kragg', 'molosse_enrage'], enrageTurn: 10, loot: 'kragg' },
-  { kind: 'combat', name: 'Le Grand Intendant Saldris', enemies: ['pretre', 'gardien', 'saldris', 'gardien', 'pretre'], enrageTurn: 10, loot: 'saldris' },
+  { kind: 'combat', name: 'Sœur Cendrine', enemies: ['cendrine'], enrageTurn: 8, loot: 'cendrine' },
+  { kind: 'combat', name: 'Le Héraut Brannoc', enemies: ['lieutenant', 'brannoc', 'lieutenant'], enrageTurn: 8, loot: 'brannoc' },
+  { kind: 'combat', name: 'Morvax le Maudisseur', enemies: ['morvax'], enrageTurn: 8, loot: 'morvax' },
+  { kind: 'combat', name: 'Croc-de-lave, le Molosse ancestral', enemies: ['croc'], enrageTurn: 8, loot: 'croc' },
+  { kind: 'combat', name: 'Gorlok le Fragmenté', enemies: ['eclat', 'eclat', 'gorlok', 'eclat', 'eclat'], enrageTurn: 8, loot: 'gorlok' },
+  { kind: 'combat', name: 'Le Baron Vossk', enemies: ['vossk'], enrageTurn: 8, loot: 'vossk' },
+  { kind: 'combat', name: 'Zhaal le Tisseur d\'arcanes', enemies: ['zhaal'], enrageTurn: 8, loot: 'zhaal' },
+  { kind: 'combat', name: 'Krâgg le Mange-roche', enemies: ['molosse_enrage', 'kragg', 'molosse_enrage'], enrageTurn: 8, loot: 'kragg' },
+  { kind: 'combat', name: 'Le Grand Intendant Saldris', enemies: ['pretre', 'gardien', 'saldris', 'gardien', 'pretre'], enrageTurn: 8, loot: 'saldris' },
 ];
 
 /** Boss de fin d'acte. */
 export const BOSS_ENCOUNTER: Encounter = {
-  kind: 'combat', name: 'Vulkhar, Souverain des flammes', enemies: ['vulkhar'], enrageTurn: 14,
+  kind: 'combat', name: 'Vulkhar, Souverain des flammes', enemies: ['vulkhar'], enrageTurn: 12,
 };

@@ -16,10 +16,10 @@ const yzhar = (c: CombatState): EnemyState => c.enemies.find((e) => e.defId === 
 const count = (c: CombatState, id: string) => c.enemies.filter((e) => e.defId === id && !e.dead).length;
 
 describe('Yzhar, le Dieu dormant', () => {
-  it('commence par l\'Œil (200 PV), enrage au tour 18, et donne 1 Folie à chacun de ses tours', () => {
+  it('commence par l\'Œil (200 PV), enrage au tour 15, et donne 1 Folie à chacun de ses tours', () => {
     const c = fight();
     expect(yzhar(c).maxHp).toBe(200);
-    expect(c.enrageTurn).toBe(18);
+    expect(c.enrageTurn).toBe(15);
     endTurn(c);
     expect(c.folie).toBe(1);
   });

@@ -23,10 +23,10 @@ function enemiesAct(c: CombatState): void {
 }
 
 describe('les 9 boss secondaires de l\'acte 1', () => {
-  it('chaque boss secondaire a un sprite, un enrage au tour 10 et une table de 4 objets', () => {
+  it('chaque boss secondaire a un sprite, un enrage au tour 8 et une table de 4 objets', () => {
     expect(ELITE_ENCOUNTERS.length).toBe(9);
     for (const enc of ELITE_ENCOUNTERS) {
-      expect(enc.enrageTurn).toBe(10);
+      expect(enc.enrageTurn).toBe(8);
       expect(LOOT_TABLES[enc.loot!]).toHaveLength(4);
       for (const id of LOOT_TABLES[enc.loot!]) expect(ITEMS[id]).toBeDefined();
       for (const id of enc.enemies) expect(ENEMIES[id]).toBeDefined();
@@ -83,14 +83,12 @@ describe('Croc-de-lave', () => {
   it('le Hurlement de terreur Panique 2 cartes au tour suivant (sauf avec le Collier de crocs)', () => {
     const c = fight(['croc']);
     endTurn(c);
-    endTurn(c);
-    endTurn(c); // Hurlement
+    endTurn(c); // Hurlement (2e action depuis le 7 décembre 2026)
     expect(c.panicked).toHaveLength(2);
     const i = c.hand.findIndex((card) => c.panicked!.includes(card.uid));
     expect(canPlayCard(c, i)).toBe(false);
 
     const safe = fight(['croc'], PARADES, { panicImmune: 1 });
-    endTurn(safe);
     endTurn(safe);
     endTurn(safe);
     expect(safe.panicked).toHaveLength(0);

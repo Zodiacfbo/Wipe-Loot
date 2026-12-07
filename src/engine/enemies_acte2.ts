@@ -8,8 +8,8 @@ const peste = { label: 'Peste', peste: 3 };
 export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
   // --- Trash ---
   dragonnet: {
-    id: 'dragonnet', name: 'Dragonnet noir', hpMin: 13, hpMax: 13, tags: ['dragon'],
-    cycle: [{ kind: 'attack', dmg: 5 }, { kind: 'attack', dmg: 5 }, { kind: 'blink', flight: true }],
+    id: 'dragonnet', name: 'Dragonnet noir', hpMin: 17, hpMax: 17, tags: ['dragon'],
+    cycle: [{ kind: 'attack', dmg: 7 }, { kind: 'blink', flight: true }, { kind: 'attack', dmg: 7 }],
   },
   oeuf: {
     id: 'oeuf', name: 'Œuf de dragon', hpMin: 15, hpMax: 15, tags: ['dragon'],
@@ -17,11 +17,11 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     cycle: [{ kind: 'idle', label: 'Frémit' }, { kind: 'idle', label: 'Se fissure' }, { kind: 'hatch', label: 'Éclosion', self: true }],
   },
   drakonide: {
-    id: 'drakonide', name: 'Drakônide de la couvée', hpMin: 40, hpMax: 40, tags: ['dragon', 'humanoide'],
+    id: 'drakonide', name: 'Drakônide de la couvée', hpMin: 52, hpMax: 52, tags: ['dragon', 'humanoide'],
     cycle: [{ kind: 'attack', dmg: 11 }, { kind: 'buff', puissance: 2, target: 'allies' }, { kind: 'attack', dmg: 11 }],
   },
   alchimiste: {
-    id: 'alchimiste', name: 'Alchimiste gobelin', hpMin: 20, hpMax: 20, tags: ['humanoide'],
+    id: 'alchimiste', name: 'Alchimiste gobelin', hpMin: 26, hpMax: 26, tags: ['humanoide'],
     passive: 'Tant qu\'il vit, un Serviteur rapiécé qui tombe se relève une fois.',
     cycle: [
       { kind: 'attack', dmg: 7, effect: toxine },
@@ -30,12 +30,12 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   serviteur: {
-    id: 'serviteur', name: 'Serviteur rapiécé', hpMin: 32, hpMax: 32, tags: ['mortvivant', 'experience'],
+    id: 'serviteur', name: 'Serviteur rapiécé', hpMin: 42, hpMax: 42, tags: ['mortvivant', 'experience'],
     passive: 'À sa mort, se relève une fois avec 10 PV si un Alchimiste gobelin est en vie.',
-    cycle: [{ kind: 'attack', dmg: 9 }],
+    cycle: [{ kind: 'attack', dmg: 11 }],
   },
   drake_os: {
-    id: 'drake_os', name: 'Drake d\'os', hpMin: 48, hpMax: 48, tags: ['mortvivant', 'dragon'],
+    id: 'drake_os', name: 'Drake d\'os', hpMin: 62, hpMax: 62, tags: ['mortvivant', 'dragon'],
     cycle: [
       { kind: 'attack', dmg: 12 },
       { kind: 'attack', dmg: 8, cast: 'Souffle de mort', uninterruptible: true, breath: true, effect: peste },
@@ -43,11 +43,11 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   chimere: {
-    id: 'chimere', name: 'Chimère d\'essai', hpMin: 55, hpMax: 55, tags: ['experience'], mutation: true,
+    id: 'chimere', name: 'Chimère d\'essai', hpMin: 72, hpMax: 72, tags: ['experience'], mutation: true,
     cycle: [{ kind: 'attack', dmg: 13 }],
   },
   garde_draconique: {
-    id: 'garde_draconique', name: 'Garde draconique', hpMin: 60, hpMax: 60, tags: ['dragon', 'humanoide'],
+    id: 'garde_draconique', name: 'Garde draconique', hpMin: 78, hpMax: 78, tags: ['dragon', 'humanoide'],
     cycle: [
       { kind: 'block', amount: 14 },
       { kind: 'attack', dmg: 14, effect: { label: 'Ralenti', ralenti: 1 } },
@@ -65,7 +65,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
 
   // --- Boss secondaires ---
   skarn: {
-    id: 'skarn', name: 'Skarn, Gardien des couvées', hpMin: 100, hpMax: 100, elite: true, tags: ['dragon', 'humanoide'],
+    id: 'skarn', name: 'Skarn, Gardien des couvées', hpMin: 115, hpMax: 115, elite: true, tags: ['dragon', 'humanoide'],
     passive: 'Immunisé tant qu\'il reste des Œufs. Chaque tour, tu reçois un Sceptre de domination.',
     cycle: [{ kind: 'summon', id: 'dragonnet', max: 4, label: 'Appel de la couvée', count: 2 }],
     cycle2: [
@@ -80,7 +80,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     cycle: [{ kind: 'idle', label: 'Couve' }],
   },
   ysolde: {
-    id: 'ysolde', name: 'Ysolde la Rouge', hpMin: 160, hpMax: 160, elite: true, tags: ['dragon'], startHpRatio: 0.5,
+    id: 'ysolde', name: 'Ysolde la Rouge', hpMin: 184, hpMax: 184, elite: true, tags: ['dragon'], startHpRatio: 0.5,
     passive: 'Blessée par ses chaînes, elle commence à la moitié de ses PV. Adrénaline ardente : +3 énergie par tour, mais tu perds 3, 5, 7… PV à la fin de chacun de tes tours.',
     cycle: [
       { kind: 'attack', dmg: 12 },
@@ -89,7 +89,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   draksis: {
-    id: 'draksis', name: 'Contremaître Draksis', hpMin: 130, hpMax: 130, elite: true, tags: ['dragon', 'humanoide'],
+    id: 'draksis', name: 'Contremaître Draksis', hpMin: 150, hpMax: 150, elite: true, tags: ['dragon', 'humanoide'],
     passive: 'Rage croissante : chacune de ses attaques inflige 3 dégâts de plus que la précédente.',
     cycle: [
       { kind: 'attack', dmg: 8, grow: 3 },
@@ -98,7 +98,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   drake_braise: {
-    id: 'drake_braise', name: 'Braise', hpMin: 62, hpMax: 62, elite: true, tags: ['dragon'],
+    id: 'drake_braise', name: 'Braise', hpMin: 71, hpMax: 71, elite: true, tags: ['dragon'],
     passive: 'Fureur de la meute : quand un drake meurt, les autres gagnent 3 Puissance.',
     cycle: [
       { kind: 'attack', dmg: 12, addZone: 1, cast: 'Souffle de feu', uninterruptible: true, breath: true },
@@ -107,7 +107,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   drake_ombre: {
-    id: 'drake_ombre', name: 'Ombre', hpMin: 62, hpMax: 62, elite: true, tags: ['dragon'],
+    id: 'drake_ombre', name: 'Ombre', hpMin: 71, hpMax: 71, elite: true, tags: ['dragon'],
     passive: 'Fureur de la meute : quand un drake meurt, les autres gagnent 3 Puissance.',
     cycle: [
       { kind: 'attack', dmg: 8 },
@@ -116,7 +116,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   drake_cendre: {
-    id: 'drake_cendre', name: 'Cendre', hpMin: 62, hpMax: 62, elite: true, tags: ['dragon'],
+    id: 'drake_cendre', name: 'Cendre', hpMin: 71, hpMax: 71, elite: true, tags: ['dragon'],
     passive: 'Fureur de la meute : quand un drake meurt, les autres gagnent 3 Puissance.',
     cycle: [
       { kind: 'attack', dmg: 8 },
@@ -125,7 +125,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   prismagor: {
-    id: 'prismagor', name: 'Prismagor', hpMin: 160, hpMax: 160, elite: true, tags: ['dragon', 'experience'],
+    id: 'prismagor', name: 'Prismagor', hpMin: 184, hpMax: 184, elite: true, tags: ['dragon', 'experience'],
     passive: 'Ses Morsures t\'infligent une Affliction de sang. Les 5 couleurs : tu es Transformé. Sous 20 % : mord deux fois.',
     // Le Souffle est remplacé, au début du combat, par l'un des deux Souffles tirés au hasard (voir combat.ts).
     cycle: [
@@ -135,12 +135,12 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   grizzik: {
-    id: 'grizzik', name: 'Grizzik l\'Alchimiste fou', hpMin: 110, hpMax: 110, elite: true, tags: ['humanoide'],
+    id: 'grizzik', name: 'Grizzik l\'Alchimiste fou', hpMin: 126, hpMax: 126, elite: true, tags: ['humanoide'],
     passive: 'Boit une potion au hasard un tour sur deux (annoncée à l\'avance).',
     cycle: [{ kind: 'attack', dmg: 9 }, { kind: 'potion', potion: 'soins', label: 'Potion' }],
   },
   ossyrax: {
-    id: 'ossyrax', name: 'Ossyrax, le Drake ressuscité', hpMin: 110, hpMax: 110, elite: true, tags: ['mortvivant', 'dragon'],
+    id: 'ossyrax', name: 'Ossyrax, le Drake ressuscité', hpMin: 126, hpMax: 126, elite: true, tags: ['mortvivant', 'dragon'],
     passive: 'Deux vies : la première fois qu\'il meurt, il se relève avec 45 PV et frappe plus fort.',
     cycle: [
       { kind: 'attack', dmg: 12 },
@@ -149,7 +149,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
     ],
   },
   vashka: {
-    id: 'vashka', name: 'Vashka, Gardienne des œufs', hpMin: 100, hpMax: 100, elite: true, tags: ['dragon', 'humanoide'],
+    id: 'vashka', name: 'Vashka, Gardienne des œufs', hpMin: 115, hpMax: 115, elite: true, tags: ['dragon', 'humanoide'],
     passive: 'Chaque tour : 6 blocage à 2 Œufs. Tous les 2 tours, 2 Œufs éclosent.',
     cycle: [
       { kind: 'attack', dmg: 10 },
@@ -165,7 +165,7 @@ export const ENEMIES_ACTE2: Record<string, EnemyDef> = {
 
   // --- Boss de fin d'acte ---
   vhaeryx: {
-    id: 'vhaeryx', name: 'Vhaeryx', hpMin: 320, hpMax: 320, boss: true, tags: ['dragon'],
+    id: 'vhaeryx', name: 'Vhaeryx', hpMin: 352, hpMax: 352, boss: true, tags: ['dragon'],
     passive: 'À 60 % de PV, il boit son élixir et devient dragon. Sous 20 %, les sbires tombés se relèvent.',
     cycle: [
       { kind: 'attack', dmg: 14 },
@@ -224,18 +224,18 @@ export const HARD_ENCOUNTERS_2: Encounter[] = [
 ];
 
 export const ELITE_ENCOUNTERS_2: Encounter[] = [
-  { kind: 'combat', name: 'Skarn, le Gardien des couvées', enemies: ['oeuf_skarn', 'oeuf_skarn', 'skarn', 'oeuf_skarn', 'oeuf_skarn'], enrageTurn: 10, loot: 'skarn' },
-  { kind: 'combat', name: 'Ysolde la Rouge', enemies: ['ysolde'], enrageTurn: 10, loot: 'ysolde' },
-  { kind: 'combat', name: 'Le Contremaître Draksis', enemies: ['draksis'], enrageTurn: 10, loot: 'draksis' },
-  { kind: 'combat', name: 'Les Trois Souffles', enemies: ['drake_braise', 'drake_ombre', 'drake_cendre'], enrageTurn: 10, loot: 'trois_souffles' },
-  { kind: 'combat', name: 'Prismagor, l\'Abomination chromatique', enemies: ['prismagor'], enrageTurn: 10, loot: 'prismagor' },
-  { kind: 'combat', name: 'Grizzik, l\'Alchimiste fou', enemies: ['grizzik'], enrageTurn: 10, loot: 'grizzik' },
-  { kind: 'combat', name: 'Ossyrax, le Drake ressuscité', enemies: ['ossyrax'], enrageTurn: 10, loot: 'ossyrax' },
-  { kind: 'combat', name: 'Vashka, la Gardienne des œufs', enemies: ['oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka', 'vashka', 'oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka'], enrageTurn: 10, loot: 'vashka' },
+  { kind: 'combat', name: 'Skarn, le Gardien des couvées', enemies: ['oeuf_skarn', 'oeuf_skarn', 'skarn', 'oeuf_skarn', 'oeuf_skarn'], enrageTurn: 8, loot: 'skarn' },
+  { kind: 'combat', name: 'Ysolde la Rouge', enemies: ['ysolde'], enrageTurn: 8, loot: 'ysolde' },
+  { kind: 'combat', name: 'Le Contremaître Draksis', enemies: ['draksis'], enrageTurn: 8, loot: 'draksis' },
+  { kind: 'combat', name: 'Les Trois Souffles', enemies: ['drake_braise', 'drake_ombre', 'drake_cendre'], enrageTurn: 8, loot: 'trois_souffles' },
+  { kind: 'combat', name: 'Prismagor, l\'Abomination chromatique', enemies: ['prismagor'], enrageTurn: 8, loot: 'prismagor' },
+  { kind: 'combat', name: 'Grizzik, l\'Alchimiste fou', enemies: ['grizzik'], enrageTurn: 8, loot: 'grizzik' },
+  { kind: 'combat', name: 'Ossyrax, le Drake ressuscité', enemies: ['ossyrax'], enrageTurn: 8, loot: 'ossyrax' },
+  { kind: 'combat', name: 'Vashka, la Gardienne des œufs', enemies: ['oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka', 'vashka', 'oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka'], enrageTurn: 8, loot: 'vashka' },
 ];
 
 export const BOSS_ENCOUNTER_2: Encounter = {
-  kind: 'combat', name: 'Vhaeryx, le Dragon-Alchimiste', enemies: ['vhaeryx'], enrageTurn: 16,
+  kind: 'combat', name: 'Vhaeryx, le Dragon-Alchimiste', enemies: ['vhaeryx'], enrageTurn: 12,
 };
 
 export const HIDDEN_FIGHTS_2: Encounter[] = [

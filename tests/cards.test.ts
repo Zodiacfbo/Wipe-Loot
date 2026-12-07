@@ -38,8 +38,8 @@ describe('les 54 cartes du Guerrier', () => {
     play(c, 'frappe', a.uid);
     play(c, 'frappe', a.uid);
     play(c, 'frappe', a.uid);
-    expect(a.hp).toBe(30 - 18);
-    expect(b.hp).toBe(30 - 12);
+    expect(a.hp).toBe(a.maxHp - 18);
+    expect(b.hp).toBe(b.maxHp - 12);
   });
 
   it('Cri d\'intimidation : un ennemi apeuré ne fait rien', () => {
@@ -56,7 +56,7 @@ describe('les 54 cartes du Guerrier', () => {
     const [l] = c.enemies;
     l.block = 20;
     play(c, 'frappe_du_colosse', l.uid);
-    expect(l.hp).toBe(20);
+    expect(l.hp).toBe(l.maxHp - 10);
     expect(l.buffs.armureFracassee).toBe(2);
     c.player.rage = 4;
     play(c, 'frappe_mortelle', l.uid);
@@ -141,7 +141,7 @@ describe('les 54 cartes du Guerrier', () => {
     play(c, 'tenacite');
     play(c, 'bastion');
     play(c, 'parade');
-    expect(c.enemies.every((e) => e.hp === 27)).toBe(true);
+    expect(c.enemies.every((e) => e.hp === e.maxHp - 3)).toBe(true);
     c.player.block = 40;
     c.enemies.forEach((e) => { e.intent = { kind: 'block', amount: 0 }; });
     endTurn(c);
@@ -155,7 +155,7 @@ describe('les 54 cartes du Guerrier', () => {
     c.player.block = 50;
     const l = c.enemies[0];
     endTurn(c);
-    expect(l.hp).toBe(30 - 6 - 5);
+    expect(l.hp).toBe(l.maxHp - 6 - 5);
   });
 
   it('Heurt de bouclier frappe aussi fort que le blocage gagné ce tour-ci', () => {

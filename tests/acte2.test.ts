@@ -180,7 +180,7 @@ describe('les boss secondaires de l\'acte 2', () => {
 
   it('Ysolde : +3 énergie par tour, et des PV perdus qui augmentent (3, 5, 7…)', () => {
     const c = fight(['ysolde']);
-    expect(c.enemies[0].hp).toBe(80);
+    expect(c.enemies[0].hp).toBe(c.enemies[0].maxHp / 2);
     expect(c.player.energy).toBe(10);
     c.player.energy = 0;
     c.player.block = 99;

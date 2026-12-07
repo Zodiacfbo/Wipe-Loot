@@ -7,14 +7,14 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   // --- Chapitre I : les Ponts d'os ---
   squelette_pont: {
     id: 'squelette_pont', name: 'Squelette des ponts', hpMin: 14, hpMax: 15, tags: ['mortvivant'],
-    cycle: [{ kind: 'attack', dmg: 6, label: 'Coup d\'épée' }],
+    cycle: [{ kind: 'attack', dmg: 8, label: 'Coup d\'épée' }],
   },
   archer_os: {
     id: 'archer_os', name: 'Archer d\'os', hpMin: 16, hpMax: 17, tags: ['mortvivant'],
     passive: 'Au fond : tes Attaques lui infligent 25 % de moins tant qu\'un autre ennemi est en vie.',
     cycle: [
-      { kind: 'attack', dmg: 5, label: 'Flèche' },
-      { kind: 'attack', dmg: 5, label: 'Flèche' },
+      { kind: 'attack', dmg: 6, label: 'Flèche' },
+      { kind: 'attack', dmg: 6, label: 'Flèche' },
       { kind: 'attack', dmg: 3, times: 3, label: 'Volée' },
     ],
   },
@@ -51,7 +51,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Gardiens du chapitre I
   sentinelle_pont: {
-    id: 'sentinelle_pont', name: 'La Sentinelle du pont', hpMin: 110, hpMax: 110, elite: true, tags: ['mortvivant'],
+    id: 'sentinelle_pont', name: 'La Sentinelle du pont', hpMin: 126, hpMax: 126, elite: true, tags: ['mortvivant'],
     passive: 'Retient une carte de ta main à chaque tour. Lui infliger 20 dégâts en un tour libère les cartes retenues.',
     cycle: [
       { kind: 'attack', dmg: 13, label: 'Os du pont' },
@@ -60,7 +60,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   jumeau_suaire: {
-    id: 'jumeau_suaire', name: 'Jumeau de suaire', hpMin: 60, hpMax: 60, elite: true, tags: ['mortvivant'],
+    id: 'jumeau_suaire', name: 'Jumeau de suaire', hpMin: 69, hpMax: 69, elite: true, tags: ['mortvivant'],
     passive: 'Lié : quand un jumeau meurt, l\'autre récupère 30 PV et devient Enragé (+3 Puissance).',
     cycle: [
       { kind: 'attack', dmg: 9, label: 'Suaire' },
@@ -69,7 +69,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   morwen: {
-    id: 'morwen', name: 'Morwen, la Pleureuse', hpMin: 95, hpMax: 95, elite: true, tags: ['mortvivant'],
+    id: 'morwen', name: 'Morwen, la Pleureuse', hpMin: 109, hpMax: 109, elite: true, tags: ['mortvivant'],
     passive: 'Ses Lamentations ajoutent des Larmes à ta main (1 PV perdu par Larme gardée en fin de tour).',
     cycle: [
       { kind: 'curse', label: 'Lamentations', larmes: 2, cast: 'Lamentations' },
@@ -118,8 +118,8 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     id: 'assemblage', name: 'Assemblage mineur', hpMin: 40, hpMax: 42, tags: ['assemblage'],
     cycle: [
       { kind: 'attack', dmg: 12, label: 'Hachoir' },
-      { kind: 'attack', dmg: 12, label: 'Hachoir' },
       { kind: 'heal', amount: 10, self: true, cast: 'Recousu' },
+      { kind: 'attack', dmg: 12, label: 'Hachoir' },
     ],
   },
   porte_cercueil: {
@@ -138,7 +138,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Gardiens du chapitre II
   gruthak: {
-    id: 'gruthak', name: 'Gruthak, l\'Abomination', hpMin: 170, hpMax: 170, elite: true, tags: ['assemblage'],
+    id: 'gruthak', name: 'Gruthak, l\'Abomination', hpMin: 195, hpMax: 195, elite: true, tags: ['assemblage'],
     passive: 'Coutures à 75, 50 et 25 % : un morceau tombe ; s\'il vit 2 tours, il se recoud et rend 30 PV à Gruthak.',
     cycle: [
       { kind: 'attack', dmg: 14, label: 'Crochet' },
@@ -152,16 +152,16 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     cycle: [{ kind: 'idle', label: 'Rampe vers Gruthak' }],
   },
   matrone: {
-    id: 'matrone', name: 'La Matrone des bandelettes', hpMin: 120, hpMax: 120, elite: true, tags: ['mortvivant'],
+    id: 'matrone', name: 'La Matrone des bandelettes', hpMin: 138, hpMax: 138, elite: true, tags: ['mortvivant'],
     passive: 'Emmaillote une carte de ta pioche à chaque tour. Tuer ses Momies de garde te rend les cartes.',
     cycle: [
       { kind: 'attack', dmg: 11, label: 'Bandelettes' },
-      { kind: 'attack', dmg: 6, times: 2, label: 'Gifle' },
       { kind: 'heal', amount: 15, cast: 'Soins des embaumeurs' },
+      { kind: 'attack', dmg: 6, times: 2, label: 'Gifle' },
     ],
   },
   charnier: {
-    id: 'charnier', name: 'Le Gardien du charnier', hpMin: 140, hpMax: 140, elite: true, tags: ['mortvivant'],
+    id: 'charnier', name: 'Le Gardien du charnier', hpMin: 161, hpMax: 161, elite: true, tags: ['mortvivant'],
     passive: '+3 blocage par cadavre au début de son tour. Une carte de zone disperse les cadavres.',
     cycle: [
       { kind: 'attack', dmg: 14, label: 'Pelle' },
@@ -171,7 +171,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Le seigneur du chapitre II
   recouseur: {
-    id: 'recouseur', name: 'Le Recouseur', hpMin: 240, hpMax: 240, boss: true, tags: ['mortvivant'],
+    id: 'recouseur', name: 'Le Recouseur', hpMin: 276, hpMax: 276, boss: true, tags: ['mortvivant'],
     passive: 'Couture : coud les deux sbires marqués en une Abomination. Il subit +50 % de dégâts le tour où il coud.',
     passive2: 'Cousu à son Abomination : un seul corps, plus fort.',
     cycle: [
@@ -230,7 +230,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   // Gardiens du chapitre III
   garde_trone: {
-    id: 'garde_trone', name: 'Garde du trône', hpMin: 70, hpMax: 70, elite: true, tags: ['mortvivant'],
+    id: 'garde_trone', name: 'Garde du trône', hpMin: 80, hpMax: 80, elite: true, tags: ['mortvivant'],
     passive: 'Tant que les trois gardes vivent, ils ont 1 Puissance chacun.',
     cycle: [
       { kind: 'attack', dmg: 8, label: 'Hallebarde' },
@@ -239,7 +239,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   vaelith: {
-    id: 'vaelith', name: 'Vaelith, la Captive de glace', hpMin: 150, hpMax: 150, elite: true, tags: ['humanoide'],
+    id: 'vaelith', name: 'Vaelith, la Captive de glace', hpMin: 172, hpMax: 172, elite: true, tags: ['humanoide'],
     passive: 'Sous 50 % de PV, elle se libère : le combat s\'arrête, elle te soigne de 20 PV et te donne un objet rare.',
     cycle: [
       { kind: 'attack', dmg: 14, label: 'Lame gelée' },
@@ -248,7 +248,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   oeil_necropole: {
-    id: 'oeil_necropole', name: 'L\'Œil de la Nécropole', hpMin: 130, hpMax: 130, elite: true, tags: ['aberration'],
+    id: 'oeil_necropole', name: 'L\'Œil de la Nécropole', hpMin: 150, hpMax: 150, elite: true, tags: ['aberration'],
     passive: 'Retourne la carte du dessus de ta pioche contre toi : une Attaque te frappe (8), sinon il gagne 10 blocage.',
     cycle: [
       { kind: 'necro', act: 'retourner', label: 'Retourner' },
@@ -289,11 +289,11 @@ export const HARD_ENCOUNTERS_11: Encounter[] = [
   { kind: 'combat', name: 'La garde du pont', enemies: ['chevalier_nuees', 'porte_cloche'] },
 ];
 export const ELITE_ENCOUNTERS_11: Encounter[] = [
-  { kind: 'combat', name: 'La Sentinelle du pont', enemies: ['sentinelle_pont'], enrageTurn: 12, loot: 'sentinelle_pont' },
-  { kind: 'combat', name: 'Les Jumeaux de suaire', enemies: ['jumeau_suaire', 'jumeau_suaire'], enrageTurn: 12, loot: 'jumeaux_suaire' },
-  { kind: 'combat', name: 'Morwen, la Pleureuse', enemies: ['squelette_pont', 'morwen', 'squelette_pont'], enrageTurn: 12, loot: 'morwen' },
+  { kind: 'combat', name: 'La Sentinelle du pont', enemies: ['sentinelle_pont'], enrageTurn: 8, loot: 'sentinelle_pont' },
+  { kind: 'combat', name: 'Les Jumeaux de suaire', enemies: ['jumeau_suaire', 'jumeau_suaire'], enrageTurn: 8, loot: 'jumeaux_suaire' },
+  { kind: 'combat', name: 'Morwen, la Pleureuse', enemies: ['squelette_pont', 'morwen', 'squelette_pont'], enrageTurn: 8, loot: 'morwen' },
 ];
-export const BOSS_ENCOUNTER_11: Encounter = { kind: 'combat', name: 'Le Sonneur de glas', enemies: ['cloche', 'sonneur'], enrageTurn: 16 };
+export const BOSS_ENCOUNTER_11: Encounter = { kind: 'combat', name: 'Le Sonneur de glas', enemies: ['cloche', 'sonneur'], enrageTurn: 12 };
 export const HIDDEN_FIGHTS_11: Encounter[] = [
   { kind: 'combat', name: 'L\'embuscade du pont', enemies: ['squelette_pont', 'squelette_pont', 'archer_os'], ambush: true },
   { kind: 'combat', name: 'Le fantôme du sonneur', enemies: ['spectre_vent', 'spectre_vent'], bonusItem: 'rare' },
@@ -313,12 +313,12 @@ export const HARD_ENCOUNTERS_12: Encounter[] = [
   { kind: 'combat', name: 'La nuée et la liche', enemies: ['rat_crypte', 'rat_crypte', 'liche_novice', 'rat_crypte', 'rat_crypte'] },
 ];
 export const ELITE_ENCOUNTERS_12: Encounter[] = [
-  { kind: 'combat', name: 'Gruthak, l\'Abomination', enemies: ['gruthak'], enrageTurn: 10, loot: 'gruthak' },
-  { kind: 'combat', name: 'La Matrone des bandelettes', enemies: ['momie_garde', 'matrone', 'momie_garde'], enrageTurn: 12, loot: 'matrone' },
-  { kind: 'combat', name: 'Le Gardien du charnier', enemies: ['rat_crypte', 'charnier', 'rat_crypte'], enrageTurn: 12, loot: 'charnier' },
+  { kind: 'combat', name: 'Gruthak, l\'Abomination', enemies: ['gruthak'], enrageTurn: 8, loot: 'gruthak' },
+  { kind: 'combat', name: 'La Matrone des bandelettes', enemies: ['momie_garde', 'matrone', 'momie_garde'], enrageTurn: 8, loot: 'matrone' },
+  { kind: 'combat', name: 'Le Gardien du charnier', enemies: ['rat_crypte', 'charnier', 'rat_crypte'], enrageTurn: 8, loot: 'charnier' },
 ];
 export const BOSS_ENCOUNTER_12: Encounter = {
-  kind: 'combat', name: 'Le Recouseur', enemies: ['momie_garde', 'recouseur', 'assemblage', 'momie_garde'], enrageTurn: 20,
+  kind: 'combat', name: 'Le Recouseur', enemies: ['momie_garde', 'recouseur', 'assemblage', 'momie_garde'], enrageTurn: 14,
 };
 export const HIDDEN_FIGHTS_12: Encounter[] = [
   { kind: 'combat', name: 'La table renversée', enemies: ['assemblage', 'rat_crypte', 'rat_crypte'], ambush: true },
@@ -339,11 +339,11 @@ export const HARD_ENCOUNTERS_13: Encounter[] = [
   { kind: 'combat', name: 'Le champion et le wyrm', enemies: ['champion_dechu', 'wyrm_os'] },
 ];
 export const ELITE_ENCOUNTERS_13: Encounter[] = [
-  { kind: 'combat', name: 'La Garde du trône', enemies: ['garde_trone', 'garde_trone', 'garde_trone'], enrageTurn: 12, loot: 'garde_trone' },
-  { kind: 'combat', name: 'Vaelith, la Captive de glace', enemies: ['vaelith'], enrageTurn: 12, loot: 'vaelith' },
-  { kind: 'combat', name: 'L\'Œil de la Nécropole', enemies: ['oeil_necropole'], enrageTurn: 12, loot: 'oeil_necropole' },
+  { kind: 'combat', name: 'La Garde du trône', enemies: ['garde_trone', 'garde_trone', 'garde_trone'], enrageTurn: 8, loot: 'garde_trone' },
+  { kind: 'combat', name: 'Vaelith, la Captive de glace', enemies: ['vaelith'], enrageTurn: 8, loot: 'vaelith' },
+  { kind: 'combat', name: 'L\'Œil de la Nécropole', enemies: ['oeil_necropole'], enrageTurn: 8, loot: 'oeil_necropole' },
 ];
-export const BOSS_ENCOUNTER_13: Encounter = { kind: 'combat', name: 'L\'Archiliche Sarvok', enemies: ['sarvok'], enrageTurn: 20 };
+export const BOSS_ENCOUNTER_13: Encounter = { kind: 'combat', name: 'L\'Archiliche Sarvok', enemies: ['sarvok'], enrageTurn: 15 };
 export const HIDDEN_FIGHTS_13: Encounter[] = [
   { kind: 'combat', name: 'Les morts se lèvent', enemies: ['squelette_pont', 'necromancien', 'goule'], ambush: true },
   { kind: 'combat', name: 'Le champion gelé', enemies: ['champion_dechu', 'gardien_glace'], bonusItem: 'rare' },

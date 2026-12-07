@@ -85,7 +85,7 @@ describe('la barre de sorts du Guerrier', () => {
   it('Vague de choc et Cri de commandement touchent tous les ennemis', () => {
     const c = fight(['lieutenant', 'lieutenant'], ['vague_de_choc', 'cri_commandement']);
     useSpell(c, idx(c, 'vague_de_choc'));
-    expect(c.enemies.every((e) => e.hp === 24 && e.buffs.ralenti === 1)).toBe(true);
+    expect(c.enemies.every((e) => e.hp === e.maxHp - 6 && e.buffs.ralenti === 1)).toBe(true);
     useSpell(c, idx(c, 'cri_commandement'));
     expect(c.enemies.every((e) => e.buffs.demoralise === 2)).toBe(true);
     expect(c.player.robustesse).toBe(1);

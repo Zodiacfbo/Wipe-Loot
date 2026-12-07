@@ -59,9 +59,9 @@ describe('les niveaux de difficulté', () => {
     const v = boss.enemies[0];
     expect(v.maxHp).toBe(Math.round(225 * (1 + 10 * SCALING.hpPerLevel)));
     expect(v.buffs.puissance).toBe(2);
-    expect(boss.enrageTurn).toBe(14 - 2);
+    expect(boss.enrageTurn).toBe(12 - 2);
     const elite = createCombat(ELITE_ENCOUNTERS[0], deck, 80, 80, 5, 100, {}, ['charge'], m);
-    expect(elite.enemies[0].maxHp).toBe(Math.round(75 * (1 + 10 * SCALING.hpPerLevel)));
+    expect(elite.enemies[0].maxHp).toBe(Math.round(86 * (1 + 10 * SCALING.hpPerLevel)));
     expect(elite.enemies[0].buffs.puissance).toBe(1);
   });
 

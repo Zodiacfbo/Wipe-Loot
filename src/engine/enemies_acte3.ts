@@ -8,12 +8,12 @@ const toxine = { label: 'Toxine', toxine: 3 };
 export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
   // --- Trash ---
   scarabee: {
-    id: 'scarabee', name: 'Scarabée de la ruche', hpMin: 10, hpMax: 10, tags: ['insecte'],
+    id: 'scarabee', name: 'Scarabée de la ruche', hpMin: 13, hpMax: 13, tags: ['insecte'],
     passive: 'Nuée : quand un scarabée meurt, les autres gagnent 1 Puissance.',
     cycle: [{ kind: 'attack', dmg: 3 }],
   },
   soldat_irem: {
-    id: 'soldat_irem', name: 'Soldat d\'Irem', hpMin: 40, hpMax: 40, tags: ['insecte'],
+    id: 'soldat_irem', name: 'Soldat d\'Irem', hpMin: 52, hpMax: 52, tags: ['insecte'],
     cycle: [
       { kind: 'attack', dmg: 10 },
       { kind: 'block', amount: 12 },
@@ -21,7 +21,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   pretre_insecte: {
-    id: 'pretre_insecte', name: 'Prêtre-insecte', hpMin: 28, hpMax: 28, tags: ['insecte'],
+    id: 'pretre_insecte', name: 'Prêtre-insecte', hpMin: 36, hpMax: 36, tags: ['insecte'],
     cycle: [
       { kind: 'curse', label: 'Murmures', folie: 2 },
       { kind: 'heal', amount: 12, cast: 'Soins de la ruche' },
@@ -29,15 +29,15 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   momie: {
-    id: 'momie', name: 'Momie d\'Irem', hpMin: 38, hpMax: 38, tags: ['mortvivant'],
+    id: 'momie', name: 'Momie d\'Irem', hpMin: 49, hpMax: 49, tags: ['mortvivant'],
     cycle: [
-      { kind: 'attack', dmg: 8, effect: peste },
+      { kind: 'attack', dmg: 10, effect: peste },
       { kind: 'curse', label: 'Malédiction des sables', sable: 2 },
-      { kind: 'attack', dmg: 8 },
+      { kind: 'attack', dmg: 10 },
     ],
   },
   ver_mineur: {
-    id: 'ver_mineur', name: 'Ver des sables mineur', hpMin: 35, hpMax: 35, tags: ['insecte'],
+    id: 'ver_mineur', name: 'Ver des sables mineur', hpMin: 46, hpMax: 46, tags: ['insecte'],
     passive: 'S\'enfouit dans le sable, puis resurgit avec une attaque violente.',
     cycle: [
       { kind: 'burrow', turns: 1, label: 'S\'enfouit' },
@@ -46,7 +46,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   gardien_obsidienne: {
-    id: 'gardien_obsidienne', name: 'Gardien d\'obsidienne', hpMin: 60, hpMax: 60, tags: ['construct'], resist: 'sorts',
+    id: 'gardien_obsidienne', name: 'Gardien d\'obsidienne', hpMin: 78, hpMax: 78, tags: ['construct'], resist: 'sorts',
     cycle: [
       { kind: 'attack', dmg: 14 },
       { kind: 'block', amount: 15 },
@@ -58,7 +58,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     cycle: [{ kind: 'attack', dmg: 6, effect: { label: 'Regard', folie: 1 } }],
   },
   garde_royale: {
-    id: 'garde_royale', name: 'Garde royale scarabée', hpMin: 55, hpMax: 55, tags: ['insecte'],
+    id: 'garde_royale', name: 'Garde royale scarabée', hpMin: 72, hpMax: 72, tags: ['insecte'],
     cycle: [
       { kind: 'attack', dmg: 9, times: 2 },
       { kind: 'buff', puissance: 2, target: 'allies' },
@@ -68,7 +68,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
 
   // --- Boss secondaires (§6) ---
   mehkar: {
-    id: 'mehkar', name: 'Le Prophète Méhkar', hpMin: 100, hpMax: 100, elite: true, tags: ['insecte'],
+    id: 'mehkar', name: 'Le Prophète Méhkar', hpMin: 125, hpMax: 125, elite: true, tags: ['insecte'],
     passive: 'À 75 %, 50 % et 25 % de PV, il crée 2 Copies de lui-même : on ne sait plus lequel est le vrai, jusqu\'à ce qu\'il soit touché.',
     cycle: [
       { kind: 'attack', dmg: 12, label: 'Explosion arcanique' },
@@ -86,7 +86,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   asheth: {
-    id: 'asheth', name: 'Asheth', hpMin: 80, hpMax: 80, elite: true, tags: ['insecte'], immune: 'sorts',
+    id: 'asheth', name: 'Asheth', hpMin: 100, hpMax: 100, elite: true, tags: ['insecte'], immune: 'sorts',
     passive: 'Lien des jumeaux : s\'il meurt et que Neshet vit encore 2 tours plus tard, il est ressuscité. Les Rois échangent leurs immunités tous les 3 tours.',
     cycle: [
       { kind: 'attack', dmg: 12, label: 'Frappe royale' },
@@ -94,7 +94,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   neshet: {
-    id: 'neshet', name: 'Neshet', hpMin: 80, hpMax: 80, elite: true, tags: ['insecte'], immune: 'attaques',
+    id: 'neshet', name: 'Neshet', hpMin: 100, hpMax: 100, elite: true, tags: ['insecte'], immune: 'attaques',
     passive: 'Lien des jumeaux : s\'il meurt et qu\'Asheth vit encore 2 tours plus tard, il est ressuscité. Les Rois échangent leurs immunités tous les 3 tours.',
     cycle: [
       { kind: 'attack', dmg: 10, label: 'Explosion d\'ombre' },
@@ -102,17 +102,17 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   gharul: {
-    id: 'gharul', name: 'Gharul, le Ver des sables', hpMin: 140, hpMax: 140, elite: true, tags: ['insecte'],
+    id: 'gharul', name: 'Gharul, le Ver des sables', hpMin: 175, hpMax: 175, elite: true, tags: ['insecte'],
     passive: 'Grondement : tant qu\'il est enseveli, une carte Sable arrive dans ta main au début de chacun de tes tours.',
     cycle: [
       { kind: 'attack', dmg: 14, label: 'Morsure' },
-      { kind: 'attack', dmg: 8, label: 'Balayage de queue', effect: { label: 'Balayage de queue', discard: 1 } },
       { kind: 'burrow', turns: 2, label: 'S\'enfouit' },
       { kind: 'attack', dmg: 24, label: 'Surgissement' },
+      { kind: 'attack', dmg: 8, label: 'Balayage de queue', effect: { label: 'Balayage de queue', discard: 1 } },
     ],
   },
   kesh: {
-    id: 'kesh', name: 'Kesh', hpMin: 60, hpMax: 60, elite: true, tags: ['insecte'],
+    id: 'kesh', name: 'Kesh', hpMin: 75, hpMax: 75, elite: true, tags: ['insecte'],
     passive: 'Vengeance royale : quand un enfant de la ruche meurt, les autres se soignent de 20 PV et frappent 50 % plus fort.',
     cycle: [
       { kind: 'attack', dmg: 10, label: 'Charge' },
@@ -121,7 +121,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   vorra: {
-    id: 'vorra', name: 'Vorra', hpMin: 45, hpMax: 45, elite: true, tags: ['insecte'],
+    id: 'vorra', name: 'Vorra', hpMin: 56, hpMax: 56, elite: true, tags: ['insecte'],
     passive: 'Vengeance royale : quand un enfant de la ruche meurt, les autres se soignent de 20 PV et frappent 50 % plus fort.',
     cycle: [
       { kind: 'heal', amount: 15, cast: 'Soins royaux', all: true },
@@ -129,7 +129,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   tazz: {
-    id: 'tazz', name: 'Tazz', hpMin: 40, hpMax: 40, elite: true, tags: ['insecte'],
+    id: 'tazz', name: 'Tazz', hpMin: 50, hpMax: 50, elite: true, tags: ['insecte'],
     passive: 'Vengeance royale : quand un enfant de la ruche meurt, les autres se soignent de 20 PV et frappent 50 % plus fort.',
     cycle: [
       { kind: 'attack', dmg: 6, label: 'Dard', effect: toxine },
@@ -138,7 +138,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   limon: {
-    id: 'limon', name: 'Le Limon primordial', hpMin: 110, hpMax: 110, elite: true, tags: ['aberration'],
+    id: 'limon', name: 'Le Limon primordial', hpMin: 138, hpMax: 138, elite: true, tags: ['aberration'],
     passive: 'Corps visqueux : −50 % de dégâts. Figeage : 5 maléfices le Figent 2 tours (il n\'agit plus, double dégâts). À 0 PV, s\'il n\'est pas Figé, il se divise en 3.',
     cycle: [
       { kind: 'attack', dmg: 8, label: 'Globule toxique', effect: toxine },
@@ -151,7 +151,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     cycle: [{ kind: 'attack', dmg: 5, label: 'Globule toxique', effect: toxine }],
   },
   sartaq: {
-    id: 'sartaq', name: 'Sartaq, le Colosse d\'obsidienne', hpMin: 160, hpMax: 160, elite: true, tags: ['construct'],
+    id: 'sartaq', name: 'Sartaq, le Colosse d\'obsidienne', hpMin: 200, hpMax: 200, elite: true, tags: ['construct'],
     passive: 'Suprématie : +25 blocage au début de chacun de ses tours. Tous les 3 tours, un Cristal d\'obsidienne arrive dans ta main.',
     cycle: [
       { kind: 'attack', dmg: 16, label: 'Écrasement' },
@@ -160,7 +160,7 @@ export const ENEMIES_ACTE3: Record<string, EnemyDef> = {
     ],
   },
   nebet: {
-    id: 'nebet', name: 'Nebet, l\'Oracle aveugle', hpMin: 95, hpMax: 95, elite: true, tags: ['insecte'],
+    id: 'nebet', name: 'Nebet, l\'Oracle aveugle', hpMin: 119, hpMax: 119, elite: true, tags: ['insecte'],
     passive: 'Chœur des murmures : au début de chacun de ses tours, tu gagnes 2 Folie (3 sous 50 % de PV).',
     cycle: [
       { kind: 'attack', dmg: 10, label: 'Fouet de l\'esprit' },
@@ -214,17 +214,17 @@ export const HARD_ENCOUNTERS_3: Encounter[] = [
 ];
 
 export const ELITE_ENCOUNTERS_3: Encounter[] = [
-  { kind: 'combat', name: 'Le Prophète Méhkar', enemies: ['mehkar'], enrageTurn: 10, loot: 'mehkar' },
-  { kind: 'combat', name: 'Les Rois-Jumeaux Asheth et Neshet', enemies: ['asheth', 'neshet'], enrageTurn: 10, loot: 'rois_jumeaux' },
-  { kind: 'combat', name: 'Gharul, le Ver des sables', enemies: ['gharul'], enrageTurn: 10, loot: 'gharul' },
-  { kind: 'combat', name: 'La Triade de la Ruche', enemies: ['kesh', 'vorra', 'tazz'], enrageTurn: 10, loot: 'triade' },
-  { kind: 'combat', name: 'Le Limon primordial', enemies: ['limon'], enrageTurn: 10, loot: 'limon' },
-  { kind: 'combat', name: 'Sartaq, le Colosse d\'obsidienne', enemies: ['sartaq'], enrageTurn: 10, loot: 'sartaq' },
-  { kind: 'combat', name: 'Nebet, l\'Oracle aveugle', enemies: ['nebet'], enrageTurn: 10, loot: 'nebet' },
+  { kind: 'combat', name: 'Le Prophète Méhkar', enemies: ['mehkar'], enrageTurn: 8, loot: 'mehkar' },
+  { kind: 'combat', name: 'Les Rois-Jumeaux Asheth et Neshet', enemies: ['asheth', 'neshet'], enrageTurn: 8, loot: 'rois_jumeaux' },
+  { kind: 'combat', name: 'Gharul, le Ver des sables', enemies: ['gharul'], enrageTurn: 8, loot: 'gharul' },
+  { kind: 'combat', name: 'La Triade de la Ruche', enemies: ['kesh', 'vorra', 'tazz'], enrageTurn: 8, loot: 'triade' },
+  { kind: 'combat', name: 'Le Limon primordial', enemies: ['limon'], enrageTurn: 8, loot: 'limon' },
+  { kind: 'combat', name: 'Sartaq, le Colosse d\'obsidienne', enemies: ['sartaq'], enrageTurn: 8, loot: 'sartaq' },
+  { kind: 'combat', name: 'Nebet, l\'Oracle aveugle', enemies: ['nebet'], enrageTurn: 8, loot: 'nebet' },
 ];
 
 export const BOSS_ENCOUNTER_3: Encounter = {
-  kind: 'combat', name: 'Yzhar, le Dieu dormant', enemies: ['yzhar'], enrageTurn: 18,
+  kind: 'combat', name: 'Yzhar, le Dieu dormant', enemies: ['yzhar'], enrageTurn: 15,
 };
 
 /** Les combats cachés derrière un « ? » (§8.2). */

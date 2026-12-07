@@ -30,7 +30,7 @@ describe('acte 3 : les boss secondaires', () => {
   it('7 boss secondaires, chacun avec sa table de 4 objets', () => {
     expect(ELITE_ENCOUNTERS_3).toHaveLength(7);
     for (const enc of ELITE_ENCOUNTERS_3) {
-      expect(enc.enrageTurn).toBe(10);
+      expect(enc.enrageTurn).toBe(8);
       expect(LOOT_TABLES[enc.loot!]).toHaveLength(4);
       for (const id of LOOT_TABLES[enc.loot!]) expect(ITEMS[id], id).toBeDefined();
       for (const id of enc.enemies) expect(ENEMIES[id].elite, id).toBe(true);
@@ -57,7 +57,7 @@ describe('Méhkar', () => {
   it('à 75 % de PV, il crée 2 Copies, et plus personne n\'est reconnaissable', () => {
     const c = combat(['mehkar']);
     const m = c.enemies[0];
-    damageEnemy(c, m, 26);
+    damageEnemy(c, m, Math.ceil(m.maxHp / 4) + 1);
     expect(living(c)).toHaveLength(3);
     expect(living(c).every((e) => e.masked)).toBe(true);
     expect(living(c).filter((e) => e.defId === 'mehkar_copie')).toHaveLength(2);
@@ -69,13 +69,13 @@ describe('Méhkar', () => {
   it('une Copie disparaît dès qu\'elle subit 15 dégâts ; le vrai tombé, les Copies s\'évanouissent', () => {
     const c = combat(['mehkar']);
     const m = c.enemies[0];
-    damageEnemy(c, m, 60); // 75 % puis 50 % : 4 Copies
+    damageEnemy(c, m, Math.ceil(m.maxHp / 2) + 10); // 75 % puis 50 % : 4 Copies
     const copies = living(c).filter((e) => e.defId === 'mehkar_copie');
     expect(copies).toHaveLength(4);
     damageEnemy(c, copies[0], 15);
     expect(copies[0].dead).toBe(true);
     expect(copies[0].gone).toBe(true);
-    damageEnemy(c, m, 40);
+    damageEnemy(c, m, m.hp);
     expect(m.dead).toBe(true);
     expect(c.phase).toBe('victory');
   });
@@ -157,8 +157,8 @@ describe('Gharul', () => {
   it('s\'enfouit 2 tours ; pendant ce temps, une carte Sable arrive dans ta main à chaque tour', () => {
     const c = combat(['gharul']);
     const g = c.enemies[0];
-    g.step = 2;
-    g.intent = ENEMIES.gharul.cycle[2];
+    g.step = 1;
+    g.intent = ENEMIES.gharul.cycle[1];
     endTurn(c);
     expect(g.buried).toBe(2);
     expect(c.hand.filter((card) => card.id === 'sable')).toHaveLength(1);
