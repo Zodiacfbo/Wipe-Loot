@@ -991,3 +991,25 @@ Le Voleur (et souvent le Chasseur) fait **en un tour les PV de tout le combat** 
 3. **Déchaînement lié à la difficulté** (option B de l'issue #6) : gardiens au tour 6 à 7 en difficulté 0, plus tôt en montant.
 4. **Puis seulement les PV** : remesurer avec les +10 de la Nécropole et les sbires (+10, rats +5), et ajuster les Profondeurs si les combats normaux restent sous 3 tours.
 5. **Armes de la Nécropole** ramenées au niveau de celles des Profondeurs.
+
+## 37. « Le temps du combat » : la mise à jour et sa mesure (7 décembre 2026)
+
+Changements (branche de session, pas encore publiés) :
+- **Dégâts des joueurs** : armes rares et épiques moins fortes (41 armes : rare +2, +3 avec un défaut ou un effet fort ; épique +3 à +5 ; bonus contre les Morts-vivants divisés par deux) ; cartes à plusieurs coups en moins de coups plus gros (Valse des lames 6 × 2, Tempête d'acier 8 × 2, Salve 6 × 2, Tempête de neige 6 × 2 + Gel, Ouragan 7 × 2) ; zones relevées (Tourbillon sacré à 1 énergie, Marteau de piété 5, Nova sacrée 5, Coup de tonnerre 6) ; cartes de dégâts courantes du Prêtre, du Druide et du Chaman +1 à +3.
+- **Ennemis** : PV des normaux des Profondeurs +30 %, gardiens +15 % (chapitre III +25 %), Vhaeryx +10 %, gardiens de la Nécropole et Recouseur +15 % ; sbires de la Nécropole +10 PV de base (rats du Charnier +5) ; mécanique à la 2ᵉ action pour 7 ennemis ; attaques souvent bloquées +1 à +2 (Dragonnet, Squelette des ponts, Serviteur rapiécé, Momie d'Irem, Archer d'os).
+- **Déchaînement** : gardiens tour 9 (10 et 12 avant), Vulkhar 13, Vhaeryx 14, Yzhar 16, Sonneur 14, Recouseur 16, Sarvok 17.
+
+Mesure (`duree.sim`, bot expert, difficulté 0, 7 points, 30 runs par build, ± 18 points sur les victoires) :
+
+| Profondeurs | avant | après |
+|---|---|---|
+| Tours par combat normal (moyenne des 11 builds) | 2,6 | 3,1 |
+| Mécaniques vues (normaux) | 42 % | 59 % |
+| Tours par combat de gardien | 4,9 | 5,4 |
+| Victoires | 53 à 100 % | 53 à 100 % (aucun écart au-delà de la marge) |
+
+Par build, tours par combat normal avant → après : Chasseur 1,4 → 1,8, Démoniste 1,5 → 2,1, Mage Arcane 1,7 → 1,9, Voleur 1,7 → 2,1, Guerrier Armes 2,1 → 2,4, Paladin 2,2 → 2,8, Mage Givre 2,6 → 3,1, Guerrier Protection 3,1 → 3,8, Chaman 3,5 → 3,9, Prêtre 4,3 → 5,1, Druide 4,3 → 5,3. Déchaînement atteint : Prêtre 52 → 65 %, Druide 56 → 69 %, Chaman 31 → 39 %, les autres 1 à 24 %.
+
+Nécropole : presque rien ne bouge pour les combats normaux (aucun changement de PV pour eux) ; Druide déchaîné 33 → 60 %.
+
+Constat : la direction est bonne (combats plus longs, mécaniques plus vues, difficulté inchangée), mais **l'écart entre classes reste ×3** : Chasseur, Démoniste, Mage Arcane et Voleur finissent encore leurs combats normaux en 2 tours ; Prêtre et Druide (builds de soin du bot, seigneurs en 23 à 31 tours) se font rattraper par le déchaînement. Prochaine étape : viser les dégâts propres aux classes rapides, puis les PV des normaux de la Nécropole.
