@@ -557,7 +557,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('amulette_glas', 'Amulette du glas', 'amulette', 'rare', '+12 PV max. Les maléfices que tu subis durent 1 tour de moins.', { maxHp: 12, debuffReduce: 1 }),
   item('glas_eternel', 'Glas éternel', 'arme', 'epique', 'Tes Attaques infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { attackBonus: 6, killEnergy: 1 }),
   item('sceptre_glas', 'Sceptre du glas éternel', 'arme', 'epique', 'Tes Sorts infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour).', { spellBonus: 6, killEnergy: 1 }),
-  item('cloche_felee', 'Cloche fêlée', 'bijou', 'epique', 'Chaque tour, une chance sur deux : 5 dégâts à l\'ennemi le plus en vie, ou 5 blocage.', { bellToll: 5 }),
+  item('cloche_felee', 'Cloche fêlée', 'bijou', 'epique', 'Chaque tour, une chance sur deux : 7 dégâts à l\'ennemi le plus en vie, ou 7 blocage.', { bellToll: 7 }),
   item('couronne_glas', 'Couronne du glas', 'amulette', 'epique', '+1 carte piochée par tour. +10 PV max.', { turnDraw: 1, maxHp: 10 }),
   item('bague_sonneur', 'Bague du Sonneur', 'bague', 'epique', '+1 Puissance au début de chaque combat. Les maléfices que tu subis durent 1 tour de moins.', { startPuissance: 1, debuffReduce: 1 }),
   // Chapitre II : gardiens
