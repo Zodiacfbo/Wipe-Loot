@@ -125,7 +125,7 @@ Le Voleur frappe vite, frappe juste, et disparaît. Il **enchaîne de petites at
 | **Coup bas** | 0 | Compétence | PC | La cible (sauf boss) est **Contrôlée** 1 tour. Contre un boss : son Incantation en cours est retardée d'un tour. | Pioche 1 carte |
 | **Tourbillon de lames** | 1 | Pouvoir | PC | Tes Attaques à cible unique touchent aussi un autre ennemi, pour la moitié des dégâts. | Coûte 0 |
 | **Second souffle** | 1 | Pouvoir | PC | Chaque fois que tu joues un finisher, gagne 4 blocage. | 6 blocage |
-| **Valse des lames** | 2 | Attaque | R | Inflige 3 dégâts à tous les ennemis, 4 fois. +2 combo. | 4 × 4 |
+| **Valse des lames** | 2 | Attaque | R | Inflige 6 dégâts à tous les ennemis, 2 fois. +2 combo. | 8 × 2 |
 | **Embrocher** | 1 | Attaque (finisher) | R | Inflige 6 dégâts par point de combo à la cible et 3 par point aux autres ennemis. | 8 / 4 |
 | **Ambidextrie experte** | 2 | Pouvoir | R | La première Attaque que tu joues chaque tour est jouée **deux fois**. | Coûte 1 |
 | **Frénésie meurtrière** | 2 | Attaque | É | Frappe 6 fois pour 4 dégâts, sur des ennemis au hasard. +1 combo par coup. | 5 dégâts × 6 |

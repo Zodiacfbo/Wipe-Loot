@@ -295,3 +295,15 @@ describe('Sillon d\'orage', () => {
     expect(other.hp).toBe(194);
   });
 });
+
+describe('Valse des lames (7 décembre 2026 : moins de coups, plus gros)', () => {
+  it('6 dégâts à tous, 2 fois ; un coup de plus avec Maître d\'armes ; un bonus par Attaque compte à chaque coup', () => {
+    let c = fight(['rat_crypte', 'rat_crypte'], ['valse_lames']);
+    play(c, 'valse_lames');
+    expect(c.enemies.map((e) => 200 - e.hp)).toEqual([12, 12]);
+    expect(c.combo).toBe(2);
+    c = fight(['rat_crypte', 'rat_crypte'], ['valse_lames'], { weaponMaster: 1, attackBonus: 6 });
+    play(c, 'valse_lames');
+    expect(c.enemies.map((e) => 200 - e.hp)).toEqual([36, 36]);
+  });
+});

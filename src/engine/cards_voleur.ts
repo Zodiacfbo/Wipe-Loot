@@ -319,9 +319,9 @@ const LIST: RogueCard[] = [
   },
   {
     id: 'valse_lames', name: 'Valse des lames', type: 'Attaque', rarity: 'rare', cost: 2, needsTarget: false, icon: 'epee',
-    text: (up, g) => `Inflige ${up ? 4 : 3} dégâts à tous les ennemis, ${4 + (g?.weaponMaster ?? 0)} fois. +2 combo.`,
+    text: (up, g) => `Inflige ${up ? 8 : 6} dégâts à tous les ennemis, ${2 + (g?.weaponMaster ?? 0)} fois. +2 combo.`,
     play: (ctx) => {
-      for (let i = 0; i < 4 + (ctx.c.gear?.weaponMaster ?? 0); i++) hitAll(ctx, ctx.up ? 4 : 3);
+      for (let i = 0; i < 2 + (ctx.c.gear?.weaponMaster ?? 0); i++) hitAll(ctx, ctx.up ? 8 : 6);
       gainCombo(ctx.c, 2);
     },
   },

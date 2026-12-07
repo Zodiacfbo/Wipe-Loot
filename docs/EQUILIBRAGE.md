@@ -941,3 +941,11 @@ Sonde, 40 runs, 10 points, Nécropole 0, mêmes graines avant et après :
 | Prêtre Disc/Sacré | 16/40 | 16/40 | (bute sur le Recouseur avant) |
 
 Le Paladin rejoint sa valeur des Profondeurs en difficulté 2 (63 %). À surveiller ensuite : le Prêtre contre le Recouseur.
+
+## 35. Valse des lames : moins de coups, plus gros (7 décembre 2026)
+
+Constat (export playtest du 7 décembre) : le Voleur Combat finit ses combats en 2,1 tours en moyenne (Paladin 6,2, Mage 3,3), avec ou sans Glas éternel ; une Valse des lames fait 70 à 137 dégâts sur un groupe, parce que chaque bonus par Attaque (Force, armes) compte à chacun de ses 5 coups (4 + *Maître d'armes*). Les PV des ennemis normaux montés le 6 décembre n'y changent rien.
+
+Changement : **6 dégâts à tous, 2 fois** (8 améliorée), un coup de plus avec *Maître d'armes* (au lieu de 3 × 4, 4 × 4 améliorée). Même total sans bonus (12) ; avec *Maître d'armes* et +9 de bonus, 45 au lieu de 60.
+
+Bot (sonde jetable, 50 runs, ± 14 points) : 1 point (Précision) en difficulté 0 : 6 % → 6 % ; 4 points Combat : 20 % → 14 % ; build du joueur (Assassinat 3, Combat 5) en difficulté 10 : 0 % → 0 %, Nécropole 5 : 4 % → 0 %. Rien au-delà de la marge. **Le bot joue mal ce Voleur** (0 % là où le joueur gagne sans chute) : le juge, c'est le prochain export.
