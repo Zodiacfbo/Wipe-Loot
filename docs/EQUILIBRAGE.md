@@ -1013,3 +1013,11 @@ Par build, tours par combat normal avant → après : Chasseur 1,4 → 1,8, Dém
 Nécropole : presque rien ne bouge pour les combats normaux (aucun changement de PV pour eux) ; Druide déchaîné 33 → 60 %.
 
 Constat : la direction est bonne (combats plus longs, mécaniques plus vues, difficulté inchangée), mais **l'écart entre classes reste ×3** : Chasseur, Démoniste, Mage Arcane et Voleur finissent encore leurs combats normaux en 2 tours ; Prêtre et Druide (builds de soin du bot, seigneurs en 23 à 31 tours) se font rattraper par le déchaînement. Prochaine étape : viser les dégâts propres aux classes rapides, puis les PV des normaux de la Nécropole.
+
+### 37.1 Classes rapides et Nécropole (7 décembre 2026, soir)
+
+D'où viennent les dégâts (sonde, bot moyen, 15 runs) : Mage Arcane, Trait de magie 46 % (16 par carte : +2 par charge à chaque coup d'un Sort d'Arcane) ; Voleur, Éviscération 48 % ; Démoniste, Trait de l'ombre 33 % et Main de l'abîme 23 % (39 par carte) ; Chasseur, réparti (Tir, Piège explosif, Loup, Fureur bestiale ; 53 % de victoires au bot : pas touché).
+
+Changements : charges arcaniques **+1 par charge** (Stabilité +2), Projectiles arcaniques 4 × 2, Éviscération **5 par combo**, Main de l'abîme **2 diablotins** ; ennemis normaux de la Nécropole **+15 % de PV**.
+
+Mesure (bot expert, 30 runs, ± 18 points) : Profondeurs presque inchangées (Mage Arcane 1,9 → 2,2 tours, victoires 100 → 83 % ; Voleur 2,1 → 2,0 ; Démoniste 2,1 → 2,1). Nécropole : combats plus longs pour tous (Mage Arcane 2,2 → 3,0 tours, mécaniques vues 40 → 67 %), mais **Mage Arcane 97 → 47 %** de victoires (au-delà de la marge), Druide 70 → 53 %, Mage Givre 67 → 57 %, Guerrier Armes 90 → 77 %. Les réglages du Voleur et du Démoniste ne changent presque rien au bot : leurs dégâts viennent d'ailleurs (attaque de base, talents).
