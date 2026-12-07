@@ -76,9 +76,9 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'nova_sacree', name: 'Nova sacrée', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 6 : 4} dégâts à tous les ennemis. Soigne ${up ? 4 : 3} PV.`,
+    text: (up) => `Inflige ${up ? 7 : 5} dégâts à tous les ennemis. Soigne ${up ? 4 : 3} PV.`,
     play: (ctx) => {
-      nova(ctx, ctx.up ? 6 : 4);
+      nova(ctx, ctx.up ? 7 : 5);
       heal(ctx, ctx.up ? 4 : 3);
     },
   },

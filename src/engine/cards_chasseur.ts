@@ -287,9 +287,9 @@ const LIST: HunterCard[] = [
   },
   {
     id: 'salve', name: 'Salve', type: 'Attaque', rarity: 'rare', cost: 2, needsTarget: false, icon: 'epee',
-    text: (up) => `Inflige ${up ? 5 : 4} dégâts à tous les ennemis, 3 fois.`,
+    text: (up) => `Inflige ${up ? 8 : 6} dégâts à tous les ennemis, 2 fois.`,
     play: (ctx) => {
-      for (let i = 0; i < 3; i++) hitAll(ctx, ctx.up ? 5 : 4);
+      for (let i = 0; i < 2; i++) hitAll(ctx, ctx.up ? 8 : 6);
     },
   },
   {

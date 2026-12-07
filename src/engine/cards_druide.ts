@@ -212,9 +212,9 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'ouragan', name: 'Ouragan', type: 'Sort', form: 'astrale', rarity: 'rare', cost: 3, needsTarget: false, icon: 'feu',
-    text: (up) => `Astrale : inflige ${up ? 7 : 5} dégâts à tous, 3 fois. Ils sont Ralentis 1 tour.`,
+    text: (up) => `Astrale : inflige ${up ? 10 : 7} dégâts à tous, 2 fois. Ils sont Ralentis 1 tour.`,
     play: (ctx) => {
-      for (let i = 0; i < 3; i++) hitAll(ctx, ctx.up ? 7 : 5);
+      for (let i = 0; i < 2; i++) hitAll(ctx, ctx.up ? 10 : 7);
       for (const e of livingEnemies(ctx.c)) e.buffs.ralenti = Math.max(e.buffs.ralenti, 1);
     },
   },

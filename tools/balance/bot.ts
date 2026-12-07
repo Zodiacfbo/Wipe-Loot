@@ -696,6 +696,10 @@ export interface FightLog {
   wipes: number;
   hpLost: number;
   won: boolean;
+  /** Tours joués (le dernier essai), et pour chaque ennemi le nombre d'actions faites au plus (mécaniques vues). */
+  turns?: number;
+  enrage?: number | null;
+  steps?: Record<string, number>;
   /** À chaque wipe : PV restants des ennemis, tour atteint, et taille du deck. */
   deaths?: { enemyHp: number; turn: number; deck: number; maxHp: number; log?: string[] }[];
 }
@@ -741,6 +745,12 @@ export function simulateRun(seed: number, talents: string[], difficulty = 0, cla
           fights.push(current);
         }
         playTurn(run);
+        if (current && run.combat) {
+          current.turns = run.combat.turn;
+          current.enrage = run.combat.enrageTurn;
+          const st = (current.steps ??= {});
+          for (const e of run.combat.enemies) st[e.defId] = Math.max(st[e.defId] ?? 0, e.step);
+        }
         afterCombatAction(run);
         if (current && run.screen !== 'combat' && run.screen !== 'wipe' && run.screen !== 'gameover') {
           current.won = true;

@@ -416,9 +416,10 @@ const MAGE_LIST: MageCard[] = [
   },
   {
     id: 'tempete_de_neige', name: 'Tempête de neige', type: 'Sort', school: 'givre', rarity: 'rare', cost: 2, needsTarget: false, icon: 'bouclier',
-    text: (up) => `3 fois : ${up ? 5 : 4} dégâts et Gel 1 à tous les ennemis.`,
+    text: (up) => `2 fois : ${up ? 8 : 6} dégâts et Gel 1 à tous les ennemis. Puis Gel 1.`,
     play: (ctx) => {
-      for (let i = 0; i < 3; i++) nova(ctx, ctx.up ? 5 : 4, (e) => applyGel(ctx.c, e, 1));
+      for (let i = 0; i < 2; i++) nova(ctx, ctx.up ? 8 : 6, (e) => applyGel(ctx.c, e, 1));
+      for (const e of livingEnemies(ctx.c)) applyGel(ctx.c, e, 1);
     },
   },
   {

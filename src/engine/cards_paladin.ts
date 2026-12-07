@@ -158,7 +158,7 @@ const LIST: PaladinCard[] = [
     play: (ctx) => hit(ctx, ctx.up ? 21 : 16),
   },
   {
-    id: 'tourbillon_sacre', name: 'Tourbillon sacré', type: 'Attaque', rarity: 'commune', cost: 2, holyGain: 1, needsTarget: false, icon: 'epee',
+    id: 'tourbillon_sacre', name: 'Tourbillon sacré', type: 'Attaque', rarity: 'commune', cost: 1, holyGain: 1, needsTarget: false, icon: 'epee',
     text: (up) => `Inflige ${up ? 7 : 5} dégâts à tous les ennemis. ✦1`,
     play: (ctx) => hitAll(ctx, ctx.up ? 7 : 5),
   },
@@ -246,9 +246,9 @@ const LIST: PaladinCard[] = [
   },
   {
     id: 'marteau_piete', name: 'Marteau de piété', type: 'Attaque', rarity: 'commune', cost: 1, holyGain: 1, needsTarget: false, icon: 'epee',
-    text: (up) => `Inflige ${up ? 6 : 4} dégâts à tous les ennemis. Gagne ${up ? 4 : 3} blocage. ✦1`,
+    text: (up) => `Inflige ${up ? 7 : 5} dégâts à tous les ennemis. Gagne ${up ? 4 : 3} blocage. ✦1`,
     play: (ctx) => {
-      hitAll(ctx, ctx.up ? 6 : 4);
+      hitAll(ctx, ctx.up ? 7 : 5);
       gainBlock(ctx.c, ctx.up ? 4 : 3);
     },
   },

@@ -164,10 +164,10 @@ const WARRIOR_CARDS: Record<string, CardDef> = {
   coup_de_tonnerre: {
     id: 'coup_de_tonnerre', name: 'Coup de tonnerre', type: 'Attaque', rarity: 'commune', cost: 1,
     needsTarget: false, icon: 'epee',
-    text: (up) => `${up ? 7 : 4} dégâts à tous les ennemis. Ralenti 1.`,
+    text: (up) => `${up ? 9 : 6} dégâts à tous les ennemis. Ralenti 1.`,
     play: (ctx) => {
       for (const e of livingEnemies(ctx.c)) {
-        if (playerAttack(ctx.c, e, ctx.up ? 7 : 4) > 0) ctx.dealt = true;
+        if (playerAttack(ctx.c, e, ctx.up ? 9 : 6) > 0) ctx.dealt = true;
         if (!e.dead && !e.submerged) e.buffs.ralenti = Math.max(e.buffs.ralenti, 1);
       }
     },
@@ -407,10 +407,10 @@ const WARRIOR_CARDS: Record<string, CardDef> = {
   tempete_acier: {
     id: 'tempete_acier', name: 'Tempête d\'acier', type: 'Attaque', rarity: 'rare', cost: 3, needsTarget: false,
     icon: 'epee',
-    text: (up) => `${up ? 5 : 4} dégâts à tous les ennemis, 4 fois.`,
+    text: (up) => `${up ? 10 : 8} dégâts à tous les ennemis, 2 fois.`,
     play: (ctx) => {
-      for (let i = 0; i < 4; i++) {
-        for (const e of livingEnemies(ctx.c)) if (playerAttack(ctx.c, e, ctx.up ? 5 : 4) > 0) ctx.dealt = true;
+      for (let i = 0; i < 2; i++) {
+        for (const e of livingEnemies(ctx.c)) if (playerAttack(ctx.c, e, ctx.up ? 10 : 8) > 0) ctx.dealt = true;
       }
     },
   },

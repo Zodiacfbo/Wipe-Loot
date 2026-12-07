@@ -318,7 +318,7 @@ describe('Vulkhar, Souverain des flammes', () => {
     playCard(c, handIndex(c, 'coup_de_tonnerre'));
     expect(v.hp).toBe(hp);
     expect(v.buffs.ralenti).toBe(0);
-    expect(c.enemies.filter((e) => e.defId === 'rejeton').every((r) => r.hp === 8)).toBe(true);
+    expect(c.enemies.filter((e) => e.defId === 'rejeton').every((r) => r.hp === r.maxHp - 6)).toBe(true);
   });
 
   it('en refaisant surface, il absorbe les Rejetons en vie (+10 PV chacun) et passe en phase 2', () => {
