@@ -324,7 +324,7 @@ describe('la Forme d\'Ombre et l\'Ombrefiel', () => {
     hp = e.hp;
     c.player.hp = 50;
     play(c, 'attaque_mentale', e.uid);
-    expect(hp - e.hp).toBe(Math.floor(9 * 1.5));
+    expect(hp - e.hp).toBe(Math.floor(11 * 1.5));
     expect(c.player.hp).toBe(52); // vampirisme
   });
 

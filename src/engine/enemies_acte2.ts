@@ -224,18 +224,18 @@ export const HARD_ENCOUNTERS_2: Encounter[] = [
 ];
 
 export const ELITE_ENCOUNTERS_2: Encounter[] = [
-  { kind: 'combat', name: 'Skarn, le Gardien des couvées', enemies: ['oeuf_skarn', 'oeuf_skarn', 'skarn', 'oeuf_skarn', 'oeuf_skarn'], enrageTurn: 8, loot: 'skarn' },
-  { kind: 'combat', name: 'Ysolde la Rouge', enemies: ['ysolde'], enrageTurn: 8, loot: 'ysolde' },
-  { kind: 'combat', name: 'Le Contremaître Draksis', enemies: ['draksis'], enrageTurn: 8, loot: 'draksis' },
-  { kind: 'combat', name: 'Les Trois Souffles', enemies: ['drake_braise', 'drake_ombre', 'drake_cendre'], enrageTurn: 8, loot: 'trois_souffles' },
-  { kind: 'combat', name: 'Prismagor, l\'Abomination chromatique', enemies: ['prismagor'], enrageTurn: 8, loot: 'prismagor' },
-  { kind: 'combat', name: 'Grizzik, l\'Alchimiste fou', enemies: ['grizzik'], enrageTurn: 8, loot: 'grizzik' },
-  { kind: 'combat', name: 'Ossyrax, le Drake ressuscité', enemies: ['ossyrax'], enrageTurn: 8, loot: 'ossyrax' },
-  { kind: 'combat', name: 'Vashka, la Gardienne des œufs', enemies: ['oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka', 'vashka', 'oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka'], enrageTurn: 8, loot: 'vashka' },
+  { kind: 'combat', name: 'Skarn, le Gardien des couvées', enemies: ['oeuf_skarn', 'oeuf_skarn', 'skarn', 'oeuf_skarn', 'oeuf_skarn'], enrageTurn: 9, loot: 'skarn' },
+  { kind: 'combat', name: 'Ysolde la Rouge', enemies: ['ysolde'], enrageTurn: 9, loot: 'ysolde' },
+  { kind: 'combat', name: 'Le Contremaître Draksis', enemies: ['draksis'], enrageTurn: 9, loot: 'draksis' },
+  { kind: 'combat', name: 'Les Trois Souffles', enemies: ['drake_braise', 'drake_ombre', 'drake_cendre'], enrageTurn: 9, loot: 'trois_souffles' },
+  { kind: 'combat', name: 'Prismagor, l\'Abomination chromatique', enemies: ['prismagor'], enrageTurn: 9, loot: 'prismagor' },
+  { kind: 'combat', name: 'Grizzik, l\'Alchimiste fou', enemies: ['grizzik'], enrageTurn: 9, loot: 'grizzik' },
+  { kind: 'combat', name: 'Ossyrax, le Drake ressuscité', enemies: ['ossyrax'], enrageTurn: 9, loot: 'ossyrax' },
+  { kind: 'combat', name: 'Vashka, la Gardienne des œufs', enemies: ['oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka', 'vashka', 'oeuf_vashka', 'oeuf_vashka', 'oeuf_vashka'], enrageTurn: 9, loot: 'vashka' },
 ];
 
 export const BOSS_ENCOUNTER_2: Encounter = {
-  kind: 'combat', name: 'Vhaeryx, le Dragon-Alchimiste', enemies: ['vhaeryx'], enrageTurn: 12,
+  kind: 'combat', name: 'Vhaeryx, le Dragon-Alchimiste', enemies: ['vhaeryx'], enrageTurn: 14,
 };
 
 export const HIDDEN_FIGHTS_2: Encounter[] = [

@@ -23,10 +23,10 @@ function enemiesAct(c: CombatState): void {
 }
 
 describe('les 9 boss secondaires de l\'acte 1', () => {
-  it('chaque boss secondaire a un sprite, un enrage au tour 8 et une table de 4 objets', () => {
+  it('chaque boss secondaire a un sprite, un enrage au tour 9 et une table de 4 objets', () => {
     expect(ELITE_ENCOUNTERS.length).toBe(9);
     for (const enc of ELITE_ENCOUNTERS) {
-      expect(enc.enrageTurn).toBe(8);
+      expect(enc.enrageTurn).toBe(9);
       expect(LOOT_TABLES[enc.loot!]).toHaveLength(4);
       for (const id of LOOT_TABLES[enc.loot!]) expect(ITEMS[id]).toBeDefined();
       for (const id of enc.enemies) expect(ENEMIES[id]).toBeDefined();

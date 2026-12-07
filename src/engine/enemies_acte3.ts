@@ -214,17 +214,17 @@ export const HARD_ENCOUNTERS_3: Encounter[] = [
 ];
 
 export const ELITE_ENCOUNTERS_3: Encounter[] = [
-  { kind: 'combat', name: 'Le Prophète Méhkar', enemies: ['mehkar'], enrageTurn: 8, loot: 'mehkar' },
-  { kind: 'combat', name: 'Les Rois-Jumeaux Asheth et Neshet', enemies: ['asheth', 'neshet'], enrageTurn: 8, loot: 'rois_jumeaux' },
-  { kind: 'combat', name: 'Gharul, le Ver des sables', enemies: ['gharul'], enrageTurn: 8, loot: 'gharul' },
-  { kind: 'combat', name: 'La Triade de la Ruche', enemies: ['kesh', 'vorra', 'tazz'], enrageTurn: 8, loot: 'triade' },
-  { kind: 'combat', name: 'Le Limon primordial', enemies: ['limon'], enrageTurn: 8, loot: 'limon' },
-  { kind: 'combat', name: 'Sartaq, le Colosse d\'obsidienne', enemies: ['sartaq'], enrageTurn: 8, loot: 'sartaq' },
-  { kind: 'combat', name: 'Nebet, l\'Oracle aveugle', enemies: ['nebet'], enrageTurn: 8, loot: 'nebet' },
+  { kind: 'combat', name: 'Le Prophète Méhkar', enemies: ['mehkar'], enrageTurn: 9, loot: 'mehkar' },
+  { kind: 'combat', name: 'Les Rois-Jumeaux Asheth et Neshet', enemies: ['asheth', 'neshet'], enrageTurn: 9, loot: 'rois_jumeaux' },
+  { kind: 'combat', name: 'Gharul, le Ver des sables', enemies: ['gharul'], enrageTurn: 9, loot: 'gharul' },
+  { kind: 'combat', name: 'La Triade de la Ruche', enemies: ['kesh', 'vorra', 'tazz'], enrageTurn: 9, loot: 'triade' },
+  { kind: 'combat', name: 'Le Limon primordial', enemies: ['limon'], enrageTurn: 9, loot: 'limon' },
+  { kind: 'combat', name: 'Sartaq, le Colosse d\'obsidienne', enemies: ['sartaq'], enrageTurn: 9, loot: 'sartaq' },
+  { kind: 'combat', name: 'Nebet, l\'Oracle aveugle', enemies: ['nebet'], enrageTurn: 9, loot: 'nebet' },
 ];
 
 export const BOSS_ENCOUNTER_3: Encounter = {
-  kind: 'combat', name: 'Yzhar, le Dieu dormant', enemies: ['yzhar'], enrageTurn: 15,
+  kind: 'combat', name: 'Yzhar, le Dieu dormant', enemies: ['yzhar'], enrageTurn: 16,
 };
 
 /** Les combats cachés derrière un « ? » (§8.2). */

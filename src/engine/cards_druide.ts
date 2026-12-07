@@ -78,9 +78,9 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'feu_de_lune', name: 'Feu de lune', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 6 : 4} dégâts. DoT ${up ? 3 : 2} pendant 4 tours.`,
+    text: (up) => `Inflige ${up ? 7 : 5} dégâts. DoT ${up ? 3 : 2} pendant 4 tours.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 6 : 4);
+      hit(ctx, ctx.up ? 7 : 5);
       if (ctx.target && !ctx.target.dead) applyDot(ctx.c, ctx.target, 'feu_de_lune', (ctx.up ? 3 : 2) + (ctx.c.gear?.moonfireBonus ?? 0), 4);
     },
   },
@@ -144,10 +144,10 @@ const LIST: DruidCard[] = [
   formCard('forme_astrale', 'astrale', 'Forme astrale', (up) => `Prends la forme astrale. Pioche ${up ? 2 : 1} carte${up ? 's' : ''}.`, (ctx) => drawCards(ctx.c, ctx.up ? 2 : 1)),
   {
     id: 'feu_stellaire', name: 'Feu stellaire', type: 'Sort', form: 'astrale', rarity: 'commune', cost: 2, needsTarget: true, icon: 'feu',
-    text: (up) => `Astrale : inflige ${up ? 19 : 14} dégâts.`,
+    text: (up) => `Astrale : inflige ${up ? 22 : 17} dégâts.`,
     play: (ctx) => {
       if (ctx.c.gear?.starfireDiscount) ctx.c.starfireUsed = true;
-      hit(ctx, ctx.up ? 19 : 14);
+      hit(ctx, ctx.up ? 22 : 17);
     },
   },
   {
@@ -189,14 +189,14 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'rayon_lunaire', name: 'Rayon lunaire', type: 'Sort', form: 'astrale', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Astrale : inflige ${up ? 11 : 8} dégâts, ${up ? 16 : 12} si la cible subit un de tes DoT.`,
-    play: (ctx) => hit(ctx, ctx.target?.dots?.length ? (ctx.up ? 16 : 12) : (ctx.up ? 11 : 8)),
+    text: (up) => `Astrale : inflige ${up ? 13 : 10} dégâts, ${up ? 19 : 15} si la cible subit un de tes DoT.`,
+    play: (ctx) => hit(ctx, ctx.target?.dots?.length ? (ctx.up ? 19 : 15) : (ctx.up ? 13 : 10)),
   },
   {
     id: 'typhon', name: 'Typhon', type: 'Sort', form: 'astrale', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'feu',
-    text: (up) => `Astrale : inflige ${up ? 9 : 6} dégâts à tous. Ils sont Démoralisés 1 tour.`,
+    text: (up) => `Astrale : inflige ${up ? 11 : 8} dégâts à tous. Ils sont Démoralisés 1 tour.`,
     play: (ctx) => {
-      hitAll(ctx, ctx.up ? 9 : 6);
+      hitAll(ctx, ctx.up ? 11 : 8);
       for (const e of livingEnemies(ctx.c)) e.buffs.demoralise = Math.max(e.buffs.demoralise, 1);
     },
   },
@@ -241,9 +241,9 @@ const LIST: DruidCard[] = [
   formCard('forme_ours', 'ours', 'Forme d\'ours', (up) => `Prends la forme d'ours. Gagne ${up ? 8 : 5} blocage.`, (ctx) => gainBlock(ctx.c, ctx.up ? 8 : 5)),
   {
     id: 'coup_de_griffe', name: 'Coup de griffe', type: 'Attaque', form: 'ours', rarity: 'commune', cost: 1, needsTarget: true, icon: 'epee',
-    text: (up) => `Ours : inflige ${up ? 8 : 6} dégâts. Gagne ${up ? 7 : 5} blocage.`,
+    text: (up) => `Ours : inflige ${up ? 9 : 7} dégâts. Gagne ${up ? 7 : 5} blocage.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 8 : 6);
+      hit(ctx, ctx.up ? 9 : 7);
       gainBlock(ctx.c, ctx.up ? 7 : 5);
     },
   },
@@ -257,9 +257,9 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'revers_patte', name: 'Revers de patte', type: 'Attaque', form: 'ours', rarity: 'commune', cost: 2, needsTarget: false, icon: 'epee',
-    text: (up) => `Ours : inflige ${up ? 9 : 6} dégâts à tous les ennemis. Gagne 2 rage.`,
+    text: (up) => `Ours : inflige ${up ? 11 : 8} dégâts à tous les ennemis. Gagne 2 rage.`,
     play: (ctx) => {
-      hitAll(ctx, ctx.up ? 9 : 6);
+      hitAll(ctx, ctx.up ? 11 : 8);
       gainBearRage(ctx.c, 2);
     },
   },
@@ -303,9 +303,9 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'laceration', name: 'Lacération', type: 'Attaque', form: 'felin', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `Félin : inflige ${up ? 7 : 5} dégâts. Saignement ${up ? 3 : 2}. +1 combo.`,
+    text: (up) => `Félin : inflige ${up ? 8 : 6} dégâts. Saignement ${up ? 3 : 2}. +1 combo.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 7 : 5);
+      hit(ctx, ctx.up ? 8 : 6);
       if (ctx.target && !ctx.target.dead) applySaignement(ctx.target, ctx.up ? 3 : 2, ctx.c);
       gainCatCombo(ctx.c, 1);
     },

@@ -30,7 +30,7 @@ describe('acte 3 : les boss secondaires', () => {
   it('7 boss secondaires, chacun avec sa table de 4 objets', () => {
     expect(ELITE_ENCOUNTERS_3).toHaveLength(7);
     for (const enc of ELITE_ENCOUNTERS_3) {
-      expect(enc.enrageTurn).toBe(8);
+      expect(enc.enrageTurn).toBe(9);
       expect(LOOT_TABLES[enc.loot!]).toHaveLength(4);
       for (const id of LOOT_TABLES[enc.loot!]) expect(ITEMS[id], id).toBeDefined();
       for (const id of enc.enemies) expect(ENEMIES[id].elite, id).toBe(true);

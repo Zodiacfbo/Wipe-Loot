@@ -302,18 +302,18 @@ export const HARD_ENCOUNTERS: Encounter[] = [
 
 /** Boss secondaires. */
 export const ELITE_ENCOUNTERS: Encounter[] = [
-  { kind: 'combat', name: 'Sœur Cendrine', enemies: ['cendrine'], enrageTurn: 8, loot: 'cendrine' },
-  { kind: 'combat', name: 'Le Héraut Brannoc', enemies: ['lieutenant', 'brannoc', 'lieutenant'], enrageTurn: 8, loot: 'brannoc' },
-  { kind: 'combat', name: 'Morvax le Maudisseur', enemies: ['morvax'], enrageTurn: 8, loot: 'morvax' },
-  { kind: 'combat', name: 'Croc-de-lave, le Molosse ancestral', enemies: ['croc'], enrageTurn: 8, loot: 'croc' },
-  { kind: 'combat', name: 'Gorlok le Fragmenté', enemies: ['eclat', 'eclat', 'gorlok', 'eclat', 'eclat'], enrageTurn: 8, loot: 'gorlok' },
-  { kind: 'combat', name: 'Le Baron Vossk', enemies: ['vossk'], enrageTurn: 8, loot: 'vossk' },
-  { kind: 'combat', name: 'Zhaal le Tisseur d\'arcanes', enemies: ['zhaal'], enrageTurn: 8, loot: 'zhaal' },
-  { kind: 'combat', name: 'Krâgg le Mange-roche', enemies: ['molosse_enrage', 'kragg', 'molosse_enrage'], enrageTurn: 8, loot: 'kragg' },
-  { kind: 'combat', name: 'Le Grand Intendant Saldris', enemies: ['pretre', 'gardien', 'saldris', 'gardien', 'pretre'], enrageTurn: 8, loot: 'saldris' },
+  { kind: 'combat', name: 'Sœur Cendrine', enemies: ['cendrine'], enrageTurn: 9, loot: 'cendrine' },
+  { kind: 'combat', name: 'Le Héraut Brannoc', enemies: ['lieutenant', 'brannoc', 'lieutenant'], enrageTurn: 9, loot: 'brannoc' },
+  { kind: 'combat', name: 'Morvax le Maudisseur', enemies: ['morvax'], enrageTurn: 9, loot: 'morvax' },
+  { kind: 'combat', name: 'Croc-de-lave, le Molosse ancestral', enemies: ['croc'], enrageTurn: 9, loot: 'croc' },
+  { kind: 'combat', name: 'Gorlok le Fragmenté', enemies: ['eclat', 'eclat', 'gorlok', 'eclat', 'eclat'], enrageTurn: 9, loot: 'gorlok' },
+  { kind: 'combat', name: 'Le Baron Vossk', enemies: ['vossk'], enrageTurn: 9, loot: 'vossk' },
+  { kind: 'combat', name: 'Zhaal le Tisseur d\'arcanes', enemies: ['zhaal'], enrageTurn: 9, loot: 'zhaal' },
+  { kind: 'combat', name: 'Krâgg le Mange-roche', enemies: ['molosse_enrage', 'kragg', 'molosse_enrage'], enrageTurn: 9, loot: 'kragg' },
+  { kind: 'combat', name: 'Le Grand Intendant Saldris', enemies: ['pretre', 'gardien', 'saldris', 'gardien', 'pretre'], enrageTurn: 9, loot: 'saldris' },
 ];
 
 /** Boss de fin d'acte. */
 export const BOSS_ENCOUNTER: Encounter = {
-  kind: 'combat', name: 'Vulkhar, Souverain des flammes', enemies: ['vulkhar'], enrageTurn: 12,
+  kind: 'combat', name: 'Vulkhar, Souverain des flammes', enemies: ['vulkhar'], enrageTurn: 13,
 };

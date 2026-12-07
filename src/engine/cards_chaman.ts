@@ -73,17 +73,17 @@ const LIST: ShamanCard[] = [
   totemCard('totem_guerisseur', 'guerisseur', 'Totem guérisseur', 'commune', (up) => `début de ton tour, soigne ${up ? 4 : 3} PV.`, (up) => (up ? 4 : 3)),
   {
     id: 'choc_flammes', name: 'Choc de flammes', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 6 : 4} dégâts. DoT ${up ? 3 : 2} pendant 3 tours.`,
+    text: (up) => `Inflige ${up ? 7 : 5} dégâts. DoT ${up ? 3 : 2} pendant 3 tours.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 6 : 4);
+      hit(ctx, ctx.up ? 7 : 5);
       if (ctx.target && !ctx.target.dead) applyDot(ctx.c, ctx.target, 'choc_flammes', (ctx.up ? 3 : 2) + (ctx.c.gear?.flameShockBonus ?? 0), 3);
     },
   },
   {
     id: 'choc_givre', name: 'Choc de givre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 8 : 5} dégâts. Ralenti 2 tours.`,
+    text: (up) => `Inflige ${up ? 10 : 7} dégâts. Ralenti 2 tours.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 8 : 5);
+      hit(ctx, ctx.up ? 10 : 7);
       if (ctx.target && !ctx.target.dead) ctx.target.buffs.ralenti = Math.max(ctx.target.buffs.ralenti, 2);
     },
   },
@@ -113,18 +113,18 @@ const LIST: ShamanCard[] = [
   },
   {
     id: 'grondement_tonnerre', name: 'Grondement de tonnerre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: false, icon: 'feu',
-    text: (up) => `Inflige ${up ? 7 : 5} dégâts à tous les ennemis. Ils sont Démoralisés 1 tour.`,
+    text: (up) => `Inflige ${up ? 8 : 6} dégâts à tous les ennemis. Ils sont Démoralisés 1 tour.`,
     play: (ctx) => {
-      hitAll(ctx, ctx.up ? 7 : 5);
+      hitAll(ctx, ctx.up ? 8 : 6);
       for (const e of livingEnemies(ctx.c)) e.buffs.demoralise = Math.max(e.buffs.demoralise, 1);
     },
   },
   {
     id: 'orbe_foudre', name: 'Orbe de foudre', type: 'Sort', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 6 : 4} dégâts maintenant, et ${up ? 6 : 4} au début de ton prochain tour.`,
+    text: (up) => `Inflige ${up ? 7 : 5} dégâts maintenant, et ${up ? 7 : 5} au début de ton prochain tour.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 6 : 4);
-      if (ctx.target && !ctx.target.dead) (ctx.c.orbs ??= []).push({ uid: ctx.target.uid, dmg: ctx.up ? 6 : 4 });
+      hit(ctx, ctx.up ? 7 : 5);
+      if (ctx.target && !ctx.target.dead) (ctx.c.orbs ??= []).push({ uid: ctx.target.uid, dmg: ctx.up ? 7 : 5 });
     },
   },
   {
@@ -142,9 +142,9 @@ const LIST: ShamanCard[] = [
   },
   {
     id: 'chaine_eclairs', name: 'Chaîne d\'éclairs', type: 'Sort', rarity: 'peu_commune', cost: 2, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? '11, 8, 5' : '8, 6, 4'} dégâts à 3 ennemis. Résonance (Air) : un de plus.`,
+    text: (up) => `Inflige ${up ? '13, 10, 6' : '10, 7, 5'} dégâts à 3 ennemis. Résonance (Air) : un de plus.`,
     play: (ctx) => {
-      const dmg = ctx.up ? [11, 8, 5, 5, 5] : [8, 6, 4, 4, 4];
+      const dmg = ctx.up ? [13, 10, 6, 6, 6] : [10, 7, 5, 5, 5];
       const n = 2 + (resonance(ctx.c, 'air') ? 1 : 0) + (ctx.c.gear?.chainExtra ?? 0);
       hit(ctx, dmg[0]);
       others(ctx, n).forEach((e, i) => hit(ctx, dmg[i + 1], e));
@@ -152,9 +152,9 @@ const LIST: ShamanCard[] = [
   },
   {
     id: 'jet_lave', name: 'Jet de lave', type: 'Sort', rarity: 'peu_commune', cost: 2, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 16 : 12} dégâts, doublés si la cible subit un de tes DoT.`,
+    text: (up) => `Inflige ${up ? 18 : 14} dégâts, doublés si la cible subit un de tes DoT.`,
     play: (ctx) => {
-      const n = ctx.up ? 16 : 12;
+      const n = ctx.up ? 18 : 14;
       hit(ctx, ctx.target?.dots?.length ? n * 2 : n);
     },
   },
@@ -197,8 +197,8 @@ const LIST: ShamanCard[] = [
   },
   {
     id: 'coup_lave', name: 'Coup de lave', type: 'Attaque', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 11 : 8} dégâts, +${up ? 5 : 4} si l'Arme de flammes est active.`,
-    play: (ctx) => hit(ctx, (ctx.up ? 11 : 8) + (ctx.c.imbues?.some((w) => w.id === 'flammes') ? (ctx.up ? 5 : 4) : 0)),
+    text: (up) => `Inflige ${up ? 13 : 10} dégâts, +${up ? 5 : 4} si l'Arme de flammes est active.`,
+    play: (ctx) => hit(ctx, (ctx.up ? 13 : 10) + (ctx.c.imbues?.some((w) => w.id === 'flammes') ? (ctx.up ? 5 : 4) : 0)),
   },
   {
     id: 'double_impact', name: 'Double impact', type: 'Attaque', rarity: 'commune', cost: 1, needsTarget: true, icon: 'epee',
@@ -213,17 +213,17 @@ const LIST: ShamanCard[] = [
   },
   {
     id: 'tourbillon_vents', name: 'Tourbillon des vents', type: 'Attaque', rarity: 'commune', cost: 2, needsTarget: false, icon: 'epee',
-    text: (up) => `Inflige ${up ? 9 : 6} dégâts à tous les ennemis.`,
-    play: (ctx) => hitAll(ctx, ctx.up ? 9 : 6),
+    text: (up) => `Inflige ${up ? 11 : 8} dégâts à tous les ennemis.`,
+    play: (ctx) => hitAll(ctx, ctx.up ? 11 : 8),
   },
   imbueCard('arme_flammes', 'flammes', 'Arme de flammes', 'commune', (up) => `tes Attaques infligent +${up ? 3 : 2} dégâts.`, (up) => (up ? 3 : 2)),
   imbueCard('arme_givre', 'givre', 'Arme de givre', 'commune', (up) => `tes Attaques appliquent Ralenti 1 tour${up ? ' et Démoralisé 1 tour' : ''}.`, () => 0),
   imbueCard('arme_vents', 'vents', 'Arme des vents', 'peu_commune', () => 'ta première Attaque de chaque tour frappe une fois de plus.', () => 0, 0),
   {
     id: 'lame_foudroyante', name: 'Lame foudroyante', type: 'Attaque', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'epee',
-    text: (up) => `Inflige ${up ? 9 : 6} dégâts. Un éclair inflige ${up ? 5 : 3} dégâts à un autre ennemi.`,
+    text: (up) => `Inflige ${up ? 11 : 8} dégâts. Un éclair inflige ${up ? 5 : 3} dégâts à un autre ennemi.`,
     play: (ctx) => {
-      hit(ctx, ctx.up ? 9 : 6);
+      hit(ctx, ctx.up ? 11 : 8);
       const [o] = others(ctx, 1);
       if (o) hit(ctx, ctx.up ? 5 : 3, o);
     },

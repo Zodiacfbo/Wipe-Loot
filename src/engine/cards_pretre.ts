@@ -124,10 +124,10 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'penitence', name: 'Pénitence', type: 'Sort', school: 'sacre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 5 : 4} dégâts 2 fois. Gagne ${up ? 3 : 2} Égide.`,
+    text: (up) => `Inflige ${up ? 6 : 5} dégâts 2 fois. Gagne ${up ? 3 : 2} Égide.`,
     play: (ctx) => {
-      zap(ctx, ctx.up ? 5 : 4);
-      zap(ctx, ctx.up ? 5 : 4);
+      zap(ctx, ctx.up ? 6 : 5);
+      zap(ctx, ctx.up ? 6 : 5);
       gainAegis(ctx.c, ctx.up ? 3 : 2);
     },
   },
@@ -170,9 +170,9 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'rayon_lumiere', name: 'Rayon de lumière', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 2, needsTarget: true, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 16 : 12} dégâts. Gagne ${up ? 6 : 4} Égide.`,
+    text: (up) => `Inflige ${up ? 19 : 15} dégâts. Gagne ${up ? 6 : 4} Égide.`,
     play: (ctx) => {
-      zap(ctx, ctx.up ? 16 : 12);
+      zap(ctx, ctx.up ? 19 : 15);
       gainAegis(ctx.c, ctx.up ? 6 : 4);
     },
   },
@@ -229,17 +229,17 @@ const LIST: PriestCard[] = [
   // --- Sacré ---
   {
     id: 'chatiment_ardent', name: 'Châtiment ardent', type: 'Sort', school: 'sacre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'feu',
-    text: (up, g) => `Inflige ${(up ? 11 : 8) + (g?.smiteBonus ?? 0)} dégâts. Soigne ${up ? 3 : 2} PV.`,
+    text: (up, g) => `Inflige ${(up ? 12 : 9) + (g?.smiteBonus ?? 0)} dégâts. Soigne ${up ? 3 : 2} PV.`,
     play: (ctx) => {
-      zap(ctx, ctx.up ? 11 : 8);
+      zap(ctx, ctx.up ? 12 : 9);
       heal(ctx, ctx.up ? 3 : 2);
     },
   },
   {
     id: 'feu_sacre', name: 'Feu sacré', type: 'Sort', school: 'sacre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'feu',
-    text: (up) => `Inflige ${up ? 14 : 10} dégâts. DoT ${up ? 4 : 3} pendant 3 tours. Soigne ${up ? 3 : 2} PV.`,
+    text: (up) => `Inflige ${up ? 16 : 12} dégâts. DoT ${up ? 4 : 3} pendant 3 tours. Soigne ${up ? 3 : 2} PV.`,
     play: (ctx) => {
-      zap(ctx, ctx.up ? 14 : 10);
+      zap(ctx, ctx.up ? 16 : 12);
       if (ctx.target && !ctx.target.dead) applyDot(ctx.c, ctx.target, 'feu_sacre', ctx.up ? 4 : 3, 3);
       heal(ctx, ctx.up ? 3 : 2);
     },
@@ -278,9 +278,9 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'lumiere_eclatante', name: 'Lumière éclatante', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 2, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 11 : 8} dégâts à tous les ennemis. Soigne ${up ? 6 : 4} PV.`,
+    text: (up) => `Inflige ${up ? 13 : 10} dégâts à tous les ennemis. Soigne ${up ? 6 : 4} PV.`,
     play: (ctx) => {
-      nova(ctx, ctx.up ? 11 : 8);
+      nova(ctx, ctx.up ? 13 : 10);
       heal(ctx, ctx.up ? 6 : 4);
     },
   },
@@ -336,8 +336,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'attaque_mentale', name: 'Attaque mentale', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 12 : 9} dégâts.`,
-    play: (ctx) => zap(ctx, ctx.up ? 12 : 9),
+    text: (up) => `Inflige ${up ? 14 : 11} dégâts.`,
+    play: (ctx) => zap(ctx, ctx.up ? 14 : 11),
   },
   {
     id: 'fouet_psychique', name: 'Fouet psychique', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 2, needsTarget: true, icon: 'pouvoir',
@@ -349,8 +349,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'eclat_ombre', name: 'Éclat d\'ombre', type: 'Sort', school: 'ombre', rarity: 'commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 8 : 5} dégâts à tous les ennemis.`,
-    play: (ctx) => nova(ctx, ctx.up ? 8 : 5),
+    text: (up) => `Inflige ${up ? 9 : 6} dégâts à tous les ennemis.`,
+    play: (ctx) => nova(ctx, ctx.up ? 9 : 6),
   },
   {
     id: 'voile_ombre', name: 'Voile d\'ombre', type: 'Compétence', rarity: 'commune', cost: 1, needsTarget: false, icon: 'bouclier',

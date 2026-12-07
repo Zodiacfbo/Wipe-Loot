@@ -289,11 +289,11 @@ export const HARD_ENCOUNTERS_11: Encounter[] = [
   { kind: 'combat', name: 'La garde du pont', enemies: ['chevalier_nuees', 'porte_cloche'] },
 ];
 export const ELITE_ENCOUNTERS_11: Encounter[] = [
-  { kind: 'combat', name: 'La Sentinelle du pont', enemies: ['sentinelle_pont'], enrageTurn: 8, loot: 'sentinelle_pont' },
-  { kind: 'combat', name: 'Les Jumeaux de suaire', enemies: ['jumeau_suaire', 'jumeau_suaire'], enrageTurn: 8, loot: 'jumeaux_suaire' },
-  { kind: 'combat', name: 'Morwen, la Pleureuse', enemies: ['squelette_pont', 'morwen', 'squelette_pont'], enrageTurn: 8, loot: 'morwen' },
+  { kind: 'combat', name: 'La Sentinelle du pont', enemies: ['sentinelle_pont'], enrageTurn: 9, loot: 'sentinelle_pont' },
+  { kind: 'combat', name: 'Les Jumeaux de suaire', enemies: ['jumeau_suaire', 'jumeau_suaire'], enrageTurn: 9, loot: 'jumeaux_suaire' },
+  { kind: 'combat', name: 'Morwen, la Pleureuse', enemies: ['squelette_pont', 'morwen', 'squelette_pont'], enrageTurn: 9, loot: 'morwen' },
 ];
-export const BOSS_ENCOUNTER_11: Encounter = { kind: 'combat', name: 'Le Sonneur de glas', enemies: ['cloche', 'sonneur'], enrageTurn: 12 };
+export const BOSS_ENCOUNTER_11: Encounter = { kind: 'combat', name: 'Le Sonneur de glas', enemies: ['cloche', 'sonneur'], enrageTurn: 14 };
 export const HIDDEN_FIGHTS_11: Encounter[] = [
   { kind: 'combat', name: 'L\'embuscade du pont', enemies: ['squelette_pont', 'squelette_pont', 'archer_os'], ambush: true },
   { kind: 'combat', name: 'Le fantôme du sonneur', enemies: ['spectre_vent', 'spectre_vent'], bonusItem: 'rare' },
@@ -313,12 +313,12 @@ export const HARD_ENCOUNTERS_12: Encounter[] = [
   { kind: 'combat', name: 'La nuée et la liche', enemies: ['rat_crypte', 'rat_crypte', 'liche_novice', 'rat_crypte', 'rat_crypte'] },
 ];
 export const ELITE_ENCOUNTERS_12: Encounter[] = [
-  { kind: 'combat', name: 'Gruthak, l\'Abomination', enemies: ['gruthak'], enrageTurn: 8, loot: 'gruthak' },
-  { kind: 'combat', name: 'La Matrone des bandelettes', enemies: ['momie_garde', 'matrone', 'momie_garde'], enrageTurn: 8, loot: 'matrone' },
-  { kind: 'combat', name: 'Le Gardien du charnier', enemies: ['rat_crypte', 'charnier', 'rat_crypte'], enrageTurn: 8, loot: 'charnier' },
+  { kind: 'combat', name: 'Gruthak, l\'Abomination', enemies: ['gruthak'], enrageTurn: 9, loot: 'gruthak' },
+  { kind: 'combat', name: 'La Matrone des bandelettes', enemies: ['momie_garde', 'matrone', 'momie_garde'], enrageTurn: 9, loot: 'matrone' },
+  { kind: 'combat', name: 'Le Gardien du charnier', enemies: ['rat_crypte', 'charnier', 'rat_crypte'], enrageTurn: 9, loot: 'charnier' },
 ];
 export const BOSS_ENCOUNTER_12: Encounter = {
-  kind: 'combat', name: 'Le Recouseur', enemies: ['momie_garde', 'recouseur', 'assemblage', 'momie_garde'], enrageTurn: 14,
+  kind: 'combat', name: 'Le Recouseur', enemies: ['momie_garde', 'recouseur', 'assemblage', 'momie_garde'], enrageTurn: 16,
 };
 export const HIDDEN_FIGHTS_12: Encounter[] = [
   { kind: 'combat', name: 'La table renversée', enemies: ['assemblage', 'rat_crypte', 'rat_crypte'], ambush: true },
@@ -339,11 +339,11 @@ export const HARD_ENCOUNTERS_13: Encounter[] = [
   { kind: 'combat', name: 'Le champion et le wyrm', enemies: ['champion_dechu', 'wyrm_os'] },
 ];
 export const ELITE_ENCOUNTERS_13: Encounter[] = [
-  { kind: 'combat', name: 'La Garde du trône', enemies: ['garde_trone', 'garde_trone', 'garde_trone'], enrageTurn: 8, loot: 'garde_trone' },
-  { kind: 'combat', name: 'Vaelith, la Captive de glace', enemies: ['vaelith'], enrageTurn: 8, loot: 'vaelith' },
-  { kind: 'combat', name: 'L\'Œil de la Nécropole', enemies: ['oeil_necropole'], enrageTurn: 8, loot: 'oeil_necropole' },
+  { kind: 'combat', name: 'La Garde du trône', enemies: ['garde_trone', 'garde_trone', 'garde_trone'], enrageTurn: 9, loot: 'garde_trone' },
+  { kind: 'combat', name: 'Vaelith, la Captive de glace', enemies: ['vaelith'], enrageTurn: 9, loot: 'vaelith' },
+  { kind: 'combat', name: 'L\'Œil de la Nécropole', enemies: ['oeil_necropole'], enrageTurn: 9, loot: 'oeil_necropole' },
 ];
-export const BOSS_ENCOUNTER_13: Encounter = { kind: 'combat', name: 'L\'Archiliche Sarvok', enemies: ['sarvok'], enrageTurn: 15 };
+export const BOSS_ENCOUNTER_13: Encounter = { kind: 'combat', name: 'L\'Archiliche Sarvok', enemies: ['sarvok'], enrageTurn: 17 };
 export const HIDDEN_FIGHTS_13: Encounter[] = [
   { kind: 'combat', name: 'Les morts se lèvent', enemies: ['squelette_pont', 'necromancien', 'goule'], ambush: true },
   { kind: 'combat', name: 'Le champion gelé', enemies: ['champion_dechu', 'gardien_glace'], bonusItem: 'rare' },

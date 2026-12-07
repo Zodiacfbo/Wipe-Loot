@@ -125,7 +125,7 @@ describe('les cartes et les sorts', () => {
     play(c, 'feu_stellaire');
     const before = lost(c);
     play(c, 'feu_de_lune');
-    expect(lost(c) - before).toBe((4 + 3) * 2);
+    expect(lost(c) - before).toBe((5 + 3) * 2);
   });
 
   it('Renouveau soigne au début des prochains tours', () => {
