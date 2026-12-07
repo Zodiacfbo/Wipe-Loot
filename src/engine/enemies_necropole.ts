@@ -111,7 +111,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   rat_crypte: {
-    id: 'rat_crypte', name: 'Rat de crypte', hpMin: 8, hpMax: 9, tags: [],
+    id: 'rat_crypte', name: 'Rat de crypte', hpMin: 8, hpMax: 9, tags: [], minionFlat: 5, // le Charnier en appelle sans cesse
     cycle: [{ kind: 'attack', dmg: 3, label: 'Morsure', effect: { label: 'Peste', peste: 2 } }],
   },
   assemblage: {

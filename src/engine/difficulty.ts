@@ -18,7 +18,7 @@ export const NECRO_NORMAL_HP = 1.2;
 /** La Nécropole : +10 PV de base à chaque ennemi normal, avant le pourcentage (les petits ennemis tombaient d'un coup de zone). */
 export const NECRO_NORMAL_FLAT = 10;
 /** La Nécropole : PV de base en plus pour les sbires d'un gardien ou d'un seigneur (7 décembre 2026). */
-export const NECRO_MINION_FLAT = 5;
+export const NECRO_MINION_FLAT = 10; // les rats du Charnier : +5 (`minionFlat` de leur fiche)
 const pctText = (x: number) => (x * 100).toString().replace('.', ',');
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {

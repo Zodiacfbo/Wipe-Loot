@@ -12,6 +12,8 @@ export interface EnemyDef {
   hpMax: number;
   elite?: boolean;
   boss?: boolean;
+  /** La Nécropole : PV de base en plus quand il est sbire d'un gardien ou d'un seigneur, à la place de la règle commune. */
+  minionFlat?: number;
   firstIntents?: Intent[];
   cycle: Intent[];
   /** Cycle de la phase 2 (boss). */
