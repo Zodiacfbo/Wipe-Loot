@@ -54,12 +54,12 @@ export const CLASS_STEPS: Record<string, TutoStep[]> = {
     { cible: ['.ennemis'], icone: 'boule_de_feu', texte: '**Brûlure** : la cible perd des PV à chaque tour, un peu moins à chaque fois.' },
     { cible: ['.ennemis'], icone: 'eclair_de_givre', texte: '**Gel** : au seuil indiqué, l\'ennemi est Gelé et perd son tour. **Fracasser** double ses dégâts sur une cible bien gelée.' },
     { cible: ['.jauges .charges', '.jauges'], ligne: true, icone: 'explosion_des_arcanes', texte: '**Charges arcaniques** : chacune renforce tes Sorts arcaniques. À 4, attention à la **Surcharge**, qui te coûte des PV. Leur jauge apparaît dès que ton paquet en donne.' },
-    { cible: ['.barre-sorts'], icone: 'barriere_de_glace', texte: 'Tu as peu de PV : lis les intentions et garde **Carapace de glace** pour le gros coup.' },
+    { cible: ['.barre-sorts'], icone: 'barriere', texte: 'Tu as peu de PV : lis les intentions et garde ta **Barrière** pour le gros coup. Ton sort **Contresort**, gratuit, empêche un ennemi de finir son Incantation.' },
   ],
   paladin: [
     { cible: ['.jauges .ps', '.jauges'], ligne: true, icone: 'frappe_croise', texte: 'Les cartes marquées **✦** et le sort **Jugement** remplissent ta **Puissance sacrée**, jusqu\'à 5. Elle reste d\'un tour à l\'autre.' },
     { cible: ['.main', '.jauges'], icone: 'verdict_templier', texte: 'Une **Dépense** coûte 3 Puissance sacrée et 0 énergie : des dégâts, du soin ou du blocage, au moment que tu choisis.' },
-    { cible: ['.jauges .auras', '.jauges'], icone: 'parole_lumiere', texte: 'Ton **Aura** renforce chaque Dépense et te donne 1 Puissance sacrée par tour. Le premier changement du tour est gratuit.' },
+    { cible: ['.jauges .auras', '.jauges'], icone: 'parole_lumiere', texte: 'Ton **Aura** renforce chaque Dépense. Une fois par tour, elle te donne 1 Puissance sacrée à sa condition : bloquer tout un coup (Dévotion), ta 1re Attaque (Vindicte), ton 1er soin (Concentration). Le premier changement du tour est gratuit.' },
   ],
   voleur: [
     { cible: ['.jauges .combo'], ligne: true, icone: 'evisceration', texte: 'Tes Attaques donnent des **points de combo**, jusqu\'à 5. Les **coups finaux** les dépensent tous : plus tu en as, plus ils frappent fort.' },
@@ -74,13 +74,14 @@ export const CLASS_STEPS: Record<string, TutoStep[]> = {
   ],
   pretre: [
     { cible: ['.barre-egide'], ligne: true, icone: 'egide_renforcee', texte: 'L\'**Égide** est un bouclier qui reste d\'un tour à l\'autre, jusqu\'à 30. C\'est ta seule défense : les soins en trop deviennent de l\'Égide.' },
-    { cible: ['.main'], icone: 'sacrement', texte: 'Le Prêtre **convertit** : le **Sacré** transforme tes soins en dégâts (Sacrement), la **Discipline** tes dégâts en Égide (Expiation), l\'**Ombre** tes dégâts en soins (vampirisme). Ta carte-signature est dans ton paquet de départ.' },
+    { cible: ['.main'], icone: 'sacrement', texte: 'Le Prêtre **convertit** : le **Sacré** transforme tes soins en dégâts (Sacrement), la **Discipline** tes dégâts en Égide (Expiation), l\'**Ombre** tes dégâts en soins (vampirisme). La carte de ta conversion rejoint ton paquet de départ quand tu as un arbre principal.' },
     { cible: ['.main'], icone: 'soins_rapides', texte: 'Mélanger deux arbres enchaîne leurs conversions : par exemple, un vampirisme qui te soigne et un Sacrement qui frappe à chaque soin.' },
+    { cible: ['.barre-egide'], ligne: true, icone: 'eclat_foi', texte: '**Éclat de foi** sacrifie la moitié de ton Égide pour infliger autant de dégâts : encaisse d\'abord, frappe ensuite.' },
   ],
   demoniste: [
     { cible: ['.heros .familier', '.heros'], icone: 'invocation_succube', texte: 'Ton **familier** démoniaque agit seul à la fin de chacun de tes tours (sauf avec le talent Grimoire de sacrifice). Des cartes invoquent aussi un **démon majeur** pour 3 tours, en plus de lui.' },
-    { cible: ['.ennemis'], icone: 'corruption', texte: 'Tes **DoT** et **Malédictions** blessent à chaque tour. Une seule de tes Malédictions par ennemi.' },
-    { cible: ['.jauges .eclats'], ligne: true, icone: 'siphon_ame', texte: 'Un ennemi qui meurt avec un de tes DoT te donne un **éclat d\'âme** (5 au plus, gardés d\'un combat à l\'autre ; l\'éclat en trop donne 1 blocage). Trois voies : **Affliction** (consommer les DoT), **Démonologie** (une Légion de diablotins à sacrifier), **Destruction** (gros sorts de feu).' },
+    { cible: ['.ennemis'], icone: 'corruption', texte: 'Tes **DoT** et **Malédictions** blessent à chaque tour (une seule de tes Malédictions par ennemi). Un ennemi qui meurt avec un de tes DoT te donne un éclat d\'âme.' },
+    { cible: ['.jauges .eclats'], ligne: true, icone: 'trait_ombre', texte: 'Chaque **Trait de l\'ombre** te donne un **éclat d\'âme** (5 au plus, gardés d\'un combat à l\'autre ; l\'éclat en trop donne 1 blocage). Dépense-les avec le **Bouclier d\'âme** ou les cartes qui en coûtent. Trois voies : **Affliction** (les DoT), **Démonologie** (une Légion de diablotins), **Destruction** (gros sorts de feu).' },
     { cible: ['.main'], icone: 'pacte_noir', texte: 'Certaines cartes coûtent des **PV** : ta vie est aussi une ressource.' },
   ],
   chaman: [
@@ -90,7 +91,7 @@ export const CLASS_STEPS: Record<string, TutoStep[]> = {
     { cible: ['.jauges > .ligne'], icone: 'vigueur_ancestrale', texte: 'Une fois par expédition, au lieu de tomber, tu te **réincarnes** avec 40 % de tes PV.' },
   ],
   druide: [
-    { cible: ['.formes'], icone: 'instinct_sauvage', texte: 'Change de **forme** : 1 énergie, le premier changement du combat est gratuit.' },
+    { cible: ['.formes'], icone: 'instinct_sauvage', texte: 'Change de **forme** : 1 énergie. Au premier tour, avant de jouer une carte, c\'est gratuit.' },
     { cible: ['.formes'], icone: 'coup_de_griffe', texte: '**Ours** : robuste, gagne de la rage. **Félin** : Attaques plus fortes et points de combo. **Astrale** : Sorts plus forts.' },
     { cible: ['.main'], icone: 'griffure', texte: 'Une carte Ours, Félin ou Astrale coûte **1 de plus** hors de sa forme.' },
     { cible: ['.jauges .rage', '.formes'], ligne: true, icone: 'coeur_sauvage', texte: 'Quitter une forme fait perdre sa **rage** ou son **combo**.' },
