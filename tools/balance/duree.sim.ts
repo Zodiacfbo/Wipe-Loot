@@ -1,5 +1,6 @@
 // La durée des combats au bot (« Le temps du combat », 7 décembre 2026) : tours par combat, mécaniques vues, déchaînement atteint.
-// Variables : RUNS (runs par build, 20 par défaut), NIVEAU (difficulté, 0), TALENTS (points, 7), JEU, EXPEDITION=necropole.
+// Variables : RUNS (runs par build, 20 par défaut), NIVEAU (difficulté, 0), TALENTS (points, 7), JEU, EXPEDITION=necropole,
+// PROFIL (les builds dont le nom commence par l'un des textes, séparés par des virgules : « Prêtre,Druide »).
 // Lancer : RUNS=20 npm run balance -- duree.sim --silent=false
 import { it } from 'vitest';
 import { ENEMIES } from '../../src/engine/enemies';
@@ -23,7 +24,8 @@ const avg = (l: number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length
 
 it('durée des combats', () => {
   const out = [`Difficulté ${LEVEL}, ${POINTS} points, ${RUNS} runs, ${EXPEDITION}`, 'Build | victoires | tours normal (≤ 2 tours) | gardien | seigneur | mécaniques vues (normaux) | déchaînement atteint | PV perdus par combat normal'];
-  for (const b of [...BASE, ...AUTRES]) {
+  const only = process.env.PROFIL?.split(',');
+  for (const b of [...BASE, ...AUTRES].filter((x) => !only || only.some((p) => x[0].startsWith(p)))) {
     const t = talentsAt(b, POINTS);
     let wins = 0;
     const tours: Record<string, number[]> = { combat: [], elite: [], boss: [] };
