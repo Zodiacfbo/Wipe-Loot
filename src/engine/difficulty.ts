@@ -17,6 +17,8 @@ export const NORMAL_SCALING = { hpPerLevel: 0.06, dmgPerLevel: 0.03 };
 export const NECRO_NORMAL_HP = 1.2;
 /** La Nécropole : +10 PV de base à chaque ennemi normal, avant le pourcentage (les petits ennemis tombaient d'un coup de zone). */
 export const NECRO_NORMAL_FLAT = 10;
+/** La Nécropole : PV de base en plus pour les sbires d'un gardien ou d'un seigneur (7 décembre 2026). */
+export const NECRO_MINION_FLAT = 5;
 const pctText = (x: number) => (x * 100).toString().replace('.', ',');
 /** La ligne affichée en haut de la liste des niveaux. */
 export function lordScalingText(): string {
@@ -54,6 +56,7 @@ export interface DifficultyMods {
   eliteWeight: number; // poids des gardiens sur la carte (22 normalement)
   normalHp: number; // multiplicateur de PV
   normalFlat?: number; // PV ajoutés aux ennemis normaux avant le multiplicateur (la Nécropole)
+  minionFlat?: number; // PV ajoutés aux sbires d'un gardien ou d'un seigneur (la Nécropole)
   eliteHp: number;
   bossHp: number;
   normalDmg: number; // multiplicateur de dégâts
@@ -130,6 +133,7 @@ export function difficultyMods(level: number, exp?: string): DifficultyMods {
     ...m,
     normalHp: m.normalHp * NECRO_NORMAL_HP,
     normalFlat: NECRO_NORMAL_FLAT,
+    minionFlat: NECRO_MINION_FLAT,
     startCurse: false, frost: at(6) ? 3 : 2,
     elitePuissance: 0, undeadRise: at(9),
     bossPuissance: 0, lordHaste: at(10),

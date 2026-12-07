@@ -36,8 +36,8 @@ export function makeEnemy(c: CombatState, id: string, hp?: number): EnemyState {
   let max = hp ?? def.hpMin + Math.floor(random(c) * (def.hpMax - def.hpMin + 1));
   // Difficulté : le même pourcentage de PV pour tous les ennemis d'une catégorie, sbires appelés en combat compris.
   if (c.mods) {
-    // La Nécropole : des PV de base en plus pour les ennemis normaux d'un combat normal (pas les sbires d'un gardien ou d'un seigneur).
-    if (hp === undefined && !def.boss && !def.elite && (c.tier ?? 'normal') === 'normal') max += c.mods.normalFlat ?? 0;
+    // La Nécropole : des PV de base en plus pour les ennemis normaux d'un combat normal (+10), et pour les sbires d'un gardien ou d'un seigneur (+5).
+    if (hp === undefined && !def.boss && !def.elite) max += (c.tier ?? 'normal') === 'normal' ? c.mods.normalFlat ?? 0 : c.mods.minionFlat ?? 0;
     max = Math.round(max * scaleOf(c, def, 'hp'));
   }
   return {

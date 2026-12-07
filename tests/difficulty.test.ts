@@ -118,7 +118,7 @@ describe('les ennemis normaux montent plus vite (5 décembre 2026)', () => {
     expect(makeEnemy(boss, 'molosse', 20).maxHp).toBe(24);
   });
 
-  it('la Nécropole : +10 PV de base puis +20 % aux ennemis normaux, pas aux sbires d\'un seigneur', async () => {
+  it('la Nécropole : +10 PV de base puis +20 % aux ennemis normaux, +5 aux sbires d\'un gardien ou d\'un seigneur', async () => {
     const { makeEnemy } = await import('../src/engine/actions');
     const { ELITE_ENCOUNTERS_11 } = await import('../src/engine/enemies_necropole');
     const normal = createCombat(molosses, [], 80, 80, 3, 1, {}, [], difficultyMods(0, 'necropole'), 'guerrier');
@@ -127,7 +127,9 @@ describe('les ennemis normaux montent plus vite (5 décembre 2026)', () => {
     expect(rat.maxHp).toBeGreaterThanOrEqual(Math.round((8 + 10) * 1.2));
     const elite = createCombat(ELITE_ENCOUNTERS_11[0], [], 80, 80, 3, 1, {}, [], difficultyMods(0, 'necropole'), 'guerrier');
     expect(makeEnemy(elite, 'rat_crypte', 9).maxHp).toBe(9);
-    expect(makeEnemy(elite, 'rat_crypte').maxHp).toBeLessThanOrEqual(9);
+    const sbire = makeEnemy(elite, 'rat_crypte').maxHp;
+    expect(sbire).toBeGreaterThanOrEqual(8 + 5);
+    expect(sbire).toBeLessThanOrEqual(9 + 5);
     expect(makeEnemy(fight(0), 'molosse', 20).maxHp).toBe(20); // les Profondeurs : rien en difficulté 0
   });
 });

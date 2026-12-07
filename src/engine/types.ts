@@ -197,6 +197,7 @@ export interface CombatMods {
   normalHp: number;
   /** PV ajoutés à chaque ennemi normal avant le pourcentage (la Nécropole). */
   normalFlat?: number;
+  minionFlat?: number;
   eliteHp: number;
   bossHp: number;
   normalDmg: number;
