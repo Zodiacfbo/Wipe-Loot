@@ -124,15 +124,15 @@ describe('les ennemis normaux montent plus vite (5 décembre 2026)', () => {
     const normal = createCombat(molosses, [], 80, 80, 3, 1, {}, [], difficultyMods(0, 'necropole'), 'guerrier');
     expect(makeEnemy(normal, 'rat_crypte', 9).maxHp).toBe(11); // PV donnés : pas de base en plus
     const rat = makeEnemy(normal, 'rat_crypte');
-    expect(rat.maxHp).toBeGreaterThanOrEqual(Math.round((8 + 10) * 1.2));
+    expect(rat.maxHp).toBeGreaterThanOrEqual(Math.round((9 + 10) * 1.2));
     const elite = createCombat(ELITE_ENCOUNTERS_11[0], [], 80, 80, 3, 1, {}, [], difficultyMods(0, 'necropole'), 'guerrier');
     expect(makeEnemy(elite, 'rat_crypte', 9).maxHp).toBe(9);
     const ratSbire = makeEnemy(elite, 'rat_crypte').maxHp; // les rats du Charnier : +5 seulement
-    expect(ratSbire).toBeGreaterThanOrEqual(8 + 5);
-    expect(ratSbire).toBeLessThanOrEqual(9 + 5);
+    expect(ratSbire).toBeGreaterThanOrEqual(9 + 5);
+    expect(ratSbire).toBeLessThanOrEqual(10 + 5);
     const squelette = makeEnemy(elite, 'squelette_pont').maxHp; // les autres sbires : +10
-    expect(squelette).toBeGreaterThanOrEqual(14 + 10);
-    expect(squelette).toBeLessThanOrEqual(15 + 10);
+    expect(squelette).toBeGreaterThanOrEqual(16 + 10);
+    expect(squelette).toBeLessThanOrEqual(17 + 10);
     expect(makeEnemy(fight(0), 'molosse', 20).maxHp).toBe(20); // les Profondeurs : rien en difficulté 0
   });
 });

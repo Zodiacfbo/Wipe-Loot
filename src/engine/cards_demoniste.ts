@@ -286,8 +286,8 @@ const LIST: DemoCard[] = [
   // --- Démonologie ---
   {
     id: 'main_abime', name: 'Main de l\'abîme', type: 'Compétence', rarity: 'commune', cost: 0, shardCost: 3, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Ajoute ${up ? 4 : 3} diablotins à ta Légion.`,
-    play: (ctx) => addImps(ctx.c, ctx.up ? 4 : 3),
+    text: (up) => `Ajoute ${up ? 3 : 2} diablotins à ta Légion.`,
+    play: (ctx) => addImps(ctx.c, ctx.up ? 3 : 2),
   },
   {
     id: 'ordre_assaut', name: 'Ordre : Assaut', type: 'Compétence', rarity: 'commune', cost: 0, needsTarget: false, icon: 'pouvoir',

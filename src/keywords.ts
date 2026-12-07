@@ -79,7 +79,7 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Gel', words: ['Gel'], text: 'Des cumuls de froid. Au seuil indiqué, la cible est Gelée.' },
   { name: 'Gelé', words: ['Gelé', 'Gelée', 'Gelés', 'Gelées'], text: 'Un ennemi normal perd son prochain tour ; un boss voit sa prochaine attaque réduite de moitié.' },
   { name: 'Fracasser', words: ['Fracasser'], text: 'Double dégâts si la cible a 3 Gel ou plus, ou si elle est Gelée.' },
-  { name: 'Charges arcaniques', words: ['charges arcaniques', 'charge arcanique', 'charges', 'charge'], text: 'De 0 à 4, gardées tout le combat. Chaque charge donne +2 dégâts à tes Sorts arcaniques.' },
+  { name: 'Charges arcaniques', words: ['charges arcaniques', 'charge arcanique', 'charges', 'charge'], text: 'De 0 à 4, gardées tout le combat. Chaque charge donne +1 dégât à tes Sorts arcaniques.' },
   { name: 'Surcharge', words: ['Surcharge'], text: 'À 4 charges arcaniques, tu perds 2 PV à la fin de ton tour.' },
   // Voleur
   { name: 'Camouflé', words: ['Camouflé', 'Camouflage'], text: 'Tu commences chaque combat Camouflé. Tant que tu l\'es, tu peux jouer les Ouvertures. Une Attaque qui n\'est pas une Ouverture te fait sortir de l\'ombre.' },

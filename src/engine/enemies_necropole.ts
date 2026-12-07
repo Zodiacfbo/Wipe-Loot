@@ -6,11 +6,11 @@ import type { EnemyDef, Encounter } from './enemies';
 export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   // --- Chapitre I : les Ponts d'os ---
   squelette_pont: {
-    id: 'squelette_pont', name: 'Squelette des ponts', hpMin: 14, hpMax: 15, tags: ['mortvivant'],
+    id: 'squelette_pont', name: 'Squelette des ponts', hpMin: 16, hpMax: 17, tags: ['mortvivant'],
     cycle: [{ kind: 'attack', dmg: 8, label: 'Coup d\'épée' }],
   },
   archer_os: {
-    id: 'archer_os', name: 'Archer d\'os', hpMin: 16, hpMax: 17, tags: ['mortvivant'],
+    id: 'archer_os', name: 'Archer d\'os', hpMin: 18, hpMax: 20, tags: ['mortvivant'],
     passive: 'Au fond : tes Attaques lui infligent 25 % de moins tant qu\'un autre ennemi est en vie.',
     cycle: [
       { kind: 'attack', dmg: 6, label: 'Flèche' },
@@ -19,7 +19,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   goule: {
-    id: 'goule', name: 'Goule affamée', hpMin: 24, hpMax: 26, tags: ['mortvivant'],
+    id: 'goule', name: 'Goule affamée', hpMin: 28, hpMax: 30, tags: ['mortvivant'],
     passive: 'Dévorer : mange un cadavre (+8 PV, +1 Puissance), s\'il y en a un.',
     cycle: [
       { kind: 'attack', dmg: 7, label: 'Griffes' },
@@ -27,7 +27,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   spectre_vent: {
-    id: 'spectre_vent', name: 'Spectre du vent', hpMin: 20, hpMax: 22, tags: ['mortvivant'],
+    id: 'spectre_vent', name: 'Spectre du vent', hpMin: 23, hpMax: 25, tags: ['mortvivant'],
     passive: 'Intangible un tour sur deux : tes Attaques ne le touchent pas, tes Sorts oui.',
     cycle: [
       { kind: 'curse', label: 'Hurlement', givre: 1 },
@@ -35,14 +35,14 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   porte_cloche: {
-    id: 'porte_cloche', name: 'Porte-cloche', hpMin: 30, hpMax: 32, tags: ['mortvivant'],
+    id: 'porte_cloche', name: 'Porte-cloche', hpMin: 34, hpMax: 37, tags: ['mortvivant'],
     cycle: [
       { kind: 'attack', dmg: 9, label: 'Coup de cloche' },
       { kind: 'buff', puissance: 1, target: 'allies', cast: 'Sonnerie' },
     ],
   },
   chevalier_nuees: {
-    id: 'chevalier_nuees', name: 'Chevalier des nuées', hpMin: 48, hpMax: 50, tags: ['mortvivant'],
+    id: 'chevalier_nuees', name: 'Chevalier des nuées', hpMin: 55, hpMax: 57, tags: ['mortvivant'],
     cycle: [
       { kind: 'attack', dmg: 14, label: 'Charge' },
       { kind: 'block', amount: 12 },
@@ -96,14 +96,14 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
 
   // --- Chapitre II : les Salles d'embaumement ---
   momie_garde: {
-    id: 'momie_garde', name: 'Momie de garde', hpMin: 34, hpMax: 36, tags: ['mortvivant'],
+    id: 'momie_garde', name: 'Momie de garde', hpMin: 39, hpMax: 41, tags: ['mortvivant'],
     cycle: [
       { kind: 'attack', dmg: 6, label: 'Bandelettes', effect: { label: 'Ralenti', ralenti: 1 } },
       { kind: 'attack', dmg: 10, label: 'Coup' },
     ],
   },
   embaumeur: {
-    id: 'embaumeur', name: 'Embaumeur', hpMin: 26, hpMax: 28, tags: ['humanoide'],
+    id: 'embaumeur', name: 'Embaumeur', hpMin: 30, hpMax: 32, tags: ['humanoide'],
     passive: 'Embaumer : un allié gagne 12 blocage et 4 PV max.',
     cycle: [
       { kind: 'necro', act: 'embaumer', label: 'Embaumer' },
@@ -111,11 +111,11 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   rat_crypte: {
-    id: 'rat_crypte', name: 'Rat de crypte', hpMin: 8, hpMax: 9, tags: [], minionFlat: 5, // le Charnier en appelle sans cesse
+    id: 'rat_crypte', name: 'Rat de crypte', hpMin: 9, hpMax: 10, tags: [], minionFlat: 5, // le Charnier en appelle sans cesse
     cycle: [{ kind: 'attack', dmg: 3, label: 'Morsure', effect: { label: 'Peste', peste: 2 } }],
   },
   assemblage: {
-    id: 'assemblage', name: 'Assemblage mineur', hpMin: 40, hpMax: 42, tags: ['assemblage'],
+    id: 'assemblage', name: 'Assemblage mineur', hpMin: 46, hpMax: 48, tags: ['assemblage'],
     cycle: [
       { kind: 'attack', dmg: 12, label: 'Hachoir' },
       { kind: 'heal', amount: 10, self: true, cast: 'Recousu' },
@@ -123,14 +123,14 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   porte_cercueil: {
-    id: 'porte_cercueil', name: 'Porte-cercueil', hpMin: 50, hpMax: 52, tags: ['mortvivant'],
+    id: 'porte_cercueil', name: 'Porte-cercueil', hpMin: 57, hpMax: 60, tags: ['mortvivant'],
     cycle: [
       { kind: 'attack', dmg: 13, label: 'Charge' },
       { kind: 'summon', id: 'momie_garde', max: 2, label: 'Ouvrir le cercueil' },
     ],
   },
   liche_novice: {
-    id: 'liche_novice', name: 'Liche novice', hpMin: 30, hpMax: 32, tags: ['mortvivant'],
+    id: 'liche_novice', name: 'Liche novice', hpMin: 34, hpMax: 37, tags: ['mortvivant'],
     cycle: [
       { kind: 'attack', dmg: 9, label: 'Trait de givre' },
       { kind: 'curse', label: 'Mort lente', givre: 2, cast: 'Mort lente' },
@@ -194,7 +194,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
 
   // --- Chapitre III : la Cime de Sarvok ---
   champion_dechu: {
-    id: 'champion_dechu', name: 'Champion déchu', hpMin: 55, hpMax: 57, tags: ['mortvivant'],
+    id: 'champion_dechu', name: 'Champion déchu', hpMin: 63, hpMax: 66, tags: ['mortvivant'],
     passive: 'Copie ta dernière carte : après une Attaque, +3 dégâts ; après une Compétence, +6 blocage.',
     cycle: [
       { kind: 'attack', dmg: 14, label: 'Frappe' },
@@ -203,11 +203,11 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   gardien_glace: {
-    id: 'gardien_glace', name: 'Gardien de glace', hpMin: 40, hpMax: 42, tags: ['construct'], resist: 'attaques',
+    id: 'gardien_glace', name: 'Gardien de glace', hpMin: 46, hpMax: 48, tags: ['construct'], resist: 'attaques',
     cycle: [{ kind: 'attack', dmg: 10, label: 'Coup glacé', effect: { label: 'Ralenti', ralenti: 1 } }],
   },
   ame_liee: {
-    id: 'ame_liee', name: 'Âme liée', hpMin: 18, hpMax: 19, tags: ['mortvivant'],
+    id: 'ame_liee', name: 'Âme liée', hpMin: 21, hpMax: 22, tags: ['mortvivant'],
     passive: 'Son Drain soigne Sarvok de 6 PV, s\'il est là.',
     cycle: [
       { kind: 'curse', label: 'Plainte', givre: 1 },
@@ -215,14 +215,14 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
     ],
   },
   necromancien: {
-    id: 'necromancien', name: 'Nécromancien', hpMin: 34, hpMax: 36, tags: ['humanoide'],
+    id: 'necromancien', name: 'Nécromancien', hpMin: 39, hpMax: 41, tags: ['humanoide'],
     cycle: [
       { kind: 'attack', dmg: 9, label: 'Trait de l\'ombre' },
       { kind: 'necro', act: 'relever', label: 'Relever', cast: 'Relever' },
     ],
   },
   wyrm_os: {
-    id: 'wyrm_os', name: 'Wyrm d\'os', hpMin: 70, hpMax: 74, tags: ['mortvivant', 'dragon'],
+    id: 'wyrm_os', name: 'Wyrm d\'os', hpMin: 80, hpMax: 85, tags: ['mortvivant', 'dragon'],
     cycle: [
       { kind: 'attack', dmg: 6, label: 'Souffle glacé', effect: { label: 'Givremort', givre: 1 } },
       { kind: 'attack', dmg: 16, label: 'Morsure' },

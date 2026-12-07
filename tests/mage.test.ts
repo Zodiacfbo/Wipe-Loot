@@ -176,7 +176,7 @@ describe('le Mage : le Givre', () => {
 });
 
 describe('le Mage : l\'Arcane', () => {
-  it('chaque charge donne +2 dégâts aux Sorts arcaniques ; 4 au plus', () => {
+  it('chaque charge donne +1 dégât aux Sorts arcaniques (7 décembre 2026) ; 4 au plus', () => {
     const c = fight(['lieutenant'], ['deflagration_arcanique', 'deflagration_arcanique', 'trait_de_magie']);
     const e = c.enemies[0];
     play(c, 'deflagration_arcanique');
@@ -184,10 +184,10 @@ describe('le Mage : l\'Arcane', () => {
     expect(c.player.charges).toBe(2);
     const hp = e.hp;
     play(c, 'trait_de_magie');
-    expect(e.hp).toBe(hp - (7 + 4));
+    expect(e.hp).toBe(hp - (7 + 2));
   });
 
-  it('Stabilité : chaque charge donne +3 dégâts aux Sorts arcaniques au lieu de +2', () => {
+  it('Stabilité : chaque charge donne +2 dégâts aux Sorts arcaniques au lieu de +1', () => {
     const base = fight(['lieutenant'], ['trait_de_magie']);
     base.player.charges = 2;
     let hp = base.enemies[0].hp;
