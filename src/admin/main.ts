@@ -7,6 +7,7 @@ import { connectAuthEmulator, getAuth, onAuthStateChanged, signInWithEmailAndPas
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { MESSAGE_STATES, MESSAGE_TYPES, REPLY_MAX, authErrorText, pseudoError, pseudoToEmail, todayIso, type CloudDoc, type MessageDoc, type MessageState, type NewsItem } from '../cloud_logic';
 import type { RunJournal } from '../journal';
+import { ORGANIZER_UIDS } from '../organisateur';
 import { buildExport } from '../../tools/export/anonymise.mjs';
 import { CARDS } from '../engine/cards';
 import { ITEMS } from '../engine/items';
@@ -20,7 +21,7 @@ import { convertOldXp } from '../engine/xp';
 import { DAY_MS, LIMITE_ECRITURES, LIMITE_LECTURES, cardOfferRates, cardPickRates, cardPlayStats, costlyFights, fightDealt, hurtfulAttacks, potionStats, runBilan, spellUseStats, dailyActivity, droppingOut, estimateUsage, EXPEDITION_LABEL, expeditionOf, isRetreat, retreatLord, retreatsByLord, whereLabel, whereNow, type Expedition, stopsByEncounter, suspicious, usageLevel, winsByClass, winsByDifficulty, winsByTree, winsByVersion, type Rate } from './stats';
 
 /** L'organisateur (même liste que admin() dans firestore.rules). */
-const ADMIN_UIDS = ['PUomfoQPqgX5FYny6rz1Z2pVgry1'];
+const ADMIN_UIDS = ORGANIZER_UIDS;
 type Site = 'dev' | 'playtest' | 'main';
 type Tab = 'tableau' | 'joueurs' | 'equilibrage' | 'messages' | 'news' | 'moderation';
 const TABS: [Tab, string][] = [['tableau', '📊 Tableau de bord'], ['joueurs', '👥 Joueurs'], ['equilibrage', '⚖️ Équilibrage'], ['messages', '💡 Messages'], ['news', '📰 News'], ['moderation', '🛡️ Modération']];

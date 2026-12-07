@@ -1309,3 +1309,9 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .dix-niveaux p { margin: 4px auto; max-width: none; text-align: center; }
 .dix-niveaux .deux-colonnes { display: flex; gap: 18px; align-items: flex-start; }
 .dix-niveaux .liste-difficultes { flex: 1; width: auto; grid-template-columns: 1fr; }
+
+/* Panneau Organisateur (7 décembre 2026) : seulement sur le compte de l'organisateur. */
+.panneau-orga h3 { margin: 10px 0 6px; font-size: 1rem; }
+.orga-boosts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.orga-boosts .bouton { min-width: 52px; }
+.orga-boosts .bouton.actif { background: var(--or, #e0a030); color: #1a1208; border-color: transparent; font-weight: 700; }

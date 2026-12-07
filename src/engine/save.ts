@@ -370,6 +370,8 @@ export interface Profile extends ProgressProfile, ArchiveProfile {
   currentClass?: string;
   /** Chasseur : le dernier compagnon choisi (proposé par défaut au départ). */
   lastCompanion?: CompanionId;
+  /** Panneau Organisateur (7 décembre 2026) : multiplicateur d'expérience, appliqué seulement au compte de l'organisateur. */
+  xpBoost?: number;
   /** La répartition des points de talent, par classe. */
   talents: Record<string, TalentAlloc>;
   /** Objets déjà obtenus au moins une fois : ils sont visibles dans les tables de loot. */

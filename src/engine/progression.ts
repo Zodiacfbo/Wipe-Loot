@@ -111,7 +111,7 @@ export function scoreRun(run: RunState): ScoreLine[] {
  * Fin de run : calcule le score, donne l'expérience à la classe, met à jour les statistiques.
  * À n'appeler qu'une fois par run (voir run.summary).
  */
-export function awardRun(profile: ProgressProfile, run: RunState, classId = 'guerrier'): RunSummary {
+export function awardRun(profile: ProgressProfile, run: RunState, classId = 'guerrier', boost = 1): RunSummary {
   const lines = scoreRun(run);
   // Difficulté : +10 % de score par niveau (+100 % en difficulté 10, décembre 2026).
   const base = lines.reduce((a, l) => a + l.points, 0);
@@ -119,7 +119,8 @@ export function awardRun(profile: ProgressProfile, run: RunState, classId = 'gue
   const score = Math.max(10, lines.reduce((a, l) => a + l.points, 0));
   const before = classLevel(profile, classId);
   const catchup = before.level < bestOtherLevel(profile, classId);
-  const xp = catchup ? Math.round(score * CATCHUP) : score;
+  // `boost` : le bonus d'expérience du panneau Organisateur (1 pour tous les autres joueurs).
+  const xp = Math.round((catchup ? score * CATCHUP : score) * Math.max(1, boost));
   const entry = (profile.classes[classId] ??= { xp: 0 });
   entry.xp += xp;
   const after = classLevel(profile, classId);

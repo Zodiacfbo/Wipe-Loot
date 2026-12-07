@@ -123,6 +123,7 @@ import { FORMS, FORM_IDS, MAX_BEAR_RAGE, MAX_CAT_COMBO, canShift, shiftCost } fr
 import { ASPECTS, COMPANIONS, COMPANION_IDS, TRAPS, actionOrder, companionDamage, companionTarget, markBonus, trapDotBonus, trapTargetBlock } from './engine/chasseur';
 import { BOSS_LOOT, FAMILY_LABEL, ITEMS, REPAIR_PRICE, SLOT_KEYS, SLOT_LABEL, LOOT_TABLES, itemFor, slotOf, slotsFor, uselessFx, withTwins, type Slot, type SlotKey } from './engine/items';
 import { ELITE_ENCOUNTERS } from './engine/enemies';
+import { XP_BOOSTS, isOrganizer } from './organisateur';
 import { cardFlight, dealCards, discardCards, initFx, playFx, transformation, type CardDest } from './fx';
 import type { AuraId, CardInstance, CombatState, CompanionId, EnemyState, FormId, Intent, PlayerCurse, Posture, RunState, Trap } from './engine/types';
 
@@ -220,7 +221,7 @@ interface UiState {
   selection: Selection;
   /** « Plus tard » sur la fenêtre de nouvelle version : cachée jusqu'au prochain retour au hall. */
   updateLater?: boolean;
-  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | null;
+  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | 'organisateur' | null;
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
@@ -3076,6 +3077,26 @@ function compteHtml(): string {
   </div></div>`;
 }
 
+/** Le panneau Organisateur (7 décembre 2026) : seulement pour le compte de l'organisateur, sur tous les sites. */
+function organizerHtml(): string {
+  const profile = loadProfile();
+  const playable = CLASSES.filter((c) => c.playable).map((c) => c.id);
+  const locked = playable.filter((id) => !profile.unlockedClasses.includes(id)).length;
+  const boost = profile.xpBoost ?? 1;
+  const choix = XP_BOOSTS.map((b) => `<button type="button" class="bouton ${b === boost ? 'actif' : ''}" data-action="orga-boost" data-v="${b}">×${b}</button>`).join('');
+  return `<div class="overlay fenetre-centree" data-action="fermer-fond"><div class="boite-connexion panneau-orga">
+    <h2>🛡 Organisateur</h2>
+    <p class="aide-connexion">Visible seulement sur ton compte.</p>
+    <div class="sep"></div>
+    <h3>Classes</h3>
+    ${locked > 0 ? `<button type="button" class="gros-bouton" data-action="orga-classes">Débloquer les ${locked} classes restantes</button>` : '<p>✔ Toutes les classes sont débloquées.</p>'}
+    <h3>Bonus d'expérience</h3>
+    <div class="orga-boosts">${choix}</div>
+    <p class="aide-connexion">Compté à la fin de chaque expédition.</p>
+    <button type="button" class="lien" data-action="fermer">Fermer</button>
+  </div></div>`;
+}
+
 /** Le menu de la roue ⚙ du hall. */
 function gearMenuHtml(): string {
   const items: string[] = [];
@@ -3086,6 +3107,7 @@ function gearMenuHtml(): string {
     items.push(`<button type="button" data-action="ouvrir-messages"><span>💡 Bugs, idées, messages<small>${m > 0 ? 'Du nouveau sur tes messages' : 'Écris à l\'organisateur'}</small></span>${m > 0 ? `<span class="mini-pastille">${m}</span>` : ''}</button>`);
   }
   if (canFullscreen()) items.push(`<button type="button" data-action="plein-ecran"><span>⛶ ${document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'}</span></button>`);
+  if (isOrganizer(cloud.user?.uid)) items.push(`<button type="button" data-action="ouvrir-organisateur"><span>🛡 Organisateur<small>Classes, bonus d'expérience ×${loadProfile().xpBoost ?? 1}</small></span></button>`);
   if (cloud.user) items.push(`<button type="button" data-action="ouvrir-compte"><span>👤 Mon compte<small>${esc(cloud.user.pseudo)} · mot de passe, déconnexion</small></span></button>`);
   else items.push('<p class="menu-roue-note">Sauvegarde sur cet appareil seulement.</p>');
   return `<div class="overlay transparent" data-action="fermer-fond"><div class="menu-roue" role="menu">${items.join('')}</div></div>`;
@@ -3276,6 +3298,7 @@ function overlayHtml(run: RunState | null): string {
   }
   if (ui.overlay === 'connexion') return loginHtml();
   if (ui.overlay === 'compte') return compteHtml();
+  if (ui.overlay === 'organisateur' && isOrganizer(cloud.user?.uid)) return organizerHtml();
   if (ui.overlay === 'roue') return gearMenuHtml();
   if (ui.overlay === 'saison') return seasonHtml();
   if (ui.overlay === 'news') return newsHtml();
@@ -3567,7 +3590,7 @@ async function commit(before?: Promise<void>): Promise<void> {
     // Fin de run : score, expérience et niveau de classe (une seule fois).
     if ((run.screen === 'victory' || run.screen === 'gameover') && !run.summary) {
       const profile = loadProfile();
-      run.summary = awardRun(profile, run, run.classId);
+      run.summary = awardRun(profile, run, run.classId, isOrganizer(cloud.user?.uid) ? profile.xpBoost ?? 1 : 1);
       {
         const xp = profile.classes[run.classId]?.xp ?? 0;
         const after = masteryOfXp(xp);
@@ -3828,6 +3851,27 @@ function handleClick(ev: MouseEvent): void {
       if (!loadProfile().startClass) ui.classScreen = true;
       render();
       return;
+    case 'ouvrir-organisateur':
+      if (isOrganizer(cloud.user?.uid)) ui.overlay = 'organisateur';
+      render();
+      return;
+    case 'orga-classes': {
+      if (!isOrganizer(cloud.user?.uid)) return;
+      const p = loadProfile();
+      devUnlockClasses(p);
+      saveProfile(p);
+      render();
+      return;
+    }
+    case 'orga-boost': {
+      if (!isOrganizer(cloud.user?.uid)) return;
+      const p = loadProfile();
+      const v = Number(el.dataset.v);
+      if (XP_BOOSTS.includes(v)) p.xpBoost = v;
+      saveProfile(p);
+      render();
+      return;
+    }
     case 'ouvrir-compte':
       ui.compte = { step: 'menu', error: null, busy: false, needCurrent: false, password: null };
       ui.overlay = 'compte';
