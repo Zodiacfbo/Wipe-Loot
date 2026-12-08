@@ -10,6 +10,8 @@ const RUNS = Number(process.env.RUNS ?? 100);
 const DIFF = Number(process.env.DIFF ?? 5);
 const CLASSES = (process.env.CLASSES ?? 'guerrier').split(',');
 const OUT = process.env.OUT!;
+// DEJA : fichiers de résultats déjà obtenus (séparés par des virgules) ; les paliers qui y sont ne sont pas refaits.
+const done = new Set((process.env.DEJA ?? '').split(',').filter(Boolean).flatMap((f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { const r = JSON.parse(l); return `${r.cls}|${r.tree}|${r.tier}`; }) : []));
 
 it('audit paliers', () => {
   for (const cls of CLASSES) {
@@ -26,8 +28,9 @@ it('audit paliers', () => {
         for (let s = 1; s <= RUNS; s++) r.push(simulateRun(s * 104729, ids, DIFF, cls).victory);
         return (results[key] = r);
       };
-      const base = run(['A', 'A', 'A', 'A', 'A']);
       for (let k = 0; k < 4; k++) {
+        if (done.has(`${cls}|${tree.name}|${k + 1}`)) continue;
+        const base = run(['A', 'A', 'A', 'A', 'A']);
         const p = ['A', 'A', 'A', 'A', 'A'] as Choice[]; p[k] = 'B';
         const b = run(p);
         const wa = base.filter(Boolean).length, wb = b.filter(Boolean).length;
@@ -38,4 +41,4 @@ it('audit paliers', () => {
       }
     });
   }
-}, 4 * 3600 * 1000);
+}, 8 * 3600 * 1000);
