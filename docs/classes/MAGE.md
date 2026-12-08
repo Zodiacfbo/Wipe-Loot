@@ -42,7 +42,7 @@ Les cartes du Mage sont presque toutes des **Sorts**. Chaque école laisse une t
 - **Fracasser** (mot-clé) : le sort inflige **double dégâts** si la cible a **3 Gel ou plus**, ou si elle est **Gelée**.
 
 ### ✨ Arcane : les Charges arcaniques (sur le Mage)
-- De **0 à 4 charges**. Chaque charge donne **+2 dégâts** à tes Sorts arcaniques.
+- De **0 à 4 charges**. Chaque charge donne **+1 dégât** à tes Sorts arcaniques (+2 avant le 8 décembre 2026, « Le temps du combat »).
 - Les charges se conservent d'un tour à l'autre pendant le combat.
 - **Surcharge :** à la fin de ton tour, si tu as 4 charges, tu perds 2 PV.
 - Certaines cartes (Barrage arcanique, Tempête arcanique) **consomment** toutes les charges pour un gros effet.
@@ -153,7 +153,7 @@ Le Mage a **peu de PV** et peu de blocage classique. Pour survivre, il compte su
 | **Morsure du froid** | 1 | Pouvoir | PC | Chaque fois qu'un ennemi devient Gelé, il subit 10 dégâts. | 15 dégâts |
 | **Toucher glacial** | 0 | Compétence | PC | Ta prochaine carte avec **Fracasser** s'applique comme si la cible avait 3 Gel. | Pioche 1 carte |
 | **Souffle polaire** | 1 | Sort | PC | Inflige 5 dégâts. **Fracasser.** Si la cible est Gelée, gagne 1 énergie. | 8 dégâts |
-| **Tempête de neige** | 2 | Sort | R | Inflige 4 dégâts à tous les ennemis, 3 fois. Chaque fois, applique Gel 1. | 5 × 3 |
+| **Tempête de neige** | 2 | Sort | R | Inflige 6 dégâts à tous les ennemis, 2 fois. Chaque fois, applique Gel 1, puis Gel 1 encore. | 8 × 2 |
 | **Prison de glace** | 1 | Compétence | R | La cible (sauf boss) devient immédiatement **Gelée**. **Épuisé.** | Fonctionne aussi sur un boss (attaque réduite de moitié) |
 | **Fragmentation** | 2 | Pouvoir | R | **Fracasser** inflige **triple** dégâts au lieu de double. | Coûte 1 |
 | **Cœur de glace** | 1 | Pouvoir | R | Applique **Gel 1** à tous les ennemis tout de suite, puis à nouveau au début de chaque tour (26 novembre 2026 : avant, seulement au début du tour ; Gel 2 essayé puis écarté, à mon choix). Sans Givre durable ni Hiver précoce, le Gel reste à 1 (il baisse de 1 à chaque tour ennemi). | Inné |
@@ -187,7 +187,7 @@ Mêmes règles que pour toutes les classes (voir [le fonctionnement des classes]
 | Palier | Choix A | Choix B |
 |---|---|---|
 | **1** | **Subtilité arcanique** : commence chaque combat avec 3 charges. | **Méditation** : pioche 1 carte de plus au premier tour de chaque combat. |
-| **2** | **Stabilité** : la Surcharge ne fait plus perdre de PV, et chaque charge donne +3 dégâts au lieu de +2. | **Esprit clair** : Barrage arcanique pioche 1 carte de plus. |
+| **2** | **Stabilité** : la Surcharge ne fait plus perdre de PV, et chaque charge donne +2 dégâts au lieu de +1. | **Esprit clair** : Barrage arcanique pioche 1 carte de plus. |
 | **3** | **Évocation** : ajoute ce sort à ta barre. | **Pouvoir des arcanes** : ajoute ce sort à ta barre. |
 | **4** | **Clignement** : ajoute ce sort à ta barre. | **Quatrième emplacement** : ta barre de sorts gagne un 4ᵉ emplacement. |
 | **5** | **Tempête arcanique** (carte épique) | — |

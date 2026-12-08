@@ -63,7 +63,7 @@ Le Voleur frappe vite, frappe juste, et disparaît. Il **enchaîne de petites at
 |---|---|---|---|---|---|
 | **Attaque sinistre** | 3 | 1 | Attaque | Inflige 6 dégâts. +1 combo. | 9 dégâts |
 | **Esquive** | 4 | 1 | Compétence | Gagne 6 blocage. | 9 blocage |
-| **Éviscération** | 2 | 1 | Attaque (finisher) | Inflige 5 dégâts + 6 par point de combo. | 5 + 8 par point |
+| **Éviscération** | 2 | 1 | Attaque (finisher) | Inflige 5 dégâts + 5 par point de combo. | 5 + 7 par point |
 | **Embuscade** | 1 | 0 | Attaque (Ouverture) | Inflige 10 dégâts. +2 combo. | 14 dégâts |
 
 ### 4.2 Sort de barre de départ
@@ -83,7 +83,7 @@ Le Voleur frappe vite, frappe juste, et disparaît. Il **enchaîne de petites at
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Attaque sinistre** | 1 | Attaque | C | Inflige 6 dégâts. +1 combo. | 9 dégâts |
-| **Éviscération** | 1 | Attaque (finisher) | C | Inflige 4 dégâts + 5 par point de combo. | 4 + 7 par point |
+| **Éviscération** | 1 | Attaque (finisher) | C | Inflige 5 dégâts + 5 par point de combo. | 5 + 7 par point |
 | **Embuscade** | 0 | Attaque (Ouverture) | C | Inflige 10 dégâts. +2 combo. | 14 dégâts |
 | **Feinte** | 1 | Compétence | C | Gagne 6 blocage. La cible est Démoralisée 1 tour. | 9 blocage |
 | **Couteaux de lancer** | 1 | Attaque | C | Inflige 3 dégâts à tous les ennemis. +1 combo. | 5 dégâts |

@@ -63,7 +63,7 @@ Le Druide est toujours dans **une forme parmi quatre** :
 |---|---|---|---|---|---|
 | **Colère** | 4 | 1 | Sort | Inflige 6 dégâts. | 9 dégâts |
 | **Garde sylvestre** | 4 | 1 | Compétence | Gagne 5 blocage. | 8 blocage |
-| **Coup de griffe** [Ours] | 1 | 1 | Attaque | Inflige 6 dégâts. Gagne 5 blocage. | 8 / 7 |
+| **Coup de griffe** [Ours] | 1 | 1 | Attaque | Inflige 7 dégâts. Gagne 5 blocage. | 9 / 7 |
 | **Griffure** [Félin] | 1 | 0 | Attaque | Inflige 4 dégâts. +1 combo. | 6 dégâts |
 
 ### 4.2 Sort de barre de départ
@@ -83,7 +83,7 @@ Le Druide est toujours dans **une forme parmi quatre** :
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Colère** | 1 | Sort | C | Inflige 6 dégâts. | 9 dégâts |
-| **Feu de lune** | 1 | Sort | C | Inflige 4 dégâts. Applique DoT 2 pendant 4 tours. | 6 / DoT 3 |
+| **Feu de lune** | 1 | Sort | C | Inflige 5 dégâts. Applique DoT 2 pendant 4 tours. | 7 / DoT 3 |
 | **Renouveau** | 1 | Compétence | C | Soigne 3 PV au début de tes 3 prochains tours. | 4 PV |
 | **Racines** | 1 | Compétence | C | La cible (sauf boss) est Contrôlée 1 tour. Un boss est Ralenti 2 tours. | Coûte 0 |
 | **Épines** | 1 | Pouvoir | C | Chaque fois qu'un ennemi t'attaque, il subit 3 dégâts. | 5 dégâts |
@@ -97,16 +97,16 @@ Le Druide est toujours dans **une forme parmi quatre** :
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Forme astrale** | 0 | Compétence | C | Entre en forme Astrale. Pioche 1 carte. | Pioche 2 cartes |
-| **Feu stellaire** [Astrale] | 2 | Sort | C | Inflige 14 dégâts. | 19 dégâts |
+| **Feu stellaire** [Astrale] | 2 | Sort | C | Inflige 17 dégâts. | 22 dégâts |
 | **Éclat lunaire** [Astrale] | 0 | Sort | C | Inflige 4 dégâts, +3 si la cible subit ton Feu de lune. | 6 / +4 |
 | **Nuée d'insectes** [Astrale] | 1 | Sort | C | Applique DoT 3 pendant 4 tours. La cible inflige 2 dégâts de moins. | DoT 4 |
 | **Lueur lunaire** | 0 | Compétence | C | Ton Feu de lune sur la cible dure 2 tours de plus. | Pioche 1 carte |
 | **Étoiles filantes** [Astrale] | 1 | Sort | PC | Inflige 3 dégâts 3 fois, sur des ennemis au hasard. | 4 × 3 |
-| **Rayon lunaire** [Astrale] | 1 | Sort | PC | Inflige 8 dégâts, 12 si la cible subit un de tes DoT. | 11 / 16 |
-| **Typhon** [Astrale] | 1 | Sort | PC | Inflige 6 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour. | 9 dégâts |
+| **Rayon lunaire** [Astrale] | 1 | Sort | PC | Inflige 10 dégâts, 15 si la cible subit un de tes DoT. | 13 / 19 |
+| **Typhon** [Astrale] | 1 | Sort | PC | Inflige 8 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour. | 11 dégâts |
 | **Grâce de la nature** | 1 | Pouvoir | PC | Chaque fois que tu joues un Sort qui coûte 2 énergie ou plus, gagne 4 blocage. | 6 blocage |
 | **Puissance astrale** | 1 | Pouvoir | PC | En forme Astrale, tes Sorts infligent +2 dégâts de plus. | +3 dégâts |
-| **Ouragan** [Astrale] | 3 | Sort | R | Inflige 5 dégâts à tous les ennemis, 3 fois. Ils sont Ralentis 1 tour. | 7 × 3 |
+| **Ouragan** [Astrale] | 3 | Sort | R | Inflige 7 dégâts à tous les ennemis, 2 fois. Ils sont Ralentis 1 tour. | 10 × 2 |
 | **Éclipse** | 1 | Pouvoir | R | Après un Feu stellaire, ton prochain Sort lunaire (Feu de lune, Éclat lunaire, Rayon lunaire) inflige double dégâts. Après un Sort lunaire, ton prochain Feu stellaire coûte 1 de moins. | Inné |
 | **Sylvains** | 2 | Compétence | R | Invoque 3 Sylvains pendant 3 tours. À la fin de chacun de tes tours, chacun inflige 3 dégâts à ta cible. | 4 tours |
 | **Convergence céleste** | 2 | Pouvoir | É | Chaque fois que tu joues un Sort, inflige 4 dégâts à tous les ennemis. | 6 dégâts |
@@ -120,9 +120,9 @@ Cet arbre couvre **deux formes**, comme dans les MMO où le druide farouche est 
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Forme d'ours** | 0 | Compétence | C | Entre en forme d'Ours. Gagne 5 blocage. | 8 blocage |
-| **Coup de griffe** [Ours] | 1 | Attaque | C | Inflige 6 dégâts. Gagne 5 blocage. | 8 / 7 |
+| **Coup de griffe** [Ours] | 1 | Attaque | C | Inflige 7 dégâts. Gagne 5 blocage. | 9 / 7 |
 | **Rugissement** [Ours] | 1 | Compétence | C | Tous les ennemis sont Démoralisés 2 tours. Gagne 1 rage. | Coûte 0 |
-| **Revers de patte** [Ours] | 2 | Attaque | C | Inflige 6 dégâts à tous les ennemis. Gagne 2 rage. | 9 dégâts |
+| **Revers de patte** [Ours] | 2 | Attaque | C | Inflige 8 dégâts à tous les ennemis. Gagne 2 rage. | 11 dégâts |
 | **Rage frénétique** [Ours] | 0 | Compétence | C | Gagne 4 rage. | 6 rage |
 | **Charge farouche** [Ours] | 1 | Attaque | PC | Inflige 6 dégâts. **Interruption.** Gagne 2 rage. | 9 dégâts |
 | **Cuir épais** [Ours] | 1 | Pouvoir | PC | En forme d'Ours, gagne 2 Robustesse de plus. | 3 Robustesse |
@@ -134,7 +134,7 @@ Cet arbre couvre **deux formes**, comme dans les MMO où le druide farouche est 
 |---|---|---|---|---|---|
 | **Forme de félin** | 0 | Compétence | C | Entre en forme de Félin. +1 combo. | +2 combo |
 | **Griffure** [Félin] | 0 | Attaque | C | Inflige 4 dégâts. +1 combo. | 6 dégâts |
-| **Lacération** [Félin] | 1 | Attaque | C | Inflige 5 dégâts. Applique Saignement 2. +1 combo. | 7 / 3 |
+| **Lacération** [Félin] | 1 | Attaque | C | Inflige 6 dégâts. Applique Saignement 2. +1 combo. | 8 / 3 |
 | **Morsure féroce** [Félin] | 1 | Attaque (finisher) | PC | Inflige 5 dégâts + 6 par point de combo. | 5 + 8 par point |
 | **Déchirure** [Félin] | 1 | Attaque (finisher) | PC | Applique Saignement 4 par point de combo. | 5 par point |
 | **Rôder** [Félin] | 0 | Compétence | PC | Ta prochaine Attaque ce tour-ci inflige double dégâts. **Épuisé.** | N'est plus Épuisé |

@@ -139,7 +139,7 @@ Le Chasseur combat **à distance**, accompagné d'un **compagnon animal** fidèl
 | **Respiration lente** | 1 | Compétence | C | Gagne 6 blocage. Ta première Attaque du prochain tour inflige +4 dégâts. | 9 / +6 |
 | **Tir fatal** | 1 | Attaque | PC | Inflige 8 dégâts, **triplés** si la cible a 20 % de PV ou moins. | 11 dégâts |
 | **Visée assurée** | 1 | Pouvoir | PC | Tes Attaques qui coûtent 2 énergie ou plus infligent +5 dégâts. | +8 dégâts |
-| **Salve** | 2 | Attaque | R | Inflige 4 dégâts à tous les ennemis, 3 fois. | 5 × 3 |
+| **Salve** | 2 | Attaque | R | Inflige 6 dégâts à tous les ennemis, 2 fois. | 8 × 2 |
 | **Tir de précision** | 3 | Attaque | R | Inflige 30 dégâts. | 40 dégâts |
 | **Calme absolu** | 1 | Pouvoir | R | Le premier Tir ajusté ou Tir de précision de chaque tour coûte 1 de moins. | Inné |
 | **Maître tireur** | 1 | Pouvoir | R | Marque de la proie donne +5 dégâts au lieu de +3. | Coûte 0 |

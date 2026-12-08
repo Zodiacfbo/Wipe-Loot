@@ -109,7 +109,7 @@ Ces cartes apparaissent quel que soit l'arbre de talents investi.
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Enchaînement** | 1 | Attaque | C | Inflige 8 dégâts à la cible et 4 dégâts à un autre ennemi. | 11 / 6 |
-| **Coup de tonnerre** | 1 | Attaque | C | Inflige 4 dégâts à tous les ennemis et leur applique Ralenti 1. | 7 dégâts |
+| **Coup de tonnerre** | 1 | Attaque | C | Inflige 6 dégâts à tous les ennemis et leur applique Ralenti 1. | 9 dégâts |
 | **Interception** | 1 | Attaque | PC | Inflige 6 dégâts. Si la cible prépare une Incantation, elle est **retardée d'un tour**. | 9 dégâts |
 | **Ignorer la douleur** | 1 | Compétence | PC | Gagne 8 blocage. Ce tour-ci, gagne 1 rage à chaque attaque reçue, même bloquée. | 11 blocage |
 | **Cri de bataille** | 1 | Pouvoir | PC | Gagne 2 Puissance. | 3 Puissance |
@@ -134,7 +134,7 @@ Ces cartes apparaissent quel que soit l'arbre de talents investi.
 | **Balayage** | 1 | Compétence | PC | Tes 2 prochaines Attaques ce tour-ci touchent aussi un deuxième ennemi. | 3 Attaques |
 | **Concentration martiale** | 1 | Pouvoir | R | Au début de ton tour, si tu as 5 rage ou plus, gagne 1 énergie. | Coûte 0 |
 | **Frappe du colosse** | 2 | Attaque | R | Inflige 10 dégâts. La cible **perd tout son blocage** et reçoit Armure fracassée (2 tours). | 14 dégâts |
-| **Tempête d'acier** | 3 | Attaque | R | Inflige 4 dégâts à tous les ennemis, 4 fois. | 5 dégâts × 4 |
+| **Tempête d'acier** | 3 | Attaque | R | Inflige 8 dégâts à tous les ennemis, 2 fois. | 10 dégâts × 2 |
 | **Brise-guerre** | 2 + 3 rage | Attaque | R | Inflige 12 dégâts à tous les ennemis. Armure fracassée (2 tours). | 16 dégâts |
 | **Maître d'armes** | 2 | Pouvoir | R | Tes Attaques qui coûtent de la rage infligent +4 dégâts. | Coûte 1 |
 | **Frappe mortelle** | 1 + 4 rage | Attaque | É | Inflige 18 dégâts. La cible **ne peut plus être soignée** ce combat et reçoit Armure fracassée (1 tour). | 24 dégâts |

@@ -55,7 +55,7 @@ Le Prêtre n'a plus de Foi ni d'Insanité. Il lit **ses PV, son Égide et ses d�
 | Prière de garde | 3 | 5 Égide |
 | Soins rapides | 1 | Soigne 6 PV |
 | Égide renforcée | 1 | 7 Égide |
-| Châtiment ardent | 1 | 8 dégâts, soigne 2 PV |
+| Châtiment ardent | 1 | 9 dégâts, soigne 2 PV |
 | Murmure de douleur | 1 | DoT 4 pendant 4 tours |
 | Colère divine | 1 | 9 dégâts, 15 si tu t'es soigné ce tour |
 
@@ -161,3 +161,7 @@ Retour de l'organisateur : on accumule beaucoup d'Égide très facilement. **Exp
 À la demande de l'organisateur et **sans mesure au bot** (à juger avec les testeurs sur `playtest`) : **Forme d'Ombre** (2 énergie, 1 améliorée) devient la carte **épique** du palier 5 de l'arbre Ombre (talent `t_forme_noire`, un exemplaire dans le paquet de départ, donc garantie à chaque combat) ; **Ombrefiel** passe **rare** (à prendre en récompense). Raisons : la Forme d'Ombre est la signature de l'arbre (« je ronge, je me soigne, je me transforme ») et la garantir fait de l'arbre un vrai plan de jeu. Réserve : quand la Forme d'Ombre était déjà épique (version « trois moteurs »), le bot l'avait mesurée à −6 points (`EQUILIBRAGE.md` §29) ; elle est différente aujourd'hui mais n'est pas remesurée. Sauvegardes : le talent `t_ombrefiel` d'une expédition en cours devient `t_forme_noire` (`RENAMED_TALENTS`) ; un Ombrefiel déjà dans le paquet reste. Les boss proposent maintenant la Forme d'Ombre dans leurs épiques au choix.
 
 **Pas de cumul** : une deuxième Forme d'Ombre est **grisée** tant qu'on est déjà en forme (« Tu es déjà en Forme d'Ombre », `priestCardBlock` dans `pretre.ts`, qui regroupe aussi le blocage d'Éclat de foi sous 4 Égide) : plus d'énergie perdue pour rien.
+
+## « Le temps du combat » (8 décembre 2026)
+
+Cartes de dégâts courantes relevées (les combats du Prêtre étaient les plus longs, `EQUILIBRAGE.md` §37) : Pénitence 5 × 2 (6 × 2), Attaque mentale 11 (14), Feu sacré 12 (16), Rayon de lumière 15 (19), Éclat d'ombre 6 à tous (9), Lumière éclatante 10 à tous (13), Châtiment ardent 9 (12), Nova sacrée 5 à tous (7).

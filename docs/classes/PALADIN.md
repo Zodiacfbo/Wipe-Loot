@@ -156,7 +156,7 @@ Le Paladin a **toujours une Aura active** parmi trois. Elles sont toutes disponi
 | **Lame de justice** | 2 | Attaque | C | Inflige 12 dégâts. ✦2 | 16 dégâts |
 | **Ferveur** | 1 | Attaque | C | Inflige 4 dégâts 2 fois. ✦1 | 6 × 2 |
 | **Frappe divine** | 2 | Attaque | C | Inflige 16 dégâts. | 21 dégâts |
-| **Tourbillon sacré** | 2 | Attaque | C | Inflige 6 dégâts à tous les ennemis. ✦1 | 9 dégâts |
+| **Tourbillon sacré** | 1 | Attaque | C | Inflige 5 dégâts à tous les ennemis. ✦1 | 7 dégâts |
 | **Marteau de courroux** | 1 | Attaque | PC | Inflige 8 dégâts. ✦2 si la cible a 20 % de PV ou moins. | 11 dégâts |
 | **Zèle** | 1 | Pouvoir | PC | Chaque Dépense te donne 1 Puissance (5 au plus). | Inné |
 | **Art de la guerre** | 1 | Pouvoir | PC | Après ta 2e Attaque de chaque tour, ✦1. | Coûte 0 |
@@ -176,7 +176,7 @@ Le Paladin a **toujours une Aura active** parmi trois. Elles sont toutes disponi
 | **Juste châtiment** | 3 PS | Dépense | R | Inflige les dégâts que tu as bloqués depuis ton dernier tour. | +5 dégâts |
 | **Pavois sacré** | 1 | Compétence | C | Gagne 7 blocage. ✦1 | 10 blocage |
 | **Bouclier béni** | 2 | Compétence | C | Gagne 15 blocage. | 20 blocage |
-| **Marteau de piété** | 1 | Attaque | C | Inflige 5 dégâts à tous. Gagne 4 blocage. ✦1 | 7 / 5 |
+| **Marteau de piété** | 1 | Attaque | C | Inflige 5 dégâts à tous. Gagne 3 blocage. ✦1 | 7 / 4 |
 | **Résolution sacrée** | 1 | Compétence | C | Gagne 6 blocage. **Dissipation (Magie).** | 9 blocage |
 | **Garde vigilante** | 0 | Compétence | C | Gagne 4 blocage. **Éphémère.** | 6 blocage |
 | **Consécration** | 2 | Sort | PC | À la fin de ce tour et du suivant, inflige 5 dégâts à tous. | 7 dégâts |

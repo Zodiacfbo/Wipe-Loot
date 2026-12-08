@@ -152,9 +152,9 @@ const MAGE_LIST: MageCard[] = [
   // --- Arcane ---
   {
     id: 'projectiles_arcaniques', name: 'Projectiles arcaniques', type: 'Sort', school: 'arcane', rarity: 'commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up) => `Inflige ${up ? 6 : 4} dégâts 2 fois. Gagne 1 charge.`,
+    text: (up) => `Inflige ${up ? 4 : 3} dégâts 3 fois. Gagne 1 charge.`,
     play: (ctx) => {
-      for (let i = 0; i < 2; i++) zap(ctx, ctx.up ? 6 : 4);
+      for (let i = 0; i < 3; i++) zap(ctx, ctx.up ? 4 : 3);
       gainCharges(ctx.c, 1);
     },
   },

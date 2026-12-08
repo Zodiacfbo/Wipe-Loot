@@ -58,7 +58,7 @@ Le Chaman est l'intermédiaire entre les mortels et les **esprits des éléments
 | **Éclair** | 2 | 1 | Sort | Inflige 6 dégâts. **Résonance (Air)** : +2 dégâts. | 8 / +3 |
 | **Frappe primitive** | 2 | 1 | Attaque | Inflige 7 dégâts. | 10 dégâts |
 | **Garde de pierre** | 4 | 1 | Compétence | Gagne 5 blocage. | 8 blocage |
-| **Choc de flammes** | 1 | 1 | Sort | Inflige 4 dégâts. Applique DoT 2 pendant 3 tours. | 6 / DoT 3 |
+| **Choc de flammes** | 1 | 1 | Sort | Inflige 5 dégâts. Applique DoT 2 pendant 3 tours. | 7 / DoT 3 |
 | **Totem de braise** | 1 | 1 | Compétence (Totem de Feu) | **Totem :** au début de ton tour, inflige 4 dégâts à un ennemi au hasard. | 6 dégâts |
 
 ### 4.2 Sort de barre de départ
@@ -80,8 +80,8 @@ Le Chaman est l'intermédiaire entre les mortels et les **esprits des éléments
 | **Totem de pierre** | 1 | Compétence (Totem de Terre) | C | **Totem :** au début de ton tour, gagne 3 blocage. | 5 blocage |
 | **Totem de braise** | 1 | Compétence (Totem de Feu) | C | **Totem :** au début de ton tour, inflige 4 dégâts à un ennemi au hasard. | 6 dégâts |
 | **Totem guérisseur** | 1 | Compétence (Totem d'Eau) | C | **Totem :** au début de ton tour, soigne 2 PV. | 3 PV |
-| **Choc de flammes** | 1 | Sort | C | Inflige 4 dégâts. Applique DoT 2 pendant 3 tours. | 6 / DoT 3 |
-| **Choc de givre** | 1 | Sort | C | Inflige 5 dégâts. Applique Ralenti 2 tours. | 8 dégâts |
+| **Choc de flammes** | 1 | Sort | C | Inflige 5 dégâts. Applique DoT 2 pendant 3 tours. | 7 / DoT 3 |
+| **Choc de givre** | 1 | Sort | C | Inflige 7 dégâts. Applique Ralenti 2 tours. | 10 dégâts |
 | **Pas du loup spectral** | 0 | Compétence | C | Retire de ta main toutes les cartes Zone de feu, sans subir leur effet. Gagne 3 blocage. | 5 blocage |
 | **Totem des vents** | 1 | Compétence (Totem d'Air) | PC | **Totem :** tant qu'il est en jeu, tes Attaques infligent +2 dégâts. | +3 dégâts |
 | **Totem de purification** | 1 | Compétence (Totem d'Eau) | PC | **Totem :** au début de ton tour, **Dissipation** d'un Poison ou d'une Maladie sur toi. | Coûte 0 |
@@ -92,12 +92,12 @@ Le Chaman est l'intermédiaire entre les mortels et les **esprits des éléments
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Éclair** | 1 | Sort | C | Inflige 6 dégâts. **Résonance (Air)** : +2 dégâts. | 8 / +3 |
-| **Grondement de tonnerre** | 1 | Sort | C | Inflige 5 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour. | 7 dégâts |
-| **Orbe de foudre** | 1 | Sort | C | Inflige 4 dégâts maintenant, et 4 au début de ton prochain tour. | 6 et 6 |
+| **Grondement de tonnerre** | 1 | Sort | C | Inflige 6 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour. | 8 dégâts |
+| **Orbe de foudre** | 1 | Sort | C | Inflige 5 dégâts maintenant, et 5 au début de ton prochain tour. | 7 et 7 |
 | **Courant ascendant** | 0 | Compétence | C | Si tu as un Totem d'Air en jeu, gagne 1 énergie. **Éphémère.** | Pioche aussi 1 carte |
 | **Rage des éléments** | 1 | Sort | C | Inflige 3 dégâts par totem en jeu. | 5 par totem |
-| **Chaîne d'éclairs** | 2 | Sort | PC | Inflige 8, puis 6, puis 4 dégâts à 3 ennemis différents. **Résonance (Air)** : touche un 4ᵉ ennemi pour 4 dégâts. | 11 / 8 / 5 |
-| **Jet de lave** | 2 | Sort | PC | Inflige 12 dégâts, **doublés** si la cible subit un de tes DoT. | 16 dégâts |
+| **Chaîne d'éclairs** | 2 | Sort | PC | Inflige 10, puis 7, puis 5 dégâts à 3 ennemis différents. **Résonance (Air)** : touche un 4ᵉ ennemi. | 13 / 10 / 6 |
+| **Jet de lave** | 2 | Sort | PC | Inflige 14 dégâts, **doublés** si la cible subit un de tes DoT. | 18 dégâts |
 | **Totem de lave** | 1 | Compétence (Totem de Feu) | PC | **Totem :** au début de ton tour, inflige 2 dégâts à tous les ennemis. | 3 dégâts |
 | **Concentration élémentaire** | 1 | Pouvoir | PC | Après chaque Sort qui coûte 2 énergie ou plus, ton prochain Sort coûte 1 de moins. | Inné |
 | **Appel de la foudre** | 1 | Pouvoir | PC | Tes cartes avec **Résonance (Air)** déclenchent toujours leur bonus, même sans Totem d'Air. | Coûte 0 |
@@ -113,13 +113,13 @@ Le Chaman est l'intermédiaire entre les mortels et les **esprits des éléments
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Frappe primitive** | 1 | Attaque | C | Inflige 7 dégâts. | 10 dégâts |
-| **Coup de lave** | 1 | Attaque | C | Inflige 8 dégâts, +4 si l'Arme de flammes est active. | 11 / +5 |
+| **Coup de lave** | 1 | Attaque | C | Inflige 10 dégâts, +4 si l'Arme de flammes est active. | 13 / +5 |
 | **Double impact** | 1 | Attaque | C | Inflige 4 dégâts, puis 4 dégâts de Sort. Compte comme une Attaque **et** un Sort. | 6 + 6 |
-| **Tourbillon des vents** | 2 | Attaque | C | Inflige 6 dégâts à tous les ennemis. | 9 dégâts |
+| **Tourbillon des vents** | 2 | Attaque | C | Inflige 8 dégâts à tous les ennemis. | 11 dégâts |
 | **Arme de flammes** | 1 | Pouvoir (Arme) | C | Tes Attaques infligent +2 dégâts. | +3 dégâts |
 | **Arme de givre** | 1 | Pouvoir (Arme) | C | Tes Attaques appliquent Ralenti 1 tour. | Et Démoralisé 1 tour |
 | **Arme des vents** | 1 | Pouvoir (Arme) | PC | Ta première Attaque de chaque tour frappe **une fois de plus**. | Coûte 0 |
-| **Lame foudroyante** | 1 | Attaque | PC | Inflige 6 dégâts. Un éclair inflige 3 dégâts à un autre ennemi. | 9 / 5 |
+| **Lame foudroyante** | 1 | Attaque | PC | Inflige 8 dégâts. Un éclair inflige 3 dégâts à un autre ennemi. | 11 / 5 |
 | **Transe guerrière** | 0 | Compétence | PC | Gagne 1 énergie et 3 blocage. **Épuisé.** | N'est plus Épuisé |
 | **Esprit combatif** | 1 | Pouvoir | PC | Chaque fois que tu poses un totem, ta prochaine Attaque inflige +4 dégâts. | +6 dégâts |
 | **Totem de force** | 1 | Compétence (Totem de Terre) | PC | **Totem :** tant qu'il est en jeu, tu as +1 Puissance. | +2 Puissance |
