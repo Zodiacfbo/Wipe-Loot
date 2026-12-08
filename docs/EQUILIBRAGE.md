@@ -1033,3 +1033,214 @@ Retirées : Vindicte −30 % de soins, Concentration −20 % aux Attaques. Bot e
 | Sacré / Vindicte | 93 → 93 % | 3.2 → 3.2 | 93 → 97 % | 4.3 → 4.5 |
 
 Rien ne bouge au-delà de la marge : le Paladin reste tout aussi fort, on ne touche pas aux bonus de Dépense. **À surveiller** : l'arbre Protection (Dévotion, sans rapport avec ce changement) est le plus bas (57-77 %), avec des combats longs (déchaînement atteint dans 51-66 % des combats de gardien et de seigneur) ; à confirmer à 100 runs avant d'y toucher.
+
+## 38. Récapitulatif avant / après : « Le temps du combat » (8 décembre 2026)
+
+Tout ce qui change par rapport à `dev` (`6712ed2`). Les chiffres entre parenthèses sont ceux de la carte améliorée.
+
+### 38.1 Règles
+
+| Règle | Avant | Après |
+|---|---|---|
+| Charges arcaniques (Mage) | +2 dégâts par charge | +1 dégât par charge |
+| Talent Stabilité (Mage) | +3 par charge | +2 par charge |
+| Aura de vindicte (Paladin) | soins −30 % | aucune contrepartie |
+| Aura de concentration (Paladin) | Attaques −20 % | aucune contrepartie |
+| Sbires d'un gardien ou d'un seigneur (Nécropole) | PV de base | +10 PV de base, avant le pourcentage (rats du Charnier +5) |
+| Déchaînement des gardiens | tour 10 (Nécropole : 12) | tour 9 partout |
+| Déchaînement des seigneurs | Vulkhar 14, Vhaeryx 16, Yzhar 18, Sonneur 16, Recouseur 20, Sarvok 20 | Vulkhar 13, Vhaeryx 14, Yzhar 16, Sonneur 14, Recouseur 16, Sarvok 17 |
+
+### 38.2 Cartes
+
+| Classe | Carte | Avant | Après |
+|---|---|---|---|
+| Chaman | Chaîne d'éclairs | Inflige 8, 6, 4 dégâts à 3 ennemis. Résonance (Air) : un de plus. (Inflige 11, 8, 5 dégâts à 3 ennemis. Résonance (Air) : un de plus.) | Inflige 10, 7, 5 dégâts à 3 ennemis. Résonance (Air) : un de plus. (Inflige 13, 10, 6 dégâts à 3 ennemis. Résonance (Air) : un de plus.) |
+| Chaman | Choc de flammes | Inflige 4 dégâts. DoT 2 pendant 3 tours. (Inflige 6 dégâts. DoT 3 pendant 3 tours.) | Inflige 5 dégâts. DoT 2 pendant 3 tours. (Inflige 7 dégâts. DoT 3 pendant 3 tours.) |
+| Chaman | Choc de givre | Inflige 5 dégâts. Ralenti 2 tours. (Inflige 8 dégâts. Ralenti 2 tours.) | Inflige 7 dégâts. Ralenti 2 tours. (Inflige 10 dégâts. Ralenti 2 tours.) |
+| Chaman | Coup de lave | Inflige 8 dégâts, +4 si l'Arme de flammes est active. (Inflige 11 dégâts, +5 si l'Arme de flammes est active.) | Inflige 10 dégâts, +4 si l'Arme de flammes est active. (Inflige 13 dégâts, +5 si l'Arme de flammes est active.) |
+| Chaman | Grondement de tonnerre | Inflige 5 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour. (Inflige 7 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour.) | Inflige 6 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour. (Inflige 8 dégâts à tous les ennemis. Ils sont Démoralisés 1 tour.) |
+| Chaman | Jet de lave | Inflige 12 dégâts, doublés si la cible subit un de tes DoT. (Inflige 16 dégâts, doublés si la cible subit un de tes DoT.) | Inflige 14 dégâts, doublés si la cible subit un de tes DoT. (Inflige 18 dégâts, doublés si la cible subit un de tes DoT.) |
+| Chaman | Lame foudroyante | Inflige 6 dégâts. Un éclair inflige 3 dégâts à un autre ennemi. (Inflige 9 dégâts. Un éclair inflige 5 dégâts à un autre ennemi.) | Inflige 8 dégâts. Un éclair inflige 3 dégâts à un autre ennemi. (Inflige 11 dégâts. Un éclair inflige 5 dégâts à un autre ennemi.) |
+| Chaman | Orbe de foudre | Inflige 4 dégâts maintenant, et 4 au début de ton prochain tour. (Inflige 6 dégâts maintenant, et 6 au début de ton prochain tour.) | Inflige 5 dégâts maintenant, et 5 au début de ton prochain tour. (Inflige 7 dégâts maintenant, et 7 au début de ton prochain tour.) |
+| Chaman | Tourbillon des vents | Inflige 6 dégâts à tous les ennemis. (Inflige 9 dégâts à tous les ennemis.) | Inflige 8 dégâts à tous les ennemis. (Inflige 11 dégâts à tous les ennemis.) |
+| Chasseur | Salve | Inflige 4 dégâts à tous les ennemis, 3 fois. (Inflige 5 dégâts à tous les ennemis, 3 fois.) | Inflige 6 dégâts à tous les ennemis, 2 fois. (Inflige 8 dégâts à tous les ennemis, 2 fois.) |
+| Druide | Coup de griffe | Ours : inflige 6 dégâts. Gagne 5 blocage. (Ours : inflige 8 dégâts. Gagne 7 blocage.) | Ours : inflige 7 dégâts. Gagne 5 blocage. (Ours : inflige 9 dégâts. Gagne 7 blocage.) |
+| Druide | Feu de lune | Inflige 4 dégâts. DoT 2 pendant 4 tours. (Inflige 6 dégâts. DoT 3 pendant 4 tours.) | Inflige 5 dégâts. DoT 2 pendant 4 tours. (Inflige 7 dégâts. DoT 3 pendant 4 tours.) |
+| Druide | Feu stellaire | Astrale : inflige 14 dégâts. (Astrale : inflige 19 dégâts.) | Astrale : inflige 17 dégâts. (Astrale : inflige 22 dégâts.) |
+| Druide | Lacération | Félin : inflige 5 dégâts. Saignement 2. +1 combo. (Félin : inflige 7 dégâts. Saignement 3. +1 combo.) | Félin : inflige 6 dégâts. Saignement 2. +1 combo. (Félin : inflige 8 dégâts. Saignement 3. +1 combo.) |
+| Druide | Ouragan | Astrale : inflige 5 dégâts à tous, 3 fois. Ils sont Ralentis 1 tour. (Astrale : inflige 7 dégâts à tous, 3 fois. Ils sont Ralentis 1 tour.) | Astrale : inflige 7 dégâts à tous, 2 fois. Ils sont Ralentis 1 tour. (Astrale : inflige 10 dégâts à tous, 2 fois. Ils sont Ralentis 1 tour.) |
+| Druide | Rayon lunaire | Astrale : inflige 8 dégâts, 12 si la cible subit un de tes DoT. (Astrale : inflige 11 dégâts, 16 si la cible subit un de tes DoT.) | Astrale : inflige 10 dégâts, 15 si la cible subit un de tes DoT. (Astrale : inflige 13 dégâts, 19 si la cible subit un de tes DoT.) |
+| Druide | Revers de patte | Ours : inflige 6 dégâts à tous les ennemis. Gagne 2 rage. (Ours : inflige 9 dégâts à tous les ennemis. Gagne 2 rage.) | Ours : inflige 8 dégâts à tous les ennemis. Gagne 2 rage. (Ours : inflige 11 dégâts à tous les ennemis. Gagne 2 rage.) |
+| Druide | Typhon | Astrale : inflige 6 dégâts à tous. Ils sont Démoralisés 1 tour. (Astrale : inflige 9 dégâts à tous. Ils sont Démoralisés 1 tour.) | Astrale : inflige 8 dégâts à tous. Ils sont Démoralisés 1 tour. (Astrale : inflige 11 dégâts à tous. Ils sont Démoralisés 1 tour.) |
+| Démoniste | Main de l'abîme | Ajoute 3 diablotins à ta Légion. (Ajoute 4 diablotins à ta Légion.) | Ajoute 2 diablotins à ta Légion. (Ajoute 3 diablotins à ta Légion.) |
+| Guerrier | Coup de tonnerre | 4 dégâts à tous les ennemis. Ralenti 1. (7 dégâts à tous les ennemis. Ralenti 1.) | 6 dégâts à tous les ennemis. Ralenti 1. (9 dégâts à tous les ennemis. Ralenti 1.) |
+| Guerrier | Tempête d'acier | 4 dégâts à tous les ennemis, 4 fois. (5 dégâts à tous les ennemis, 4 fois.) | 8 dégâts à tous les ennemis, 2 fois. (10 dégâts à tous les ennemis, 2 fois.) |
+| Mage | Tempête de neige | 3 fois : 4 dégâts et Gel 1 à tous les ennemis. (3 fois : 5 dégâts et Gel 1 à tous les ennemis.) | 2 fois : 6 dégâts et Gel 1 à tous les ennemis. Puis Gel 1. (2 fois : 8 dégâts et Gel 1 à tous les ennemis. Puis Gel 1.) |
+| Paladin | Marteau de piété | Inflige 4 dégâts à tous les ennemis. Gagne 3 blocage. ✦1 (Inflige 6 dégâts à tous les ennemis. Gagne 4 blocage. ✦1) | Inflige 5 dégâts à tous les ennemis. Gagne 3 blocage. ✦1 (Inflige 7 dégâts à tous les ennemis. Gagne 4 blocage. ✦1) |
+| Paladin | Tourbillon sacré | 2 énergie · Inflige 5 dégâts à tous les ennemis. ✦1 (Inflige 7 dégâts à tous les ennemis. ✦1) | 1 énergie · Inflige 5 dégâts à tous les ennemis. ✦1 (Inflige 7 dégâts à tous les ennemis. ✦1) |
+| Prêtre | Attaque mentale | Inflige 9 dégâts. (Inflige 12 dégâts.) | Inflige 11 dégâts. (Inflige 14 dégâts.) |
+| Prêtre | Châtiment ardent | Inflige 8 dégâts. Soigne 2 PV. (Inflige 11 dégâts. Soigne 3 PV.) | Inflige 9 dégâts. Soigne 2 PV. (Inflige 12 dégâts. Soigne 3 PV.) |
+| Prêtre | Feu sacré | Inflige 10 dégâts. DoT 3 pendant 3 tours. Soigne 2 PV. (Inflige 14 dégâts. DoT 4 pendant 3 tours. Soigne 3 PV.) | Inflige 12 dégâts. DoT 3 pendant 3 tours. Soigne 2 PV. (Inflige 16 dégâts. DoT 4 pendant 3 tours. Soigne 3 PV.) |
+| Prêtre | Lumière éclatante | Inflige 8 dégâts à tous les ennemis. Soigne 4 PV. (Inflige 11 dégâts à tous les ennemis. Soigne 6 PV.) | Inflige 10 dégâts à tous les ennemis. Soigne 4 PV. (Inflige 13 dégâts à tous les ennemis. Soigne 6 PV.) |
+| Prêtre | Nova sacrée | Inflige 4 dégâts à tous les ennemis. Soigne 3 PV. (Inflige 6 dégâts à tous les ennemis. Soigne 4 PV.) | Inflige 5 dégâts à tous les ennemis. Soigne 3 PV. (Inflige 7 dégâts à tous les ennemis. Soigne 4 PV.) |
+| Prêtre | Pénitence | Inflige 4 dégâts 2 fois. Gagne 2 Égide. (Inflige 5 dégâts 2 fois. Gagne 3 Égide.) | Inflige 5 dégâts 2 fois. Gagne 2 Égide. (Inflige 6 dégâts 2 fois. Gagne 3 Égide.) |
+| Prêtre | Rayon de lumière | Inflige 12 dégâts. Gagne 4 Égide. (Inflige 16 dégâts. Gagne 6 Égide.) | Inflige 15 dégâts. Gagne 4 Égide. (Inflige 19 dégâts. Gagne 6 Égide.) |
+| Prêtre | Éclat d'ombre | Inflige 5 dégâts à tous les ennemis. (Inflige 8 dégâts à tous les ennemis.) | Inflige 6 dégâts à tous les ennemis. (Inflige 9 dégâts à tous les ennemis.) |
+| Voleur | Valse des lames | Inflige 3 dégâts à tous les ennemis, 4 fois. +2 combo. (Inflige 4 dégâts à tous les ennemis, 4 fois. +2 combo.) | Inflige 6 dégâts à tous les ennemis, 2 fois. +2 combo. (Inflige 8 dégâts à tous les ennemis, 2 fois. +2 combo.) |
+| Voleur | Éviscération | Coup final : inflige 5 dégâts + 6 par combo. (Coup final : inflige 5 dégâts + 8 par combo.) | Coup final : inflige 5 dégâts + 5 par combo. (Coup final : inflige 5 dégâts + 7 par combo.) |
+
+### 38.3 Armes (41 objets, jumelles regroupées)
+
+| Arme | Rareté | Avant | Après |
+|---|---|---|---|
+| Masse des flammes / Bâton des flammes | rare | Tes Attaques infligent +3 dégâts et appliquent Brûlure 1. | Tes Attaques infligent +2 dégâts et appliquent Brûlure 1. |
+| Marteau des profondeurs / Bâton des profondeurs | épique | Tes Attaques infligent +5 dégâts. Tes Compétences coûtent 1 de plus. | Tes Attaques infligent +4 dégâts. Tes Compétences coûtent 1 de plus. |
+| Griffe rouge / Lame du Dragon-Alchimiste / Lame d'Asheth / Sceptre de Neshet / Bâton d'écaille rouge / Sceptre du Dragon-Alchimiste | rare | Tes Attaques infligent +3 dégâts. | Tes Attaques infligent +2 dégâts. |
+| Os de dragon taillé / Bâton d'os de dragon | rare | Tes Attaques infligent +2 dégâts, et +5 contre les Morts-vivants. | Tes Attaques infligent +2 dégâts, et +3 contre les Morts-vivants. |
+| Bâton du prophète / Glaive du prophète | rare | Tes Sorts infligent +3 dégâts. Tes effets de zone infligent +2 dégâts. | Tes Sorts infligent +2 dégâts. Tes effets de zone infligent +2 dégâts. |
+| Lame de la lignée / Sceptre de la lignée | épique | Tes Attaques infligent +6 dégâts. −8 PV max. | Tes Attaques infligent +5 dégâts. −8 PV max. |
+| Tentacule pétrifié | rare | Tes Attaques et tes Sorts infligent +4 dégâts. | Tes Attaques et tes Sorts infligent +3 dégâts. |
+| Os de la Sentinelle / Bâton de la Sentinelle / Hallebarde du trône / Sceptre du trône | rare | Tes Attaques infligent +3 dégâts. 6 blocage au début de chaque combat. | Tes Attaques infligent +2 dégâts. 6 blocage au début de chaque combat. |
+| Chaîne du Sonneur / Bâton du glas | rare | Tes Attaques infligent +4 dégâts. Les ennemis commencent le combat Démoralisés 1 tour. | Tes Attaques infligent +3 dégâts. Les ennemis commencent le combat Démoralisés 1 tour. |
+| Glas éternel / Sceptre du glas éternel | épique | Tes Attaques infligent +6 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour). | Tes Attaques infligent +4 dégâts. Quand tu tues un ennemi, gagne 1 énergie (1 fois par tour). |
+| Crochet de Gruthak / Bâton recousu | rare | Tes Attaques infligent +3 dégâts. +8 PV max. | Tes Attaques infligent +2 dégâts. +8 PV max. |
+| Pelle du charnier / Bâton du charnier | rare | Tes Attaques infligent +2 dégâts, et +3 contre les Morts-vivants. | Tes Attaques infligent +2 dégâts, et +2 contre les Morts-vivants. |
+| Scalpel du Recouseur / Sceptre du Recouseur | rare | Tes Attaques infligent +4 dégâts. Tuer un ennemi te soigne de 2 PV. | Tes Attaques infligent +3 dégâts. Tuer un ennemi te soigne de 2 PV. |
+| Les Six Bras / Bâton aux six bras | épique | Tes Attaques infligent +5 dégâts. +1 énergie au premier tour de chaque combat. | Tes Attaques infligent +3 dégâts. +1 énergie au premier tour de chaque combat. |
+| Lame de Vaelith / Bâton de Vaelith | rare | Tes Attaques infligent +4 dégâts. Tu es protégé du Givremort. | Tes Attaques infligent +3 dégâts. Tu es protégé du Givremort. |
+| Lance de l'Œil / Orbe de la Nécropole | rare | Tes Attaques infligent +3 dégâts. Pioche 1 carte de plus au premier tour de chaque combat. | Tes Attaques infligent +2 dégâts. Pioche 1 carte de plus au premier tour de chaque combat. |
+| Lame de la liche / Bâton de la liche | rare | Tes Attaques infligent +5 dégâts, et +3 contre les Morts-vivants. | Tes Attaques infligent +3 dégâts, et +2 contre les Morts-vivants. |
+| Givre éternel / Sceptre du givre éternel | épique | Tes Attaques infligent +7 dégâts. Les ennemis commencent le combat Démoralisés 2 tours. | Tes Attaques infligent +4 dégâts. Les ennemis commencent le combat Démoralisés 2 tours. |
+
+### 38.4 Ennemis (PV de base, ordre des actions et attaques changés)
+
+PV : ennemis ordinaires des Profondeurs +30 %, gardiens +15 % (chapitre III +25 %), Vhaeryx +10 %, gardiens de la Nécropole et Recouseur +15 %, ennemis ordinaires de la Nécropole +15 % (puis +10 PV de base pour les sbires d'un gardien ou d'un seigneur). Les pourcentages de difficulté s'ajoutent ensuite.
+
+| Ennemi | PV avant → après | Actions avant → après |
+|---|---|---|
+| Molosse de braise | 18-22 → 23-29 |  |
+| Éclaireur cendreux | 14-16 → 18-21 |  |
+| Étincelle vivante | 8 → 10 |  |
+| Seigneur des cendres | 36 → 47 | A15, A7, buff → A15, buff, A7 |
+| Lieutenant ardent | 30 → 39 |  |
+| Sœur Cendrine | 75 → 86 |  |
+| Gardien de lave | 32 → 42 |  |
+| Prêtre de la flamme | 22 → 29 |  |
+| Morvax le Maudisseur | 85 → 98 |  |
+| Croc-de-lave | 90 → 103 | A10, A10, curse → A10, curse, A10 |
+| Gorlok le Fragmenté | 70 → 80 |  |
+| Baron Vossk | 95 → 109 |  |
+| Zhaal le Tisseur | 80 → 92 |  |
+| Krâgg le Mange-roche | 95 → 109 | A10, A10, heal → A10, heal, A10 |
+| Molosse enragé | 24 → 31 |  |
+| Grand Intendant Saldris | 60 → 69 |  |
+| Héraut Brannoc | 70 → 80 |  |
+| Dragonnet noir | 13 → 17 | A5, A5, blink → A7, blink, A7 |
+| Drakônide de la couvée | 40 → 52 |  |
+| Alchimiste gobelin | 20 → 26 |  |
+| Serviteur rapiécé | 32 → 42 | A9 → A11 |
+| Drake d'os | 48 → 62 |  |
+| Chimère d'essai | 55 → 72 |  |
+| Garde draconique | 60 → 78 |  |
+| Skarn, Gardien des couvées | 100 → 115 |  |
+| Ysolde la Rouge | 160 → 184 |  |
+| Contremaître Draksis | 130 → 150 |  |
+| Braise | 62 → 71 |  |
+| Ombre | 62 → 71 |  |
+| Cendre | 62 → 71 |  |
+| Prismagor | 160 → 184 |  |
+| Grizzik l'Alchimiste fou | 110 → 126 |  |
+| Ossyrax, le Drake ressuscité | 110 → 126 |  |
+| Vashka, Gardienne des œufs | 100 → 115 |  |
+| Vhaeryx | 320 → 352 |  |
+| Scarabée de la ruche | 10 → 13 |  |
+| Soldat d'Irem | 40 → 52 |  |
+| Prêtre-insecte | 28 → 36 |  |
+| Momie d'Irem | 38 → 49 | A8, curse, A8 → A10, curse, A10 |
+| Ver des sables mineur | 35 → 46 |  |
+| Gardien d'obsidienne | 60 → 78 |  |
+| Garde royale scarabée | 55 → 72 |  |
+| Le Prophète Méhkar | 100 → 125 |  |
+| Asheth | 80 → 100 |  |
+| Neshet | 80 → 100 |  |
+| Gharul, le Ver des sables | 140 → 175 | A14, A8, burrow, A24 → A14, burrow, A24, A8 |
+| Kesh | 60 → 75 |  |
+| Vorra | 45 → 56 |  |
+| Tazz | 40 → 50 |  |
+| Le Limon primordial | 110 → 138 |  |
+| Sartaq, le Colosse d'obsidienne | 160 → 200 |  |
+| Nebet, l'Oracle aveugle | 95 → 119 |  |
+| Squelette des ponts | 14-15 → 16-17 | A6 → A8 |
+| Archer d'os | 16-17 → 18-20 | A5, A5, A3x3 → A6, A6, A3x3 |
+| Goule affamée | 24-26 → 28-30 |  |
+| Spectre du vent | 20-22 → 23-25 |  |
+| Porte-cloche | 30-32 → 34-37 |  |
+| Chevalier des nuées | 48-50 → 55-57 |  |
+| La Sentinelle du pont | 110 → 126 |  |
+| Jumeau de suaire | 60 → 69 |  |
+| Morwen, la Pleureuse | 95 → 109 |  |
+| Momie de garde | 34-36 → 39-41 |  |
+| Embaumeur | 26-28 → 30-32 |  |
+| Rat de crypte | 8-9 → 9-10 |  |
+| Assemblage mineur | 40-42 → 46-48 | A12, A12, heal → A12, heal, A12 |
+| Porte-cercueil | 50-52 → 57-60 |  |
+| Liche novice | 30-32 → 34-37 |  |
+| Gruthak, l'Abomination | 170 → 195 |  |
+| La Matrone des bandelettes | 120 → 138 | A11, A6x2, heal → A11, heal, A6x2 |
+| Le Gardien du charnier | 140 → 161 |  |
+| Le Recouseur | 240 → 276 |  |
+| Champion déchu | 55-57 → 63-66 |  |
+| Gardien de glace | 40-42 → 46-48 |  |
+| Âme liée | 18-19 → 21-22 |  |
+| Nécromancien | 34-36 → 39-41 |  |
+| Wyrm d'os | 70-74 → 80-85 |  |
+| Garde du trône | 70 → 80 |  |
+| Vaelith, la Captive de glace | 150 → 172 |  |
+| L'Œil de la Nécropole | 130 → 150 |  |
+
+(A10 = attaque de 10 ; A3x3 = 3 coups de 3.)
+
+### 38.5 Mesure au bot, avant / après
+
+Bot expert, difficulté 0, 7 points de talent, 30 runs par build : **± 18 points sur les victoires** (un écart plus petit n'est pas sûr). « Mécaniques vues » : part des combats ordinaires où l'ennemi a eu le temps de montrer autre chose qu'une attaque.
+
+**Profondeurs**
+
+| Build | Victoires | Tours par combat ordinaire | Gardien | Seigneur | Mécaniques vues | Déchaînement atteint |
+|---|---|---|---|---|---|---|
+| Chasseur Bêtes/Survie | 53 % → 53 % | 1.4 → 1.8 | 3.5 → 4.3 | 10.4 → 11.6 | 20 % → 37 % | 6 % → 10 % |
+| Démoniste Démo/Destr | 100 % → 100 % | 1.5 → 2.1 | 3.4 → 4.2 | 9.1 → 10.3 | 19 % → 41 % | 3 % → 10 % |
+| Mage Arcane/Feu | 97 % → 87 % | 1.7 → 2.1 | 3.1 → 3.7 | 7.0 → 7.3 | 24 % → 39 % | 1 % → 1 % |
+| Voleur Assa/Combat | 93 % → 87 % | 1.7 → 2.0 | 2.8 → 3.3 | 8.7 → 8.7 | 16 % → 25 % | 2 % → 1 % |
+| Guerrier Armes/Fur | 100 % → 87 % | 2.1 → 2.4 | 3.4 → 3.8 | 8.7 → 9.0 | 22 % → 41 % | 1 % → 6 % |
+| Paladin Vind/Sacré | 87 % → 97 % | 2.2 → 2.7 | 3.9 → 5.5 | 13.5 → 14.6 | 28 % → 52 % | 10 % → 27 % |
+| Mage Givre/Feu | 87 % → 90 % | 2.6 → 3.1 | 4.4 → 5.0 | 10.2 → 10.4 | 51 % → 71 % | 4 % → 10 % |
+| Guerrier Prot/Fur | 87 % → 87 % | 3.1 → 3.8 | 5.7 → 5.8 | 12.6 → 13.5 | 55 % → 77 % | 14 % → 24 % |
+| Chaman Élém/Resto | 80 % → 80 % | 3.5 → 3.9 | 6.1 → 6.6 | 20.1 → 17.8 | 68 % → 82 % | 31 % → 39 % |
+| Druide Équi/Resto | 80 % → 77 % | 4.3 → 5.3 | 8.7 → 8.7 | 33.0 → 31.5 | 81 % → 91 % | 56 % → 69 % |
+| Prêtre Disc/Sacré | 67 % → 80 % | 4.3 → 5.1 | 8.0 → 8.4 | 25.3 → 23.1 | 80 % → 91 % | 52 % → 65 % |
+| **Moyenne** | 85 % → 84 % | 2.6 → 3.1 | 4.8 → 5.4 | 14.4 → 14.3 | 42 % → 59 % | 16 % → 24 % |
+
+**Nécropole céleste**
+
+| Build | Victoires | Tours par combat ordinaire | Gardien | Seigneur | Mécaniques vues | Déchaînement atteint |
+|---|---|---|---|---|---|---|
+| Voleur Assa/Combat | 100 % → 83 % | 2.1 → 2.5 | 2.9 → 3.5 | 7.2 → 7.3 | 19 % → 37 % | 1 % → 1 % |
+| Chasseur Bêtes/Survie | 97 % → 97 % | 2.1 → 2.7 | 3.4 → 4.8 | 9.4 → 10.6 | 45 % → 63 % | 1 % → 7 % |
+| Mage Arcane/Feu | 93 % → 73 % | 2.3 → 2.9 | 3.2 → 4.3 | 7.1 → 8.1 | 38 % → 64 % | 0 % → 1 % |
+| Démoniste Démo/Destr | 100 % → 93 % | 2.5 → 2.8 | 4.2 → 4.5 | 8.6 → 9.2 | 48 % → 72 % | 0 % → 1 % |
+| Guerrier Armes/Fur | 93 % → 77 % | 2.7 → 2.9 | 3.3 → 4.0 | 7.8 → 8.3 | 37 % → 50 % | 1 % → 1 % |
+| Paladin Vind/Sacré | 97 % → 97 % | 3.1 → 3.5 | 4.1 → 4.8 | 9.2 → 9.3 | 55 % → 67 % | 7 % → 6 % |
+| Mage Givre/Feu | 70 % → 53 % | 3.8 → 4.1 | 5.4 → 5.5 | 9.2 → 9.7 | 80 % → 87 % | 5 % → 4 % |
+| Guerrier Prot/Fur | 100 % → 93 % | 4.7 → 5.5 | 5.8 → 6.6 | 12.3 → 13.5 | 81 % → 95 % | 11 % → 24 % |
+| Chaman Élém/Resto | 97 % → 87 % | 5.1 → 5.1 | 7.5 → 7.8 | 14.5 → 14.4 | 92 % → 94 % | 20 % → 34 % |
+| Druide Équi/Resto | 67 % → 53 % | 6.2 → 6.6 | 10.2 → 9.8 | 18.6 → 19.5 | 97 % → 99 % | 33 % → 61 % |
+| Prêtre Disc/Sacré | 67 % → 70 % | 6.4 → 6.1 | 9.1 → 9.1 | 18.1 → 15.9 | 98 % → 96 % | 34 % → 45 % |
+| **Moyenne** | 89 % → 80 % | 3.7 → 4.1 | 5.4 → 5.9 | 11.1 → 11.4 | 63 % → 75 % | 10 % → 17 % |
+
+**Lecture :**
+- **Profondeurs** : les combats ordinaires durent un demi-tour de plus (2,6 → 3,1), les ennemis montrent leur mécanique bien plus souvent (42 → 59 %), et les victoires ne bougent pas en moyenne.
+- **Nécropole** : combats un peu plus longs (3,7 → 4,1) et mécaniques plus vues (63 → 75 %), mais **les victoires baissent d'environ 10 points en moyenne**. Aucun build seul ne dépasse la marge ; les plus touchés : Guerrier Armes 93 → 77 %, Voleur 100 → 83 %, Mage Givre 70 → 53 %, Druide 67 → 53 %. C'est voulu en partie (la Nécropole était facile au bot : 89 % en moyenne avant), à relire au prochain export.
+- **L'écart entre classes reste grand** : Chasseur, Démoniste, Mage Arcane et Voleur finissent encore leurs combats ordinaires des Profondeurs en 2 tours environ ; Prêtre et Druide en 5. Le Druide et le Prêtre atteignent le déchaînement dans 65-69 % des combats de gardien et de seigneur des Profondeurs.
+- **Paladin** (§37.2) : les Auras sans contrepartie ne changent rien au bot. **Mage Arcane** : Projectiles arcaniques revenus à 3 × 3 (Nécropole 47 → 73 %, contre 93 % avant tout le chantier).
+
