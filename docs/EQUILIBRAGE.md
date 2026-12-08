@@ -1021,3 +1021,15 @@ D'où viennent les dégâts (sonde, bot moyen, 15 runs) : Mage Arcane, Trait de 
 Changements : charges arcaniques **+1 par charge** (Stabilité +2), Projectiles arcaniques 4 × 2, Éviscération **5 par combo**, Main de l'abîme **2 diablotins** ; ennemis normaux de la Nécropole **+15 % de PV**.
 
 Mesure (bot expert, 30 runs, ± 18 points) : Profondeurs presque inchangées (Mage Arcane 1,9 → 2,2 tours, victoires 100 → 83 % ; Voleur 2,1 → 2,0 ; Démoniste 2,1 → 2,1). Nécropole : combats plus longs pour tous (Mage Arcane 2,2 → 3,0 tours, mécaniques vues 40 → 67 %), mais **Mage Arcane 97 → 47 %** de victoires (au-delà de la marge), Druide 70 → 53 %, Mage Givre 67 → 57 %, Guerrier Armes 90 → 77 %. Les réglages du Voleur et du Démoniste ne changent presque rien au bot : leurs dégâts viennent d'ailleurs (attaque de base, talents).
+
+### 37.2 Paladin : les Auras sans contrepartie (8 décembre 2026)
+
+Retirées : Vindicte −30 % de soins, Concentration −20 % aux Attaques. Bot expert, difficulté 0, 7 points, 30 runs (± 18 points), `PROFIL="Paladin" npm run balance -- duree.sim` (les arbres Protection et Sacré sont des builds `EXTRA`).
+
+| Build | Profondeurs avant → après | tours normal | Nécropole avant → après | tours normal |
+|---|---|---|---|---|
+| Vindicte / Sacré | 90 → 97 % | 2.8 → 2.7 | 100 → 97 % | 3.4 → 3.5 |
+| Protection / Sacré | 60 → 57 % | 4.2 → 4.6 | 77 → 57 % | 6.8 → 6.8 |
+| Sacré / Vindicte | 93 → 93 % | 3.2 → 3.2 | 93 → 97 % | 4.3 → 4.5 |
+
+Rien ne bouge au-delà de la marge : le Paladin reste tout aussi fort, on ne touche pas aux bonus de Dépense. **À surveiller** : l'arbre Protection (Dévotion, sans rapport avec ce changement) est le plus bas (57-77 %), avec des combats longs (déchaînement atteint dans 51-66 % des combats de gardien et de seigneur) ; à confirmer à 100 runs avant d'y toucher.
