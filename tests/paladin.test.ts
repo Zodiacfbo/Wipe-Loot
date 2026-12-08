@@ -151,14 +151,19 @@ describe('les Auras', () => {
     expect(c.enemies.map((e) => 200 - e.hp)).toEqual([10, 10]);
   });
 
-  it('les contreparties : Vindicte soigne moins, Concentration frappe moins fort (Dépenses d\'Attaque comprises)', () => {
+  it('les Auras n\'ont plus de contrepartie : Vindicte soigne autant, Concentration frappe aussi fort (8 décembre 2026)', () => {
     const vin = fight(['lieutenant'], ['lumiere_sacree'], {}, ['jugement'], 'vindicte');
+    const dev = fight(['lieutenant'], ['lumiere_sacree'], {}, ['jugement'], 'devotion');
     vin.player.hp = 40;
+    dev.player.hp = 40;
     play(vin, 'lumiere_sacree');
-    expect(vin.player.hp).toBe(40 + Math.floor(12 * 0.7));
+    play(dev, 'lumiere_sacree');
+    expect(vin.player.hp).toBe(dev.player.hp);
     const con = fight(['lieutenant'], ['frappe_pal'], {}, ['jugement'], 'concentration');
+    const dv = fight(['lieutenant'], ['frappe_pal'], {}, ['jugement'], 'devotion');
     play(con, 'frappe_pal', con.enemies[0].uid);
-    expect(200 - con.enemies[0].hp).toBeLessThan(6);
+    play(dv, 'frappe_pal', dv.enemies[0].uid);
+    expect(con.enemies[0].hp).toBe(dv.enemies[0].hp);
   });
 
   it('gain passif : 1 par tour, à la 1re Attaque (Vindicte) ou au 1er soin, même à PV pleins (Concentration)', () => {

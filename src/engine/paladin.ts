@@ -20,8 +20,8 @@ export const AURA_IDS: AuraId[] = ['devotion', 'vindicte', 'concentration'];
 /** Les trois Auras (textes de l'interface). */
 export const AURAS: Record<AuraId, { name: string; short: string; gain: string; bonus: string; cost: string }> = {
   devotion: { name: 'Aura de dévotion', short: 'Dévotion', gain: '+1 PS quand une attaque est entièrement bloquée', bonus: 'Dépenses +4 blocage', cost: '' },
-  vindicte: { name: 'Aura de vindicte', short: 'Vindicte', gain: '+1 PS à ta 1re Attaque du tour', bonus: 'Dépenses +3 dégâts', cost: 'soins −30 %' },
-  concentration: { name: 'Aura de concentration', short: 'Concentration', gain: '+1 PS à ton 1er soin du tour', bonus: 'Dépenses +2 PV de soin', cost: 'Attaques −20 %' },
+  vindicte: { name: 'Aura de vindicte', short: 'Vindicte', gain: '+1 PS à ta 1re Attaque du tour', bonus: 'Dépenses +3 dégâts', cost: '' },
+  concentration: { name: 'Aura de concentration', short: 'Concentration', gain: '+1 PS à ton 1er soin du tour', bonus: 'Dépenses +2 PV de soin', cost: '' },
 };
 
 /** Le bonus d'Aura ajouté à chaque Dépense. */
@@ -93,11 +93,10 @@ export function palHeal(c: CombatState, n: number): number {
   return healed;
 }
 
-/** Le montant d'un soin du Paladin : Lumière améliorée (cartes seulement), Avatar de lumière, Aura de vindicte. */
+/** Le montant d'un soin du Paladin : Lumière améliorée (cartes seulement), Avatar de lumière. */
 export function paladinHealAmount(c: CombatState, base: number): number {
   let heal = base + (c.playing ? c.gear?.healBonus ?? 0 : 0);
   if (power(c, 'avatar_lumiere')) heal = Math.floor(heal * 1.25);
-  if (auraOf(c) === 'vindicte') heal = Math.floor(heal * 0.7);
   return heal;
 }
 
@@ -112,10 +111,9 @@ export function paladinAttackBonus(c: CombatState, target: EnemyState): number {
   return dmg;
 }
 
-/** Le multiplicateur d'un coup du Paladin : Aura de concentration (Attaques −20 %), Aurore ardente (Dépenses ×2 contre les impies). */
+/** Le multiplicateur d'un coup du Paladin : Aurore ardente (Dépenses ×2 contre les impies). */
 export function paladinDamageMult(c: CombatState, target: EnemyState): number {
   let m = 1;
-  if (c.playing?.type === 'Attaque' && auraOf(c) === 'concentration') m *= 0.8;
   if (c.spending && c.gear?.aurore && isUnholy(target)) m *= 2;
   return m;
 }

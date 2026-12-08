@@ -73,11 +73,13 @@ Le **tag d'ennemi Mort-vivant / Démon** est conservé, sans changement.
 
 Le Paladin a **toujours une Aura active** parmi trois. Elles sont toutes disponibles dès le départ, comme les Postures du Guerrier.
 
-| Aura | Génération passive | Bonus des Dépenses | Contrepartie |
-|---|---|---|---|
-| 🛡️ **Dévotion** (départ) | +1 PS la 1re fois par tour qu'une attaque ennemie est **entièrement bloquée** | **+4 blocage** | Aucune |
-| ⚔️ **Vindicte** | +1 PS à ta **1re Attaque** de chaque tour | **+4 dégâts** | Tes soins sont réduits de 30 % |
-| ✨ **Concentration** | +1 PS à ton **1er soin** de chaque tour | **+3 PV de soin** | Tes Attaques infligent 20 % de dégâts en moins |
+| Aura | Génération passive | Bonus des Dépenses (en jeu) |
+|---|---|---|
+| 🛡️ **Dévotion** (départ) | +1 PS la 1re fois par tour qu'une attaque ennemie est **entièrement bloquée** | **+4 blocage** |
+| ⚔️ **Vindicte** | +1 PS à ta **1re Attaque** de chaque tour | **+3 dégâts** |
+| ✨ **Concentration** | +1 PS à ton **1er soin** de chaque tour | **+2 PV de soin** |
+
+**Plus de contrepartie (8 décembre 2026)** : avant, Vindicte réduisait tes soins de 30 % et Concentration tes Attaques de 20 %. Retirées pour que chaque Aura soit un bonus pur, plus simple à comprendre pour une classe « Jeu simple » (mesure au bot : `EQUILIBRAGE.md` §37.2).
 
 **Changer d'Aura :**
 - avec le bouton d'Aura à côté du héros ;
@@ -85,7 +87,7 @@ Le Paladin a **toujours une Aura active** parmi trois. Elles sont toutes disponi
 - **la PS est conservée** quand on change d'Aura (comme la rage du Guerrier depuis le 27 novembre 2026) ;
 - le bonus d'une Aura s'applique à toute Dépense jouée pendant qu'elle est active, quelle que soit la Dépense.
 
-**Le bonus s'ajoute à l'effet de la Dépense, en plus.** Exemple : *Verdict du templier* (18 dégâts) sous Dévotion inflige 18 dégâts **et** donne 4 blocage ; sous Vindicte, il inflige 22 dégâts.
+**Le bonus s'ajoute à l'effet de la Dépense, en plus.** Exemple : *Verdict du templier* (18 dégâts) sous Dévotion inflige 18 dégâts **et** donne 4 blocage ; sous Vindicte, il inflige 21 dégâts.
 
 **L'Aura de résistance** (Zones de feu) n'est plus une Aura : elle devient la carte *Résistance sacrée* du tronc commun (§5.1).
 
@@ -340,8 +342,8 @@ Si une spécialisation est trop forte, on ne touche qu'**un chiffre** : le bonus
 **Le code :** `src/engine/paladin.ts` (Puissance sacrée, Auras, Dépenses), `cards_paladin.ts` (53 cartes avec Frappe et Parade ; `OLD_PALADIN_CARDS` pour la conversion), sorts dans `spells.ts`, arbres dans `talents.ts`, Aura de départ `startAura` dans `run.ts`, paquet de départ `starterSwaps` dans `classes.ts`, conversion dans `save.ts` (run version 29, profil version 9), tests dans `tests/paladin.test.ts`.
 
 **Les règles précisées en codant :**
-- **Une Dépense** a le champ `holyCost` (3). Les Dépenses qui font des dégâts (Verdict du templier, Tempête divine, Sentence, Juste châtiment) sont des **Attaques** : Croisade, Conviction et la contrepartie de Concentration (−20 %) s'y appliquent. Les autres sont des Compétences.
-- **Le bonus d'Aura** arrive après l'effet de la Dépense, une fois (même doublée) : Dévotion +4 blocage, Concentration +3 PV, Vindicte un coup de 4 dégâts sur la cible (sur tous les ennemis pour une Dépense de zone : Tempête divine, Bouclier du vertueux, Aurore sacrée). **Sous Vindicte, une Dépense sans cible en demande une** (Parole de lumière, Mot de gloire…).
+- **Une Dépense** a le champ `holyCost` (3). Les Dépenses qui font des dégâts (Verdict du templier, Tempête divine, Sentence, Juste châtiment) sont des **Attaques** : Croisade et Conviction s'y appliquent. Les autres sont des Compétences.
+- **Le bonus d'Aura** arrive après l'effet de la Dépense, une fois (même doublée) : Dévotion +4 blocage, Concentration +2 PV, Vindicte un coup de 3 dégâts sur la cible (sur tous les ennemis pour une Dépense de zone : Tempête divine, Bouclier du vertueux, Aurore sacrée). **Sous Vindicte, une Dépense sans cible en demande une** (Parole de lumière, Mot de gloire…).
 - **Le gain passif d'Aura** : 1 par tour au plus. Concentration compte un soin lancé même à PV pleins. Dévotion compte une attaque entièrement bloquée pendant le tour ennemi. Ferveur du gardien s'y ajoute (2 pour la même attaque).
 - **Fin de l'ère** est automatique : une Dépense jouée à 5 PS les prend toutes. **Faveur divine** attend alors la Dépense suivante du tour ; elle se perd en fin de tour.
 - **Courroux vengeur** : les cartes ✦ (et Marteau de courroux, Faveur divine+) donnent 1 de plus ; les coups des Dépenses +4 dégâts. Le Jugement n'est pas une carte ✦.

@@ -37,3 +37,8 @@ export const AUTRES: Build[] = [
   ['Chaman Élém/Resto', 'chaman', 'elementaire', ['A', 'A', 'A', 'A', 'A'], 'restauration_ch', ['A', 'A', 'B']],
   ['Démoniste Démo/Destr', 'demoniste', 'demonologie', ['A', 'A', 'A', 'A', 'A'], 'destruction', ['A', 'A', 'A']],
 ];
+/** Builds en plus, lancés seulement si PROFIL les nomme (duree.sim) : les autres arbres d'une classe. */
+export const EXTRA: Build[] = [
+  ['Paladin Prot/Sacré', 'paladin', 'protection_pal', ['A', 'A', 'A', 'B', 'A'], 'sacre_pal', ['A', 'B', 'A']],
+  ['Paladin Sacré/Vind', 'paladin', 'sacre_pal', ['A', 'B', 'A', 'A', 'A'], 'vindicte', ['A', 'A', 'A']],
+];
