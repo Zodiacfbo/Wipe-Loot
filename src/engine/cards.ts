@@ -87,6 +87,8 @@ export interface CardDef {
   unplayable?: boolean;
   /** Commence le combat dans la main (une fois améliorée, pour Furie croissante). */
   innateUp?: boolean;
+  /** Commence toujours le combat dans la main (« Le début du jeu » : les cartes épiques de talent tirées trop tard). « Inné. » est ajouté au texte. */
+  innate?: boolean;
   icon: 'epee' | 'bouclier' | 'pouvoir' | 'feu' | 'sang';
   /** `g` : les effets de l'équipement et des talents, quand le texte en dépend (Exécution, Pourfendre). */
   text: (up: boolean, g?: ItemEffects) => string;
@@ -421,7 +423,7 @@ const WARRIOR_CARDS: Record<string, CardDef> = {
     play: (ctx) => powerCard(ctx, 'maitre_armes', 4, 'Maître d\'armes'),
   },
   frappe_mortelle: {
-    id: 'frappe_mortelle', name: 'Frappe mortelle', type: 'Attaque', rarity: 'epique', cost: 1, rageCost: 4,
+    id: 'frappe_mortelle', name: 'Frappe mortelle', type: 'Attaque', rarity: 'epique', cost: 1, rageCost: 2,
     needsTarget: true, icon: 'epee',
     text: (up, g) => `${up ? 24 : 18} dégâts. Ne peut plus être soigné. Armure fracassée ${1 + (g?.fractureDuration ?? 0)}.`,
     play: (ctx) => {
@@ -789,6 +791,12 @@ const WARRIOR_CARDS: Record<string, CardDef> = {
 };
 
 export const CARDS: Record<string, CardDef> = { ...WARRIOR_CARDS, ...MAGE_CARDS, ...DEMONISTE_CARDS, ...PRETRE_CARDS, ...VOLEUR_CARDS, ...PALADIN_CARDS, ...CHASSEUR_CARDS, ...DRUIDE_CARDS, ...CHAMAN_CARDS };
+// « Le début du jeu » (décembre 2026) : les cartes épiques de talent tirées trop tard deviennent Innées.
+for (const id of ['frappe_mortelle', 'avatar_lumiere', 'courroux_vengeur', 'gardien_rois', 'champ_pieges', 'coeur_sauvage', 'avatar_tempete', 'totem_marees', 'tempete_arcanique', 'pyrolance', 'fracas_glaciaire']) {
+  const def = CARDS[id];
+  const text = def.text;
+  CARDS[id] = { ...def, innate: true, text: (up, g) => `${text(up, g)} Inné.` };
+}
 
 /** La classe d'une carte. */
 export function cardClass(id: string): string {

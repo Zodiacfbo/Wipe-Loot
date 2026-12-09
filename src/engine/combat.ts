@@ -106,7 +106,7 @@ export function createCombat(
   c.draw = shuffle(c, deck.map((card) => ({ ...card })));
   // Cartes innées (Furie croissante+) : en haut de la pioche.
   // Gardien céleste : Ange gardien est Inné.
-  const innate = c.draw.filter((card) => (card.upgraded && CARDS[card.id].innateUp) || (card.id === 'ange_gardien' && gear.guardianInnate) || (card.id === 'eclipse' && gear.eclipseInnate));
+  const innate = c.draw.filter((card) => CARDS[card.id].innate || (card.upgraded && CARDS[card.id].innateUp) || (card.id === 'ange_gardien' && gear.guardianInnate) || (card.id === 'eclipse' && gear.eclipseInnate));
   c.draw = [...innate, ...c.draw.filter((card) => !innate.includes(card))];
   // Difficulté : les PV se règlent à la création de chaque ennemi (makeEnemy), sbires appelés en combat compris.
   if (mods) c.mods = mods;
@@ -1021,6 +1021,11 @@ export function endTurn(c: CombatState): void {
       if (e.submerged || c.phase !== 'player') continue;
       fx(c, { kind: 'tick', who: e.uid, amount: c.infernal, label: 'Seigneur infernal' });
       damageEnemy(c, e, c.infernal);
+    }
+    if (c.infernalTurns !== undefined && --c.infernalTurns <= 0) {
+      c.infernal = undefined;
+      c.infernalTurns = undefined;
+      log(c, 'Le Seigneur infernal retourne aux abîmes.');
     }
   }
   if (c.phase !== 'player') return;

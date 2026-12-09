@@ -275,11 +275,12 @@ const LIST: DemoCard[] = [
     },
   },
   {
-    id: 'recolte_ames', name: 'Récolte des âmes', type: 'Sort', rarity: 'epique', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `Consomme DoT et Malédictions : ${up ? '1,5× leurs dégâts' : 'leurs dégâts d\'un coup'}. +1 éclat chacun.`,
+    // « Le début du jeu » (décembre 2026) : les DoT et Malédictions restent ; 2 énergie (1 améliorée) au lieu de ×1,5.
+    id: 'recolte_ames', name: 'Récolte des âmes', type: 'Sort', rarity: 'epique', cost: 2, costUp: 1, needsTarget: true, icon: 'sang',
+    text: () => 'Inflige d\'un coup le reste de ses DoT et Malédictions. +1 éclat chacun.',
     play: (ctx) => {
       if (!ctx.target || ctx.target.dead) return;
-      if (reap(ctx.c, ctx.target, ctx.up ? 1.5 : 1) > 0) ctx.dealt = true; // ×1 (×1,5) depuis le 3 décembre 2026 (×2 et ×2,5 avant)
+      if (reap(ctx.c, ctx.target, 1, true) > 0) ctx.dealt = true;
     },
   },
 
@@ -485,9 +486,10 @@ const LIST: DemoCard[] = [
   },
   {
     id: 'seigneur_infernal', name: 'Seigneur infernal', type: 'Compétence', rarity: 'epique', cost: 2, shardCost: 2, needsTarget: false, exhaust: true, icon: 'feu',
-    text: (up) => `Un Seigneur infernal : ${up ? 16 : 12} dégâts à tous à chaque fin de tour. Épuisé.`,
+    text: (up) => `Un Seigneur infernal : ${up ? 16 : 12} dégâts à tous à la fin de tes 3 tours. Épuisé.`,
     play: (ctx) => {
       ctx.c.infernal = ctx.up ? 16 : 12;
+      ctx.c.infernalTurns = 3; // « Le début du jeu » : 3 tours, comme le Tyran (tout le combat avant)
       fx(ctx.c, { kind: 'banner', text: 'Le Seigneur infernal s\'écrase sur le champ de bataille !' });
     },
   },

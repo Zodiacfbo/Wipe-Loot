@@ -197,17 +197,18 @@ describe('DoT, Malédictions et éclats', () => {
     expect(e.hp).toBe(hp - Math.floor(6 * 1.3));
   });
 
-  it('Récolte des âmes : consomme les DoT et Malédictions, leurs dégâts restants tout de suite, +1 éclat par effet', () => {
+  it('Récolte des âmes : sans les retirer, les dégâts restants des DoT et Malédictions tout de suite, +1 éclat par effet', () => {
     const c = fight(['kragg'], ['recolte_ames']);
     const e = c.enemies[0];
     e.dots = [{ id: 'corruption', dmg: 4, turns: 2 }, { id: 'immolation', dmg: 2, turns: 3 }];
     e.curses = ['faiblesse'];
     const hp = e.hp;
-    expect(CARDS.recolte_ames.cost).toBe(1);
+    expect(CARDS.recolte_ames.cost).toBe(2);
     play(c, 'recolte_ames', e.uid);
     expect(hp - e.hp).toBe(8 + 6);
-    expect(e.dots).toEqual([]);
-    expect(e.curses).toEqual([]);
+    // « Le début du jeu » : les DoT et Malédictions restent.
+    expect(e.dots).toHaveLength(2);
+    expect(e.curses).toEqual(['faiblesse']);
     expect(c.shards).toBe(3);
   });
 

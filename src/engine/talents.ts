@@ -326,7 +326,7 @@ export const PALADIN_TREES: TreeDef[] = [
         t('jugement_croise', 'Jugement du croisé', 'Le Jugement te donne aussi 5 blocage.', { fx: { judgeBlock: 5 } })],
       [t('t_bouclier_divin', 'Bouclier divin', 'Ajoute ce sort à ta barre (1 énergie) : immunisé à tous les dégâts jusqu\'à ton prochain tour, mais tes Attaques font 50 % de dégâts en moins ce tour-ci.', { spell: 'bouclier_divin' }),
         t('t_marteau_jugement', 'Marteau du jugement', 'Ajoute ce sort à ta barre : Interruption, 6 dégâts, la cible est Contrôlée 1 tour.', { spell: 'marteau_jugement' })],
-      [t('ardent_defenseur', 'Ardent défenseur', 'Chaque Dépense te donne 2 Robustesse jusqu\'à la fin du tour.', { fx: { spendRobustesse: 2 } }),
+      [t('ardent_defenseur', 'Ardent défenseur', 'Chaque Dépense te donne 5 blocage.', { fx: { spendBlock: 5 } }),
         t('retribution', 'Rétribution', 'Juste châtiment ne coûte que 2 Puissance sacrée.', { fx: { retributionCost: 1 } })],
       [t('t_gardien_rois', 'Gardien des rois', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'gardien_rois' })],
     ],

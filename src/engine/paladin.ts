@@ -200,6 +200,7 @@ export function afterSpend(c: CombatState): void {
     p.robustesse += g.spendRobustesse;
     c.ardentRob = (c.ardentRob ?? 0) + g.spendRobustesse;
   }
+  if (g.spendBlock) gainBlock(c, g.spendBlock, false); // Ardent défenseur
   if (g.aurore) palHeal(c, 5);
   const first = (c.spendsThisTurn ?? 0) === 1;
   if (first && power(c, 'illumination')) {

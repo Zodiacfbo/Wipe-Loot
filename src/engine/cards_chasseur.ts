@@ -424,7 +424,7 @@ const LIST: HunterCard[] = [
     },
   },
   {
-    id: 'champ_pieges', name: 'Champ de pièges', type: 'Compétence', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, exhaust: true, icon: 'feu',
+    id: 'champ_pieges', name: 'Champ de pièges', type: 'Compétence', rarity: 'epique', cost: 0, needsTarget: false, exhaust: true, icon: 'feu',
     text: (_up, g) => `Pose un Piège explosif (${12 + (g?.trapBonus ?? 0)} dégâts) sur chaque ennemi. Épuisé.`,
     play: (ctx) => placeTrapAll(ctx.c, 'explosif', 12),
   },

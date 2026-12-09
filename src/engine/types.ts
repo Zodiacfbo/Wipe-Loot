@@ -517,6 +517,8 @@ export interface CombatState {
   petSacrificed?: boolean;
   /** Le Seigneur infernal : dégâts à tous les ennemis à la fin de chacun de tes tours. */
   infernal?: number;
+  /** Les tours qui restent au Seigneur infernal (3 depuis « Le début du jeu » ; absent : tout le combat, ancien combat en cours). */
+  infernalTurns?: number;
   /** Démonologie : le démon majeur invoqué (Succube, Molosse, Rôdeur) et ses tours restants. */
   major?: { id: MajorId; turns: number };
   /** Démonologie : la Légion (diablotins, 0 au début de chaque combat), la Frénésie du tour, et le Tyran invoqué. */

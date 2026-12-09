@@ -403,8 +403,9 @@ export function seedTick(c: CombatState, e: EnemyState): void {
 }
 
 /** Les sorts de la Récolte des âmes : dégâts (par la voie des Sorts) et éclats. */
-export function reap(c: CombatState, e: EnemyState, mult: number): number {
-  const { left, count } = reapAfflictions(c, e);
+export function reap(c: CombatState, e: EnemyState, mult: number, keep = false): number {
+  // keep : Récolte des âmes ne retire plus les DoT et Malédictions (« Le début du jeu »).
+  const { left, count } = keep ? { left: dotsLeft(c, e), count: afflictionCount(e) } : reapAfflictions(c, e);
   if (count === 0) return 0;
   const dmg = playerAttack(c, e, Math.floor(left * mult));
   gainShards(c, count);

@@ -204,7 +204,7 @@ const LIST: PaladinCard[] = [
   },
   {
     id: 'courroux_vengeur', name: 'Courroux vengeur', type: 'Compétence', rarity: 'epique', cost: 2, costUp: 1, exhaust: true, needsTarget: false, icon: 'pouvoir',
-    text: () => '3 tours : tes cartes ✦ donnent 1 de plus, Dépenses +4 dégâts. Épuisé.',
+    text: () => '3 tours : cartes ✦ +1 de plus, Dépenses +4 dégâts. Épuisé.',
     play: (ctx) => {
       ctx.c.courroux = 3;
       fx(ctx.c, { kind: 'buff', who: 'player', label: 'Courroux vengeur' });
@@ -300,7 +300,7 @@ const LIST: PaladinCard[] = [
   },
   {
     id: 'gardien_rois', name: 'Gardien des rois', type: 'Pouvoir', rarity: 'epique', cost: 2, costUp: 1, needsTarget: false, icon: 'bouclier',
-    text: () => 'Tes Dépenses donnent +6 blocage. Attaque bloquée : 3 dégâts en retour.',
+    text: () => 'Dépenses : +6 blocage. Attaque bloquée : 3 dégâts en retour.',
     play: (ctx) => powerCard(ctx, 'gardien_rois', 1, 'Gardien des rois'),
   },
 
@@ -402,8 +402,8 @@ const LIST: PaladinCard[] = [
     play: (ctx) => powerCard(ctx, 'illumination', 1, 'Illumination'),
   },
   {
-    id: 'avatar_lumiere', name: 'Avatar de lumière', type: 'Pouvoir', rarity: 'epique', cost: 3, costUp: 2, needsTarget: false, icon: 'pouvoir',
-    text: () => 'Soins +25 %. Chaque soin : la moitié en dégâts à un ennemi au hasard.',
+    id: 'avatar_lumiere', name: 'Avatar de lumière', type: 'Pouvoir', rarity: 'epique', cost: 2, costUp: 1, needsTarget: false, icon: 'pouvoir',
+    text: () => 'Soins +25 %. Chaque soin : moitié en dégâts à un ennemi au hasard.',
     play: (ctx) => powerCard(ctx, 'avatar_lumiere', 1, 'Avatar de lumière'),
   },
 ];

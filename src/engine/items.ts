@@ -169,7 +169,8 @@ export interface ItemEffects {
   judgeHeal?: number; // Sagesse : le Jugement soigne X PV
   spendRefund?: number; // Lumière infusée : la 1re Dépense du tour rend X Puissance sacrée
   judgeBlock?: number; // Jugement du croisé : le Jugement donne X blocage
-  spendRobustesse?: number; // Ardent défenseur : chaque Dépense donne X Robustesse jusqu'à la fin du tour
+  spendRobustesse?: number; // ancien Ardent défenseur : chaque Dépense donne X Robustesse jusqu'à la fin du tour
+  spendBlock?: number; // Ardent défenseur (« Le début du jeu ») : chaque Dépense donne X blocage
   retributionCost?: number; // Rétribution : Juste châtiment coûte X Puissance sacrée de moins
   startHoly?: number; // Élan sacré : commence chaque combat avec X Puissance sacrée
   judgeDmg?: number; // Jugement aiguisé : le Jugement inflige +X dégâts
@@ -715,7 +716,7 @@ for (const k of ['startRage', 'rageOnHpLoss', 'executeAlways', 'maxRage', 'turnR
 // Les bonus aux Attaques servent au Guerrier, au Voleur et au Paladin.
 // Les effets secondaires des armes (sous 50 %, premier coup, Brûlure, Dragons…) valent pour les Attaques et les Sorts : seuls ces bonus-ci restent propres aux Attaques.
 for (const k of ['attackBonus', 'bleedFirstAttack', 'bleedBonus', 'pierceBonus'] as const) KEY_CLASSES[k] = ['guerrier', 'voleur', 'paladin', 'chasseur', 'chaman', 'druide'];
-for (const k of ['purifyFree', 'judgeHeal', 'spendRefund', 'judgeBlock', 'spendRobustesse', 'retributionCost', 'startHoly', 'judgeDmg', 'finEre', 'holyBonus', 'vengeanceDivine', 'aurore'] as const) KEY_CLASSES[k] = ['paladin'];
+for (const k of ['purifyFree', 'judgeHeal', 'spendRefund', 'judgeBlock', 'spendRobustesse', 'spendBlock', 'retributionCost', 'startHoly', 'judgeDmg', 'finEre', 'holyBonus', 'vengeanceDivine', 'aurore'] as const) KEY_CLASSES[k] = ['paladin'];
 for (const k of ['sinisterBonus', 'poisonBonus', 'finisherBonus', 'kidneyDelay', 'ruthless', 'startCombo', 'weaponMaster', 'openerBonus', 'openerCombo', 'evadeBonus', 'longStealth', 'stormblade'] as const) KEY_CLASSES[k] = ['voleur'];
 for (const k of ['startCharges', 'burnBonus', 'firstSpellFree', 'chargeBonus'] as const) KEY_CLASSES[k] = ['mage'];
 KEY_CLASSES.spellBonus = ['mage', 'demoniste', 'pretre', 'paladin', 'chaman', 'druide'];

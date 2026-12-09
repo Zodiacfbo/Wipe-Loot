@@ -185,7 +185,7 @@ const LIST: ShamanCard[] = [
   totemCard('totem_orage', 'orage', 'Totem de l\'orage', 'rare', (up) => `début de ton tour, ${up ? 5 : 3} dégâts au hasard. Sorts +${up ? 2 : 1}.`, (up) => (up ? 5 : 3), (up) => (up ? 2 : 1), 2),
   {
     id: 'avatar_tempete', name: 'Avatar de la tempête', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Chaque fois que tu joues un Sort, un éclair inflige ${up ? 7 : 5} dégâts au hasard.`,
+    text: (up) => `Chaque Sort joué : un éclair inflige ${up ? 7 : 5} dégâts au hasard.`,
     play: (ctx) => powerCard(ctx, 'avatar_tempete', ctx.up ? 7 : 5, 'Avatar de la tempête'),
   },
 
