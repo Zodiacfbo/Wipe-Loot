@@ -2,6 +2,7 @@
 // Les cartes et les ennemis s'appuient sur ces fonctions.
 import { ENEMIES, TUNING, hasTag, intentAt } from './enemies';
 import { random, shuffle } from './rng';
+import { HP_BEFORE_RAISE } from './hp_raise';
 import { demonOnDeath, soulstoneRise } from './demoniste';
 import { absorbAegis, gainAegis, onPriestHealed } from './pretre';
 import { onRogueHit, rogueOnDeath } from './voleur';
@@ -34,6 +35,13 @@ export function scaleOf(c: CombatState, def: { boss?: boolean; elite?: boolean }
 export function makeEnemy(c: CombatState, id: string, hp?: number): EnemyState {
   const def = ENEMIES[id];
   let max = hp ?? def.hpMin + Math.floor(random(c) * (def.hpMax - def.hpMin + 1));
+  // « Le début du jeu » : la hausse des PV de base des Profondeurs arrive par tiers (difficultés 1 à 3).
+  const before = HP_BEFORE_RAISE[id];
+  if (hp === undefined && before && c.mods && (c.mods.hpRaise ?? 1) < 1) {
+    const ratio = (before[0] + before[1]) / (def.hpMin + def.hpMax);
+    const old = Math.round(max * ratio);
+    max = Math.round(old + (max - old) * (c.mods.hpRaise ?? 1));
+  }
   // Difficulté : le même pourcentage de PV pour tous les ennemis d'une catégorie, sbires appelés en combat compris.
   if (c.mods) {
     // La Nécropole : des PV de base en plus pour les ennemis normaux d'un combat normal et pour les sbires d'un gardien ou d'un seigneur (+10 ; rats du Charnier +5).

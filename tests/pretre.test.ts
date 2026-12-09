@@ -533,7 +533,7 @@ describe('le profil du Prêtre', () => {
       talents: { pretre: { discipline: ['A', 'B'], sacre: [], ombre: ['A'] }, guerrier: { armes: ['A'] } } };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(14);
+    expect(p.version).toBe(15);
     expect(p.talents.pretre).toBeUndefined();
     expect(p.talents.guerrier).toEqual({ armes: ['A'] });
     expect(p.pretreRework).toBe(true);

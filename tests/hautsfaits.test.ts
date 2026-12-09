@@ -50,7 +50,7 @@ describe('les hauts faits', () => {
     const old = { version: 13, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 2, wins: 0 }, talents: {}, startClass: 'mage', unlockedClasses: ['mage'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: { vulkhar: 1 } };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(14);
+    expect(p.version).toBe(15);
     expect(Object.keys(p.hf ?? {})).toEqual(expect.arrayContaining(['pa_premier_pas', 'pa_vulkhar']));
     expect(p.hfIntro).toBe(Object.keys(p.hf ?? {}).length);
     expect(p.hfNew).toEqual(Object.keys(p.hf ?? {}));

@@ -102,7 +102,7 @@ import { siteOf, versionLabel } from './version';
 import { CHECK_EVERY_MS, checkUpdate, update } from './update';
 import { changePassword, cloud, initCloud, logRun, markMessagesSeen, markNewsRead, messagesUnread, newsLastRead, newsUnread, refreshNews, sendMessage, shownNews, signIn, signOut, signUp } from './cloud';
 import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, confirmError, passwordError, pseudoError, type MessageType } from './cloud_logic';
-import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
+import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, talentPointsAt, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
 import { freezeThreshold } from './engine/actions';
 import { CLASSES, CLASS_BY_ID, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
@@ -1832,7 +1832,7 @@ function titleScreen(): string {
         <span><img class="px" src="${A('icone_pouvoir.png')}" alt="">${hero.resource}</span>
       </div>
       ${lvl.needed ? `<div class="barre-xp"><div style="width:${pct}%"></div><span>${lvl.into} / ${lvl.needed} expérience</span></div>` : masteryBar(masteryOfXp(profile.classes[cls]?.xp ?? 0))}
-      <button type="button" class="gros-bouton secondaire" data-action="talents">Talents · ${pointsUsed(alloc)}/${lvl.level} points</button>
+      <button type="button" class="gros-bouton secondaire" data-action="talents">Talents · ${pointsUsed(alloc)}/${talentPointsAt(lvl.level)} points</button>
       <button type="button" class="gros-bouton secondaire" data-action="classes">Classes${unlocks > 0 ? ` · ${unlocks} à débloquer` : ''}</button>
     </section>
     <section class="hall-expedition">
@@ -2755,12 +2755,12 @@ function activeClass(profile = loadProfile()): string {
 function classProgressHtml(profile: ReturnType<typeof loadProfile>, cls: string): string {
   const lvl = classLevel(profile, cls);
   const pct = lvl.needed ? Math.round((lvl.into / lvl.needed) * 100) : 100;
-  const used = pointsUsed(clampAlloc(profile.talents[cls] ?? emptyAlloc(cls), lvl.level, cls));
+  const used = pointsUsed(clampAlloc(profile.talents[cls] ?? emptyAlloc(cls), talentPointsAt(lvl.level), cls));
   const entry = profile.classes[cls];
   const unlocked = profile.difficulty?.[cls] ?? 0;
   const tag = (text: string, cls2 = '') => `<span class="type-talent ${cls2}">${text}</span>`;
   const tags = [
-    tag(`Talents ${used}/${lvl.level}`),
+    tag(`Talents ${used}/${talentPointsAt(lvl.level)}`),
     unlocked > 0 ? tag(`Meilleure victoire : difficulté ${unlocked - 1}`) : tag('Pas encore de victoire'),
     entry?.wins ? tag(`${entry.wins} victoire${entry.wins > 1 ? 's' : ''}`) : '',
     entry?.legendary && ITEMS[entry.legendary] ? tag(`Légendaire forgé : ${ITEMS[entry.legendary].name}`, 'r-legendaire') : '',
@@ -2773,7 +2773,7 @@ function classProgressHtml(profile: ReturnType<typeof loadProfile>, cls: string)
 function myAlloc(): TalentAlloc {
   const profile = loadProfile();
   const cls = activeClass(profile);
-  return clampAlloc(profile.talents[cls] ?? emptyAlloc(cls), classLevel(profile, cls).level, cls);
+  return clampAlloc(profile.talents[cls] ?? emptyAlloc(cls), talentPointsAt(classLevel(profile, cls).level), cls);
 }
 
 /** Les trois sortes de talents : la forme de l'icône change (rond, carré, grand cadre violet). */
@@ -2817,7 +2817,7 @@ function talentScreen(run?: RunState): string {
   const profile = loadProfile();
   const cls = run ? run.classId : activeClass(profile);
   const alloc = run ? allocOfRun(run) : myAlloc();
-  const points = run ? pointsUsed(alloc) : classLevel(profile, cls).level;
+  const points = run ? pointsUsed(alloc) : talentPointsAt(classLevel(profile, cls).level);
   const left = run ? 0 : points - pointsUsed(alloc);
   const trees = treesFor(cls);
   const sel = ui.talentSel && trees.some((tr) => tr.id === ui.talentSel!.tree) ? ui.talentSel : null;
@@ -2889,9 +2889,9 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
       <div class="legende-talents">
         <span><i class="forme k-passif"></i>Passif</span><span><i class="forme k-sort"></i>Sort de barre</span><span><i class="forme k-epique"></i>Carte épique</span>
       </div>
-      <p class="resume-talents">1 point par niveau. Un talent par palier, de haut en bas. Deux arbres au plus. Gratuit à changer entre deux expéditions.</p>
+      <p class="resume-talents">2 points au niveau 1, puis 1 par niveau. Un talent par palier, de haut en bas. Deux arbres au plus. Gratuit à changer entre deux expéditions.</p>
       <details class="regles-talents"><summary>Toutes les règles</summary><ul>
-        <li>1 point par niveau de classe.</li>
+        <li>2 points au niveau 1, puis 1 de plus par niveau de classe (10 au niveau 9).</li>
         <li>Un palier coûte 1 point, la carte épique ${EPIC_TIER_COST} : un arbre complet en coûte ${4 + EPIC_TIER_COST}, tu ne peux en finir qu'un seul.</li>
         <li>Un seul talent par palier.</li>
         <li>Deux arbres au plus : un principal (jusqu'à ${4 + EPIC_TIER_COST} points), un secondaire à ${SECONDARY_MAX_POINTS} points au plus.</li>
@@ -2955,7 +2955,7 @@ function talentCard(cls: string, alloc: TalentAlloc, left: number, sel: { tree: 
     note = `Il t'en reste ${left}. Retire des talents ailleurs pour finir cet arbre.`;
   } else if (sel.tier === picks.length) {
     button = '<button type="button" class="gros-bouton" disabled>Plus de point à placer</button>';
-    note = 'Tu gagnes 1 point par niveau de classe.';
+    note = 'Tu gagnes 1 point par niveau de classe, jusqu\'à 10.';
   } else {
     button = '<button type="button" class="gros-bouton" disabled>Palier fermé</button>';
     note = `Prends d'abord un talent du palier ${picks.length + 1} de ${tree.name}.`;
@@ -3286,10 +3286,11 @@ function overlayHtml(run: RunState | null): string {
   // Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, on le dit une fois, hors expédition.
   if (!ui.overlay && !run && !tutoActive()) {
     const prof = loadProfile();
-    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.hfIntro) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
+    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.talentBonus || prof.hfIntro) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
       cloud.notice = [
         prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
         prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
+        prof.talentBonus ? 'Nouveau : un point de talent de plus à chaque niveau (2 au niveau 1, 10 au niveau 9). Un point t\'attend pour chaque classe : place-le dans l\'écran des talents.' : '',
         prof.pretreRework ? 'Le Prêtre a changé : plus de jauge de Foi ni d\'Insanité. Trois façons de convertir : le Sacré transforme les soins en dégâts, la Discipline les dégâts en Égide, l\'Ombre les dégâts en soins. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
         prof.hfIntro ? `🏆 La guilde tient maintenant tes hauts faits : ${prof.hfIntro} déjà gagné${prof.hfIntro > 1 ? 's' : ''} ! Retrouve-les avec tes records dans le 📜 Carnet.` : '',
       ].filter(Boolean).join('\n\n');
@@ -3928,12 +3929,13 @@ function handleClick(ev: MouseEvent): void {
       ui.overlay = null;
       // Refonte du Paladin : le message n'est montré qu'une fois.
       const prof = loadProfile();
-      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.hfIntro) {
+      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.talentBonus || prof.hfIntro) {
         delete prof.hfIntro;
         delete prof.paladinRework;
         delete prof.pretreRework;
         delete prof.demonisteRework;
         delete prof.talentRule;
+        delete prof.talentBonus;
         saveProfile(prof);
       }
       // « Voir le carnet » (message des hauts faits) : on ouvre le carnet sur les hauts faits.
@@ -4098,7 +4100,7 @@ function handleClick(ev: MouseEvent): void {
       const profile = loadProfile();
       const cls = activeClass(profile);
       const alloc = myAlloc();
-      if (toggleTalent(alloc, el.dataset.tree as TreeId, Number(el.dataset.tier), el.dataset.choice as Choice, classLevel(profile, cls).level, cls)) {
+      if (toggleTalent(alloc, el.dataset.tree as TreeId, Number(el.dataset.tier), el.dataset.choice as Choice, talentPointsAt(classLevel(profile, cls).level), cls)) {
         profile.talents[cls] = alloc;
         saveProfile(profile);
       }

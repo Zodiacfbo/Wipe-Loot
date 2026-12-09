@@ -430,7 +430,7 @@ describe('la conversion de l\'ancien Paladin', () => {
       talents: { paladin: { vindicte: ['A', 'B'], sacre_pal: [], protection_pal: [] }, guerrier: { armes: ['A'] } } };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(14);
+    expect(p.version).toBe(15);
     expect(p.talents.paladin).toBeUndefined();
     expect(p.talents.guerrier).toEqual({ armes: ['A'] });
     expect(p.paladinRework).toBe(true);

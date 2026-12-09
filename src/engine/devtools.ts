@@ -6,7 +6,7 @@ import { MAX_LEVEL, xpForLevel } from './xp';
 import { lastActOf } from './acts';
 import { BOSS_ENCOUNTER_3, ELITE_ENCOUNTERS_3 } from './enemies_acte3';
 import { startEncounter, startNextAct } from './run';
-import { clampAlloc, emptyAlloc } from './talents';
+import { clampAlloc, emptyAlloc, talentPointsAt } from './talents';
 import type { Profile } from './save';
 import type { RunState } from './types';
 
@@ -16,7 +16,7 @@ export { xpForLevel };
 export function devSetLevel(profile: Profile, classId: string, level: number): void {
   profile.classes[classId] = { xp: xpForLevel(level) };
   const alloc = profile.talents[classId];
-  if (alloc) profile.talents[classId] = clampAlloc(alloc, Math.max(1, Math.min(MAX_LEVEL, level)), classId);
+  if (alloc) profile.talents[classId] = clampAlloc(alloc, talentPointsAt(Math.max(1, Math.min(MAX_LEVEL, level))), classId);
 }
 
 /** Remet une classe à zéro : niveau 1, talents vides, difficulté 0. */

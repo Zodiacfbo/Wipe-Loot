@@ -214,6 +214,8 @@ export interface CombatMods {
   undeadRise?: boolean;
   /** Nécropole, niveau 10 : la mécanique des seigneurs arrive un tour plus tôt. */
   lordHaste?: boolean;
+  /** Part de la hausse des PV de base des Profondeurs (« Le début du jeu ») ; absent = toute la hausse. */
+  hpRaise?: number;
 }
 
 export interface EnemyState {

@@ -59,7 +59,7 @@ describe('les niveaux de difficulté', () => {
     const v = boss.enemies[0];
     expect(v.maxHp).toBe(Math.round(225 * (1 + 10 * SCALING.hpPerLevel)));
     expect(v.buffs.puissance).toBe(2);
-    expect(boss.enrageTurn).toBe(13 - 2);
+    expect(boss.enrageTurn).toBe(13 - 3);
     const elite = createCombat(ELITE_ENCOUNTERS[0], deck, 80, 80, 5, 100, {}, ['charge'], m);
     expect(elite.enemies[0].maxHp).toBe(Math.round(86 * (1 + 10 * SCALING.hpPerLevel)));
     expect(elite.enemies[0].buffs.puissance).toBe(1);
@@ -89,7 +89,8 @@ describe('« Ce qui t\'attend » : les contraintes regroupées', () => {
     expect(difficultySummary(0)).toEqual([]);
     const d2 = difficultySummary(2);
     expect(d2[0].label).toBe('Seigneurs');
-    expect(d2[0].text).toContain('se déchaînent 2 tours plus tôt');
+    expect(d2[0].text).toContain('se déchaînent 1 tour plus tôt');
+    expect(difficultySummary(5)[0].text).toContain('se déchaînent 2 tours plus tôt');
     const d10 = difficultySummary(10);
     expect(d10.map((x) => x.label)).toEqual(['Seigneurs', 'Gardiens', 'Ennemis', 'Toi', 'Or et vendeur']);
     expect(d10[0].text).toContain('2 Puissance');
@@ -134,5 +135,25 @@ describe('les ennemis normaux montent plus vite (5 décembre 2026)', () => {
     expect(squelette).toBeGreaterThanOrEqual(16 + 10);
     expect(squelette).toBeLessThanOrEqual(17 + 10);
     expect(makeEnemy(fight(0), 'molosse', 20).maxHp).toBe(20); // les Profondeurs : rien en difficulté 0
+  });
+});
+
+describe('« Le début du jeu » (9 décembre 2026)', () => {
+  it('le déchaînement : un tour de plus en difficulté 0, un de moins aux difficultés 2, 5 et 8', () => {
+    const turn = (lv: number) => createCombat(BOSS_ENCOUNTER, deck, 80, 80, 5, 100, {}, ['charge'], difficultyMods(lv)).enrageTurn;
+    expect([0, 1, 2, 4, 5, 7, 8, 10].map(turn)).toEqual([14, 13, 12, 12, 11, 11, 10, 10]);
+    const elite = (lv: number) => createCombat(ELITE_ENCOUNTERS[0], deck, 80, 80, 5, 100, {}, ['charge'], difficultyMods(lv)).enrageTurn;
+    expect([0, 1, 2, 5, 8].map(elite)).toEqual([10, 9, 8, 7, 6]);
+  });
+
+  it('la hausse des PV de base arrive par tiers ; toute la hausse dans la Nécropole', () => {
+    const hp = (lv: number) => createCombat(ELITE_ENCOUNTERS[0], deck, 80, 80, 5, 100, {}, ['charge'], difficultyMods(lv)).enemies[0].maxHp;
+    // Sœur Cendrine : 75 avant la hausse, 86 après ; puis +2 % par niveau.
+    expect(hp(0)).toBe(75);
+    expect(hp(1)).toBe(Math.round(Math.round(75 + 11 / 3) * 1.02));
+    expect(hp(2)).toBe(Math.round(Math.round(75 + 22 / 3) * 1.04));
+    expect(hp(3)).toBe(Math.round(86 * 1.06));
+    expect(difficultyMods(0, 'necropole').hpRaise).toBe(1);
+    expect(difficultyMods(0).hpRaise).toBe(0);
   });
 });

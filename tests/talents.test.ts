@@ -208,3 +208,27 @@ describe('un sort donné par deux arbres (talents en double)', () => {
     expect(barCapacity(both)).toBe(barCapacity(one));
   });
 });
+
+describe('« Le début du jeu » (9 décembre 2026) : les points de talent', () => {
+  it('2 points au niveau 1, un de plus par niveau, 10 au plus', async () => {
+    const { talentPointsAt } = await import('../src/engine/talents');
+    expect([1, 2, 3, 4, 9, 10].map(talentPointsAt)).toEqual([2, 3, 4, 5, 10, 10]);
+  });
+
+  it('un ancien profil garde ses talents et reçoit le message une fois', async () => {
+    const { vi } = await import('vitest');
+    const { loadProfile } = await import('../src/engine/save');
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    const old = { version: 14, hf: {}, discoveredItems: [], guildChest: [], classes: { mage: { xp: 0 } }, stats: { runs: 1, wins: 0 }, talents: { mage: { arcane: ['A'], feu: [], givre: [] } }, startClass: 'mage', unlockedClasses: ['mage'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+    store.set('wipe-and-loot:/:profil', JSON.stringify(old));
+    const p = loadProfile();
+    expect(p.version).toBe(15);
+    expect(p.talentBonus).toBe(true);
+    expect(p.talents.mage.arcane).toEqual(['A']);
+    // Un profil sans classe (premier lancement) : pas de message.
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...old, classes: {}, talents: {} }));
+    expect(loadProfile().talentBonus).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+});

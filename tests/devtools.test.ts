@@ -24,7 +24,7 @@ describe('l\'outil de test', () => {
     p.talents.paladin = { sacre_pal: ['A', 'A', 'A', 'A', 'A'], protection_pal: ['A', 'A'], vindicte: [] };
     devSetLevel(p, 'paladin', 3);
     expect(classLevel(p, 'paladin').level).toBe(3);
-    expect(Object.values(p.talents.paladin).flat()).toHaveLength(3);
+    expect(Object.values(p.talents.paladin).flat()).toHaveLength(4); // niveau 3 : 4 points (« Le début du jeu »)
   });
 
   it('remet une classe à zéro, débloque les classes et les difficultés', () => {

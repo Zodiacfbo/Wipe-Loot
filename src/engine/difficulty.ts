@@ -3,6 +3,8 @@
 // Gagner une run avec une classe débloque le niveau suivant pour cette classe.
 // Référence : docs/CONCEPT.md (§15.2)
 
+import { hpRaiseShare } from './hp_raise';
+
 export const MAX_DIFFICULTY = 10;
 
 /**
@@ -28,13 +30,13 @@ export function lordScalingText(): string {
 export const DIFFICULTY_TEXT: string[] = [
   'Difficulté normale.',
   'Les gardiens sont plus fréquents sur la carte.',
-  'Les gardiens et les seigneurs se déchaînent 2 tours plus tôt.',
+  'Les gardiens et les seigneurs se déchaînent 1 tour plus tôt.',
   'Le feu de camp soigne 25 % des PV max au lieu de 30 %.',
   'Tu commences l\'expédition avec 80 % de tes PV.',
-  'Une relève de moins (2).',
+  'Une relève de moins (2). Gardiens et seigneurs se déchaînent encore 1 tour plus tôt.',
   'Ton paquet de départ contient une Malédiction.',
   'Tu gagnes 25 % d\'or en moins, et le vendeur gobelin est 20 % plus cher.',
-  'Les récompenses de combat proposent 2 cartes au lieu de 3.',
+  'Les récompenses de combat proposent 2 cartes au lieu de 3. Gardiens et seigneurs se déchaînent encore 1 tour plus tôt.',
   'Les gardiens commencent chaque combat avec 1 Puissance.',
   'Les seigneurs se renforcent : ils commencent chaque combat avec 2 Puissance.',
 ];
@@ -62,7 +64,9 @@ export interface DifficultyMods {
   normalDmg: number; // multiplicateur de dégâts
   eliteDmg: number;
   bossDmg: number; // dégâts des seigneurs
-  enrageEarlier: number; // tours d'avance de l'enrage (boss secondaires et boss)
+  enrageEarlier: number; // tours d'avance de l'enrage (boss secondaires et boss) ; −1 en difficulté 0 (un tour de plus)
+  /** Part de la hausse des PV de base des Profondeurs (« Le début du jeu ») : 0 en difficulté 0, 1/3, 2/3, puis 1 ; toujours 1 dans la Nécropole. */
+  hpRaise: number;
   bossEnrageEarlier: number; // tours d'avance en plus pour les seigneurs
   campfireHeal: number; // part des PV max soignée au feu de camp
   startHpRatio: number; // PV au départ de la run
@@ -96,7 +100,7 @@ export function difficultySummary(level: number, exp?: string): { icon: string; 
   };
   add('⚔️', 'Seigneurs', [
     `${pct(m.bossHp)} de PV, ${pct(m.bossDmg)} de dégâts`,
-    (m.enrageEarlier + m.bossEnrageEarlier) > 0 && `se déchaînent ${m.enrageEarlier + m.bossEnrageEarlier} tours plus tôt`,
+    (m.enrageEarlier + m.bossEnrageEarlier) > 0 && `se déchaînent ${m.enrageEarlier + m.bossEnrageEarlier} tour${m.enrageEarlier + m.bossEnrageEarlier > 1 ? 's' : ''} plus tôt`,
     m.bossPuissance > 0 && `${m.bossPuissance} Puissance au départ`,
     m.lordHaste && 'leur mécanique arrive un tour plus tôt',
   ]);
@@ -131,6 +135,7 @@ export function difficultyMods(level: number, exp?: string): DifficultyMods {
   const at = (n: number) => Math.min(level, MAX_DIFFICULTY) >= n;
   return {
     ...m,
+    hpRaise: 1,
     normalHp: m.normalHp * NECRO_NORMAL_HP,
     normalFlat: NECRO_NORMAL_FLAT,
     minionFlat: NECRO_MINION_FLAT,
@@ -155,7 +160,9 @@ function baseMods(level: number): DifficultyMods {
     normalDmg: 1 + NORMAL_SCALING.dmgPerLevel * lv,
     eliteDmg: dmg,
     bossDmg: dmg,
-    enrageEarlier: at(2) ? 2 : 0,
+    // « Le début du jeu » (9 décembre 2026) : un tour de plus en difficulté 0, puis un tour de moins aux difficultés 2, 5 et 8.
+    enrageEarlier: at(8) ? 3 : at(5) ? 2 : at(2) ? 1 : at(1) ? 0 : -1,
+    hpRaise: hpRaiseShare(lv),
     bossEnrageEarlier: 0,
     campfireHeal: at(3) ? 0.25 : 0.3,
     startHpRatio: at(4) ? 0.8 : 1,

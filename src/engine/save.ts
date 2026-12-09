@@ -334,7 +334,7 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 14;
+  version: 15;
   /** Les hauts faits obtenus : id → date (ms) (hautsfaits.ts, décembre 2026). */
   hf?: Record<string, number>;
   /** Le carnet du héros : compteurs, records, dernières expéditions (depuis la version 14). */
@@ -357,6 +357,8 @@ export interface Profile extends ProgressProfile, ArchiveProfile {
   demonisteRework?: boolean;
   /** Règle des deux arbres (1er décembre 2026) : des talents ont été retirés (trois arbres ou 4 + 4), un message le dit une fois. */
   talentRule?: boolean;
+  /** « Le début du jeu » (9 décembre 2026, version 15) : un point de talent de plus par niveau, un message le dit une fois. */
+  talentBonus?: boolean;
   /** Le dernier niveau de difficulté choisi dans le hall. */
   lastDifficulty: number;
   /** La Nécropole céleste (décembre 2026) : l'expédition choisie dans le hall, et sa propre échelle de difficulté. */
@@ -480,7 +482,12 @@ export function loadProfile(): Profile {
         if (given.length) { prof.hfIntro = given.length; prof.hfNew = given; }
         p.version = 14;
       }
-      if (p.version === 14 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 14) {
+        // « Le début du jeu » (9 décembre 2026) : un point de talent de plus par niveau ; rien n'est retiré, un message le dit une fois.
+        if (Object.keys((p.classes ?? {}) as object).length > 0) p.talentBonus = true;
+        p.version = 15;
+      }
+      if (p.version === 15 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -490,7 +497,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 14, hf: {}, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 15, hf: {}, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

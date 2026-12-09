@@ -538,6 +538,12 @@ export function tierCost(tier: number): number {
 }
 
 /** Les points dépensés dans un arbre (7 pour un arbre complet). */
+/** « Le début du jeu » (9 décembre 2026) : un point de plus à chaque niveau (2 au niveau 1), 10 au plus (atteint au niveau 9). */
+export const MAX_TALENT_POINTS = 10;
+export function talentPointsAt(level: number): number {
+  return Math.max(0, Math.min(MAX_TALENT_POINTS, level + 1));
+}
+
 export function treePoints(picks: Choice[]): number {
   return picks.reduce((a, _c, tier) => a + tierCost(tier), 0);
 }
