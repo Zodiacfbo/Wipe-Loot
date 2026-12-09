@@ -84,6 +84,11 @@ export interface ItemEffects {
   barrageDraw?: number; // Barrage arcanique pioche X de plus
   barrageFree?: number; // Esprit clair : Barrage arcanique coûte 0
   secondTurnDraw?: number; // Méditation : pioche X de plus au 2e tour
+  aegisThorns?: number; // Égide vengeresse : l'attaquant qui touche ton Égide subit X dégâts
+  martyrDraw?: number; // Esprit martyr : 15 Égide ou plus au début du tour, pioche X
+  armedFaith?: number; // Foi armée : Sorts +X par tranche de 10 Égide
+  flayCheap?: number; // Concentration de l'ombre : Fouet psychique coûte X de moins
+  guardianCheap?: number; // Gardien céleste : Ange gardien coûte X de moins
   firstCurseFree?: number; // Malédictions durables : la 1re Malédiction du combat coûte 0
   kickBonus?: number; // Coup de pied en double : +X dégâts
   hammerStun?: number; // Marteau du jugement en double : Contrôle +X tour
@@ -742,7 +747,7 @@ KEY_CLASSES.hammerStun = ['paladin'];
 KEY_CLASSES.feignBlock = ['chasseur'];
 KEY_CLASSES.hammerCd = ['paladin'];
 KEY_CLASSES.feignCd = ['chasseur'];
-for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'firstHealHit', 'tickHeal', 'overflowHeal', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
+for (const k of ['aegisThorns', 'martyrDraw', 'armedFaith', 'flayCheap', 'guardianCheap', 'aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'firstHealHit', 'tickHeal', 'overflowHeal', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];
 KEY_CLASSES.healBonus = ['pretre', 'paladin', 'druide', 'chaman'];
 for (const k of ['lightningBonus', 'chainExtra', 'fireTotemBonus', 'flameShockBonus', 'startWindTotem', 'imbueBonus', 'earthTotemBonus', 'windfuryBonus', 'doubleImbue', 'waterTotemBonus', 'purity', 'ankhBetter', 'marteauAncetres'] as const) KEY_CLASSES[k] = ['chaman'];
 KEY_CLASSES.allyBonus = ['demoniste', 'chasseur', 'chaman']; // familier, compagnon, totems

@@ -24,6 +24,8 @@ export function cardReady(c: CombatState, index: number): boolean {
   if (card.id === 'execution') return c.player.rage > 0 && (!!c.gear?.executeAlways || below(c, c.gear?.executeThreshold ?? 30));
   if (card.id === 'coup_au_coeur') return below(c, 30);
   if (card.id === 'marteau_chatiment') return below(c, 20);
+  // Prêtre : Éclat de foi brille quand l'Égide dort (20 ou plus, ou au plafond).
+  if (card.id === 'eclat_foi') return (c.aegis ?? 0) >= Math.min(20, c.maxAegis ?? 30);
   // Mage : Fracasser sur une cible qui a 3 Gel ou plus, ou qui est Gelée.
   if (/Fracasser/.test(text)) return living(c).some((e) => (e.buffs.gel ?? 0) >= 3 || !!e.gele);
   // Une incantation à couper : les cartes qui interrompent, et Siphon de mana.

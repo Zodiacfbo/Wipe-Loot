@@ -468,6 +468,8 @@ export interface CombatState {
   firstCardDone?: boolean;
   /** Malédictions durables : la 1re Malédiction du combat a été jouée. */
   firstCurseDone?: boolean;
+  /** L'ennemi qui agit en ce moment (Égide vengeresse). */
+  actingUid?: number;
   /** L'Orbe de distorsion a déjà servi pendant ce combat. */
   orbUsed?: boolean;
   /** La carte en train d'être jouée (pour les bonus qui dépendent de son coût ou de son type). */

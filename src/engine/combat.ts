@@ -353,7 +353,7 @@ export function startPlayerTurn(c: CombatState): void {
   }
   // Malédiction de lignée du Mage : 1 carte de moins à chacun des 2 tours.
   if (c.classId === 'mage' && (p.debuffs?.lignee ?? 0) > 0) p.drawPenalty += 1;
-  drawCards(c, Math.max(0, 5 + manaDraw + distortion + aspectDraw + ancestorsDraw + power(c, 'erudition') + (c.gear?.turnDraw ?? 0) + (c.turn === 2 ? c.gear?.secondTurnDraw ?? 0 : 0) - (p.drawPenalty ?? 0)));
+  drawCards(c, Math.max(0, 5 + manaDraw + distortion + aspectDraw + ancestorsDraw + power(c, 'erudition') + (c.gear?.turnDraw ?? 0) + (c.turn === 2 ? c.gear?.secondTurnDraw ?? 0 : 0) + (c.gear?.martyrDraw && (c.aegis ?? 0) >= 15 ? c.gear.martyrDraw : 0) - (p.drawPenalty ?? 0)));
   p.drawPenalty = 0;
   // Chaman : les totems agissent au début du tour.
   totemsAct(c);
@@ -1444,6 +1444,7 @@ function enemyTurnInner(c: CombatState): void {
       if (c.phase !== 'player') break;
     } else {
       setFoe(c, `${e.name} · ${intentName(e.intent)}`);
+      c.actingUid = e.uid;
       resolveIntent(c, e, e.intent);
       // Potion de vitesse : Grizzik agit une deuxième fois.
       if (e.haste && !e.dead && c.phase === 'player') {
@@ -1452,6 +1453,7 @@ function enemyTurnInner(c: CombatState): void {
         resolveIntent(c, e, { kind: 'attack', dmg: 9 });
       }
       setFoe(c, null);
+      c.actingUid = undefined;
     }
 
     decayBuffs(e);

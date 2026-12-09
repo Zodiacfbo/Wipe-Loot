@@ -719,6 +719,10 @@ button.pile:hover { border-color: var(--or); color: var(--texte); }
 .egide-label { width: auto; color: #bfe2ff; }
 .barre-egide { flex: 1; height: 12px; border-radius: 6px; background: #1a2430; position: relative; overflow: hidden; border: 1px solid #5a7ea8; }
 .barre-egide > div { height: 100%; background: linear-gradient(90deg, #8fc8ff, #e8f4ff); }
+/* « Le début du jeu » : la jauge pleine brille (le surplus frappe un ennemi). */
+.barre-egide.pleine { border-color: #ffe08a; box-shadow: 0 0 6px #ffe08a; animation: egide-pleine 1.2s ease-in-out infinite alternate; }
+@keyframes egide-pleine { from { box-shadow: 0 0 3px #ffe08a; } to { box-shadow: 0 0 9px #ffe08a; } }
+@media (prefers-reduced-motion: reduce) { .barre-egide.pleine { animation: none; } }
 .barre-egide span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #f4faff; text-shadow: 0 0 2px #0e1620, 0 0 2px #0e1620; }
 
 /* --- Voleur --- */

@@ -1,4 +1,5 @@
 // L'interface : affiche l'état de la run et transmet les actions du joueur au moteur.
+import { sacrificeText } from './engine/cards_pretre';
 import { CARDS, energyCost, rewardPool, seenId, shardCost, starterCards } from './engine/cards';
 import { DOT_LABEL, legionMax, MAJORS, MAX_SHARDS, PETS } from './engine/demoniste';
 import {
@@ -370,7 +371,7 @@ function cardHtml(real: CardInstance, opts: { action?: string; disabled?: boolea
   const rage = def.rageCost === 'all' ? 'X' : def.rageCost ?? '';
   const gear = opts.combat?.gear ?? (ui.run ? runGear(ui.run) : undefined);
   // « Finisher : », « Sceau : », « Aura : »… : le mot passe dans le bandeau, le texte commence par l'effet (place sur téléphone).
-  const fullText = def.text(card.upgraded, gear);
+  const fullText = opts.combat && card.id === 'eclat_foi' && !opts.disguise ? sacrificeText(opts.combat, card.upgraded) : def.text(card.upgraded, gear);
   const { ribbon, text } = splitRibbon(fullText);
   // Chaman : une carte Totem montre l'élément de son emplacement (bandeau coloré et pastille).
   const totemEl = def.id.startsWith('totem_') ? TOTEMS[def.id.slice(6)]?.element : undefined;
@@ -1457,8 +1458,9 @@ function playerChips(c: CombatState): string {
 function priestResource(c: CombatState): string {
   const a = c.aegis ?? 0;
   const amax = c.maxAegis ?? 30;
-  const egideTip = esc('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide, de tes Sorts avec Expiation et de tes soins en trop (la moitié).');
-  return `<div class="ligne"><span class="rage-label egide-label aide" data-titre="Égide" title="${egideTip}">ÉGIDE</span><div class="barre-egide"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${a} / ${amax}</span></div></div>
+  const egideTip = esc('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide, de tes Sorts avec Expiation et de tes soins en trop (la moitié). Pleine, chaque point en trop frappe un ennemi au hasard.');
+  const full = a >= amax;
+  return `<div class="ligne"><span class="rage-label egide-label aide" data-titre="Égide" title="${egideTip}">ÉGIDE</span><div class="barre-egide${full ? ' pleine' : ''}"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${full ? `pleine · ${a}` : `${a} / ${amax}`}</span></div></div>
     <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +50 %, DoT +2, vampirisme, mais +20 % de dégâts subis.' : 'Trois conversions : un soin frappe (Sacré), un Sort donne de l\'Égide (Discipline), un dégât te soigne (Ombre).'}</div>`;
 }
 

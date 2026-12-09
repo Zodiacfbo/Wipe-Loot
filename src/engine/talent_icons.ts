@@ -43,7 +43,7 @@ export const TALENT_ICONS: Record<string, string> = {
   // Prêtre
   egide_amelioree: 'carte_egide_renforcee', volonte: 'carte_ame_inebranlable',
   meditation_profonde: 'carte_meditation_sacree', esprit_martyr: 'carte_sacrifice_soi',
-  t_transfusion: 'carte_inspiration_divine', t_focalisation_interieure: 'carte_clarte',
+  t_transfusion: 'carte_inspiration_divine', t_focalisation_interieure: 'carte_eclat_foi',
   lumiere_interieure: 'carte_priere_garde', expiation_appliquee: 'carte_expiation',
   soins_ameliores: 'carte_soins_superieurs', chatiment_ameliore: 'carte_chatiment',
   lumiere_vive: 'carte_soins_rapides', soins_debordants: 'carte_lumiere_persistante',

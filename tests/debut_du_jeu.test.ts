@@ -62,3 +62,39 @@ describe('« Le début du jeu » : talents pièges et sorts en double', () => {
     expect(p.enemies[0].stun).toBe(2);
   });
 });
+
+describe('« Le début du jeu » : le Prêtre', () => {
+  it('A : au plafond, l\'Égide en trop frappe un ennemi', async () => {
+    const { gainAegis } = await import('../src/engine/pretre');
+    const c = fight('pretre', Array(10).fill('chatiment'));
+    c.aegis = 28;
+    const hp = c.enemies[0].hp;
+    gainAegis(c, 7, false);
+    expect(c.aegis).toBe(30);
+    expect(hp - c.enemies[0].hp).toBe(5);
+  });
+
+  it('Jugement de la foi : 10 Égide pour 15 dégâts ; impossible sous 10', async () => {
+    const { canUseSpell } = await import('../src/engine/combat');
+    const c = fight('pretre', Array(10).fill('chatiment'), {}, ['jugement_foi']);
+    c.aegis = 6;
+    expect(canUseSpell(c, 0)).toBe(false);
+    c.aegis = 14;
+    const hp = c.enemies[0].hp;
+    useSpell(c, 0, c.enemies[0].uid);
+    expect(c.aegis).toBe(4);
+    expect(hp - c.enemies[0].hp).toBe(15);
+  });
+
+  it('Éclat de foi : le vrai chiffre et la lueur à 20 Égide', async () => {
+    const { sacrificeText } = await import('../src/engine/cards_pretre');
+    const { cardReady } = await import('../src/engine/hints');
+    const c = fight('pretre', Array(10).fill('chatiment'));
+    c.hand = [{ uid: 1, id: 'eclat_foi', upgraded: false }];
+    c.aegis = 24;
+    expect(sacrificeText(c, false)).toBe('Sacrifice : 12 Égide. Inflige 12 dégâts.');
+    expect(cardReady(c, 0)).toBe(true);
+    c.aegis = 12;
+    expect(cardReady(c, 0)).toBe(false);
+  });
+});

@@ -4,7 +4,7 @@ import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, player
 import { applyDot, loseHp } from './demoniste';
 import { dispelMagic, dispelPoison, enterShadowForm, gainAegis, sacrificeAegis } from './pretre';
 import type { CardDef, PlayContext } from './cards';
-import type { EnemyState } from './types';
+import type { CombatState, EnemyState } from './types';
 
 /** Égide des anciens : les dégâts renvoyés par l'Égide à chaque coup qu'elle absorbe. */
 export const EGIDE_ANCIENS_RENVOI = 3;
@@ -159,7 +159,8 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'eclat_foi', name: 'Éclat de foi', type: 'Sort', school: 'sacre', rarity: 'peu_commune', cost: 1, needsTarget: true, icon: 'pouvoir',
-    text: (up) => (up ? 'Sacrifie le tiers de ton Égide : inflige la moitié en dégâts.' : 'Sacrifie la moitié de ton Égide : inflige autant de dégâts.'),
+    // « Le début du jeu » (D) : bandeau « Sacrifice » ; en combat, l'interface écrit le vrai chiffre (sacrificeText).
+    text: (up) => (up ? 'Sacrifice : le tiers de ton Égide. Inflige la moitié de ton Égide.' : 'Sacrifice : la moitié de ton Égide. Inflige autant de dégâts.'),
     play: (ctx) => {
       const a = ctx.c.aegis ?? 0;
       const dmg = Math.floor(a / 2);
@@ -178,7 +179,7 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'meditation_sacree', name: 'Méditation', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => `Début de tour, si tu as de l'Égide : 3 dégâts à un ennemi au hasard.`,
+    text: () => `Début de tour, si tu as de l'Égide (gardée) : 3 dégâts au hasard.`,
     play: (ctx) => powerCard(ctx, 'meditation_sacree', 3, 'Méditation'),
   },
   {
@@ -188,7 +189,7 @@ const LIST: PriestCard[] = [
   },
   {
     id: 'clarte', name: 'Clarté', type: 'Compétence', rarity: 'peu_commune', cost: 0, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Si tu as 10 Égide ou plus : +${up ? 2 : 1} énergie.`,
+    text: (up) => `Si tu as 10 Égide ou plus (gardée) : +${up ? 2 : 1} énergie.`,
     play: (ctx) => {
       if ((ctx.c.aegis ?? 0) >= 10) ctx.c.player.energy += ctx.up ? 2 : 1;
     },
@@ -434,3 +435,10 @@ const LIST: PriestCard[] = [
 ];
 
 export const PRETRE_CARDS: Record<string, CardDef> = Object.fromEntries(LIST.map((d) => [d.id, { ...d, classId: 'pretre' }]));
+
+/** Éclat de foi en combat : le vrai chiffre (« Sacrifice : 12 Égide. Inflige 12 dégâts. »). */
+export function sacrificeText(c: CombatState, up: boolean): string {
+  const a = c.aegis ?? 0;
+  const dmg = Math.floor(a / 2);
+  return `Sacrifice : ${up ? Math.floor(a / 3) : dmg} Égide. Inflige ${dmg} dégâts.`;
+}

@@ -857,6 +857,8 @@ export function energyCost(c: CombatState, id: string, up: boolean, card?: CardI
   if (id === 'barrage_arcanique' && g.barrageFree) return 0;
   if (def.type === 'Malédiction' && g.firstCurseFree && !c.firstCurseDone) return 0;
   let cost = up && def.costUp !== undefined ? def.costUp : def.cost;
+  if (id === 'fouet_psychique') cost = Math.max(0, cost - (g.flayCheap ?? 0)); // Concentration de l'ombre
+  if (id === 'ange_gardien') cost = Math.max(0, cost - (g.guardianCheap ?? 0)); // Gardien céleste
   // Dressage (Ordres), Calme absolu (Tir ajusté, Tir de précision), Tir rapide (Attaques).
   if (def.order) cost = Math.max(0, cost - power(c, 'dressage'));
   if ((id === 'tir_ajuste' || id === 'tir_precision') && power(c, 'calme_absolu') && !c.calmUsed) cost = Math.max(0, cost - 1);

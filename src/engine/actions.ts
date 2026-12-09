@@ -199,6 +199,7 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   const spell = c.playing?.type === 'Sort';
   // Les bonus « aux Attaques » ne s'appliquent pas aux Sorts, qui ont leurs propres bonus.
   let dmg = base + p.puissance + (spell ? g.spellBonus ?? 0 : g.attackBonus ?? 0);
+  if (spell && g.armedFaith) dmg += Math.floor((c.aegis ?? 0) / 10) * g.armedFaith; // Foi armée (Prêtre)
   // Les effets secondaires des armes valent pour les Attaques et les Sorts (armes jumelles).
   const hit = !!c.playing && (c.playing.type === 'Attaque' || spell);
   if (!c.firstAttackDone && hit) dmg += g.firstAttackBonus ?? 0;
@@ -553,6 +554,14 @@ export function damagePlayer(c: CombatState, amount: number, isAttack: boolean):
   // Ce que l'Égide a absorbé : l'animation le retire de la jauge d'Égide, pas des PV.
   const aegisTaken = amount - absorbed - hpLoss;
   if (tick) { tick.amount = hpLoss; tick.blocked = absorbed; tick.aegis = aegisTaken; }
+  // Égide vengeresse (Prêtre, « Le début du jeu ») : l'ennemi qui frappe ton Égide prend des dégâts.
+  if (aegisTaken > 0 && isAttack && c.gear?.aegisThorns && c.actingUid !== undefined) {
+    const foe = c.enemies.find((e) => e.uid === c.actingUid && !e.dead);
+    if (foe) {
+      fx(c, { kind: 'tick', who: foe.uid, amount: c.gear.aegisThorns, label: 'Égide vengeresse' });
+      damageEnemy(c, foe, c.gear.aegisThorns);
+    }
+  }
   noteDamageTaken(c, amount, hpLoss);
   if (hit && aegisTaken > 0) hit.aegis = aegisTaken;
   // Dernier serment (Paladin) : sous 20 % des PV max, une fois par combat.

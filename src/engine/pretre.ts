@@ -16,10 +16,23 @@ export function gainAegis(c: CombatState, amount: number, fromCard = true): void
   if (c.aegis === undefined || amount <= 0) return;
   const bonus = fromCard ? c.gear?.aegisBonus ?? 0 : 0;
   const before = c.aegis;
-  c.aegis = Math.min(c.maxAegis ?? BASE_AEGIS, c.aegis + amount + bonus);
+  const raw = c.aegis + amount + bonus;
+  c.aegis = Math.min(c.maxAegis ?? BASE_AEGIS, raw);
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
   noteBlock(c, c.aegis - before);
   hfDefense(c);
+  // « Le début du jeu » (A) : au plafond, chaque point d'Égide en trop inflige 1 dégât à un ennemi au hasard.
+  const over = raw - c.aegis;
+  if (over > 0) aegisOverflow(c, over);
+}
+
+/** L'Égide en trop : des dégâts (pas une conversion : elle ne relance rien) à un ennemi au hasard. */
+export function aegisOverflow(c: CombatState, amount: number): void {
+  const pool = livingEnemies(c).filter((e) => !e.submerged);
+  if (pool.length === 0 || amount <= 0) return;
+  const t = pool[Math.floor(random(c) * pool.length)];
+  fx(c, { kind: 'tick', who: t.uid, amount, label: 'Égide en trop' });
+  damageEnemy(c, t, amount);
 }
 
 /** Forme d'Ombre (carte) : tes DoT agissent tout de suite, puis la forme dure jusqu'à la fin du combat. */

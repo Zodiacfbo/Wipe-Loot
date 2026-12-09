@@ -2,7 +2,7 @@
 // Référence : docs/classes/GUERRIER.md (§4.2 et §6) et docs/classes/MAGE.md (§4.2 et §6)
 import { applyBrulure, applyGel, drawCards, fx, gainBlock, gainRage, healPlayer, isBossEnemy, livingEnemies, log, playerAttack, power } from './actions';
 import { legionAct, loseHp, petAct } from './demoniste';
-import { dispelMagic, dispelPoison, gainAegis } from './pretre';
+import { dispelMagic, dispelPoison, gainAegis, sacrificeAegis } from './pretre';
 import { applyPoison, enterStealth, stun } from './voleur';
 import { dispelAll, gainHoly, judge, palHeal } from './paladin';
 import { companionAct, companionGuard } from './chasseur';
@@ -378,6 +378,17 @@ const PRETRE_SPELLS: SpellDef[] = [
     },
   },
   {
+    // « Le début du jeu » (décembre 2026) : remplace Focalisation intérieure (gardée pour les expéditions en cours).
+    id: 'jugement_foi', name: 'Jugement de la foi', cost: 0, cooldown: 2, needsTarget: true, icon: 'etoile',
+    text: 'Sacrifie 10 Égide : inflige 15 dégâts. Il te faut 10 Égide.',
+    usable: (c) => (c.aegis ?? 0) >= 10,
+    cast: (c, target) => {
+      if (!target || (c.aegis ?? 0) < 10) return;
+      sacrificeAegis(c, 10);
+      playerAttack(c, target, 15);
+    },
+  },
+  {
     id: 'priere_desesperee', name: 'Prière désespérée', cost: 0, cooldown: 0, once: true, needsTarget: false, icon: 'coeur',
     text: 'Soigne 20 PV. Une fois par combat.',
     cast: (c) => {
@@ -387,10 +398,10 @@ const PRETRE_SPELLS: SpellDef[] = [
   },
   {
     id: 'nova_lumiere', name: 'Nova de lumière', cost: 1, cooldown: 3, needsTarget: false, icon: 'etoile',
-    text: 'Inflige 6 dégâts à tous les ennemis et soigne 6 PV.',
+    text: 'Inflige 4 dégâts à tous les ennemis et soigne 4 PV.',
     cast: (c) => {
-      for (const e of livingEnemies(c)) if (!e.submerged) playerAttack(c, e, 6);
-      const healed = healPlayer(c, 6);
+      for (const e of livingEnemies(c)) if (!e.submerged) playerAttack(c, e, 4);
+      const healed = healPlayer(c, 4);
       if (healed > 0) fx(c, { kind: 'heal', from: 'player', to: 'player', amount: healed });
     },
   },
@@ -900,6 +911,8 @@ export function spellCooldown(def: SpellDef, g: ItemEffects | undefined): number
 /** Les sorts qu'une classe peut trouver dans les tables de butin (les sorts de talent s'obtiennent par les talents). */
 export function lootSpells(classId = 'guerrier'): string[] {
   const start = new Set(['charge', 'contresort', 'pacte_de_sang', 'egide_sacree', 'sprint', 'jugement', 'tir_arcanique', 'seve_vitale', 'choc_tellurique']);
+  // Les sorts retirés (gardés pour les expéditions en cours) ne tombent plus en butin.
+  start.add('focalisation_interieure');
   return Object.keys(SPELLS).filter((id) => spellClass(id) === classId && !start.has(id) && !TALENT_SPELLS.has(id));
 }
 
