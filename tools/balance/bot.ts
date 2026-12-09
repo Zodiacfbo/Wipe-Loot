@@ -402,14 +402,21 @@ export function playTurn(run: RunState): void {
         useSpell(c, pact);
         continue;
       }
-      // Sève vitale (Druide), Cri des ancêtres et Totem de mana (Chaman) : de l'énergie, si une carte de la main devient jouable.
-      const seve = c.spells.findIndex((sp) => ['seve_vitale', 'cri_ancetres', 'totem_mana'].includes(sp.id) && canUseSpell(c, c.spells.indexOf(sp)));
+      // Sève vitale (Druide), Cri des ancêtres, Totem de mana et Rappel totémique (Chaman), Évocation (Mage), Transfusion de puissance (Prêtre) :
+      // de l'énergie ou des cartes moins chères, si une carte de la main devient jouable.
+      const seve = c.spells.findIndex((sp) => ['seve_vitale', 'cri_ancetres', 'totem_mana', 'evocation', 'transfusion', 'rappel_totemique'].includes(sp.id) && canUseSpell(c, c.spells.indexOf(sp)));
       const wanted = c.hand.some((k) => CARDS[k.id].type !== 'Statut' && !CARDS[k.id].unplayable && energyCost(c, k.id, k.upgraded, k) > c.player.energy && energyCost(c, k.id, k.upgraded, k) <= c.player.energy + 2);
       if (seve >= 0 && wanted && canUseSpell(c, seve)) {
         useSpell(c, seve);
         continue;
       }
       break;
+    }
+    // Pouvoir des arcanes (Mage) : avant le premier de deux Sorts jouables ce tour-ci, le bot ne verrait pas l'intérêt d'avance.
+    if (best.kind === 'card' && CARDS[c.hand[best.index]?.id]?.type === 'Sort') {
+      const pa = c.spells.findIndex((sp) => sp.id === 'pouvoir_arcanes');
+      const sorts = c.hand.filter((k) => CARDS[k.id].type === 'Sort' && energyCost(c, k.id, k.upgraded, k) <= c.player.energy).length;
+      if (pa >= 0 && sorts >= 2 && canUseSpell(c, pa)) useSpell(c, pa);
     }
     apply(c, best);
   }
