@@ -353,7 +353,7 @@ export function startPlayerTurn(c: CombatState): void {
   }
   // Malédiction de lignée du Mage : 1 carte de moins à chacun des 2 tours.
   if (c.classId === 'mage' && (p.debuffs?.lignee ?? 0) > 0) p.drawPenalty += 1;
-  drawCards(c, Math.max(0, 5 + manaDraw + distortion + aspectDraw + ancestorsDraw + power(c, 'erudition') + (c.gear?.turnDraw ?? 0) - (p.drawPenalty ?? 0)));
+  drawCards(c, Math.max(0, 5 + manaDraw + distortion + aspectDraw + ancestorsDraw + power(c, 'erudition') + (c.gear?.turnDraw ?? 0) + (c.turn === 2 ? c.gear?.secondTurnDraw ?? 0 : 0) - (p.drawPenalty ?? 0)));
   p.drawPenalty = 0;
   // Chaman : les totems agissent au début du tour.
   totemsAct(c);
@@ -629,6 +629,7 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
   else if (c.freeNextSpell && look.type === 'Sort') c.freeNextSpell = false;
   c.cardsThisTurn = (c.cardsThisTurn ?? 0) + 1;
   c.firstCardDone = true;
+  if (def.type === 'Malédiction') c.firstCurseDone = true; // Malédictions durables
   // Nécropole : une carte Gelée par le Glas dégèle quand on la joue ; le Champion déchu retient son type.
   card.gele = undefined;
   c.lastCardType = def.type;

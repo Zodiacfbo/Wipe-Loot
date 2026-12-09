@@ -258,9 +258,10 @@ export function runGear(run: RunState): ItemEffects {
   // Un sort que deux talents donnent (les deux arbres) : une seule copie sur la barre, mais il se recharge 1 tour plus vite.
   const given = (run.talents ?? []).map((id) => TALENTS[id]?.spell).filter((s): s is string => !!s);
   const twice = (id: string) => given.filter((s) => s === id).length >= 2;
-  if (twice('coup_de_pied')) g.kickCd = 1;
-  if (twice('marteau_jugement')) g.hammerCd = 1;
-  if (twice('feindre_mort')) g.feignCd = 1;
+  // Sorts donnés par deux talents : recharge −1, et un bonus (« Le début du jeu »).
+  if (twice('coup_de_pied')) { g.kickCd = 1; g.kickBonus = 6; }
+  if (twice('marteau_jugement')) { g.hammerCd = 1; g.hammerStun = 1; }
+  if (twice('feindre_mort')) { g.feignCd = 1; g.feignBlock = 8; }
   if ((run.stargazing ?? 0) > 0) g.seeTwoIntents = 1;
   if (run.tenebres) g.longStealth = 1; // Ténèbres (Voleur)
   if (run.weaponUpgrade && run.equipment.arme === run.weaponUpgrade && !run.broken.includes('arme')) {

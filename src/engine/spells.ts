@@ -308,10 +308,9 @@ const DEMONISTE_SPELLS: SpellDef[] = [
   },
   {
     id: 'pacte_demoniaque', name: 'Pacte démoniaque', cost: 0, cooldown: 4, needsTarget: false, icon: 'hausse',
-    text: 'Ton familier et ta Légion agissent deux fois de plus, immédiatement.',
+    text: 'Ton familier et ta Légion agissent une fois de plus, immédiatement.',
     cast: (c) => {
-      petAct(c, 2);
-      legionAct(c);
+      petAct(c, 1); // « Le début du jeu » : une fois de plus (deux avant)
       legionAct(c);
     },
   },
@@ -452,17 +451,18 @@ const VOLEUR_SPELLS: SpellDef[] = [
         fx(c, { kind: 'interrupt', who: target.uid });
         log(c, `${target.name} est interrompu !`);
       }
-      playerAttack(c, target, 3);
+      playerAttack(c, target, 3 + (c.gear?.kickBonus ?? 0));
     },
   },
   {
     id: 'voile_obscur', name: 'Voile de l\'ombre', cost: 0, cooldown: 0, once: true, needsTarget: false, icon: 'etoile',
-    text: 'Retire tous tes maléfices. Une fois par combat.',
+    text: 'Retire tous tes maléfices et gagne 8 blocage. Une fois par combat.',
     cast: (c) => {
       dispelMagic(c);
       dispelPoison(c);
       const d = c.player.debuffs;
       if (d) Object.assign(d, { ralenti: 0, ombre: 0, discard: 0, transmute: 0, afflictions: [] });
+      gainBlock(c, 8, false); // « Le début du jeu »
       fx(c, { kind: 'buff', who: 'player', label: 'Voile de l\'ombre' });
     },
   },
@@ -559,7 +559,7 @@ const PALADIN_SPELLS: Omit<SpellDef, 'classId'>[] = [
         log(c, `${target.name} est interrompu !`);
       }
       playerAttack(c, target, 6);
-      if (!target.dead) stun(c, target, 1);
+      if (!target.dead) stun(c, target, 1 + (c.gear?.hammerStun ?? 0));
     },
   },
   {
@@ -620,6 +620,7 @@ const CHASSEUR_SPELLS: Omit<SpellDef, 'classId'>[] = [
     text: 'Jusqu\'à ton prochain tour, les ennemis visent ton compagnon : leurs attaques t\'infligent 50 % de dégâts en moins.',
     cast: (c) => {
       c.feign = true;
+      if (c.gear?.feignBlock) gainBlock(c, c.gear.feignBlock, false);
       fx(c, { kind: 'buff', who: 'player', label: 'Feindre la mort' });
     },
   },

@@ -59,7 +59,7 @@ describe('les points de combo', () => {
     expect(c.combo).toBe(5);
     const hp = e.hp;
     play(c, 'evisceration');
-    expect(hp - e.hp).toBe(5 + 5 * 5);
+    expect(hp - e.hp).toBe(5 + 6 * 5);
     expect(c.combo).toBe(0);
   });
 
@@ -72,7 +72,7 @@ describe('les points de combo', () => {
     c.player.energy = 3;
     const hp = c.enemies[0].hp;
     play(c, 'evisceration');
-    expect(hp - c.enemies[0].hp).toBe(5 + 5 * 2);
+    expect(hp - c.enemies[0].hp).toBe(5 + 6 * 2);
   });
 });
 
@@ -152,8 +152,8 @@ describe('les cartes épiques', () => {
     const e = c.enemies[0];
     c.combo = 3;
     let hp = e.hp;
-    play(c, 'evisceration'); // 5 + (5 + 3) × 3
-    expect(hp - e.hp).toBe(29);
+    play(c, 'evisceration'); // 5 + (6 + 3) × 3
+    expect(hp - e.hp).toBe(32);
     c.combo = 2;
     hp = e.hp;
     play(c, 'embrocher'); // (6 + 3) × 2 sur la cible

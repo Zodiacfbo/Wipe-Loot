@@ -301,13 +301,13 @@ describe('DoT, Malédictions et éclats', () => {
 });
 
 describe('la Légion (Démonologie)', () => {
-  it('Main de l\'abîme : 0 énergie, 3 éclats, 2 diablotins (7 décembre 2026) ; la Légion monte à 6 au plus', () => {
+  it('Main de l\'abîme : 0 énergie, 3 éclats, 3 diablotins (de retour le 9 décembre 2026) ; la Légion monte à 6 au plus', () => {
     const c = fight(['kragg'], ['main_abime', 'main_abime', 'main_abime'], { shards: 5 });
     expect(c.legion).toBe(0);
     c.player.energy = 0;
     expect(canPlayCard(c, 0)).toBe(true);
     play(c, 'main_abime');
-    expect(c.legion).toBe(2);
+    expect(c.legion).toBe(3);
     expect(c.shards).toBe(2);
     expect(c.player.energy).toBe(0);
     expect(play(c, 'main_abime')).toBe(false); // il ne reste que 2 éclats
@@ -458,13 +458,13 @@ describe('la Légion (Démonologie)', () => {
     expect(c.shards).toBe(2);
   });
 
-  it('Pacte démoniaque : le familier et la Légion agissent deux fois de plus', () => {
+  it('Pacte démoniaque : le familier et la Légion agissent une fois de plus', () => {
     const c = fight(['kragg'], [], { spells: ['pacte_demoniaque'] });
     c.legion = 3;
     const e = c.enemies[0];
     const hp = e.hp;
     spell(c, 'pacte_demoniaque');
-    expect(hp - e.hp).toBe(2 * 4 + 2 * 3 * 1); // Diablotin 4 ×2, 3 diablotins à 1 ×2
+    expect(hp - e.hp).toBe(4 + 3 * 1); // Diablotin 4, 3 diablotins à 1
   });
 
   it('Premier appel : 1 diablotin au début de chaque combat', () => {

@@ -82,6 +82,12 @@ export interface ItemEffects {
   noOverload?: number; // la Surcharge ne coûte plus de PV
   chargeBonus?: number; // Stabilité : +X dégâts par charge arcanique (en plus des 2)
   barrageDraw?: number; // Barrage arcanique pioche X de plus
+  barrageFree?: number; // Esprit clair : Barrage arcanique coûte 0
+  secondTurnDraw?: number; // Méditation : pioche X de plus au 2e tour
+  firstCurseFree?: number; // Malédictions durables : la 1re Malédiction du combat coûte 0
+  kickBonus?: number; // Coup de pied en double : +X dégâts
+  hammerStun?: number; // Marteau du jugement en double : Contrôle +X tour
+  feignBlock?: number; // Feindre la mort en double : +X blocage
   burnBonus?: number; // +X à chaque application de Brûlure
   fireballBonus?: number; // Boule de feu +X dégâts
   brasier?: number; // +X Brûlure sur une cible qui en a déjà 5
@@ -731,6 +737,9 @@ for (const k of ['biteHeal', 'keenEye'] as const) KEY_CLASSES[k] = ['chasseur'];
 for (const k of ['starNight', 'wildHide', 'sapTurns'] as const) KEY_CLASSES[k] = ['druide'];
 for (const k of ['fireTotemHit', 'imbueBlock', 'waterTotemHeal'] as const) KEY_CLASSES[k] = ['chaman'];
 KEY_CLASSES.kickCd = ['voleur'];
+KEY_CLASSES.kickBonus = ['voleur'];
+KEY_CLASSES.hammerStun = ['paladin'];
+KEY_CLASSES.feignBlock = ['chasseur'];
 KEY_CLASSES.hammerCd = ['paladin'];
 KEY_CLASSES.feignCd = ['chasseur'];
 for (const k of ['aegisBonus', 'maxAegis', 'martyr', 'startAegis', 'smiteBonus', 'firstHealHit', 'tickHeal', 'overflowHeal', 'expiationAegis', 'equinoxe'] as const) KEY_CLASSES[k] = ['pretre'];

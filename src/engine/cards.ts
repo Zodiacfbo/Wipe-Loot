@@ -853,6 +853,9 @@ export function energyCost(c: CombatState, id: string, up: boolean, card?: CardI
   if (id === 'esprit_meute' && g.packFree) return 0;
   if (def.type === 'Attaque' && g.hunterFirstFree && !c.firstAttackDone && c.companion) return 0;
   if (id === 'riposte_sauvage' && c.hunterBlocked) return 0;
+  // « Le début du jeu » : Esprit clair (Barrage arcanique), Malédictions durables (1re Malédiction du combat).
+  if (id === 'barrage_arcanique' && g.barrageFree) return 0;
+  if (def.type === 'Malédiction' && g.firstCurseFree && !c.firstCurseDone) return 0;
   let cost = up && def.costUp !== undefined ? def.costUp : def.cost;
   // Dressage (Ordres), Calme absolu (Tir ajusté, Tir de précision), Tir rapide (Attaques).
   if (def.order) cost = Math.max(0, cost - power(c, 'dressage'));
