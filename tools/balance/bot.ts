@@ -88,7 +88,8 @@ function evaluate(c: CombatState): number {
   // Le Prêtre : l'Égide encaisse aussi, et elle reste pour les tours suivants.
   const unblocked = Math.max(0, incoming - p.block - (c.aegis ?? 0)) * (p.rempart ? 0.5 : 1) + burn;
   const powers = Object.values(c.powers ?? {}).length;
-  const charges = (p.charges ?? 0) >= 4 && !c.gear?.noOverload ? 4 * 1.5 - 3 : (p.charges ?? 0) * 1.5;
+  // Pleine charge (« Le début du jeu ») : à 4 charges, le prochain Sort d'Arcane frappe +8 ; plus de perte de PV.
+  const charges = (p.charges ?? 0) * 1.5 + ((p.charges ?? 0) >= 4 ? 4 : 0);
   // La Pierre d'âme ne vaut le coup (1 éclat) que contre un boss.
   const big = c.enemies.some((e) => !e.dead && (ENEMIES[e.defId].elite || ENEMIES[e.defId].boss));
   // Démonologie : chaque diablotin frappe à chaque fin de tour (≈ 3 tours restants), le Tyran frappe encore `turns` fois ; une Graine vaut ses dégâts aux autres.

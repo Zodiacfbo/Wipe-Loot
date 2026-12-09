@@ -86,6 +86,9 @@ export interface ItemEffects {
   secondTurnDraw?: number; // Méditation : pioche X de plus au 2e tour
   aegisThorns?: number; // Égide vengeresse : l'attaquant qui touche ton Égide subit X dégâts
   martyrDraw?: number; // Esprit martyr : 15 Égide ou plus au début du tour, pioche X
+  fireSpellBonus?: number; // Impact (Mage, Feu) : Sorts de Feu +X
+  freezeBlock?: number; // Givre durable : gagne X blocage quand un ennemi devient Gelé
+  keepCheap?: number; // Mémoire arcanique : la carte gardée coûte X de moins au tour suivant
   armedFaith?: number; // Foi armée : Sorts +X par tranche de 10 Égide
   flayCheap?: number; // Concentration de l'ombre : Fouet psychique coûte X de moins
   guardianCheap?: number; // Gardien céleste : Ange gardien coûte X de moins

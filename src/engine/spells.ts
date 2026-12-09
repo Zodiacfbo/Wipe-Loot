@@ -1,6 +1,6 @@
 // La barre de sorts : des sorts toujours disponibles, sans pioche, mais avec un temps de recharge.
 // Référence : docs/classes/GUERRIER.md (§4.2 et §6) et docs/classes/MAGE.md (§4.2 et §6)
-import { applyBrulure, applyGel, drawCards, fx, gainBlock, gainRage, healPlayer, isBossEnemy, livingEnemies, log, playerAttack, power } from './actions';
+import { BURN_CAP, applyBrulure, applyGel, drawCards, fx, gainBlock, gainRage, healPlayer, isBossEnemy, livingEnemies, log, playerAttack, power } from './actions';
 import { legionAct, loseHp, petAct } from './demoniste';
 import { dispelMagic, dispelPoison, gainAegis, sacrificeAegis } from './pretre';
 import { applyPoison, enterStealth, stun } from './voleur';
@@ -214,7 +214,7 @@ const MAGE_SPELLS: SpellDef[] = [
     cast: (c) => {
       for (const e of livingEnemies(c)) {
         if (e.submerged || !e.buffs.brulure) continue;
-        e.buffs.brulure *= 2;
+        e.buffs.brulure = Math.min(BURN_CAP, e.buffs.brulure * 2);
         fx(c, { kind: 'buff', who: e.uid, label: `Brûlure ${e.buffs.brulure}` });
       }
     },
@@ -900,7 +900,7 @@ export function spellClass(id: string): string {
 export function spellCooldown(def: SpellDef, g: ItemEffects | undefined): number {
   let cd = def.cooldown;
   if (def.id === 'combustion' || def.id === 'souffle_ardent') cd -= g?.fireSpellCd ?? 0;
-  if (def.id === 'carapace_de_glace') cd -= g?.iceBlockCd ?? 0;
+  if (def.id === 'carapace_de_glace' || def.id === 'orbe_glaciale') cd -= g?.iceBlockCd ?? 0; // Hiver sans fin
   // Un sort reçu des deux arbres (talents en double) se recharge un tour plus vite.
   if (def.id === 'coup_de_pied') cd -= g?.kickCd ?? 0;
   if (def.id === 'marteau_jugement') cd -= g?.hammerCd ?? 0;

@@ -220,6 +220,8 @@ export interface CombatMods {
 
 export interface EnemyState {
   uid: number;
+  /** Mage, Gel endurci au froid : nombre de fois où il a été Gelé dans ce combat (+1 au seuil chaque fois). */
+  freezes?: number;
   /** Chasseur : les Pièges posés sur cet ennemi (un seul de chaque type), dans l'ordre où ils partiront. */
   traps?: Trap[];
   /** Chasseur : pris par un Piège givrant, il perd l'action qu'il commençait. */
@@ -470,6 +472,10 @@ export interface CombatState {
   firstCurseDone?: boolean;
   /** L'ennemi qui agit en ce moment (Égide vengeresse). */
   actingUid?: number;
+  /** Mage, Pleine charge : 1 pendant le Sort d'Arcane joué à 4 charges (avant son premier coup), 2 après. */
+  fullCharge?: number;
+  /** Mage, Mémoire arcanique : la carte gardée en main (elle coûte 1 de moins au tour suivant). */
+  memoryUid?: number;
   /** L'Orbe de distorsion a déjà servi pendant ce combat. */
   orbUsed?: boolean;
   /** La carte en train d'être jouée (pour les bonus qui dépendent de son coût ou de son type). */

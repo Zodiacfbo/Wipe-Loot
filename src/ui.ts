@@ -105,7 +105,7 @@ import { changePassword, cloud, initCloud, logRun, markMessagesSeen, markNewsRea
 import { MESSAGE_MAX, MESSAGE_STATES, MESSAGE_TYPES, PASSWORD_MIN, PSEUDO_MAX, PSEUDO_MIN, confirmError, passwordError, pseudoError, type MessageType } from './cloud_logic';
 import { EPIC_TIER_COST, SECONDARY_MAX_POINTS, clampAlloc, emptyAlloc, pointsUsed, talentBlockReason, talentIds, talentPointsAt, tierCost, toggleTalent, treePoints, treesFor, type Choice, type TalentAlloc, type TreeId } from './engine/talents';
 import { TALENT_REFS, talentIcon } from './engine/talent_icons';
-import { freezeThreshold } from './engine/actions';
+import { BURN_CAP, freezeThreshold } from './engine/actions';
 import { CLASSES, CLASS_BY_ID, chooseStartClass, classInfo, nextUnlockLevel, unlockClass, unlocksAvailable } from './engine/classes';
 import { difficultySummary, difficultyTexts, lordScalingText, MAX_DIFFICULTY } from './engine/difficulty';
 import { LORE, recordKills, recordSeen } from './engine/archives';
@@ -1002,8 +1002,9 @@ function enemyChips(e: EnemyState): string {
   if (b.ralenti > 0) chips.push(`<span class="chip debuff">Ralenti ${b.ralenti}</span>`);
   if (b.armureFracassee > 0) chips.push(`<span class="chip debuff">Armure fracassée ${b.armureFracassee}</span>`);
   if (b.saignement > 0) chips.push(`<span class="chip saigne">Saignement ${b.saignement}</span>`);
-  if (b.brulure) chips.push(`<span class="chip brule" title="Dégâts au début de son tour, puis −1">Brûlure ${b.brulure}</span>`);
-  if (b.gel) chips.push(`<span class="chip gel" title="À ${ui.run?.combat ? freezeThreshold(ui.run.combat) : 5} cumuls : Gelé">Gel ${b.gel}/${ui.run?.combat ? freezeThreshold(ui.run.combat) : 5}</span>`);
+  if (b.brulure) chips.push(`<span class="chip brule" title="Dégâts au début de son tour, puis −1. 30 au plus.">Brûlure ${b.brulure}${b.brulure >= BURN_CAP ? ' · max' : ''}</span>`);
+  const gelMax = ui.run?.combat ? freezeThreshold(ui.run.combat, e) : 5;
+  if (b.gel) chips.push(`<span class="chip gel" title="À ${gelMax} cumuls : Gelé${e.freezes ? ` (endurci au froid : +${e.freezes})` : ''}">Gel ${b.gel}/${gelMax}</span>`);
   if (e.gele) chips.push(`<span class="chip gel" title="${e.gele === 'skip' ? 'Perd son prochain tour' : 'Prochaine attaque réduite de moitié'}">Gelé${e.gele === 'half' ? ' : attaque ÷ 2' : ''}</span>`);
   if (e.mouton) chips.push(`<span class="chip debuff" title="Ne fait rien ; reprend forme s'il est blessé">Mouton ${e.mouton}</span>`);
   if (e.defId === 'yzhar' && (e.phase ?? 1) >= 2) {
@@ -1624,7 +1625,7 @@ function combatScreen(run: RunState, c: CombatState): string {
   const charges = Array.from({ length: p.maxCharges ?? 4 }, (_, i) => `<i class="${i < (p.charges ?? 0) ? 'plein' : ''} ${i >= 3 ? 'surcharge' : ''}"></i>`).join('');
   const resource = mage
     ? (!chargesUseful(c) ? '' : `<div class="ligne"><span class="rage-label charges-label">CHARGES</span><div class="rage charges">${charges}</div><span class="rage-label" style="width:auto">${p.charges ?? 0}</span></div>
-        <div class="aide-posture">Chaque charge : +2 dégâts aux Sorts arcaniques.${(p.charges ?? 0) >= 4 && !c.gear?.noOverload ? ' <b class="alerte">Surcharge : −2 PV en fin de tour</b>' : ' Surcharge à 4 : −2 PV par tour.'}</div>`)
+        <div class="aide-posture">Chaque charge : +${c.gear?.chargeBonus ? 2 : 1} dégât${c.gear?.chargeBonus ? 's' : ''} aux Sorts arcaniques.${(p.charges ?? 0) >= 4 ? ` <b class="alerte">Pleine charge : ton prochain Sort d'Arcane +${c.gear?.chargeBonus ? 12 : 8}, puis les charges partent</b>` : ' À 4 : Pleine charge.'}</div>`)
     : run.classId === 'demoniste' ? demonResource(c) : run.classId === 'pretre' ? priestResource(c) : run.classId === 'voleur' ? rogueResource(c) : run.classId === 'paladin' ? paladinResource(c) : run.classId === 'chasseur' ? hunterResource(c) : run.classId === 'druide' ? druidResource(c) : run.classId === 'chaman' ? shamanResource(c) : '';
   const postures = POSTURES.map((po) => {
     const actif = p.posture === po.id;

@@ -200,19 +200,43 @@ describe('le Mage : l\'Arcane', () => {
     expect(hp - c.enemies[0].hp).toBe(normal + 2);
   });
 
-  it('Surcharge : à 4 charges, le Mage perd 2 PV en fin de tour (sauf Stabilité)', () => {
-    const c = fight(['etincelle'], []);
+  it('Pleine charge : à 4 charges, plus de PV perdus ; le Sort d\'Arcane suivant +8 (+12 avec Stabilité) et les consomme', () => {
+    const c = fight(['lieutenant'], ['trait_de_magie']);
     c.player.charges = 4;
     c.player.block = 99;
     const hp = c.player.hp;
     endTurn(c);
-    expect(c.player.hp).toBe(hp - 2);
-    const d = fight(['etincelle'], [], { noOverload: 1 });
+    expect(c.player.hp).toBe(hp);
+    const d = fight(['lieutenant'], ['trait_de_magie']);
     d.player.charges = 4;
-    d.player.block = 99;
-    const hp2 = d.player.hp;
-    endTurn(d);
-    expect(d.player.hp).toBe(hp2);
+    const e = d.enemies[0];
+    const before = e.hp;
+    play(d, 'trait_de_magie', e.uid);
+    expect(before - e.hp).toBe(7 + 4 + 8);
+    expect(d.player.charges).toBe(0);
+    const s2 = fight(['lieutenant'], ['trait_de_magie'], { chargeBonus: 1 });
+    s2.player.charges = 4;
+    const e2 = s2.enemies[0];
+    const b2 = e2.hp;
+    play(s2, 'trait_de_magie', e2.uid);
+    expect(b2 - e2.hp).toBe(7 + 8 + 12);
+  });
+
+  it('la Brûlure plafonne à 30 ; le Gel s\'endurcit à chaque gel', async () => {
+    const { applyBrulure, applyGel, freezeThreshold } = await import('../src/engine/actions');
+    const c = fight(['lieutenant'], []);
+    const e = c.enemies[0];
+    applyBrulure(c, e, 25);
+    applyBrulure(c, e, 25);
+    expect(e.buffs.brulure).toBe(30);
+    applyGel(c, e, 5);
+    expect(e.gele).toBe('skip');
+    expect(freezeThreshold(c, e)).toBe(6);
+    e.gele = undefined;
+    applyGel(c, e, 5);
+    expect(e.gele).toBeUndefined();
+    applyGel(c, e, 1);
+    expect(e.gele).toBe('skip');
   });
 
   it('Tempête arcanique : 6 dégâts à tous par charge, sans les consommer', () => {

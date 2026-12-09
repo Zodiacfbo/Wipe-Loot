@@ -206,6 +206,9 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   if (c.playing && c.playing.cost >= 2 && hit) dmg += g.heavyAttackBonus ?? 0;
   // Mage : charges arcaniques, Pyromanie, Impact.
   if (c.playing?.school === 'arcane') dmg += (1 + (g.chargeBonus ?? 0)) * (p.charges ?? 0);
+  // Pleine charge (« Le début du jeu ») : le premier coup du Sort d'Arcane joué à 4 charges, +8 (+12 avec Stabilité).
+  if (c.fullCharge === 1) dmg += g.chargeBonus ? 12 : 8;
+  if (c.playing?.school === 'feu') dmg += g.fireSpellBonus ?? 0; // Impact (Feu)
   if (c.playing?.school === 'feu' && c.playing.cost >= 2) dmg += power(c, 'pyromanie');
   if (c.playing?.id === 'boule_de_feu') dmg += g.fireballBonus ?? 0;
   // Acte 2 : Fouet du contremaître, armes contre les Dragons et les Morts-vivants, Bague de la mère.
@@ -282,6 +285,7 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
 export function playerAttack(c: CombatState, target: EnemyState, base: number, opts: AttackOptions = {}): number {
   if (target.dead || target.submerged) return 0;
   const dmg = attackDamage(c, target, base, opts);
+  if (c.fullCharge === 1) c.fullCharge = 2; // Pleine charge : un seul coup
   if (c.fullRage && c.fullRage.first === undefined && c.playing?.type === 'Attaque') {
     c.fullRage.first = dmg;
     c.fullRage.targetUid = target.uid;
@@ -649,21 +653,28 @@ export function applyBrulure(c: CombatState, target: EnemyState, amount: number)
   // Feu intense : seulement sur les applications de 2 Brûlure ou plus (sinon les petites applications répétées doublaient tout).
   let add = amount + (amount >= 2 ? g.burnBonus ?? 0 : 0);
   if (g.brasier && before >= 5) add += g.brasier;
-  target.buffs.brulure = before + add;
+  target.buffs.brulure = Math.min(BURN_CAP, before + add);
 }
 
-/** Le seuil de Gel qui rend un ennemi Gelé. */
-export function freezeThreshold(c: CombatState): number {
-  return 5 - (c.gear?.freezeEarly ?? 0);
+/** « Le début du jeu » (décembre 2026) : la Brûlure d'un ennemi plafonne à 30 (avant : sans limite, jusqu'à 240 au bot). */
+export const BURN_CAP = 30;
+export function capBurn(e: EnemyState): void {
+  if ((e.buffs.brulure ?? 0) > BURN_CAP) e.buffs.brulure = BURN_CAP;
+}
+
+/** Le seuil de Gel qui rend un ennemi Gelé ; « endurci au froid » : +1 à chaque fois qu'il a été Gelé dans ce combat. */
+export function freezeThreshold(c: CombatState, target?: EnemyState): number {
+  return 5 - (c.gear?.freezeEarly ?? 0) + (target?.freezes ?? 0);
 }
 
 /** Applique du Gel (avec Hiver précoce). À 5 cumuls, la cible devient Gelée. */
 export function applyGel(c: CombatState, target: EnemyState, amount: number): void {
   if (target.dead || target.submerged || amount <= 0) return;
   target.buffs.gel = (target.buffs.gel ?? 0) + amount + (c.gear?.gelBonus ?? 0);
-  if (target.buffs.gel >= freezeThreshold(c)) {
+  if (target.buffs.gel >= freezeThreshold(c, target)) {
     target.buffs.gel = 0;
     freeze(c, target);
+    target.freezes = (target.freezes ?? 0) + 1;
   }
 }
 
@@ -679,6 +690,7 @@ export function freeze(c: CombatState, target: EnemyState, forceSkip = false): v
     damageEnemy(c, target, bite);
   }
   if (c.gear?.freezeEnergy && !c.enemyActing && c.phase === 'player') c.player.energy += c.gear.freezeEnergy;
+  if (c.gear?.freezeBlock) gainBlock(c, c.gear.freezeBlock, false); // Givre durable
 }
 
 /** Fracasser : la cible a 3 Gel ou plus, ou elle est Gelée (ou Toucher glacial est prêt). */

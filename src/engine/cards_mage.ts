@@ -16,6 +16,7 @@ import {
   playerAttack,
   shatterDamage,
   spendCharges,
+  BURN_CAP,
 } from './actions';
 import { random } from './rng';
 import type { CardDef, PlayContext } from './cards';
@@ -62,8 +63,8 @@ const MAGE_LIST: MageCard[] = [
   },
   {
     id: 'barriere', name: 'Barrière', type: 'Compétence', rarity: 'depart', cost: 1, needsTarget: false, icon: 'bouclier',
-    text: (up) => `Gagne ${up ? 9 : 6} blocage.`,
-    play: (ctx) => gainBlock(ctx.c, ctx.up ? 9 : 6),
+    text: (up) => `Gagne ${up ? 11 : 8} blocage.`,
+    play: (ctx) => gainBlock(ctx.c, ctx.up ? 11 : 8),
   },
 
   // --- Tronc commun ---
@@ -306,7 +307,7 @@ const MAGE_LIST: MageCard[] = [
     play: (ctx) => {
       const burn = ctx.target?.buffs.brulure ?? 0;
       if (burn <= 0) return;
-      for (const e of livingEnemies(ctx.c)) if (e !== ctx.target && !e.submerged) e.buffs.brulure = (e.buffs.brulure ?? 0) + burn;
+      for (const e of livingEnemies(ctx.c)) if (e !== ctx.target && !e.submerged) e.buffs.brulure = Math.min(BURN_CAP, (e.buffs.brulure ?? 0) + burn);
     },
   },
   {

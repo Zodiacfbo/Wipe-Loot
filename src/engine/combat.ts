@@ -24,6 +24,7 @@ import {
   livingEnemies,
   log,
   power,
+  BURN_CAP, capBurn,
 } from './actions';
 import { AFFLICTIONS, GRIZZIK_POTIONS, PRISMAGOR_BREATHS } from './enemies_acte2';
 import { CARDS, energyCost, isEthereal, seenCombat, seenId, shardCost, type PlayContext } from './cards';
@@ -689,6 +690,9 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
     twice = true;
   }
   c.playing = { cost, type: def.type, id: card.id, school: def.school, aoe: !def.needsTarget && (def.type === 'Attaque' || def.type === 'Sort'), opener: def.opener, form: def.form };
+  // Pleine charge (Mage, « Le début du jeu ») : un Sort d'Arcane joué à 4 charges frappe plus fort, puis les consomme toutes.
+  const fullCharge = def.type === 'Sort' && def.school === 'arcane' && (c.player.charges ?? 0) >= 4;
+  if (fullCharge) c.fullCharge = 1;
   if (spend) c.spending = true;
   def.play(ctx);
   if (c.playing.aoe) disperseCorpses(c);
@@ -699,6 +703,11 @@ function playCardInner(c: CombatState, handIndex: number, targetUid?: number): b
   if (spend && c.phase === 'player') auraBonus(c, target, !!def.aoeSpend);
   c.spending = false;
   if (spend && c.phase === 'player') afterSpend(c);
+  if (fullCharge) {
+    c.fullCharge = undefined;
+    c.player.charges = 0;
+    fx(c, { kind: 'buff', who: 'player', label: 'Pleine charge !' });
+  }
   c.playing = undefined;
   if (c.combo !== undefined) afterRogueCard(c, def, comboHeld, attack);
   // Butin : Masse des flammes, Croc des trois souffles, Croc de Prismagor.
@@ -939,6 +948,7 @@ export function endTurn(c: CombatState): void {
   if (c.gear?.keepCard) {
     for (const card of c.hand) if (card.id !== 'fleche_anciens' && !isEthereal(card) && (!memory || CARDS[card.id].cost > CARDS[memory.id].cost)) memory = card;
   }
+  c.memoryUid = memory?.uid; // Mémoire arcanique : elle coûte 1 de moins au tour suivant
   const kept = c.hand.filter((card) => card.id === 'fleche_anciens' || card === memory);
   const rest = c.hand.filter((card) => card.id !== 'fleche_anciens' && card !== memory);
   const gone = rest.filter((card) => isEthereal(card));
@@ -982,13 +992,7 @@ export function endTurn(c: CombatState): void {
     log(c, `La Fiole de démesure te consume : ${c.gear.endTurnLoss} PV.`);
     damagePlayer(c, c.gear.endTurnLoss, false);
   }
-  // Surcharge : à 4 charges arcaniques ou plus, le Mage perd 2 PV.
-  if ((p.charges ?? 0) >= 4 && !c.gear?.noOverload && c.phase === 'player') {
-    p.hp = Math.max(0, p.hp - 2);
-    fx(c, { kind: 'tick', who: 'player', amount: 2, label: 'Surcharge' });
-    log(c, 'Surcharge : la magie arcanique te brûle (2 PV).');
-    if (p.hp <= 0) c.phase = 'defeat';
-  }
+  // La Surcharge (2 PV à 4 charges) est remplacée par la Pleine charge (« Le début du jeu », décembre 2026).
   if (c.phase !== 'player') return;
 
   p.blockedFullAttack = false;
@@ -1376,6 +1380,7 @@ function enemyTurnInner(c: CombatState): void {
     // Brûlure (Chaleur intense l'attise d'abord)
     if ((e.buffs.brulure ?? 0) > 0) {
       e.buffs.brulure! += power(c, 'chaleur_intense');
+      capBurn(e);
       const burn = e.buffs.brulure!;
       const burnDmg = burn + hiddenDotBonus(c, e);
       log(c, `${e.name} brûle : ${burnDmg} dégâts.`);
@@ -1717,11 +1722,11 @@ function onHitItems(c: CombatState, target: EnemyState, type: string): void {
   const g = c.gear ?? {};
   if (type !== 'Attaque' && type !== 'Sort') return;
   if (g.attackBurn) {
-    target.buffs.brulure = (target.buffs.brulure ?? 0) + g.attackBurn;
+    target.buffs.brulure = Math.min(BURN_CAP, (target.buffs.brulure ?? 0) + g.attackBurn);
   }
   if (g.attackCycle) {
     const step = (c.fangStep ?? 0) % 3;
-    if (step === 0) target.buffs.brulure = (target.buffs.brulure ?? 0) + 2;
+    if (step === 0) target.buffs.brulure = Math.min(BURN_CAP, (target.buffs.brulure ?? 0) + 2);
     else if (step === 1) target.buffs.ralenti = Math.max(target.buffs.ralenti, 1);
     else target.buffs.demoralise = Math.max(target.buffs.demoralise, 1);
     c.fangStep = step + 1;
