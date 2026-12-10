@@ -77,6 +77,40 @@ img[data-anime] {
 
 .sol { position: absolute; left: 0; right: 0; bottom: 0; height: 280px; background: var(--fond-bas); border-top: 1px solid #33261c; }
 
+/* ---------- Décor de combat (src/decor.ts) : chapitre I ---------- */
+.decor { position: absolute; left: 0; top: 52px; width: 1280px; height: 388px; overflow: hidden; pointer-events: none; z-index: -1; }
+.decor div { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+.decor .decor-couche { inset: 0; }
+.decor .decor-plan { left: -32px; top: 0; width: 1344px; height: 388px; background-size: 1344px 388px; }
+.decor .decor-crue, .decor .decor-lueur { opacity: 0; }
+.decor .decor-crue { inset: 0; }
+.decor .decor-lueur { inset: 0; background: radial-gradient(ellipse 260px 200px at var(--x) 250px, rgba(255, 150, 60, 0.35), transparent 70%); mix-blend-mode: screen; }
+.decor .decor-bulle { top: 272px; width: 28px; height: 20px; background-size: 168px 20px; }
+.decor .decor-colosse { left: 0; top: 28px; width: 192px; height: 256px; }
+.decor .decor-colosse div { inset: 0; background-size: 768px 256px; }
+.decor .decor-chauve { left: 0; width: 36px; height: 16px; }
+.decor .decor-chauve div { inset: 0; background-size: 72px 16px; }
+.decor .decor-braise { width: 4px; height: 4px; opacity: 0; }
+.decor .decor-braise.b0 { background: #ffb04a; }
+.decor .decor-braise.b1 { background: #f07a2a; }
+.decor .decor-braise.b2 { background: #ffd45e; width: 8px; height: 8px; }
+.decor .decor-voile { inset: 0; background: rgba(8, 5, 4, 0.1); }
+@keyframes decor-images { to { background-position: -5376px 0; } }
+@keyframes decor-glisse-0 { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes decor-glisse-1 { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+@keyframes decor-glisse-2 { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+@keyframes decor-crue { 0%, 76% { opacity: 0; } 82%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes decor-bulle { to { background-position: -168px 0; } }
+@keyframes decor-marche { from { transform: translateX(-200px); } to { transform: translateX(1480px); } }
+@keyframes decor-pas { to { background-position: -768px 0; } }
+@keyframes decor-vol { 0% { transform: translate(-60px, 0); } 50% { transform: translate(700px, -26px); } 100% { transform: translate(1400px, 10px); } }
+@keyframes decor-ailes { to { background-position: -72px 0; } }
+@keyframes decor-braise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx), -260px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .decor div { animation: none !important; }
+  .decor .decor-vivant { display: none; }
+}
+
 .topbar {
   position: absolute; left: 0; top: 0; right: 0; height: 52px; z-index: 20; background: #0f0b08; border-bottom: 1px solid #3a2a1f;
   display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 12px;

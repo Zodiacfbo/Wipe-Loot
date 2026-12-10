@@ -112,6 +112,7 @@ import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { NOTES, noteCount, notesByNews } from './notes';
+import { decorHtml, DECOR1_FILES } from './decor';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
@@ -1733,7 +1734,7 @@ function combatScreen(run: RunState, c: CombatState): string {
         ? `<div class="consigne lave">${reviving.length} Molosse${reviving.length > 1 ? 's' : ''} enragé${reviving.length > 1 ? 's' : ''} se relèvera${reviving.length > 1 ? 'nt' : ''} dans ${Math.min(...reviving.map((e) => e.reviveIn!))} tour${Math.min(...reviving.map((e) => e.reviveIn!)) > 1 ? 's' : ''}, tant que Krâgg est en vie.</div>`
         : '';
 
-  return `<div class="sol"></div>
+  return `${decorHtml(run.act)}<div class="sol"></div>
     ${topbar(run, p.hp)}
     <div class="heros">
       <div class="buffs">${playerChips(c)}</div>
@@ -4436,6 +4437,7 @@ function fit(): void {
 const PRELOAD = [
   'guerrier.png', 'mage.png', 'demoniste.png', 'pretre.png', 'voleur.png', 'paladin.png', 'vendeur_gobelin.png', 'bregan.png',
   'feu_camp.png', 'icone_repos.png', 'icone_enclume.png',
+  ...DECOR1_FILES,
   ...Object.keys(ANIMES).map((file) => `anim_${file}`),
   ...[...Object.keys(ENEMIES), 'vhaeryx_dragon', 'yzhar_corps'].map((id) => `anim_ennemi_${id}.png`),
   ...['diablotin', 'rodeur', 'succube', 'molosse', 'seigneur', 'loup', 'ours', 'raptor'].map((id) => `familier_${id}.png`),
