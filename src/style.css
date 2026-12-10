@@ -1333,3 +1333,33 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 @keyframes fleche-pousse { 50% { transform: translateX(4px); } }
 @keyframes fleche-pousse-g { 50% { transform: translateX(-4px); } }
 @media (prefers-reduced-motion: reduce) { .fleche-defile { animation: none; } }
+
+/* « Toutes les modifications » (10 décembre 2026, maquettes 2 et B). */
+.btn-notes { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--or); background: rgba(230, 195, 106, 0.1); color: var(--or-clair); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-align: left; }
+.btn-notes small { display: block; font-weight: 400; color: var(--texte-2); font-size: 12px; }
+.btn-notes .fl { margin-left: auto; font-size: 18px; }
+.notes-page { display: flex; flex-direction: column; padding: 18px 28px; font-size: 15px; }
+.notes-tete { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.notes-tete h2 { margin: 0; font-size: 26px; }
+.notes-tete .sous { color: var(--texte-2); font-size: 14px; }
+.notes-tete .retour { margin-left: auto; width: auto; padding: 8px 22px; }
+.notes-deux { display: grid; grid-template-columns: 230px 1fr; gap: 16px; flex: 1; min-height: 0; }
+.notes-menu { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.notes-menu button { display: flex; text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--bordure); background: var(--panneau-sombre); color: var(--texte); font: inherit; font-size: 15px; cursor: pointer; }
+.notes-menu button .n { margin-left: auto; color: var(--texte-2); font-size: 13px; }
+.notes-menu button.actif { border-color: var(--or); color: var(--or-clair); background: rgba(230, 195, 106, 0.12); }
+.notes-droite { border: 1px solid var(--bordure); border-radius: 12px; background: var(--panneau-sombre); overflow: auto; }
+.notes-droite h3 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--bordure); color: var(--or-clair); }
+.notes-droite .sous-titre { padding: 8px 14px 2px; color: var(--texte-2); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.notes-intro { margin: 6px 14px; color: var(--texte-2); font-size: 13px; }
+.ligne-chg { display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 7px 14px; border-bottom: 1px dashed #33261b; }
+.ligne-chg:last-child { border-bottom: 0; }
+.ligne-chg b { color: var(--or-clair); }
+.ligne-chg b small { display: block; font-weight: 400; color: var(--texte-2); font-size: 12px; }
+.ligne-chg .chg { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; }
+.ligne-chg .av { color: #9c8a74; }
+.ligne-chg .av.barre { text-decoration: line-through; }
+.ligne-chg .ap { color: var(--vert); }
+.ligne-chg .fleche { color: var(--texte-2); }
+.ligne-chg .chg.col { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; }
+.ligne-chg .chg.col .fleche { align-self: center; }

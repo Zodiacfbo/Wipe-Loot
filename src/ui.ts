@@ -111,6 +111,7 @@ import { difficultySummary, difficultyTexts, lordScalingText, MAX_DIFFICULTY } f
 import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
+import { NOTES, noteCount } from './notes';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
@@ -222,10 +223,12 @@ interface UiState {
   selection: Selection;
   /** « Plus tard » sur la fenêtre de nouvelle version : cachée jusqu'au prochain retour au hall. */
   updateLater?: boolean;
-  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'messages' | 'avis' | 'organisateur' | null;
+  overlay: 'deck' | 'menu' | 'talents-run' | 'equipement' | 'loot' | 'potion' | 'coffre' | 'pile' | 'abandon' | 'attente' | 'test' | 'connexion' | 'compte' | 'roue' | 'saison' | 'news' | 'notes' | 'messages' | 'avis' | 'organisateur' | null;
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
+  /** « Toutes les modifications » : la catégorie ouverte. */
+  notesTab?: string;
   msgFresh?: Set<string>;
   msg?: { tab: 'ecrire' | 'liste'; type: MessageType; texte: string; error: string | null; busy: boolean; sent: boolean };
   /** Fenêtre de connexion : l'onglet, le pseudo tapé, le message d'erreur, l'attente de Firebase. */
@@ -3181,8 +3184,28 @@ function newsHtml(): string {
     : '<p class="aide-connexion">Pas encore de nouvelles. Reviens bientôt !</p>';
   return `<div class="overlay fenetre-centree" data-action="fermer-fond"><div class="boite-connexion fenetre-large">
     <h2>📰 Quoi de neuf ?</h2>${items}
+    ${NOTES.length ? '<button type="button" class="btn-notes" data-action="ouvrir-notes">📜 <span>Toutes les modifications<small>Le détail de chaque mise à jour</small></span><span class="fl">›</span></button>' : ''}
     <button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button>
   </div></div>`;
+}
+
+/** « Toutes les modifications » (maquette B) : les catégories à gauche, le détail à droite, avant → après.
+ * S'ouvre sur la classe jouée ; « Retour » ramène aux news. */
+function notesHtml(): string {
+  const note = NOTES[0];
+  const tab = note.sections.find((x) => x.id === ui.notesTab) ?? note.sections.find((x) => x.id === (ui.run?.classId ?? activeClass())) ?? note.sections[0];
+  const fmt = (d: string) => d.split('-').reverse().join('/');
+  const side = (l: string[], cls: string) => {
+    // Une valeur courte se barre (« 6 blocage → 8 blocage ») ; un texte long reste lisible, en gris.
+    const strike = cls === 'av' && l.length === 1 && l[0].length <= 40 ? ' barre' : '';
+    return `<span class="${cls}${strike}">${l.map(esc).join('<br>')}</span>`;
+  };
+  const menu = note.sections.map((x) => `<button type="button" class="${x.id === tab.id ? 'actif' : ''}" data-action="notes-onglet" data-tab="${x.id}"><span>${x.icon} ${esc(x.label)}</span><span class="n">${noteCount(x)}</span></button>`).join('');
+  const body = tab.groups.map((g) => `${g.title ? `<div class="sous-titre">${esc(g.title)}</div>` : ''}${g.intro ? `<p class="notes-intro">${esc(g.intro)}</p>` : ''}${g.lines.map((l) => `<div class="ligne-chg"><b>${esc(l.q)}${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</b><span class="chg${l.a.length > 1 || l.b.length > 1 || l.a.join('').length + l.b.join('').length > 80 ? ' col' : ''}">${side(l.a, 'av')}<span class="fleche">→</span>${side(l.b, 'ap')}</span></div>`).join('')}`).join('');
+  return `<div class="overlay opaque notes-page">
+    <div class="notes-tete"><h2>📜 Toutes les modifications</h2><span class="sous">Mise à jour du ${fmt(note.date)} · « ${esc(note.title)} »</span><button type="button" class="gros-bouton secondaire retour" data-action="ouvrir-news">Retour</button></div>
+    <div class="notes-deux"><div class="notes-menu" data-scroll="notes-menu">${menu}</div><div class="notes-droite" data-scroll="notes-${tab.id}"><h3>${tab.icon} ${esc(tab.label)}</h3>${body}</div></div>
+  </div>`;
 }
 
 /** Bugs, idées, messages (maquette A) : un onglet pour écrire, un pour relire ses messages et les réponses. */
@@ -3343,6 +3366,7 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'roue') return gearMenuHtml();
   if (ui.overlay === 'saison') return seasonHtml();
   if (ui.overlay === 'news') return newsHtml();
+  if (ui.overlay === 'notes') return notesHtml();
   if (ui.overlay === 'messages') return messagesHtml();
   if (ui.overlay === 'avis') return noticeHtml();
   if (ui.overlay === 'test') return devPanelHtml(run); // Outil de test
@@ -3937,7 +3961,17 @@ function handleClick(ev: MouseEvent): void {
       ui.overlay = null;
       render();
       return;
+    case 'ouvrir-notes':
+      ui.notesTab = undefined;
+      ui.overlay = 'notes';
+      render();
+      return;
+    case 'notes-onglet':
+      ui.notesTab = el.dataset.tab;
+      render();
+      return;
     case 'ouvrir-news':
+      if (ui.overlay === 'notes') { ui.overlay = 'news'; render(); return; } // Retour depuis « Toutes les modifications »
       ui.newsBefore = newsLastRead();
       markNewsRead();
       ui.overlay = 'news';
