@@ -111,7 +111,7 @@ import { difficultySummary, difficultyTexts, lordScalingText, MAX_DIFFICULTY } f
 import { LORE, recordKills, recordSeen } from './engine/archives';
 import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
-import { NOTES, noteCount } from './notes';
+import { NOTES, noteCount, notesByNews } from './notes';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
@@ -227,8 +227,13 @@ interface UiState {
   /** Fenêtre des messages : l'onglet, le type choisi, le texte tapé, le message d'erreur, l'envoi en cours. */
   /** News : le dernier numéro lu avant d'ouvrir la fenêtre (pour marquer « Nouveau »). Messages : ceux qui avaient du nouveau. */
   newsBefore?: number;
-  /** « Toutes les modifications » : la catégorie ouverte. */
+  /** « Toutes les modifications » : la catégorie ouverte, la mise à jour montrée, le détail en grand, le choix ouvert. */
   notesTab?: string;
+  notesIdx?: number;
+  notesWide?: boolean;
+  notesPick?: boolean;
+  /** Les news dépliées (sinon : la plus récente et celles pas encore lues). */
+  newsOpen?: number[];
   msgFresh?: Set<string>;
   msg?: { tab: 'ecrire' | 'liste'; type: MessageType; texte: string; error: string | null; busy: boolean; sent: boolean };
   /** Fenêtre de connexion : l'onglet, le pseudo tapé, le message d'erreur, l'attente de Firebase. */
@@ -3175,24 +3180,37 @@ function gearCount(): number {
   return cloud.user ? newsUnread() + messagesUnread() : 0;
 }
 
-/** « Quoi de neuf ? » (maquette A) : les news, la plus récente en premier. */
+/** « Quoi de neuf ? » (maquette A, puis 10 décembre 2026) : la plus récente et les news pas lues sont ouvertes,
+ * les autres repliées sur une ligne (date et première phrase). Une news qui a sa liste de modifications porte le bouton
+ * « Toutes les modifications » (ou l'étiquette « 📜 détail » quand elle est repliée). */
 function newsHtml(): string {
   const list = shownNews();
   const fmt = (d: string) => d.split('-').reverse().join('/');
+  const isNew = (n: { id: number }) => ui.newsBefore !== undefined && n.id > ui.newsBefore;
+  const open = new Set(ui.newsOpen ?? list.filter((n, k) => k === 0 || isNew(n)).map((n) => n.id));
+  const linked = notesByNews(list);
+  const btn = (k: number) => `<button type="button" class="btn-notes" data-action="ouvrir-notes" data-note="${k}">📜 <span>Toutes les modifications<small>Le détail de cette mise à jour, classe par classe</small></span><span class="fl">›</span></button>`;
   const items = list.length
-    ? list.map((n) => `<div class="news ${ui.newsBefore !== undefined && n.id > ui.newsBefore ? 'nouv' : ''}"><small>${fmt(n.date)}</small>${ui.newsBefore !== undefined && n.id > ui.newsBefore ? '<span class="tag-nouveau">Nouveau</span>' : ''}<ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')
+    ? list.map((n) => {
+      const k = linked.get(n.id);
+      if (!open.has(n.id)) return `<div class="news pliee"><button type="button" class="news-ligne" data-action="news-plier" data-id="${n.id}"><span class="chev">▸</span><small>${fmt(n.date)}</small><span class="titre">${esc(n.items[0] ?? '')}</span>${k !== undefined ? '<span class="det">📜 détail</span>' : ''}</button></div>`;
+      return `<div class="news ${isNew(n) ? 'nouv' : ''}"><button type="button" class="tete" data-action="news-plier" data-id="${n.id}"><span class="chev">▾</span><small>${fmt(n.date)}</small>${isNew(n) ? '<span class="tag-nouveau">Nouveau</span>' : ''}</button><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>${k !== undefined ? btn(k) : ''}</div>`;
+    }).join('')
     : '<p class="aide-connexion">Pas encore de nouvelles. Reviens bientôt !</p>';
+  // Une liste qui n'a pas encore sa news (pas encore publiée) : le bouton reste en bas.
+  const orphan = NOTES.length && ![...linked.values()].includes(0) ? btn(0) : '';
   return `<div class="overlay fenetre-centree" data-action="fermer-fond"><div class="boite-connexion fenetre-large">
-    <h2>📰 Quoi de neuf ?</h2>${items}
-    ${NOTES.length ? '<button type="button" class="btn-notes" data-action="ouvrir-notes">📜 <span>Toutes les modifications<small>Le détail de chaque mise à jour</small></span><span class="fl">›</span></button>' : ''}
+    <h2>📰 Quoi de neuf ?</h2>${items}${orphan}
     <button type="button" class="gros-bouton secondaire" data-action="fermer">Fermer</button>
   </div></div>`;
 }
 
 /** « Toutes les modifications » (maquette B) : les catégories à gauche, le détail à droite, avant → après.
- * S'ouvre sur la classe jouée ; « Retour » ramène aux news. */
+ * S'ouvre sur la classe jouée ; toucher une catégorie la montre en grand (la liste se replie), toucher son titre
+ * ramène la liste. Avec plusieurs mises à jour, un choix en haut. « Retour » ramène aux news. */
 function notesHtml(): string {
-  const note = NOTES[0];
+  const idx = Math.min(ui.notesIdx ?? 0, NOTES.length - 1);
+  const note = NOTES[idx];
   const tab = note.sections.find((x) => x.id === ui.notesTab) ?? note.sections.find((x) => x.id === (ui.run?.classId ?? activeClass())) ?? note.sections[0];
   const fmt = (d: string) => d.split('-').reverse().join('/');
   const side = (l: string[], cls: string) => {
@@ -3200,11 +3218,19 @@ function notesHtml(): string {
     const strike = cls === 'av' && l.length === 1 && l[0].length <= 40 ? ' barre' : '';
     return `<span class="${cls}${strike}">${l.map(esc).join('<br>')}</span>`;
   };
+  const wide = !!ui.notesWide;
   const menu = note.sections.map((x) => `<button type="button" class="${x.id === tab.id ? 'actif' : ''}" data-action="notes-onglet" data-tab="${x.id}"><span>${x.icon} ${esc(x.label)}</span><span class="n">${noteCount(x)}</span></button>`).join('');
   const body = tab.groups.map((g) => `${g.title ? `<div class="sous-titre">${esc(g.title)}</div>` : ''}${g.intro ? `<p class="notes-intro">${esc(g.intro)}</p>` : ''}${g.lines.map((l) => `<div class="ligne-chg"><b>${esc(l.q)}${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</b><span class="chg${l.a.length > 1 || l.b.length > 1 || l.a.join('').length + l.b.join('').length > 80 ? ' col' : ''}">${side(l.a, 'av')}<span class="fleche">→</span>${side(l.b, 'ap')}</span></div>`).join('')}`).join('');
+  const label = (n: typeof note) => `Mise à jour du ${fmt(n.date)} · « ${esc(n.title)} »`;
+  const pick = NOTES.length > 1
+    ? `<div class="choix-maj"><button type="button" data-action="notes-choix">${label(note)} ▾</button>${ui.notesPick ? `<div class="liste">${NOTES.map((n, k) => `<button type="button" class="${k === idx ? 'actif' : ''}" data-action="notes-maj" data-note="${k}">${fmt(n.date)} · « ${esc(n.title)} »${k === 0 ? '<small>la plus récente</small>' : ''}</button>`).join('')}</div>` : ''}</div>`
+    : `<span class="sous">${label(note)}</span>`;
+  const head = wide
+    ? `<button type="button" class="notes-titre" data-action="notes-large" title="Revoir toutes les catégories"><span class="chev">◂</span>${tab.icon} ${esc(tab.label)}<small>toutes les catégories</small></button>`
+    : `<h3>${tab.icon} ${esc(tab.label)}<button type="button" class="notes-agrandir" data-action="notes-large" title="Agrandir le détail">⤢ Agrandir</button></h3>`;
   return `<div class="overlay opaque notes-page">
-    <div class="notes-tete"><h2>📜 Toutes les modifications</h2><span class="sous">Mise à jour du ${fmt(note.date)} · « ${esc(note.title)} »</span><button type="button" class="gros-bouton secondaire retour" data-action="ouvrir-news">Retour</button></div>
-    <div class="notes-deux"><div class="notes-menu" data-scroll="notes-menu">${menu}</div><div class="notes-droite" data-scroll="notes-${tab.id}"><h3>${tab.icon} ${esc(tab.label)}</h3>${body}</div></div>
+    <div class="notes-tete"><h2>📜 Toutes les modifications</h2>${pick}<button type="button" class="gros-bouton secondaire retour" data-action="ouvrir-news">Retour</button></div>
+    <div class="notes-deux${wide ? ' large' : ''}">${wide ? '' : `<div class="notes-menu" data-scroll="notes-menu">${menu}</div>`}<div class="notes-droite" data-scroll="notes-${idx}-${tab.id}">${head}${body}</div></div>
   </div>`;
 }
 
@@ -3962,16 +3988,45 @@ function handleClick(ev: MouseEvent): void {
       render();
       return;
     case 'ouvrir-notes':
+      ui.notesIdx = Number(el.dataset.note ?? 0);
       ui.notesTab = undefined;
+      ui.notesWide = false;
+      ui.notesPick = false;
       ui.overlay = 'notes';
       render();
       return;
     case 'notes-onglet':
+      // Toucher une catégorie la montre en grand : la liste se replie.
       ui.notesTab = el.dataset.tab;
+      ui.notesWide = true;
+      ui.notesPick = false;
       render();
       return;
+    case 'notes-large':
+      ui.notesWide = !ui.notesWide;
+      render();
+      return;
+    case 'notes-choix':
+      ui.notesPick = !ui.notesPick;
+      render();
+      return;
+    case 'notes-maj':
+      ui.notesIdx = Number(el.dataset.note ?? 0);
+      ui.notesPick = false;
+      render();
+      return;
+    case 'news-plier': {
+      // Déplier ou replier une news (la première fois, on part de l'état par défaut).
+      const id = Number(el.dataset.id);
+      const list = shownNews();
+      const open = ui.newsOpen ?? list.filter((n, k) => k === 0 || (ui.newsBefore !== undefined && n.id > ui.newsBefore)).map((n) => n.id);
+      ui.newsOpen = open.includes(id) ? open.filter((x) => x !== id) : [...open, id];
+      render();
+      return;
+    }
     case 'ouvrir-news':
       if (ui.overlay === 'notes') { ui.overlay = 'news'; render(); return; } // Retour depuis « Toutes les modifications »
+      ui.newsOpen = undefined;
       ui.newsBefore = newsLastRead();
       markNewsRead();
       ui.overlay = 'news';

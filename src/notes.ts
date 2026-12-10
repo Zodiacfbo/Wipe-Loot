@@ -31,3 +31,14 @@ export const NOTES: PatchNote[] = [
 export function noteCount(s: NoteSection): number {
   return s.groups.reduce((n, g) => n + g.lines.length, 0);
 }
+
+/** À quelle news s'accroche chaque liste : la première news publiée à sa date ou juste après (à date égale,
+ * la première publiée). Rend id de news → index dans NOTES. Une liste sans news reste sans bouton dans une news. */
+export function notesByNews(news: { id: number; date: string }[], notes: { date: string }[] = NOTES): Map<number, number> {
+  const out = new Map<number, number>();
+  notes.forEach((n, k) => {
+    const hit = news.filter((x) => x.date >= n.date && !out.has(x.id)).sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? -1 : 1))[0];
+    if (hit) out.set(hit.id, k);
+  });
+  return out;
+}
