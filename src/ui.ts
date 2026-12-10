@@ -2368,20 +2368,30 @@ function attenteHtml(): string {
     </div></div>`;
 }
 
-/** Tout premier lancement : le titre du jeu, puis le choix de la classe. */
+/** L'écran d'accueil (maquette C épurée, 10 décembre 2026) : le héros de la dernière classe jouée au feu de camp,
+ *  une nuit d'Eldrava (tools/pixel/accueil.py), le titre, une phrase et le bouton. Puis le choix de la classe. */
 function firstLaunchScreen(): string {
-  const tiles: [string, string, string][] = [
-    ['icone_bouclier.png', 'Choisis ton héros', 'Guerrier, mage, druide… neuf héros, chacun avec ses pouvoirs.'],
-    ['icone_epee.png', 'Pars en expédition', 'Trois chapitres, des gardiens à chaque détour, et un seigneur au bout du chemin.'],
-    ['icone_feu.png', 'Tombe et relève-toi', 'Vaincu ? Panse tes blessures, répare ton armure, et repars au combat.'],
-    ['icone_enclume.png', 'Rapporte le butin', 'Arrache leurs armes aux seigneurs, et deviens plus fort d\'une expédition à l\'autre.'],
-  ];
+  const hero = classInfo(loadProfile().currentClass).sprite ?? 'guerrier.png';
+  // Étincelles du feu et lucioles : toujours à la même place (rien ne saute quand l'écran est redessiné).
+  const etincelles = Array.from({ length: 12 }, (_, i) =>
+    `<i class="etincelle" style="left:${400 + (i * 13) % 40}px;top:${560 - (i * 7) % 20}px;--dx:${(i * 17) % 40 - 20}px;animation-duration:${(2 + (i % 3) * 0.6).toFixed(1)}s;animation-delay:-${(i * 0.37).toFixed(2)}s"></i>`).join('');
+  const lucioles = Array.from({ length: 7 }, (_, i) =>
+    `<i class="luciole" style="left:${(i * 173 + 40) % 1240}px;top:${470 + (i * 41) % 150}px;--dx:${(i * 23) % 50 - 25}px;--dy:${(i * 31) % 40 - 30}px;animation-delay:-${(i * 1.3).toFixed(1)}s"></i>`).join('');
+  const scintille = Array.from({ length: 16 }, (_, i) =>
+    `<i class="scintille" style="left:${(i * 97 + 13) % 1280}px;top:${12 + (i * 53) % 380}px;animation-delay:-${(i * 0.41).toFixed(2)}s"></i>`).join('');
   return `<div class="ecran ecran-accueil">
-    <img class="px sprite-titre" ${spriteAttrs('guerrier.png')} alt="">
+    <div class="accueil-scene" aria-hidden="true" style="background-image:url(${A('accueil_fond.png')})">
+      <span class="accueil-lueur volcan"></span>
+      <span class="accueil-necropole" style="background-image:url(${A('accueil_necropole.png')})"></span>
+      ${scintille}
+      <span class="accueil-lueur feu"></span>
+      <img class="px accueil-heros" ${spriteAttrs(hero)} alt="">
+      <span class="accueil-feu" style="background-image:url(${A('feu_camp.png')})"></span>
+      ${etincelles}${lucioles}
+      <span class="accueil-voile"></span>
+    </div>
     <div class="titre-jeu">Wipe &amp; Loot</div>
-    <div class="sous-titre">Un jeu de cartes et d'aventure au royaume d'Eldrava</div>
-    <q class="accroche">Tomber, se relever, et rapporter le butin.</q>
-    <div class="tuiles-accueil">${tiles.map(([icon, title, text]) => `<div class="tuile-accueil"><img class="px" src="${A(icon)}" alt=""><b>${title}</b><span>${text}</span></div>`).join('')}</div>
+    <q class="accroche">Chaque chute te rend plus fort.</q>
     <div class="actions">
       ${!cloud.enabled ? '<button type="button" class="gros-bouton" data-action="nouvelle">Commencer</button>'
         : !cloud.ready ? '<button type="button" class="gros-bouton" disabled>Connexion…</button>'
@@ -4436,7 +4446,7 @@ function fit(): void {
 
 const PRELOAD = [
   'guerrier.png', 'mage.png', 'demoniste.png', 'pretre.png', 'voleur.png', 'paladin.png', 'vendeur_gobelin.png', 'bregan.png',
-  'feu_camp.png', 'icone_repos.png', 'icone_enclume.png',
+  'feu_camp.png', 'icone_repos.png', 'icone_enclume.png', 'accueil_fond.png', 'accueil_necropole.png',
   ...DECOR_FILES,
   ...Object.keys(ANIMES).map((file) => `anim_${file}`),
   ...[...Object.keys(ENEMIES), 'vhaeryx_dragon', 'yzhar_corps'].map((id) => `anim_ennemi_${id}.png`),
