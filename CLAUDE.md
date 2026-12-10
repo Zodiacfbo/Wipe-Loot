@@ -102,6 +102,7 @@ cd tools/pixel && python3 illustrations.py                  # régénère les il
 cd tools/pixel && python3 icones_talents.py                  # régénère les icônes de talents sans carte proche
 cd tools/pixel && python3 decor.py                           # régénère le décor : feu de camp animé (4 images), icônes repos et enclume
 cd tools/pixel && python3 decor_profondeurs.py               # décor de combat du chapitre I (plans, lave, colosse), affiché par src/decor.ts
+cd tools/pixel && python3 decors.py                          # les 10 autres décors de combat (chapitres et seigneurs des deux expéditions, DECORS dans src/decor.ts)
 cd tools/pixel && python3 acte3.py                           # sprites des ennemis de l'acte 3 (dont Yzhar), cartes-statut de l'acte
 cd tools/pixel && python3 necropole.py                       # sprites de la Nécropole céleste, Ilvane et la Larme
 cd tools/pixel && python3 animations.py                      # planches animées (héros, familiers, tous les ennemis) : à relancer après tout nouveau sprite

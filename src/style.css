@@ -106,6 +106,32 @@ img[data-anime] {
 @keyframes decor-vol { 0% { transform: translate(-60px, 0); } 50% { transform: translate(700px, -26px); } 100% { transform: translate(1400px, 10px); } }
 @keyframes decor-ailes { to { background-position: -72px 0; } }
 @keyframes decor-braise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx), -260px); opacity: 0; } }
+/* Les autres décors (DECORS dans src/decor.ts) : lueurs, particules, êtres vivants, effets de plan. */
+.decor .decor-lueur-v { inset: 0; mix-blend-mode: screen; }
+.decor .decor-p { opacity: 0; }
+.decor .p-braise { background: #ffb04a; }
+.decor .p-braise-verte { background: #8cff6a; }
+.decor .p-bulle { background: #b6ff8a; border-radius: 50%; }
+.decor .p-sable { background: #e0b47a; }
+.decor .p-spore { background: #e88ac8; }
+.decor .p-luciole { background: #9dffc8; box-shadow: 0 0 6px #6dffb0; }
+.decor .p-neige { background: #e8f2ff; }
+.decor .p-poussiere { background: #b8b09a; }
+.decor .p-ame { background: #8affd0; box-shadow: 0 0 8px #4affb0; }
+.decor .decor-vol div, .decor .decor-cercle div, .decor .decor-flotte div { position: absolute; }
+.decor .decor-vol, .decor .decor-flotte { left: 0; }
+@keyframes decor-p-monte { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 80% { opacity: .8; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+@keyframes decor-p-luciole { 0%, 100% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; } 50% { transform: translate(var(--dx), var(--dy)); opacity: .3; } 75% { opacity: 1; } }
+@keyframes decor-ailes2 { to { background-position: calc(var(--w) * -2) 0; } }
+@keyframes decor-flotte { 0% { transform: translate(-80px, 0); opacity: 0; } 10%, 90% { opacity: .7; } 50% { transform: translate(680px, -20px); } 100% { transform: translate(1400px, 0); opacity: 0; } }
+@keyframes decor-cercle { 0% { transform: translate(0, 0) scaleX(1); } 25% { transform: translate(120px, 24px) scaleX(1); } 49% { transform: translate(0, 48px) scaleX(1); } 50% { transform: translate(0, 48px) scaleX(-1); } 75% { transform: translate(-120px, 24px) scaleX(-1); } 99% { transform: translate(0, 0) scaleX(-1); } 100% { transform: translate(0, 0) scaleX(1); } }
+@keyframes decor-pulse { from { opacity: .55; } to { opacity: 1; } }
+@keyframes decor-vacille { 0% { opacity: .7; } 30% { opacity: 1; } 55% { opacity: .6; } 80% { opacity: .95; } 100% { opacity: .75; } }
+@keyframes decor-respire { from { transform: scale(1); } to { transform: scale(1.012); } }
+@keyframes decor-cligne { 0%, 86%, 100% { opacity: 0; } 89%, 94% { opacity: 1; } }
+@keyframes decor-balance { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes decor-ondule { from { transform: translateX(-14px); opacity: .6; } to { transform: translateX(14px); opacity: 1; } }
+@keyframes decor-tangue { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) {
   .decor div { animation: none !important; }
   .decor .decor-vivant { display: none; }
