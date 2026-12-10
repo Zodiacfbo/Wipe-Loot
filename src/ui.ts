@@ -1,5 +1,5 @@
 // L'interface : affiche l'état de la run et transmet les actions du joueur au moteur.
-import { sacrificeText } from './engine/cards_pretre';
+import { sacrificeText } from './engine/sacrifice';
 import { CARDS, energyCost, rewardPool, seenId, shardCost, starterCards } from './engine/cards';
 import { DOT_LABEL, legionMax, MAJORS, MAX_SHARDS, PETS } from './engine/demoniste';
 import {

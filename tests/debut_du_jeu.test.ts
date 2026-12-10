@@ -89,7 +89,7 @@ describe('« Le début du jeu » : le Prêtre', () => {
   });
 
   it('Éclat de foi : le vrai chiffre et la lueur à 20 Égide', async () => {
-    const { sacrificeText } = await import('../src/engine/cards_pretre');
+    const { sacrificeText } = await import('../src/engine/sacrifice');
     const { cardReady } = await import('../src/engine/hints');
     const c = fight('pretre', Array(10).fill('chatiment'));
     c.hand = [{ uid: 1, id: 'eclat_foi', upgraded: false }];
@@ -98,5 +98,12 @@ describe('« Le début du jeu » : le Prêtre', () => {
     expect(cardReady(c, 0)).toBe(true);
     c.aegis = 12;
     expect(cardReady(c, 0)).toBe(false);
+  });
+});
+
+describe('ordre de chargement', () => {
+  it('l\'interface ne charge pas un fichier de cartes de classe avant le registre (sinon des cartes manquent dans le jeu)', async () => {
+    const src = (await import('../src/ui.ts?raw')).default;
+    expect(src.match(/from '\.\/engine\/cards_[a-z]+'/g) ?? []).toEqual([]);
   });
 });

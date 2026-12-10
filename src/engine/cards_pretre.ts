@@ -4,7 +4,7 @@ import { addPower, drawCards, fx, healPlayer, isBossEnemy, livingEnemies, player
 import { applyDot, loseHp } from './demoniste';
 import { dispelMagic, dispelPoison, enterShadowForm, gainAegis, sacrificeAegis } from './pretre';
 import type { CardDef, PlayContext } from './cards';
-import type { CombatState, EnemyState } from './types';
+import type { EnemyState } from './types';
 
 /** Égide des anciens : les dégâts renvoyés par l'Égide à chaque coup qu'elle absorbe. */
 export const EGIDE_ANCIENS_RENVOI = 3;
@@ -435,10 +435,3 @@ const LIST: PriestCard[] = [
 ];
 
 export const PRETRE_CARDS: Record<string, CardDef> = Object.fromEntries(LIST.map((d) => [d.id, { ...d, classId: 'pretre' }]));
-
-/** Éclat de foi en combat : le vrai chiffre (« Sacrifice : 12 Égide. Inflige 12 dégâts. »). */
-export function sacrificeText(c: CombatState, up: boolean): string {
-  const a = c.aegis ?? 0;
-  const dmg = Math.floor(a / 2);
-  return `Sacrifice : ${up ? Math.floor(a / 3) : dmg} Égide. Inflige ${dmg} dégâts.`;
-}
