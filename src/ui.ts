@@ -1748,7 +1748,7 @@ function combatScreen(run: RunState, c: CombatState): string {
         <div class="aide-posture">${aidePosture}${p.postureChanged ? ' · déjà changée ce tour' : ''}</div>`}
       </div>
     </div>
-    <div class="ennemis ${c.enemies.filter((e) => !e.dead && !e.submerged).length > 4 ? 'nombreux' : ''}">${enemies}</div>
+    <div class="ennemis ${c.enemies.filter((e) => !e.dead && !e.submerged).length > 4 ? 'nombreux' : ''}" data-scroll="ennemis">${enemies}</div>
     ${consigne}
     <div class="barre-sorts"><span class="titre">SORTS</span>${spells}${selSpell ? spellInfo : ''}</div>
     <div class="energie ${p.energy === 0 ? 'vide' : ''}" aria-label="Énergie">${p.energy}/${p.maxEnergy}</div>
@@ -1775,6 +1775,43 @@ function fitEnemies(root: HTMLElement): void {
     img.width = size;
     img.height = size;
   }
+}
+
+/** Trop d'ennemis pour la largeur : la rangée défile, et une flèche avec le nombre d'ennemis cachés
+ * apparaît du côté où il en reste (maquette B du 10 décembre 2026). Toucher la flèche fait défiler. */
+function enemyArrows(root: HTMLElement): void {
+  const zone = root.querySelector<HTMLElement>('.ennemis');
+  const parent = zone?.parentElement;
+  if (!zone || !parent || zone.scrollWidth <= zone.clientWidth + 2) return;
+  zone.classList.add('defile');
+  const arrows = (['gauche', 'droite'] as const).map((side) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `fleche-defile ${side}`;
+    b.setAttribute('aria-label', side === 'gauche' ? 'Voir les ennemis à gauche' : 'Voir les ennemis à droite');
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      zone.scrollBy({ left: (side === 'gauche' ? -1 : 1) * zone.clientWidth * 0.7, behavior: 'smooth' });
+    });
+    parent.appendChild(b);
+    return b;
+  });
+  const update = (): void => {
+    const zr = zone.getBoundingClientRect();
+    const items = [...zone.querySelectorAll<HTMLElement>(':scope > .ennemi')].map((e) => e.getBoundingClientRect());
+    // Caché = moins de la moitié visible.
+    const hiddenL = items.filter((r) => r.left + r.width / 2 < zr.left).length;
+    const hiddenR = items.filter((r) => r.right - r.width / 2 > zr.right).length;
+    arrows[0].style.left = `${zone.offsetLeft + 4}px`;
+    arrows[1].style.left = `${zone.offsetLeft + zone.offsetWidth - 48}px`;
+    arrows.forEach((a, k) => {
+      const n = k === 0 ? hiddenL : hiddenR;
+      a.hidden = n === 0;
+      a.innerHTML = `${k === 0 ? '◀' : '▶'}<span class="compte">+${n}</span>`;
+    });
+  };
+  zone.addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 // ---------- Autres écrans ----------
@@ -3498,7 +3535,10 @@ function devAction(action: string, el: HTMLElement): boolean {
 /** Les listes marquées `data-scroll` gardent leur position quand l'écran est redessiné (même clé = même liste). */
 function saveScroll(): Map<string, number> {
   const saved = new Map<string, number>();
-  stage.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => saved.set(el.dataset.scroll!, el.scrollTop));
+  stage.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => {
+    saved.set(el.dataset.scroll!, el.scrollTop);
+    if (el.scrollLeft) saved.set(`${el.dataset.scroll!}:x`, el.scrollLeft);
+  });
   return saved;
 }
 
@@ -3506,6 +3546,8 @@ function restoreScroll(saved: Map<string, number>): void {
   stage.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => {
     const top = saved.get(el.dataset.scroll!);
     if (top) el.scrollTop = top;
+    const left = saved.get(`${el.dataset.scroll!}:x`);
+    if (left) el.scrollLeft = left;
   });
 }
 
@@ -3556,6 +3598,7 @@ export function render(): void {
   stage.innerHTML = html + overlayHtml(run) + tuto;
   if (run.screen === 'combat') fitEnemies(stage);
   animateDraws(run.screen === 'combat' ? run.combat ?? undefined : undefined);
+  if (run.screen === 'combat') enemyArrows(stage);
   restoreScroll(scroll);
   verifierTenue();
   afterRender();

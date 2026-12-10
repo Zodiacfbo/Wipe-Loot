@@ -1319,3 +1319,17 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .orga-boosts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .orga-boosts .bouton { min-width: 52px; }
 .orga-boosts .bouton.actif { background: var(--or, #e0a030); color: #1a1208; border-color: transparent; font-weight: 700; }
+
+/* Trop d'ennemis : la rangée défile (10 décembre 2026, maquette B). Les marges automatiques centrent
+   quand tout tient, et font partir du bord gauche quand ça déborde (rien ne passe sous le héros). */
+.ennemis.defile { justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ennemis.defile::-webkit-scrollbar { display: none; }
+.ennemis > .ennemi:first-child { margin-left: auto; }
+.ennemis > .ennemi:last-child { margin-right: auto; }
+.fleche-defile { position: absolute; top: 230px; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: rgba(20, 14, 10, 0.92); border: 2px solid #e8a33a; color: #f3c46b; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; z-index: 30; cursor: pointer; box-shadow: 0 0 12px rgba(232, 163, 58, 0.6); animation: fleche-pousse 1.2s ease-in-out infinite; }
+.fleche-defile[hidden] { display: none; }
+.fleche-defile.gauche { animation-name: fleche-pousse-g; }
+.fleche-defile .compte { position: absolute; top: -10px; right: -8px; background: #c0392b; color: #fff; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 1px 6px; border: 1px solid rgba(255, 255, 255, 0.25); }
+@keyframes fleche-pousse { 50% { transform: translateX(4px); } }
+@keyframes fleche-pousse-g { 50% { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) { .fleche-defile { animation: none; } }
