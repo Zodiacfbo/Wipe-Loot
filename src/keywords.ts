@@ -88,7 +88,7 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Coup final', words: ['Coups finaux', 'coups finaux', 'Coup final', 'coup final'], text: 'Consomme tous tes points de combo : plus tu en as, plus l\'effet est fort. Un coup final qui inflige des dégâts est une Attaque (il profite des bonus aux Attaques) ; les autres sont des Compétences.' },
   { name: 'Poison', words: ['Poison'], text: 'Chaque Attaque qui touche la cible lui inflige ce nombre de dégâts en plus. Baisse de 1 à la fin de son tour.' },
   // Prêtre
-  { name: 'Égide', words: ['Égide'], text: 'Un bouclier qui absorbe les dégâts après le blocage et ne disparaît pas d\'un tour à l\'autre. 30 au plus : au-delà, chaque point en trop inflige 1 dégât à un ennemi au hasard.' },
+  { name: 'Égide', words: ['Égide'], text: 'Un bouclier qui absorbe les dégâts après le blocage et ne disparaît pas d\'un tour à l\'autre. 30 au plus : au-delà, 2 points en trop infligent 1 dégât à un ennemi au hasard.' },
   { name: 'Sacrifice', words: ['Sacrifice'], text: 'Une carte du Prêtre qui dépense ton Égide pour frapper.' },
   // Démoniste
   { name: 'Éclats d\'âme', words: ['éclats d\'âme', 'éclat d\'âme', 'Éclats d\'âme'], text: 'De 0 à 5, gardés d\'un combat à l\'autre. +1 quand un ennemi meurt avec un de tes DoT ou une de tes Malédictions. Certaines cartes les dépensent.' },

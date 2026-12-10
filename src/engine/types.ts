@@ -470,6 +470,8 @@ export interface CombatState {
   firstCardDone?: boolean;
   /** Malédictions durables : la 1re Malédiction du combat a été jouée. */
   firstCurseDone?: boolean;
+  /** Égide en trop pas encore changée en dégâts (1 dégât pour 2 points). */
+  aegisSpill?: number;
   /** L'ennemi qui agit en ce moment (Égide vengeresse). */
   actingUid?: number;
   /** Mage, Pleine charge : 1 pendant le Sort d'Arcane joué à 4 charges (avant son premier coup), 2 après. */

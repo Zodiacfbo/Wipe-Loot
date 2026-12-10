@@ -21,9 +21,14 @@ export function gainAegis(c: CombatState, amount: number, fromCard = true): void
   if (c.aegis > before) fx(c, { kind: 'buff', who: 'player', label: `Égide +${c.aegis - before}` });
   noteBlock(c, c.aegis - before);
   hfDefense(c);
-  // « Le début du jeu » (A) : au plafond, chaque point d'Égide en trop inflige 1 dégât à un ennemi au hasard.
+  // « Le début du jeu » (A) : au plafond, chaque paire de points d'Égide en trop inflige 1 dégât
+  // à un ennemi au hasard (le point seul est gardé pour la suite du combat).
   const over = raw - c.aegis;
-  if (over > 0) aegisOverflow(c, over);
+  if (over > 0) {
+    const spill = (c.aegisSpill ?? 0) + over;
+    c.aegisSpill = spill % 2;
+    aegisOverflow(c, Math.floor(spill / 2));
+  }
 }
 
 /** L'Égide en trop : des dégâts (pas une conversion : elle ne relance rien) à un ennemi au hasard. */

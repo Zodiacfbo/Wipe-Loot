@@ -202,7 +202,7 @@ export const PRETRE_TREES: TreeDef[] = [
     tiers: [
       [t('egide_amelioree', 'Égide améliorée', 'Tes cartes d\'Égide donnent +2 Égide.', { fx: { aegisBonus: 2 } }),
         t('volonte', 'Volonté', '+6 PV max.', { maxHp: 6 })],
-      [t('meditation_profonde', 'Égide vengeresse', 'Quand ton Égide absorbe un coup, l\'attaquant subit 3 dégâts.', { fx: { aegisThorns: 3 } }),
+      [t('meditation_profonde', 'Égide vengeresse', 'Quand ton Égide absorbe un coup, l\'attaquant subit 2 dégâts.', { fx: { aegisThorns: 2 } }),
         t('esprit_martyr', 'Esprit martyr', 'Au début de ton tour, si tu as 15 Égide ou plus, pioche 1 carte.', { fx: { martyrDraw: 1 } })],
       [t('t_transfusion', 'Transfusion de puissance', 'Ajoute ce sort à ta barre : tes cartes coûtent 1 de moins ce tour-ci.', { spell: 'transfusion' }),
         t('t_focalisation_interieure', 'Jugement de la foi', 'Ajoute ce sort à ta barre : sacrifie 10 Égide, inflige 15 dégâts.', { spell: 'jugement_foi' })],

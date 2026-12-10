@@ -64,14 +64,16 @@ describe('« Le début du jeu » : talents pièges et sorts en double', () => {
 });
 
 describe('« Le début du jeu » : le Prêtre', () => {
-  it('A : au plafond, l\'Égide en trop frappe un ennemi', async () => {
+  it('A : au plafond, 2 points d\'Égide en trop font 1 dégât ; le point seul est gardé', async () => {
     const { gainAegis } = await import('../src/engine/pretre');
     const c = fight('pretre', Array(10).fill('chatiment'));
     c.aegis = 28;
     const hp = c.enemies[0].hp;
-    gainAegis(c, 7, false);
+    gainAegis(c, 7, false); // 5 en trop : 2 dégâts, 1 point gardé
     expect(c.aegis).toBe(30);
-    expect(hp - c.enemies[0].hp).toBe(5);
+    expect(hp - c.enemies[0].hp).toBe(2);
+    gainAegis(c, 1, false); // 1 + 1 : 1 dégât
+    expect(hp - c.enemies[0].hp).toBe(3);
   });
 
   it('Jugement de la foi : 10 Égide pour 15 dégâts ; impossible sous 10', async () => {

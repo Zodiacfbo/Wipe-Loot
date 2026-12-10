@@ -1459,7 +1459,7 @@ function playerChips(c: CombatState): string {
 function priestResource(c: CombatState): string {
   const a = c.aegis ?? 0;
   const amax = c.maxAegis ?? 30;
-  const egideTip = esc('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide, de tes Sorts avec Expiation et de tes soins en trop (la moitié). Pleine, chaque point en trop frappe un ennemi au hasard.');
+  const egideTip = esc('Un bouclier qui reste d\'un tour à l\'autre. Il vient de tes cartes d\'Égide, de tes Sorts avec Expiation et de tes soins en trop (la moitié). Pleine, 2 points en trop font 1 dégât à un ennemi au hasard.');
   const full = a >= amax;
   return `<div class="ligne"><span class="rage-label egide-label aide" data-titre="Égide" title="${egideTip}">ÉGIDE</span><div class="barre-egide${full ? ' pleine' : ''}"><div style="width:${Math.min(100, (a / amax) * 100)}%"></div><span>${full ? `pleine · ${a}` : `${a} / ${amax}`}</span></div></div>
     <div class="aide-posture">${c.shadowForm ? '<b>Forme d\'Ombre</b> : Sorts d\'Ombre +50 %, DoT +2, vampirisme, mais +20 % de dégâts subis.' : 'Trois conversions : un soin frappe (Sacré), un Sort donne de l\'Égide (Discipline), un dégât te soigne (Ombre).'}</div>`;
