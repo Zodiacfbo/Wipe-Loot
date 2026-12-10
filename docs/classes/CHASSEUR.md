@@ -393,3 +393,7 @@ C'est le point le plus important pour la lisibilité : chaque limite doit se voi
 2. Mesurer au bot (le bot doit apprendre à viser avec ses Pièges : l'ennemi qui frappe le plus fort pour le Givrant, le plus gros pour l'Explosif), difficultés 0 et 15, comparé au §17 d'`EQUILIBRAGE.md` et à la sonde du 27 novembre 2026 (Survie 32 % / 8 %, Bêtes 50 % / 6 %, Précision 60 % / 18 %, 50 runs).
 3. Coder : moteur (`chasseur.ts` : Pièges dans `EnemyState`, déclenchement dans le tour de chaque ennemi), cartes, mots-clés, tutoriel, interface, migration de la sauvegarde si une run est en cours, tests (dont `tests/seigneurs.test.ts`).
 4. Puis le Loup solitaire (§13.5) : talent, cartes de mêlée, maquette du combat sans compagnon, mesure au bot.
+
+## « Le début du jeu » (10 décembre 2026)
+
+Champ de pièges Inné, 0 énergie. Feindre la mort pris deux fois : 8 blocage. Mesures : `EQUILIBRAGE.md` §39.

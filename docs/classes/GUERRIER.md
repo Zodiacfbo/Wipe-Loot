@@ -430,3 +430,7 @@ Codé, testé (`tests/guerrier.test.ts`) et mesuré (`EQUILIBRAGE.md` §28) : ni
 4. **Tests** : pleine rage dans chaque posture, Exécution à pleine rage, posture de départ, paquet par arbre, Deux armes, nombre de talents ; `cardtext` (72 caractères).
 5. **Mesures** (200 runs) : niveau 1 (cible : Vulkhar battu en moins de 12 tours, run 0-10 %), niveau 5 (15-30 %), les 3 arbres au niveau 10 (proches, 50-75 %). Régler +10 / 12 blocage, Deux armes et Exécution à pleine rage. Noter dans `EQUILIBRAGE.md`.
 6. **Docs** : réécrire les §2 à §9 de cette fiche avec les chiffres retenus, `ROADMAP.md`, la règle des soins du CLAUDE.md.
+
+## « Le début du jeu » (10 décembre 2026)
+
+Frappe mortelle Innée, 2 rage. Mesures : `EQUILIBRAGE.md` §39.

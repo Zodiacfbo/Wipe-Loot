@@ -285,3 +285,7 @@ Le Chaman est l'intermédiaire entre les mortels et les **esprits des éléments
 - **La Malédiction de lignée** fait tomber tous les totems, et aucun totem ne peut être posé pendant 2 tours (26 novembre 2026, comme les Sceaux du Paladin). **Le Rayon oculaire d'Yzhar** les étourdit : ils ne font rien au début du tour suivant.
 - **Le Marteau des ancêtres :** la Tête du marteau se trouve au « Cercle des anciens » (acte 1, un 3ᵉ choix réservé au Chaman ; l'événement passe en premier pour lui). Le Manche tombe de Skarn (acte 2). Puis l'événement « L'appel des éléments » (acte 2) lance un combat contre deux Gardiens de lave et une Étincelle : le gagner bénit le marteau, qui est équipé. La fiche demandait de poser les 4 totems pendant ce combat ; c'est simplifié en « gagner le combat ».
 - **Interface :** sous le héros, 4 tuiles toujours visibles (Terre, Feu, Eau, Air, avec la couleur de l'élément quand un totem est posé), une tuile pour l'Arme élémentaire, et une ligne qui dit si la Réincarnation est prête.
+
+## « Le début du jeu » (10 décembre 2026)
+
+Avatar de la tempête et Totem des marées Innés ; le bot joue enfin Rappel totémique. Mesures : `EQUILIBRAGE.md` §39.

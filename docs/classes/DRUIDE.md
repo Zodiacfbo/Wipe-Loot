@@ -299,3 +299,7 @@ Cet arbre couvre **deux formes**, comme dans les MMO où le druide farouche est 
 - **La Malédiction de lignée** ramène en forme normale, et bloque les changements de forme pendant 2 tours.
 - **Le Bâton du Veilleur (Druide) :** la quête est commune avec le Mage et le Démoniste (Zhaal, puis l'observatoire). Au feu de camp, « Lier par la nature » : le Druide choisit un objet porté (hors arme) qu'il rend à la terre. Avec le bâton, le bouton de forme ne coûte plus d'énergie.
 - **Le sprite** change avec la forme (normale, ours, félin, astrale), avec un flash de couleur, comme la Forme d'Ombre du Prêtre.
+
+## « Le début du jeu » (10 décembre 2026)
+
+Cœur sauvage Inné. Mesures : `EQUILIBRAGE.md` §39.

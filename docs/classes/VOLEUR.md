@@ -275,3 +275,7 @@ Il faut affronter deux boss secondaires précis dans l'acte 1 : c'est un objecti
 - **Ambidextrie experte** rejoue la carte entière (un finisher compte les mêmes points deux fois).
 - **La Malédiction de lignée** de Vhaeryx (2 tours) : tes points de combo tombent à 0, et tu n'en gagnes plus.
 - **Sillon d'orage :** les deux Fermoirs de l'orage tombent sur Gorlok le Fragmenté et le Baron Vossk (acte 1, dans n'importe quel ordre). Avec les deux, Ventor, Prince des tempêtes, attend au premier « ? » de l'acte 2 (comme les autres légendaires, il ne se forge pas avant l'acte 2) : il forge la lame, ou tu revends les fermoirs (75 or).
+
+## « Le début du jeu » (10 décembre 2026)
+
+Éviscération 5 + 6 par combo (8 améliorée). Réflexes : +1 combo au départ. Voile de l'ombre donne aussi 8 blocage. Coup de pied pris deux fois : +6 dégâts. Mesures : `EQUILIBRAGE.md` §39.

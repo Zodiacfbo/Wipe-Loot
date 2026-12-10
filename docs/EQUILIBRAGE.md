@@ -1244,3 +1244,46 @@ Bot expert, difficulté 0, 7 points de talent, 30 runs par build : **± 18 point
 - **L'écart entre classes reste grand** : Chasseur, Démoniste, Mage Arcane et Voleur finissent encore leurs combats ordinaires des Profondeurs en 2 tours environ ; Prêtre et Druide en 5. Le Druide et le Prêtre atteignent le déchaînement dans 65-69 % des combats de gardien et de seigneur des Profondeurs.
 - **Paladin** (§37.2) : les Auras sans contrepartie ne changent rien au bot. **Mage Arcane** : Projectiles arcaniques revenus à 3 × 3 (Nécropole 47 → 73 %, contre 93 % avant tout le chantier).
 
+
+## 39. « Le début du jeu » (9-10 décembre 2026)
+
+But : rendre les premières expéditions moins dures et les premiers talents utiles, sans toucher au haut de l'échelle.
+
+### 39.1 Étape 1 : règles
+
+- **Points de talent** : 2 au niveau 1, puis +1 par niveau, 10 au plus (`talentPointsAt` dans `talents.ts`). Profil en **version 15** (`talentBonus` : message une fois dans le hall).
+- **PV des ennemis des Profondeurs par tiers** : la hausse des PV de base de « Le temps du combat » (§38.4) n'est complète qu'à partir de la difficulté 3 ; difficulté 0 : PV d'avant, 1 : un tiers de la hausse, 2 : deux tiers (`hp_raise.ts`, `hpRaiseShare`, `mods.hpRaise`). Nécropole : hausse complète.
+- **Déchaînement** des gardiens et des seigneurs : +1 tour en difficulté 0, puis 1 tour plus tôt aux difficultés 2, 5 et 8 (`enrageEarlier`).
+
+### 39.2 Étape 2 : cartes et talents
+
+- **11 cartes épiques de talent Innées** (toujours dans la première main) : Frappe mortelle, Avatar de lumière, Courroux vengeur, Gardien des rois, Champ de pièges, Cœur sauvage, Avatar de la tempête, Totem des marées, Tempête arcanique, Pyrolance, Fracas glaciaire (`innate` de `CardDef`).
+- Épiques relevées : Avatar de lumière 2 énergie (1), Frappe mortelle 2 rage, Champ de pièges 0 énergie, **Récolte des âmes** (2 énergie, 1 améliorée) inflige le reste des DoT **sans les retirer** et sans ×1,5 amélioré, **Seigneur infernal 3 tours**, **Ardent défenseur 5 blocage par Dépense**.
+- Talents pièges relevés : Méditation, Esprit clair, Souffle du dragon, Fragilité, Réflexes, Voile de l'ombre, Malédictions durables ; sorts en double avec un bonus en plus de la recharge (Coup de pied +6, Marteau du jugement +1 étourdissement, Feindre la mort 8 blocage).
+- Voleur : Éviscération 5 + 6 par combo (8 améliorée). Démoniste : Pacte démoniaque +1 action, Légion nombreuse 1 diablotin au départ, Main de l'abîme revenue à 3 diablotins (4).
+- **Prêtre** : au plafond, l'Égide en trop frappe un ennemi au hasard (**1 dégât pour 2 points**, le point seul est gardé : `aegisSpill`) ; jauge « pleine » qui brille ; Éclat de foi en « Sacrifice » avec le vrai chiffre ; talents Égide vengeresse (**2 dégâts**), Esprit martyr, Jugement de la foi, Foi armée, Concentration de l'ombre, Gardien céleste, Faim vampirique ; Nova de lumière 4/4.
+- **Mage** : Brûlure plafonnée à 30 ; Gel endurci (+1 au seuil à chaque gel) ; Barrière 8 blocage (11) ; la Surcharge devient la **Pleine charge** (à 4 charges, le Sort arcane suivant +8, +12 avec Stabilité, puis les charges partent) ; Mémoire arcanique, Impact, Givre durable, Hiver sans fin changés.
+- **Bot** : il joue enfin Évocation, Transfusion de puissance, Rappel totémique et Pouvoir des arcanes.
+- Étape 3 (pastille « Conseillé pour débuter ») : abandonnée.
+
+### 39.3 Mesure au bot
+
+Bot moyen, 30 runs par case (**± 17 points**), victoires en difficulté 0, étape 1 → étapes 1 + 2. Cibles : niveau 1 (2 points) 15-25 %, niveau 3 (4 points) 35-50 %, niveau 5 (6 points) 50-65 %.
+
+| Build | 2 points | 4 points | 6 points |
+|---|---|---|---|
+| Guerrier Prot/Fur | 17 → 17 | 17 → 17 | 57 → 57 |
+| Guerrier Armes/Fur | 23 → 23 | 23 → 23 | 53 → 53 |
+| Mage Givre/Feu | 3 → 10 | 53 → 50 | 83 → 60 |
+| Mage Arcane/Feu | 20 → 20 | 27 → 57 | 40 → 77 |
+| Prêtre Disc/Sacré | 27 → 57 | 33 → 73 | 30 → 90 |
+| Voleur Assa/Combat | 0 → 0 | 10 → 20 | 40 → 40 |
+| Paladin Vind/Sacré | 43 | 70 | 93 |
+| Chasseur Bêtes/Survie | 13 | 47 | 40 |
+| Druide Équi/Resto | 0 | 7 | 43 |
+| Chaman Élém/Resto | 20 | 17 | 60 |
+| Démoniste Démo/Destr | 43 → 70 | 97 → 97 | 97 → 90 |
+
+Un seul chiffre : identique avant et après (les changements arrivent avec plus de points). Prêtre : la première version de l'étape 2 donnait 57 / **100** / 93 ; une sonde (Égide en trop, Égide vengeresse, Foi armée retirées tour à tour) a montré qu'Égide vengeresse pèse dès 2 points et l'Égide en trop à partir de 4 ; les deux ont été baissées (3 → 2 dégâts, 1 dégât pour 2 points). Une partie de la hausse vient du bot, qui joue maintenant Transfusion : l'ancien 33 % sous-estimait le Prêtre.
+
+**Décision (10 décembre 2026)** : on ne touche plus aux classes dans ce chantier. Paladin, Démoniste et Prêtre au-dessus de la cible, Voleur, Druide, Chaman et Guerrier (4 points) en dessous : à régler ensemble avec la grille de cibles (issue #6).

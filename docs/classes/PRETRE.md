@@ -165,3 +165,7 @@ Retour de l'organisateur : on accumule beaucoup d'Égide très facilement. **Exp
 ## « Le temps du combat » (8 décembre 2026)
 
 Cartes de dégâts courantes relevées (les combats du Prêtre étaient les plus longs, `EQUILIBRAGE.md` §37) : Pénitence 5 × 2 (6 × 2), Attaque mentale 11 (14), Feu sacré 12 (16), Rayon de lumière 15 (19), Éclat d'ombre 6 à tous (9), Lumière éclatante 10 à tous (13), Châtiment ardent 9 (12), Nova sacrée 5 à tous (7).
+
+## « Le début du jeu » (10 décembre 2026)
+
+Au plafond (30), l'Égide en trop frappe un ennemi au hasard : 1 dégât pour 2 points (le point seul est gardé pour la suite du combat). La jauge pleine brille. Éclat de foi : bandeau « Sacrifice », le vrai chiffre en combat, une lueur à 20 Égide. Talents : Égide vengeresse (ex-Méditation profonde, 2 dégâts à l'attaquant quand l'Égide absorbe son coup), Esprit martyr (15 Égide : +1 carte), Jugement de la foi (sort : 10 Égide pour 15 dégâts), Foi armée (Sorts +1 par tranche de 10 Égide), Concentration de l'ombre (Fouet psychique −1), Gardien céleste (Ange gardien −1), Faim vampirique (DoT +1). Nova de lumière 4/4. Mesures : `EQUILIBRAGE.md` §39.

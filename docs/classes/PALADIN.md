@@ -364,3 +364,7 @@ Si une spécialisation est trop forte, on ne touche qu'**un chiffre** : le bonus
 | Bonus d'Aura | Dévotion +4, Vindicte +4, Concentration +3 | **+4, +3, +2** |
 | Ailes de justice | +2 Puissance et 1 Puissance sacrée | **+2 Puissance seulement** (la Puissance sacrée en plus portait le niveau 5 et Vindicte au-dessus de 80 %) |
 | Jugement | 5 dégâts, ✦2, recharge 2 | inchangé (✦1 ou recharge 3 : le niveau 1 tombait à 0-10 % sans calmer le niveau 5) |
+
+## « Le début du jeu » (10 décembre 2026)
+
+Avatar de lumière, Courroux vengeur et Gardien des rois Innés ; Avatar de lumière 2 énergie (1). Ardent défenseur : 5 blocage par Dépense. Marteau du jugement pris deux fois : +1 étourdissement. Mesures : `EQUILIBRAGE.md` §39.

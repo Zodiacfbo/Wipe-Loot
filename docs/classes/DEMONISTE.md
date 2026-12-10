@@ -395,3 +395,7 @@ Idée de l'organisateur : le Démoniste a peu de défense, et l'Affliction tombe
 - **Paquet de départ de la Destruction** (même jour) : 1 Trait de l'ombre → **Embrasement de l'âme** (0 énergie + 1 éclat, +2 énergie), pour une dépense d'éclats dès le départ, comme Main de l'abîme pour la Démonologie. Graine de corruption pour l'Affliction : écartée, trop forte au départ.
 - **Récolte des âmes** (même jour, retour de jeu : énormément de dégâts, très facilement) : **×1 (×1,5 améliorée)** au lieu de ×2 (×2,5) : elle inflige tout de suite les dégâts restants de tes DoT, +1 éclat par effet. Le relèvement du §16 n'a plus lieu d'être depuis le Bouclier d'âme et les éclats de la Corruption ; si l'Affliction faiblit trop, remonter à ×1,5 (×2).
 - **Trait de l'ombre amélioré** (premier talent de la Destruction, même jour) : **+2 dégâts** au lieu de +5. Avec 5 Traits au départ et un éclat par Trait, le +5 renforçait trop l'attaque de base du paquet (piège connu : un talent sur l'attaque de départ vaut beaucoup plus que ses chiffres).
+
+## « Le début du jeu » (10 décembre 2026)
+
+Main de l'abîme revient à 3 diablotins (4 améliorée), 1 dégât chacun ; le Tyran ne change pas. Récolte des âmes (2 énergie, 1 améliorée) inflige le reste des DoT et Malédictions **sans les retirer**, sans ×1,5 améliorée. Seigneur infernal : 3 tours. Pacte démoniaque : le familier et la Légion agissent une fois de plus. Légion nombreuse : 1 diablotin au départ. Malédictions durables : la première Malédiction du combat est gratuite. Mesures : `EQUILIBRAGE.md` §39.

@@ -272,3 +272,7 @@ Mêmes règles que pour toutes les classes (voir [le fonctionnement des classes]
   - **Fait (novembre 2026), arbres à peu près équivalents :** Fracas glaciaire applique Gel 3 puis frappe tous les ennemis (8 dégâts, doublés sur chaque ennemi fracassable ; 12 était trop fort : Givre 79 %) ; Tempête arcanique ne consomme plus les charges ; Subtilité arcanique donne 3 charges ; Stabilité donne +3 par charge. Pyrolance n'a pas bougé (Feu déjà au niveau).
   - **Résultat (150 runs, meilleur complément) :** Arcane 7 + Givre 3 **58 %**, Feu 7 + Givre 3 **55 %**, Givre 7 + Arcane 3 **63 %** (avant : 27, 55 et 24 %).
 
+
+## « Le début du jeu » (10 décembre 2026)
+
+Brûlure plafonnée à 30 (pastille « max »). Gel endurci : à chaque gel, il faut 1 Gel de plus pour geler à nouveau. Barrière 8 blocage (11). La Surcharge devient la **Pleine charge** : à 4 charges, le Sort arcane suivant inflige +8 (+12 avec Stabilité), puis les charges partent ; plus de perte de PV. Méditation (pioche aux tours 1 et 2), Esprit clair (Barrage arcanique gratuit), Souffle du dragon (Brûlure 3 au départ), Fragilité (+5), Impact, Givre durable, Hiver sans fin, Mémoire arcanique changés. Tempête arcanique, Pyrolance et Fracas glaciaire Innées. Mesures : `EQUILIBRAGE.md` §39.
