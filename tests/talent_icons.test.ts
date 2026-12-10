@@ -32,4 +32,19 @@ describe('le rappel des cartes et des sorts dans la fiche d\'un talent', () => {
       for (const s of refs.spells ?? []) expect(SPELLS[s], `${id} → ${s}`).toBeDefined();
     }
   });
+
+  it('un talent ne rappelle que des cartes et des sorts de sa classe (les deux « Pyromane » étaient croisés)', async () => {
+    const { CARDS } = await import('../src/engine/cards');
+    const { SPELLS } = await import('../src/engine/spells');
+    const { TALENT_REFS } = await import('../src/engine/talent_icons');
+    const wrong: string[] = [];
+    for (const [cls, trees] of Object.entries(CLASS_TREES)) {
+      for (const d of trees.flatMap((tree) => tree.tiers.flat())) {
+        const refs = TALENT_REFS[d.id];
+        for (const c of refs?.cards ?? []) if (CARDS[c]?.classId && CARDS[c].classId !== cls) wrong.push(`${d.id} → ${c}`);
+        for (const sp of refs?.spells ?? []) if (SPELLS[sp]?.classId && SPELLS[sp].classId !== cls) wrong.push(`${d.id} → ${sp}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
 });
