@@ -104,7 +104,7 @@ export const ENEMIES_NECROPOLE: Record<string, EnemyDef> = {
   },
   embaumeur: {
     id: 'embaumeur', name: 'Embaumeur', hpMin: 30, hpMax: 32, tags: ['humanoide'],
-    passive: 'Embaumer : un allié gagne 12 blocage et 4 PV max.',
+    passive: 'Embaumer : un allié gagne 12 blocage et 4 PV max (seul, il frappe).',
     cycle: [
       { kind: 'necro', act: 'embaumer', label: 'Embaumer' },
       { kind: 'attack', dmg: 7, label: 'Scalpel' },

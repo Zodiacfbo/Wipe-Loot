@@ -8,7 +8,7 @@ import { difficultyMods } from '../src/engine/difficulty';
 import { ENEMIES, type Encounter } from '../src/engine/enemies';
 import { BOSS_ENCOUNTER_11, BOSS_ENCOUNTER_13, ENEMIES_NECROPOLE } from '../src/engine/enemies_necropole';
 import { EVENTS } from '../src/engine/events';
-import { NECRO, matroneWrap, necroEndTurn, necroEnemyStart } from '../src/engine/necropole';
+import { NECRO, matroneWrap, necroEndTurn, necroEnemyStart, necroIntent } from '../src/engine/necropole';
 import { awardRun, necropoleOpen } from '../src/engine/progression';
 import { legendaryOpen } from '../src/engine/quests';
 import { newRun, resolveEvent } from '../src/engine/run';
@@ -127,6 +127,17 @@ describe('les seigneurs', () => {
     expect(m.bound?.length).toBe(NECRO.matroneWraps);
     damageEnemy(m, mat, 9999);
     expect(m.bound?.length ?? 0).toBe(0);
+  });
+
+  it('l\'Embaumeur seul frappe au lieu de s\'embaumer (combat sans fin)', () => {
+    const c = fight({ kind: 'combat', name: 'Embaumeur', enemies: ['embaumeur'] });
+    const e = enemy(c, 'embaumeur');
+    e.block = 0;
+    const hp = c.player.hp;
+    c.player.block = 0;
+    necroIntent(c, e, { kind: 'necro', act: 'embaumer', label: 'Embaumer' });
+    expect(e.block).toBe(0);
+    expect(c.player.hp).toBeLessThan(hp);
   });
 
   it('Sarvok est hors d\'atteinte sur son trône', () => {

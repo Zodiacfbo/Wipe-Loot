@@ -272,7 +272,15 @@ export function necroIntent(c: CombatState, e: EnemyState, i: Extract<Intent, { 
     }
     case 'embaumer': {
       const pool = livingEnemies(c).filter((x) => x !== e);
-      const t = pool.length ? pool[Math.floor(random(c) * pool.length)] : e;
+      if (!pool.length) {
+        // Seul, il ne s'embaume plus lui-même (combat sans fin) : il frappe au scalpel.
+        const dmg = 7 + e.buffs.puissance;
+        fx(c, { kind: 'hit', from: e.uid, to: 'player', amount: dmg, blocked: Math.min(c.player.block, dmg), ranged: false });
+        damagePlayer(c, dmg, true);
+        log(c, `${e.name}, sans allié à embaumer, frappe au scalpel : ${dmg} dégâts.`);
+        break;
+      }
+      const t = pool[Math.floor(random(c) * pool.length)];
       t.block += 12;
       t.maxHp += 4;
       t.hp += 4;
@@ -655,7 +663,7 @@ export function necroIntentText(c: CombatState, e: EnemyState, i: Extract<Intent
       return names.length === 2 ? `Coud ${names[0]} et ${names[1]} en une Abomination. Il subit +50 % de dégâts ce tour-ci` : 'Sort deux Assemblages de ses cuves';
     }
     case 'injection': return 'Soigne le sbire le plus blessé de 20 PV';
-    case 'embaumer': return 'Un allié gagne 12 blocage et 4 PV max';
+    case 'embaumer': return 'Un allié gagne 12 blocage et 4 PV max (seul, il frappe)';
     case 'devorer': return 'Mange un cadavre : +8 PV et +1 Puissance (sans cadavre, il griffe)';
     case 'drain': return `${(i.dmg ?? 6) + e.buffs.puissance} dégâts, et soigne Sarvok de 6 PV`;
     case 'relever': return 'Un mort revient à la moitié de ses PV';
