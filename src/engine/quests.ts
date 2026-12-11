@@ -1,5 +1,5 @@
 // Les quêtes légendaires sur la carte (4 décembre 2026).
-// À partir de la difficulté 5, l'étape 1 de la quête de ta classe est toujours sur la carte de son chapitre, en surbrillance.
+// À partir de la difficulté 3, l'étape 1 de la quête de ta classe est toujours sur la carte de son chapitre, en surbrillance.
 // Une étape réussie révèle la suivante, placée sur une case encore atteignable : elle est garantie.
 // Une étape évitée (ou refusée) arrête la quête pour cette expédition. Les étapes suivantes restent secrètes.
 import { actDef, LAST_ACT } from './acts';
@@ -9,7 +9,7 @@ import { random } from './rng';
 import type { RunState } from './types';
 
 /** La quête légendaire s'ouvre à partir de cette difficulté. */
-export const LEGENDARY_MIN_DIFFICULTY = 5;
+export const LEGENDARY_MIN_DIFFICULTY = 3;
 
 /** L'état de la quête légendaire de chaque classe. */
 export const LEGENDARY_QUEST = {
@@ -65,7 +65,7 @@ export function nextQuestStep(run: RunState): QuestStep | null {
   return null;
 }
 
-/** La quête de ta classe est-elle ouverte ? À partir de la difficulté 5, ou déjà commencée (expédition d'avant la règle), et pas arrêtée. */
+/** La quête de ta classe est-elle ouverte ? À partir de la difficulté 3, ou déjà commencée (expédition d'avant la règle), et pas arrêtée. */
 export function legendaryOpen(run: RunState): boolean {
   if (run.questLost) return false;
   // Pas de quête légendaire dans la Nécropole céleste (le légendaire déjà forgé est emporté depuis le râtelier).

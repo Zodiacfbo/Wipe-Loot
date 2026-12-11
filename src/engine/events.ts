@@ -38,7 +38,7 @@ const hasCurse = (run: RunState) => run.deck.some((c) => c.id === 'malediction')
 /** Ce que voit le joueur pour un choix : le gain des autres classes à la place d'une quête qui n'est pas la sienne. */
 /**
  * Le choix est-il celui de ta classe ? Un choix de quête légendaire ne l'est que si la quête est ouverte
- * (difficulté 5 ou plus, et pas arrêtée) : sinon, c'est le petit gain des autres classes.
+ * (difficulté 3 ou plus, et pas arrêtée) : sinon, c'est le petit gain des autres classes.
  */
 export function ownsChoice(run: RunState, choice: EventChoice): boolean {
   if (!choice.others) return true;

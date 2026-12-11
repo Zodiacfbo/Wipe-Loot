@@ -392,7 +392,7 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   item('miroir_intendant', 'Miroir de l\'intendant', 'bijou', 'rare', 'Quand tu bloques entièrement une attaque, renvoie 4 dégâts à l\'attaquant.', { blockReflect: 4 }),
   item('trousseau_intendant', 'Trousseau de l\'intendant', 'bijou', 'rare', 'Les coffres te proposent 2 objets au choix au lieu d\'un.', { chestChoice: 1 }),
   // --- Légendaires de classe ---
-  item('brisemonts', 'Brisemonts', 'arme', 'legendaire', 'Tes Attaques infligent +6 dégâts. Gagne 1 rage de plus chaque fois que tu perds des PV. Exécution inflige toujours son bonus de dégâts, quels que soient les PV de la cible.', { attackBonus: 6, rageOnHpLoss: 1, executeAlways: 1 }),
+  item('brisemonts', 'Brisemonts', 'arme', 'legendaire', 'Tes Attaques infligent +4 dégâts. Gagne 1 rage de plus chaque fois que tu perds des PV. Exécution inflige toujours son bonus de dégâts, quels que soient les PV de la cible.', { attackBonus: 4, rageOnHpLoss: 1, executeAlways: 1 }),
 
   item('amulette_intendant', 'Amulette de l\'intendant', 'amulette', 'rare', 'Tu as 1 emplacement de potion de plus.', { potionSlots: 1 }),
 ].map((d) => [d.id, d]));

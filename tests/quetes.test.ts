@@ -26,18 +26,18 @@ function win(run: RunState): void {
 }
 
 describe('les quêtes légendaires sur la carte', () => {
-  it('sous la difficulté 5 : rien n\'est marqué, et le choix de quête est le petit gain', () => {
+  it('sous la difficulté 3 : rien n\'est marqué, et le choix de quête est le petit gain', () => {
     for (const cls of CLASSES) {
-      const run = newRun(7, null, [], 4, cls);
+      const run = newRun(7, null, [], 2, cls);
       expect(marked(run), cls).toBeUndefined();
       expect(run.questTarget, cls).toBeNull();
     }
   });
 
-  it('en difficulté 5 : l\'étape 1 est marquée entre les étapes 2 et 5 du chapitre I (Paladin : au chapitre II)', () => {
+  it('en difficulté 3 : l\'étape 1 est marquée entre les étapes 2 et 5 du chapitre I (Paladin : au chapitre II)', () => {
     for (const cls of CLASSES) {
       for (let seed = 1; seed <= 20; seed++) {
-        const run = newRun(seed, null, [], 5, cls);
+        const run = newRun(seed, null, [], 3, cls);
         const node = marked(run);
         if (cls === 'paladin') {
           expect(node, cls).toBeUndefined();

@@ -2329,7 +2329,7 @@ function difficultyPicker(): string {
   </div>`;
 }
 
-/** Dans le hall : la quête légendaire de la classe, ouverte à partir de la difficulté 5 (rien si le légendaire est déjà au râtelier). */
+/** Dans le hall : la quête légendaire de la classe, ouverte à partir de la difficulté 3 (rien si le légendaire est déjà au râtelier). */
 function hallLegendary(d: number): string {
   const profile = loadProfile();
   const cls = activeClass(profile);
