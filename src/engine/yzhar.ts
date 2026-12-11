@@ -115,8 +115,8 @@ export function swallow(c: CombatState): void {
     e.outside = true;
   }
   for (let i = 0; i < YZHAR.innerTentacles; i++) c.enemies.push(makeEnemy(c, 'tentacule_interieur'));
-  fx(c, { kind: 'banner', text: 'Yzhar t\'avale !' });
-  log(c, `Yzhar t'avale : ${YZHAR.swallowTurns} tours dans ses entrailles. Tue les deux Tentacules intérieurs pour faire tomber sa Carapace.`);
+  fx(c, { kind: 'banner', text: 'Yzhar t\'avale ! Tue les 2 Tentacules pour sortir' });
+  log(c, `Yzhar t'avale : ${YZHAR.swallowTurns} tours au plus dans ses entrailles, et les Sucs digestifs te rongent (${YZHAR.sucs} dégâts au début de chacun de tes tours). Tue les deux Tentacules intérieurs : il te recrache aussitôt et sa Carapace tombe.`);
 }
 
 /** Au début de ton tour : Sucs digestifs et main réduite (entrailles), carte « Se mettre à couvert » (Regard sombre). */
@@ -157,6 +157,16 @@ export function yzharEndTurn(c: CombatState): void {
     c.swallowed -= 1;
     if (c.swallowed === 0) spitOut(c);
   }
+}
+
+/** Un Tentacule intérieur meurt : si c'était le dernier, Yzhar te recrache aussitôt. */
+export function yzharInnerKilled(c: CombatState, e: EnemyState): void {
+  if (e.defId !== 'tentacule_interieur' || !c.swallowed) return;
+  if (c.enemies.some((o) => o.defId === 'tentacule_interieur' && !o.dead)) return;
+  c.swallowed = 0;
+  spitOut(c);
+  // Recraché pendant ton tour : la fin de ce tour ne compte pas dans les tours de Carapace tombée.
+  if (c.phase === 'player' && !c.enemyActing) c.carapaceDown = (c.carapaceDown ?? 0) + 1;
 }
 
 /** Tu es recraché : si les deux Tentacules intérieurs sont morts, la Carapace tombe. */

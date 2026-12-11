@@ -392,7 +392,7 @@ export const ITEMS: Record<string, ItemDef> = Object.fromEntries([
   item('miroir_intendant', 'Miroir de l\'intendant', 'bijou', 'rare', 'Quand tu bloques entièrement une attaque, renvoie 4 dégâts à l\'attaquant.', { blockReflect: 4 }),
   item('trousseau_intendant', 'Trousseau de l\'intendant', 'bijou', 'rare', 'Les coffres te proposent 2 objets au choix au lieu d\'un.', { chestChoice: 1 }),
   // --- Légendaires de classe ---
-  item('brisemonts', 'Brisemonts', 'arme', 'legendaire', 'Tes Attaques infligent +4 dégâts. Gagne 1 rage de plus chaque fois que tu perds des PV. Exécution inflige toujours son bonus de dégâts, quels que soient les PV de la cible.', { attackBonus: 4, rageOnHpLoss: 1, executeAlways: 1 }),
+  item('brisemonts', 'Brisemonts', 'arme', 'legendaire', 'Tes Attaques infligent +6 dégâts. Gagne 1 rage de plus chaque fois que tu perds des PV. Exécution inflige toujours son bonus de dégâts, quels que soient les PV de la cible.', { attackBonus: 6, rageOnHpLoss: 1, executeAlways: 1 }),
 
   item('amulette_intendant', 'Amulette de l\'intendant', 'amulette', 'rare', 'Tu as 1 emplacement de potion de plus.', { potionSlots: 1 }),
 ].map((d) => [d.id, d]));
@@ -461,7 +461,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('equinoxe', 'Équinoxe', 'arme', 'legendaire', 'Tes Sorts infligent +4 dégâts. Hors Forme d\'Ombre : tes soins rendent +3 PV. En Forme d\'Ombre : tes DoT infligent +2 dégâts et chaque tick te soigne de 1 PV.', { spellBonus: 4, equinoxe: 1 }),
   item('aurore_ardente', 'L\'Aurore ardente', 'arme', 'legendaire', 'Tes Attaques infligent +4 dégâts. Tes Dépenses infligent double dégâts aux Morts-vivants et aux Démons, et te soignent de 5 PV.', { attackBonus: 4, aurore: 1 }),
   item('baton_veilleur_druide', 'Bâton du Veilleur (Druide)', 'arme', 'legendaire', 'Tes Sorts infligent +4 dégâts. Changer de forme avec le bouton ne coûte plus d\'énergie.', { spellBonus: 4, freeShiftAll: 1 }),
-  item('marteau_ancetres', 'Le Marteau des ancêtres', 'arme', 'legendaire', 'Tes Attaques infligent +4 dégâts. Tes totems agissent deux fois au début de chacun de tes tours.', { attackBonus: 4, marteauAncetres: 1 }),
+  item('marteau_ancetres', 'Le Marteau des ancêtres', 'arme', 'legendaire', 'Tes Attaques et tes Sorts infligent +4 dégâts. Tes totems agissent deux fois au début de chacun de tes tours.', { attackBonus: 4, spellBonus: 4, marteauAncetres: 1 }),
   item('corde_anciens', 'Corde-des-anciens', 'arme', 'legendaire', 'Tes Attaques infligent +4 dégâts. Début de ton tour : une Flèche des anciens en main (5 dégâts). Gardée, elle se tend : +5 par tour, 15 au plus.', { attackBonus: 4, cordeAnciens: 1 }),
   item('sillon_orage', 'Sillon d\'orage', 'arme', 'legendaire', 'Tes Attaques infligent +4 dégâts. Toutes les 3 Attaques que tu joues, un éclair inflige 6 dégâts à tous les ennemis.', { attackBonus: 4, stormblade: 1 }),
   item('baton_veilleur_demo', 'Bâton du Veilleur (Démoniste)', 'arme', 'legendaire', 'Tes Sorts infligent +4 dégâts. Une fois par tour, Pacte de sang ne coûte pas de PV. Tes DoT durent 1 tour de plus.', { spellBonus: 4, freePact: 1, dotDuration: 1 }),

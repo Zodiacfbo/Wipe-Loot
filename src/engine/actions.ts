@@ -7,7 +7,7 @@ import { demonOnDeath, soulstoneRise } from './demoniste';
 import { absorbAegis, gainAegis, onPriestHealed } from './pretre';
 import { onRogueHit, rogueOnDeath } from './voleur';
 import { afterEnemyDamaged, immuneTo, onIremDeath, slimeDamage } from './irem';
-import { carapaceDamage, yzharAwakens } from './yzhar';
+import { carapaceDamage, yzharAwakens, yzharInnerKilled } from './yzhar';
 import { necroAfterDamage, necroDamageMult, necroNoDamage, necroOnDeath, necroPreventDeath } from './necropole';
 import { isPaladin, lastOath, paladinAttackBonus, paladinDamageMult, paladinHealAmount, paladinOnDeath, paladinOnHeal } from './paladin';
 import { hunterAttackBonus, isHunter } from './chasseur';
@@ -490,6 +490,7 @@ export function killEnemy(c: CombatState, target: EnemyState): void {
     damagePlayer(c, boom, false);
   }
   checkSaldris(c);
+  yzharInnerKilled(c, target);
   if (livingEnemies(c).length === 0 && c.phase === 'player') c.phase = 'victory';
 }
 

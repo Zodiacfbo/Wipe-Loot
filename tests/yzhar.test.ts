@@ -77,7 +77,7 @@ describe('Yzhar, le Dieu dormant', () => {
     expect(hp - y.hp).toBe(Math.floor(40 * YZHAR.carapace));
   });
 
-  it('Avaler : 2 tours dans les entrailles, et la Carapace tombe si les Tentacules intérieurs meurent', () => {
+  it('Avaler : tuer les 2 Tentacules intérieurs te fait recracher aussitôt, la Carapace tombe 3 tours pleins', () => {
     const c = fight();
     const y = yzhar(c);
     damageEnemy(c, y, 200);
@@ -90,17 +90,35 @@ describe('Yzhar, le Dieu dormant', () => {
     expect(canUseSpell(c, 0)).toBe(false);
     const inner = c.enemies.filter((e) => e.defId === 'tentacule_interieur');
     expect(inner).toHaveLength(2);
-    for (const t of inner) damageEnemy(c, t, 99);
+    damageEnemy(c, inner[0], 99);
+    expect(c.swallowed).toBe(2); // encore un Tentacule
+    damageEnemy(c, inner[1], 99);
     expect(c.phase).toBe('player');
+    expect(c.swallowed).toBe(0); // recraché tout de suite
+    expect(y.submerged).toBeFalsy();
+    const hp = y.hp;
+    damageEnemy(c, y, 10);
+    expect(hp - y.hp).toBe(20); // double dégâts, dès ce tour
+    endTurn(c);
+    expect(c.carapaceDown).toBe(YZHAR.carapaceDownTurns); // la fin du tour de sortie ne compte pas
+  });
+
+  it('Avaler : sans tuer les Tentacules, tu sors au bout de 2 tours, Carapace intacte, et les Sucs te rongent', () => {
+    const c = fight();
+    const y = yzhar(c);
+    damageEnemy(c, y, 200);
+    y.step = 3;
+    y.intent = { kind: 'curse', label: 'Avaler', cast: 'Avaler', swallow: true, uninterruptible: true };
+    endTurn(c);
+    expect(c.swallowed).toBe(2);
+    const hp = c.player.hp;
     endTurn(c);
     expect(c.swallowed).toBe(1);
+    expect(c.player.hp).toBeLessThan(hp);
     endTurn(c);
     expect(c.swallowed).toBe(0);
     expect(y.submerged).toBeFalsy();
-    expect(c.carapaceDown).toBe(YZHAR.carapaceDownTurns);
-    const hp = y.hp;
-    damageEnemy(c, y, 10);
-    expect(hp - y.hp).toBe(20); // double dégâts
+    expect(c.carapaceDown ?? 0).toBe(0);
   });
 
   it('le Rayon oculaire étourdit le familier du Démoniste', () => {
