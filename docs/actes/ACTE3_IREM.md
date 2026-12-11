@@ -324,7 +324,7 @@ Quand l'Œil tombe à 0 PV, il se referme et la phase 2 commence. Les Tentacules
 - Ta main est **réduite à 3 cartes** par tour, et tu n'as plus accès à ta barre de sorts.
 - Les **Sucs digestifs** t'infligent 4 dégâts au début de chacun de tes tours.
 - **2 Tentacules intérieurs** (25 PV chacun) sont là. **Si tu les tues tous les deux**, la Carapace divine **tombe pendant 3 tours** à ta sortie : le Corps subit alors **double dégâts**.
-- Après 2 tours, tu es recraché, que tu aies tué les Tentacules intérieurs ou non.
+- **Depuis le 11 décembre 2026**, tuer le deuxième Tentacule intérieur te fait recracher **aussitôt** (`yzharInnerKilled`), et la Carapace reste tombée 3 tours pleins après ce tour-là (retour d'un joueur mort pendant un tour vide sous les Sucs). Sinon, tu es recraché après 2 tours, Carapace intacte. Les pastilles annoncent les Sucs (« Entrailles · Sucs −4 · 2t ») et le Regard sombre (« Regard sombre · −10 »).
 
 C'est le cœur du combat : chaque passage dans les entrailles ouvre une fenêtre de 3 tours où il faut tout donner.
 
