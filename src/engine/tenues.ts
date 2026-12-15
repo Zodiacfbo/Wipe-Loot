@@ -51,7 +51,7 @@ export function masteryRank(p: HfProfile, cls: string): number {
 }
 
 /** Les récompenses de la maîtrise (docs/PROGRESSION.md §5), par rang. */
-export const MASTERY_REWARDS = ['', 'La marque de maîtrise', 'Un cadre doré sur la tuile de la classe', 'La tenue Or du maître', 'Un liseré doré sur les cartes en combat', 'Une aura autour du héros'];
+export const MASTERY_REWARDS = ['', 'La marque de maîtrise', 'Un cadre doré sur la tuile de la classe', 'La tenue Or du maître', 'Un liseré argenté sur les cartes en combat', 'Une aura autour du héros'];
 
 /** Ce qu'il faut faire pour obtenir une tenue. */
 export function tenueCondition(id: string, className: string): string {

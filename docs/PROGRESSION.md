@@ -285,6 +285,6 @@ Réglé le 5 décembre 2026 : la liste des hauts faits (§3) est validée ; les 
 
 1. Les noms des tenues.
 2. La maîtrise : 5 rangs à 6 800 points, ou une autre cadence ?
-3. Le liseré doré (rang 4) et l'aura (rang 5) : gardés, ou d'autres récompenses ?
+3. Le liseré argenté (rang 4) et l'aura (rang 5) : gardés, ou d'autres récompenses ?
 4. Faut-il un total de « renommée » (des points par haut fait), ou le simple compte « 23 / 67 » suffit ?
 5. La barre de maîtrise à la place de « Niveau maximum » sous le héros du hall : oui ou non ?
