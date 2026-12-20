@@ -1,6 +1,6 @@
 # Flammes et butin — fiche de conception
 
-> Version 0.1 · 19 décembre 2026 · **pas encore codé** (maquettes d'abord, puis le code, puis la mesure au bot).
+> Version 0.2 · 20 décembre 2026 · maquettes validées (A, C, E, A, A), **code en cours**, puis la mesure au bot.
 > Remplace deux systèmes jugés inutiles : les **tables de butin** des gardiens et les **relèves** (les 3 vies avec facture de réparation).
 
 ---
@@ -37,14 +37,39 @@ Un bouton **« ↻ Relancer · X or »** sur chaque écran de récompense :
 |---|---|---|
 | Cartes après un combat | les 3 cartes (même rareté minimale) | prix courant |
 | Objet d'un gardien, d'un coffre, d'un événement | l'objet (même rareté) | prix courant |
-| Les 3 épiques après un seigneur | les 3 épiques | **double** du prix courant |
+| Les **2 épiques** après un seigneur | les 2 épiques | **double** du prix courant |
 
 - **Une seule relance par écran.** Après la relance, le bouton disparaît.
 - **Le prix monte à chaque relance de l'expédition** (pas par chapitre) : piste **20, 35, 55, 80, 110 or…** (+15, +20, +25, +30…). Le prochain prix est écrit sur le bouton.
 - **Pas de relance** : potions, sorts de barre, légendaire, vendeur (il a déjà ses prix).
-- Un écran qui mêle cartes et objet (gardien) : **une relance par élément** (une pour les cartes, une pour l'objet), chacune au prix courant, ou une seule pour tout l'écran : **à trancher sur maquette**.
+- Un écran qui mêle cartes et objet (gardien) : **une relance par élément** (une pour les cartes, une pour l'objet), chacune au prix courant et chacune fait monter le prix (maquette C).
 - Le tirage de la relance utilise le hasard de la run (`run.rng`) : recharger la page ne relance pas gratuitement.
-- Difficulté 7 (or −25 %, vendeur +20 %) : la relance est aussi +20 % (même multiplicateur que le vendeur, `repairMult` / prix du vendeur) : **à trancher**.
+- Difficulté 7 (or −25 %, vendeur +20 %) : la relance suit le prix du vendeur (+20 %, `shopMult`).
+
+### 2.4 Les seigneurs : 2 épiques au choix
+- Après un seigneur : **2 épiques au choix** (3 avant), qu'on peut relancer (prix double).
+- **Au plus un objet d'énergie** (« +1 énergie par tour ») parmi les 2 : l'autre est toujours un épique d'une autre sorte.
+- **Pas deux bijoux d'énergie** : on peut porter un bijou d'énergie **et** une amulette d'énergie (+2 énergie au plus), jamais deux bijoux d'énergie. Le seigneur ne propose pas un 2ᵉ bijou d'énergie à qui en porte déjà un ; un 2ᵉ bijou d'énergie trouvé ailleurs ne peut pas s'équiper à côté du premier (« Tu portes déjà un bijou d'énergie »), il peut le remplacer.
+
+**Les données** (exports du 10 et du 20 décembre, 60 écrans d'épiques de seigneur) : Flamme captive prise 76 % du temps quand elle est proposée, Cœur d'Yzhar 83 %, Sceau du Souverain 45 % (le seul épique sans énergie qui tient) ; Œil du brasier 5 %, Cœur de magma 5 %, Couronne d'Irem 0 %. 39 runs sur 42 au 20 décembre sans aucune chute. Le problème n'est pas l'énergie mais la Flamme captive (malus trop léger) : avec les Blessures, « plus de repos » devient un vrai prix (on ne les efface plus). Elle n'est pas touchée, on la surveille.
+
+### 2.5 Les épiques revus
+| Objet | Avant | Après |
+|---|---|---|
+| Œil du brasier (bijou, Vulkhar) | 2 intentions, 1 Zone de feu en main à chaque combat | **Brûlure 2 à tous les ennemis au début de chacun de tes tours.** 2 intentions. |
+| Écaille de Prismagor (bijou, Vhaeryx) | maléfices magiques sans effet, +10 % de dégâts subis | maléfices magiques sans effet, **2 Robustesse au début de chaque combat** |
+| Carapace divine (amulette, Yzhar) | −25 % de dégâts subis, −15 % de dégâts | **−20 % de dégâts subis**, sans malus |
+| Cœur de magma (bijou, Vulkhar) | +1 énergie, 3 dégâts par tour | +1 énergie, **2** dégâts par tour |
+| Couronne d'Irem (amulette, Yzhar) | +1 énergie, ton premier tour est sauté | **+1 énergie à chaque tour sauf le premier** |
+| **Tentacule greffé** (bijou, Yzhar, nouveau) | — | à la fin de chacun de tes tours, **5 dégâts +1 par carte jouée ce tour-ci** à l'ennemi le plus faible |
+
+Écarté : tout ce qui fait baisser le coût des cartes (de l'énergie déguisée). À revoir plus tard : le Marteau des profondeurs (pris 12 %).
+Mesure : chaque objet donné au départ du chapitre II (Guerrier, Mage, Prêtre, difficulté 5, 100 runs), comparé à la Flamme captive : 5 points d'écart au plus.
+
+### 2.6 D'autres nouveaux objets (proposés, pas encore codés)
+- **Braise du Souverain** (bijou épique, Vulkhar) : « Au début de chaque combat, +1 Puissance par Flamme que tu as. » Récompense ceux qui gardent leurs Flammes.
+- **Croc chromatique** (amulette épique, Vhaeryx) : « Tes Attaques et tes Sorts infligent +25 % de dégâts aux gardiens et aux seigneurs. »
+- **Cendre de phénix** (amulette épique, Vulkhar) : « Quand une Flamme te relève, tu reviens à 75 % de tes PV et tu ne gardes pas de Blessure. » 
 
 ---
 
@@ -60,12 +85,11 @@ Quand tes PV tombent à 0 et que **rien d'autre ne te sauve** (Ange gardien, Pie
 1. **une Flamme brûle** ;
 2. **le tour des ennemis s'arrête net** (les actions qui restaient sont perdues) : on ne peut pas brûler deux Flammes dans le même tour ennemi ;
 3. tu te relèves **dans le même combat**, à **50 % de tes PV max** (après la Blessure, voir plus bas) ;
-4. **tu commences ton tour** normalement : main neuve, énergie pleine ;
+4. **tu commences un tour neuf** : main défaussée puis main neuve, énergie pleine (même si tu es tombé pendant ton propre tour : pas de tour ennemi en plus) ;
 5. **les ennemis gardent leurs blessures** et **tes effets restent posés** (Brûlure, DoT, Pièges, Marque…) ; le compte à rebours du déchaînement continue ;
 6. **tous les ennemis du combat gagnent 1 Puissance** (« Ils t'ont vu tomber »), cumulable à chaque relève dans le même combat ;
 7. tu gardes une **Blessure** : **−10 % de PV max** jusqu'à ton prochain **repos** au feu de camp, cumulable (deux relèves sans repos : −20 %).
 
-- Tomber pendant **ton** tour (Pacte, coût en PV, Hallucination) : même chose, ton tour se termine, les ennemis jouent, puis tu reprends.
 - **Plus de Flamme** : l'expédition est finie (écran de fin, comme aujourd'hui).
 - **Retirés** : la facture de réparation (`REPAIR_BILLS`), l'objet brisé (`breakItem`, `broken`, réparation chez le vendeur), l'écran « Tu es tombé ! » avec « Abandonner » (l'abandon reste possible dans le Menu).
 - Les potions bues restent bues, le paquet n'est pas remis à l'entrée du combat (on ne rejoue plus le combat).
@@ -90,12 +114,15 @@ Dans l'ordre : se relever à **40 %** au lieu de 50 % ; **2 Puissance** par rel�
 
 ---
 
-## 4. Interface (maquettes à valider)
+## 4. Interface (maquettes validées le 20 décembre 2026)
 
-1. **Écran de récompense** : le bouton « ↻ Relancer · X or » (place, une relance par écran ou par élément).
-2. **La relève en combat** : l'annonce (bandeau, flamme qui s'éteint dans la barre du haut), la pastille « Blessure −10 % », la Puissance gagnée par les ennemis.
-3. **Le feu de camp** : la tuile « Raviver le feu » (brûler une Flamme pour une action de plus).
-4. **La barre du haut** : les Flammes à la place des relèves.
+1. **Récompense après un combat (A)** : « ↻ Relancer · X or » à côté de « Passer », le prix suivant écrit dessous.
+2. **Gardien (C)** : une relance pour l'objet (« ↻ Autre objet ») et une pour les cartes (« ↻ Autres cartes »).
+3. **Épiques d'un seigneur (E)** : « ↻ Relancer les épiques · X or (double) » à côté de « Continuer », et « 🔥 Une Flamme se rallume ».
+4. **La relève en combat (A, à chaque fois)** : une fenêtre qui arrête le jeu : PV, blessures du seigneur, +1 Puissance, Blessure, Flammes restantes, bouton « Se relever ».
+5. **Le feu de camp (A)** : une tuile « 🔥 Raviver le feu » ; « Se reposer » annonce qu'il efface la Blessure ; après, « Encore 2 actions ».
+6. **La barre du haut** : 🔥🔥 et une flamme éteinte, « Flammes 2/3 » à la place des relèves ; « Blessure −10 % » à côté des PV.
+7. Défaut existant corrigé au passage : deux emplacements libres du même type donnaient deux boutons « Équiper (bijou libre) » identiques.
 
 ---
 
