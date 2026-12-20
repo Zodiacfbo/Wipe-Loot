@@ -1,6 +1,7 @@
 // « Flammes et butin » (décembre 2026) : les Flammes remplacent les relèves, la relance remplace les tables de butin.
 import { describe, expect, it } from 'vitest';
 import { createCombat, endTurn } from '../src/engine/combat';
+import { attackDamage } from '../src/engine/actions';
 import type { Encounter } from '../src/engine/enemies';
 import { BOSS_LOOT, ITEMS } from '../src/engine/items';
 import { reachable } from '../src/engine/map';
@@ -255,6 +256,33 @@ describe('les épiques revus', () => {
     for (const e of c.enemies) e.intent = { kind: 'buff', puissance: 0 } as never;
     endTurn(c);
     expect(hp - c.enemies[1].hp).toBeGreaterThanOrEqual(7);
+  });
+
+  it('Braise du Souverain : +1 Puissance par Flamme au début du combat', () => {
+    const run = newRun(7);
+    run.equipment.bijou1 = 'braise_souverain';
+    inFight(run);
+    expect(run.combat!.player.puissance).toBe(2);
+  });
+
+  it('Cendre de phénix : relevé à 75 %, sans Blessure', () => {
+    const run = newRun(7);
+    run.equipment.amulette = 'cendre_phenix';
+    inFight(run);
+    fall(run);
+    expect(run.woundHp).toBe(0);
+    expect(run.maxHp).toBe(80);
+    expect(run.combat!.player.hp).toBe(60);
+    expect(run.combat!.riseNotice?.wound).toBe(0);
+  });
+
+  it('Croc chromatique : +25 % contre les gardiens et seigneurs seulement', () => {
+    const c = fightWith(ITEMS.croc_chromatique.fx as Record<string, number>);
+    c.playing = { id: 'frappe', type: 'Attaque', cost: 1 } as never;
+    const normal = attackDamage(c, c.enemies[0], 20);
+    c.enemies[0].defId = 'vulkhar';
+    expect(normal).toBe(20);
+    expect(attackDamage(c, c.enemies[0], 20)).toBe(25);
   });
 
   it('Carapace divine sans malus, Écaille de Prismagor sans dégâts en plus', () => {

@@ -491,6 +491,8 @@ export function startEncounter(run: RunState, encounter: Encounter): void {
   // Guerrier : le combat commence dans la posture de l'arbre principal.
   if (run.classId === 'guerrier') run.combat.player.posture = startPosture(run.talents ?? []);
   if (run.classId === 'paladin') run.combat.aura = startAura(run.talents ?? []);
+  const braise = run.combat.gear?.flamePuissance ?? 0; // Braise du Souverain
+  if (braise && run.wipesLeft > 0) run.combat.player.puissance += braise * run.wipesLeft;
   run.screen = 'combat';
 }
 
@@ -674,11 +676,12 @@ export function afterCombatAction(run: RunState): void {
 function riseWithFlame(run: RunState, c: NonNullable<RunState['combat']>): void {
   run.falls = fallsOf(run) + 1;
   run.wipesLeft -= 1;
-  const wound = Math.max(1, Math.round(c.player.maxHp * WOUND_SHARE));
+  const phoenix = !!c.gear?.phoenix; // Cendre de phénix
+  const wound = phoenix ? 0 : Math.max(1, Math.round(c.player.maxHp * WOUND_SHARE));
   c.player.maxHp -= wound;
   run.maxHp -= wound;
   run.woundHp = (run.woundHp ?? 0) + wound;
-  const hp = Math.max(1, Math.ceil(c.player.maxHp * RISE_HP));
+  const hp = Math.max(1, Math.ceil(c.player.maxHp * (phoenix ? 0.75 : RISE_HP)));
   riseFromFall(c, hp);
   const puissance = Math.max(0, ...c.enemies.filter((e) => !e.dead).map((e) => e.buffs.puissance ?? 0));
   c.riseNotice = { flames: run.wipesLeft, hp, wound, puissance };

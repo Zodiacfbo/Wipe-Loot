@@ -306,6 +306,9 @@ export interface ItemEffects {
   skipFirstTurn?: number; // ton premier tour de chaque combat est sauté
   lateEnergy?: number; // l'énergie de turnEnergy ne compte pas au premier tour (Couronne d'Irem)
   turnBurn?: number; // Brûlure X à tous les ennemis au début de chacun de tes tours (Œil du brasier)
+  flamePuissance?: number; // +X Puissance au début de chaque combat par Flamme restante (Braise du Souverain)
+  bossDamagePct?: number; // Attaques et Sorts : +X % de dégâts aux gardiens et seigneurs (Croc chromatique)
+  phoenix?: number; // relevé par une Flamme : 75 % des PV, sans Blessure (Cendre de phénix)
   tentacleHit?: number; // fin de tour : X dégâts (+1 par carte jouée) à l'ennemi le plus faible (Tentacule greffé)
   startFolie?: number; // chaque combat commence avec X Folie (la Statue qui murmure)
 }
@@ -523,6 +526,9 @@ Object.assign(ITEMS, Object.fromEntries([
   item('carapace_divine', 'Carapace divine', 'amulette', 'epique', 'Tu subis 20 % de dégâts en moins.', { hurtPct: -20 }),
   item('lame_oubli', 'Lame de l\'oubli', 'arme', 'epique', 'Tes Attaques infligent +8 dégâts. Au début de chaque combat, 2 cartes au hasard de ta pioche sont Épuisées.', { attackBonus: 8, startExhaust: 2 }),
   item('couronne_irem', 'Couronne d\'Irem', 'amulette', 'epique', '+1 énergie à chaque tour, sauf au premier tour de chaque combat.', { turnEnergy: 1, lateEnergy: 1 }),
+  item('braise_souverain', 'Braise du Souverain', 'bijou', 'epique', 'Au début de chaque combat, +1 Puissance par Flamme qui te reste.', { flamePuissance: 1 }),
+  item('cendre_phenix', 'Cendre de phénix', 'amulette', 'epique', 'Quand une Flamme te relève : 75 % de tes PV max et aucune Blessure.', { phoenix: 1 }),
+  item('croc_chromatique', 'Croc chromatique', 'amulette', 'epique', 'Tes Attaques et tes Sorts infligent +25 % de dégâts aux gardiens et aux seigneurs.', { bossDamagePct: 25 }),
   item('tentacule_greffe', 'Tentacule greffé', 'bijou', 'epique', 'À la fin de chacun de tes tours, 5 dégâts (+1 par carte jouée ce tour-ci) à l\'ennemi le plus faible.', { tentacleHit: 5 }),
   item('larme_reveur', 'Larme du rêveur', 'bijou', 'rare', 'Quand une Hallucination quitte ta main (jouée, ou retirée par un effet), gagne 1 énergie (1 fois par tour).', { hallucinationEnergy: 1 }),
   // --- Armes jumelles (novembre 2026) : chaque arme de boss existe en mêlée et en incantation, au même effet ---
@@ -696,11 +702,11 @@ export function withTwins(ids: string[]): string[] {
 export const BOSS_LOOT: Record<number, { table: string[]; epics: string[] }> = {
   1: {
     table: ['coeur_vulkhar', 'masse_flammes', 'collier_souverain', 'anneau_lave'],
-    epics: ['coeur_magma', 'flamme_captive', 'sceau_souverain', 'oeil_brasier', 'marteau_profondeurs', 'couronne_cendres'],
+    epics: ['coeur_magma', 'flamme_captive', 'sceau_souverain', 'oeil_brasier', 'marteau_profondeurs', 'couronne_cendres', 'braise_souverain', 'cendre_phenix'],
   },
   2: {
     table: ['sceau_aire', 'lame_alchimiste', 'elixir_chromatique', 'bague_lignee'],
-    epics: ['sang_dragon', 'fiole_demesure', 'coeur_ossyrax', 'lame_lignee', 'couronne_alchimiste', 'ecaille_prismagor'],
+    epics: ['sang_dragon', 'fiole_demesure', 'coeur_ossyrax', 'lame_lignee', 'couronne_alchimiste', 'ecaille_prismagor', 'croc_chromatique'],
   },
   3: {
     table: ['oeil_yzhar', 'tentacule_petrifie', 'amulette_reveur', 'bague_dieu_dormant'],

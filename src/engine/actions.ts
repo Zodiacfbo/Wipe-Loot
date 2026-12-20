@@ -267,6 +267,7 @@ export function attackDamage(c: CombatState, target: EnemyState, base: number, o
   if (paladinAttack && p.divineShield) dmg *= 0.5; // Bouclier divin
   if (isPaladin(c)) dmg *= paladinDamageMult(c, target); // Aura de concentration, l'Aurore ardente
   if (target.buffs.armureFracassee > 0) dmg *= 1.5;
+  if (g.bossDamagePct && hit && isBossEnemy(target)) dmg *= 1 + g.bossDamagePct / 100; // Croc chromatique
   // Acte 3 : Résistance aux Attaques ou aux Sorts.
   const resist = target.resist ?? ENEMIES[target.defId]?.resist;
   if ((resist === 'sorts' && spell) || (resist === 'attaques' && !spell)) dmg *= 0.5;

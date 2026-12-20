@@ -1807,10 +1807,10 @@ function riseWindow(run: RunState, c: CombatState): string {
     <h2>Une Flamme te relève</h2>
     <div class="note">${r.flames > 0 ? `Il te reste ${r.flames} Flamme${r.flames > 1 ? 's' : ''}.` : 'C\'était ta dernière Flamme : si tu tombes encore, l\'expédition est finie.'}</div>
     <ul>
-      <li>Tu reviens à <b>${r.hp} PV</b> (la moitié de tes PV max).</li>
+      <li>Tu reviens à <b>${r.hp} PV</b> (${r.wound ? 'la moitié' : 'les trois quarts'} de tes PV max${r.wound ? '' : ', Cendre de phénix'}).</li>
       ${main ? `<li>${main.name} garde ses blessures : <b>${main.hp} / ${main.maxHp}</b>.</li>` : ''}
       <li>Les ennemis t'ont vu tomber : <b>+1 Puissance</b>${r.puissance > 1 ? ` (${r.puissance} en tout)` : ''}.</li>
-      <li><b>Blessure</b> : −${pct} % de PV max jusqu'à ton prochain repos.</li>
+      ${r.wound ? `<li><b>Blessure</b> : −${pct} % de PV max jusqu'à ton prochain repos.</li>` : '<li>Pas de Blessure : la Cendre de phénix t\'en protège.</li>'}
     </ul>
     <button type="button" class="gros-bouton" data-action="se-relever">Se relever</button>
   </div></div>`;
