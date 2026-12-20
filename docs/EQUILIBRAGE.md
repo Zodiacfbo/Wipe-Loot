@@ -1287,3 +1287,52 @@ Bot moyen, 30 runs par case (**± 17 points**), victoires en difficulté 0, éta
 Un seul chiffre : identique avant et après (les changements arrivent avec plus de points). Prêtre : la première version de l'étape 2 donnait 57 / **100** / 93 ; une sonde (Égide en trop, Égide vengeresse, Foi armée retirées tour à tour) a montré qu'Égide vengeresse pèse dès 2 points et l'Égide en trop à partir de 4 ; les deux ont été baissées (3 → 2 dégâts, 1 dégât pour 2 points). Une partie de la hausse vient du bot, qui joue maintenant Transfusion : l'ancien 33 % sous-estimait le Prêtre.
 
 **Décision (10 décembre 2026)** : on ne touche plus aux classes dans ce chantier. Paladin, Démoniste et Prêtre au-dessus de la cible, Voleur, Druide, Chaman et Guerrier (4 points) en dessous : à régler ensemble avec la grille de cibles (issue #6).
+
+## 40. « Flammes et butin » (20 décembre 2026)
+
+Fiche : `docs/FLAMMES_ET_BUTIN.md`. Bot moyen, 40 runs par case (± 15 points par case, moins sur les moyennes).
+
+### 40.1 Ancien contre nouveau (moyenne des 11 profils de `difficulte.sim`, BASE + AUTRES)
+
+Victoire (chapitre II atteint) :
+
+| Points | Difficulté | Ancien | Nouveau |
+|---|---|---|---|
+| 4 | 0 | 46 % (88 %) | 50 % (97 %) |
+| 4 | 5 | 10 % (50 %) | 18 % (67 %) |
+| 4 | 10 | 1 % (11 %) | 3 % (22 %) |
+| 7 | 0 | 69 % (98 %) | 73 % (100 %) |
+| 7 | 5 | 32 % (78 %) | 39 % (89 %) |
+| 7 | 10 | 5 % (41 %) | 8 % (53 %) |
+
+Les Flammes font aller nettement plus loin (+10 à +17 points au chapitre II) et gagner un peu plus (+3 à +8 points).
+
+### 40.2 Chaque épique de seigneur porté dès le départ (difficulté 5, 7 points, 40 runs)
+
+Sonde jetable (non gardée) : l'objet équipé au départ, pour comparer les objets entre eux (pas leur vraie valeur en run).
+
+| Objet | Guerrier | Mage | Prêtre | Moyenne |
+|---|---|---|---|---|
+| (aucun) | 33 | 53 | 48 | 45 |
+| Flamme captive (référence) | 55 | 75 | 78 | 69 |
+| Tentacule greffé | 65 | 78 | 88 | 77 |
+| Lame de l'oubli | 68 | 73 | 90 | 77 |
+| Œil du brasier | 58 | 85 | 85 | 76 |
+| Couronne de l'alchimiste | 68 | 78 | 80 | 75 |
+| Cœur d'Yzhar | 50 | 80 | 85 | 72 |
+| Marteau des profondeurs | 53 | 68 | 83 | 68 |
+| Sang de dragon | 43 | 83 | 68 | 65 |
+| Lame de la lignée | 55 | 58 | 80 | 64 |
+| Couronne de cendres | 40 | 70 | 75 | 62 |
+| Carapace divine | 48 | 58 | 80 | 62 |
+| Cœur de magma | 50 | 58 | 75 | 61 |
+| Cœur d'Ossyrax | 38 | 83 | 63 | 61 |
+| Couronne d'Irem | 55 | 50 | 75 | 60 |
+| Sceau du Souverain | 53 | 55 | 70 | 59 |
+| Fiole de démesure | 48 | 50 | 80 | 59 |
+| Écaille de Prismagor | 38 | 70 | 68 | 59 |
+| Braise du Souverain | 43 | 68 | 60 | 57 |
+| Cendre de phénix | 45 | 60 | 63 | 56 |
+| Croc chromatique | 48 | 58 | 50 | 52 |
+
+Plus de « piège » à 5 % comme avant : tous les épiques sont entre +7 et +32 points au-dessus de « aucun ». Au-dessus de la Flamme captive : Tentacule greffé, Lame de l'oubli, Œil du brasier. Les plus bas : les trois nouveaux (Croc chromatique, Cendre de phénix, Braise du Souverain), puis Sceau, Fiole, Écaille, Couronne d'Irem. Le bot sous-estime sans doute la Cendre et la Braise (il ne garde pas ses Flammes exprès).
