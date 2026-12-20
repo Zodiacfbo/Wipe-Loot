@@ -35,7 +35,7 @@ export const COMBAT_STEPS: TutoStep[] = [
   { cible: ['.barre-sorts'], texte: 'Tes **sorts** : toujours disponibles, sans passer par ta main. Après usage, ils se rechargent pendant quelques tours.' },
   { cible: ['.piles'], texte: 'Quand ta **pioche** est vide, ta **défausse** est mélangée pour la remplir. Touche-les pour voir les cartes.' },
   { cible: ['.topbar .potions'], texte: 'Tes **potions** : 3 places, à boire sans dépenser d\'énergie.' },
-  { cible: ['.topbar .pips'], texte: 'Si tu tombes, c\'est une **chute** : tu te relèves et recommences le combat. 3 **relèves** par expédition, mais chacune coûte une réparation.' },
+  { cible: ['.topbar .flammes', '.topbar .pips'], texte: 'Tes **Flammes** : si tu tombes, une Flamme brûle et tu te relèves dans le combat, à la moitié de tes PV. Au feu de camp, une Flamme donne une action de plus.' },
   { cible: ['.fin-tour'], texte: 'Quand tu as fini, touche **Fin du tour** : les ennemis agissent, puis tu repioches.' },
 ];
 

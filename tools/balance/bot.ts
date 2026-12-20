@@ -13,7 +13,7 @@ import { ITEMS } from '../../src/engine/items';
 import { reachable } from '../../src/engine/map';
 import { POTIONS } from '../../src/engine/potions';
 import {
-  afterCombatAction, allowedSlots, barCapacity, buyCard, buyItem, servicePrice, startEncounter, buyPotion, buyRemoval, buyUpgrade, campfireReforge, campfireRest, campfireUpgrade,
+  afterCombatAction, allowedSlots, canReroll, rerollPrice, rerollReward, canRekindle, rekindleFire, fallsOf, barCapacity, buyCard, buyItem, servicePrice, startEncounter, buyPotion, buyRemoval, buyUpgrade, campfireReforge, campfireRest, campfireUpgrade,
   canDrink, chooseBlessing, chooseNode, chooseReward, drinkPotion, equipPending, eventChoiceLock, leaveEvent, leavePending,
   leaveShop, learnSpell, newRun, offerBlessing, resolveEvent, retryAfterWipe, takePotion,
   campfireBindStaff, canBindStaff, canRest, startNextAct, campfireEquinoxe, campfireAurore, campfireCorde, campfireBindStaffDruid, druidOfferings,
@@ -464,6 +464,7 @@ function trialFight(run: RunState, enc: Encounter, seed: number): number {
   r.hp = r.maxHp;
   r.potions = r.potions.map(() => null);
   r.rng = seed >>> 0;
+  r.wipesLeft = 0; // un combat d'essai s'arrête à la chute (pas de Flamme)
   startEncounter(r, enc);
   const c = r.combat!;
   const was = inTrial;
@@ -566,9 +567,19 @@ function handleReward(run: RunState): void {
       }
       if (!done) leavePending(run);
     } else {
-      const moves: { alt?: number; slot: SlotKey }[] = [];
-      options.forEach((id, a) => allowedSlots(run, id).forEach((slot) => moves.push({ alt: a === 0 ? undefined : a - 1, slot })));
-      const i = bestOption(run, moves.map((m) => (r) => { equipPending(r, m.slot, m.alt); }));
+      const best = () => {
+        const opts = [run.pendingItem!, ...run.pendingAlts];
+        const moves: { alt?: number; slot: SlotKey }[] = [];
+        opts.forEach((id, a) => allowedSlots(run, id).forEach((slot) => moves.push({ alt: a === 0 ? undefined : a - 1, slot })));
+        return { moves, i: bestOption(run, moves.map((m) => (r) => { equipPending(r, m.slot, m.alt); })) };
+      };
+      let { moves, i } = best();
+      // Rien ne vaut le coup : une relance si l'or le permet (en gardant une réserve).
+      const kind = run.bossStage === 'epic' ? 'epiques' : 'objet';
+      if (i < 0 && canReroll(run, kind) && run.gold - rerollPrice(run, kind) >= REROLL_RESERVE) {
+        rerollReward(run, kind);
+        ({ moves, i } = best());
+      }
       if (i >= 0) equipPending(run, moves[i].slot, moves[i].alt);
       else leavePending(run);
     }
@@ -580,8 +591,16 @@ function handleReward(run: RunState): void {
     if (run.spells.length < barCapacity(run)) learnSpell(run);
     else run.pendingSpell = null;
   }
-  chooseReward(run, pickCard(run));
+  let card = pickCard(run);
+  if (card === null && MODE !== 'simple' && canReroll(run, 'cartes') && run.gold - rerollPrice(run, 'cartes') >= REROLL_RESERVE) {
+    rerollReward(run, 'cartes');
+    card = pickCard(run);
+  }
+  chooseReward(run, card);
 }
+
+/** L'or gardé quand le bot relance une récompense. */
+const REROLL_RESERVE = 40;
 
 /** L'or gardé en réserve chez le vendeur (la facture de réparation d'un wipe). */
 const RESERVE = 60;
@@ -759,7 +778,17 @@ export function simulateRun(seed: number, talents: string[], difficulty = 0, cla
           const st = (current.steps ??= {});
           for (const e of run.combat.enemies) st[e.defId] = Math.max(st[e.defId] ?? 0, e.step);
         }
-        afterCombatAction(run);
+        {
+          const fallsBefore = fallsOf(run);
+          const c = run.combat!;
+          afterCombatAction(run);
+          // Une Flamme a relevé le bot : c'est une chute.
+          if (current && fallsOf(run) > fallsBefore) {
+            current.wipes++;
+            (current.deaths ??= []).push({ enemyHp: c.enemies.filter((e) => !e.dead).reduce((a, e) => a + e.hp, 0), turn: c.turn, deck: run.deck.length, maxHp: run.maxHp, log: c.log.slice(-14) });
+          }
+          if (run.combat) run.combat.riseNotice = null;
+        }
         if (current && run.screen !== 'combat' && run.screen !== 'wipe' && run.screen !== 'gameover') {
           current.won = true;
           current.hpLost = current.hpLost - run.hp;
@@ -783,7 +812,9 @@ export function simulateRun(seed: number, talents: string[], difficulty = 0, cla
           if (rare && campfireBindStaff(run, rare.uid)) break;
         }
         const up = upgradeTarget(run);
-        if ((run.hp < run.maxHp * 0.7 || up === null) && canRest(run)) campfireRest(run);
+        // Raviver le feu : avec 2 Flammes ou plus, pour se reposer et améliorer (ou améliorer deux fois).
+        if (MODE !== 'simple' && run.wipesLeft >= 2 && up !== null && canRekindle(run)) rekindleFire(run);
+        if ((run.hp < run.maxHp * 0.7 || up === null || ((run.woundHp ?? 0) > 0 && run.hp < run.maxHp)) && canRest(run)) campfireRest(run);
         else if (up !== null) campfireUpgrade(run, up);
         else run.screen = 'map';
         break;
@@ -806,11 +837,11 @@ export function simulateRun(seed: number, talents: string[], difficulty = 0, cla
       case 'gameover': {
         const floor = run.floorsDone + (run.position === null ? 0 : run.map.nodes[run.position].floor + 1);
         if (current && run.screen === 'gameover') current.wipes++;
-        return { victory: run.screen === 'victory', ended: true, floor, wipesUsed: run.maxWipes - run.wipesLeft, fights };
+        return { victory: run.screen === 'victory', ended: true, floor, wipesUsed: fallsOf(run), fights };
       }
     }
     // Une potion de soin entre deux combats si besoin.
     if (run.screen === 'map') run.potions.forEach((id, slot) => { if (id && canDrink(run, slot) && run.hp < run.maxHp * 0.5) drinkPotion(run, slot); });
   }
-  return { victory: false, ended: false, stuckOn: `${run.screen} (acte ${run.act}${run.screen === 'event' ? `, ${run.eventId}` : ''}${run.combat ? `, ${run.encounter?.name}, tour ${run.combat.turn}, phase ${run.combat.phase}, PV ${run.combat.player.hp}, ennemis ${run.combat.enemies.map((e) => `${e.defId}:${e.hp}${e.dead ? '†' : ''}`).join(' ')}\n    ${run.combat.log.slice(-12).join('\n    ')}` : ''})`, floor: 0, wipesUsed: 3 - run.wipesLeft, fights };
+  return { victory: false, ended: false, stuckOn: `${run.screen} (acte ${run.act}${run.screen === 'event' ? `, ${run.eventId}` : ''}${run.combat ? `, ${run.encounter?.name}, tour ${run.combat.turn}, phase ${run.combat.phase}, PV ${run.combat.player.hp}, ennemis ${run.combat.enemies.map((e) => `${e.defId}:${e.hp}${e.dead ? '†' : ''}`).join(' ')}\n    ${run.combat.log.slice(-12).join('\n    ')}` : ''})`, floor: 0, wipesUsed: fallsOf(run), fights };
 }

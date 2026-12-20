@@ -16,7 +16,8 @@ export type Choice =
   /** Un achat chez le vendeur gobelin. */
   | { t: 'achat'; e: number; k: 'carte' | 'objet' | 'potion' | 'retrait' | 'amelio' | 'reparation'; id: string; prix: number }
   /** Le feu de camp. */
-  | { t: 'feu'; e: number; k: 'repos' | 'amelio'; id?: string }
+  | { t: 'feu'; e: number; k: 'repos' | 'amelio' | 'releve' | 'raviver'; id?: string }
+  | { t: 'relance'; e: number; k: 'cartes' | 'objet' | 'epiques'; prix: number }
   /** La bénédiction de Brégan. */
   | { t: 'benediction'; id: string }
   /** Un combat fini : gagné ou chute ; tours joués et PV perdus. */

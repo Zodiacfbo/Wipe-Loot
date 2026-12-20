@@ -43,7 +43,7 @@ describe('l\'expédition', () => {
     expect(legendaryOpen(run)).toBe(false);
     const back = migrate(JSON.parse(JSON.stringify(run)));
     expect(back?.expedition).toBe('necropole');
-    expect(back?.version).toBe(33);
+    expect(back?.version).toBe(34);
   });
 
   it('ouverte après une première victoire contre Yzhar', () => {

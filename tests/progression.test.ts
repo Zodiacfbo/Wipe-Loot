@@ -11,7 +11,9 @@ function finished(victory: boolean, path = 6, combats = 4, elites = 1, wipesLeft
   const run = newRun(1);
   run.path = Array.from({ length: path }, (_, i) => i);
   run.stats = { combats, elites };
-  run.wipesLeft = wipesLeft;
+  // L'ancien paramètre : relèves restantes sur 3 → les chutes ; aucune Flamme gardée (le bonus est testé à part).
+  run.falls = 3 - wipesLeft;
+  run.wipesLeft = 0;
   run.screen = victory ? 'victory' : 'gameover';
   return run;
 }

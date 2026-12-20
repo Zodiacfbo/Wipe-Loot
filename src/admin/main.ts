@@ -279,7 +279,8 @@ function choiceLine(c: Choice): string {
     case 'objet': return `🎁 Objet : ${c.o.map((id) => (id === c.p ? `<b>${itemName(id)}</b>` : itemName(id))).join(' · ')}${c.p ? '' : ' · <i>laissé</i>'}`;
     case 'evt': return `❓ ${esc(EVENTS[c.id]?.title ?? c.id)} : ${esc(EVENTS[c.id]?.choices[c.c]?.label ?? `choix ${c.c + 1}`)}`;
     case 'achat': return `🪙 Achat (${c.prix} or) : ${BUY_LABEL[c.k] ?? c.k} ${c.k === 'objet' || c.k === 'reparation' ? itemName(c.id) : c.k === 'potion' ? esc(c.id) : cardName(c.id)}`;
-    case 'feu': return c.k === 'repos' ? '🔥 Repos' : `🔥 Amélioration : ${cardName(c.id ?? '')}`;
+    case 'feu': return c.k === 'repos' ? '🔥 Repos' : c.k === 'releve' ? '<b class="a-rouge">🔥 Chute : une Flamme le relève</b>' : c.k === 'raviver' ? '🔥 Feu ravivé (une Flamme)' : `🔥 Amélioration : ${cardName(c.id ?? '')}`;
+    case 'relance': return `↻ Relance (${c.prix} or) : ${c.k === 'cartes' ? 'cartes' : c.k === 'objet' ? 'objet' : 'épiques'}`;
     case 'combat': return `⚔️ ${esc(c.n)} : ${c.fin === 'victoire' ? 'gagné' : '<b class="a-rouge">chute</b>'} en ${c.tours} tour${c.tours > 1 ? 's' : ''}, ${c.pv} PV perdus${c.d ? ` · ${fightDealt(c.d)} infligés${c.d.po.length ? ` · 🧪 ${c.d.po.map((x) => potionName(x.id)).join(', ')}` : ''}` : ''}`;
   }
 }

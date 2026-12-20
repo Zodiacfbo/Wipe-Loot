@@ -272,7 +272,8 @@ export function startPlayerTurn(c: CombatState): void {
   p.fureur = Math.max(0, (p.fureur ?? 0) - 1);
   c.attacksThisTurn = 0;
   c.cleave = 0;
-  p.energy = p.maxEnergy + (c.gear?.turnEnergy ?? 0);
+  // Couronne d'Irem : son énergie ne compte pas au premier tour.
+  p.energy = p.maxEnergy + (c.gear?.turnEnergy ?? 0) - (c.turn === 1 ? c.gear?.lateEnergy ?? 0 : 0);
   // Adrénaline ardente (Ysolde) : +3 énergie à chaque tour.
   if (c.adrenaline) p.energy += 3;
   c.killEnergyUsed = false;
@@ -977,6 +978,16 @@ export function endTurn(c: CombatState): void {
       damageEnemy(c, t, c.gear.petDamage);
     }
   }
+  // Tentacule greffé : il frappe l'ennemi le plus faible, plus fort si le tour a été bien rempli.
+  if (c.gear?.tentacleHit && c.phase === 'player') {
+    const pool = livingEnemies(c).filter((e) => !e.submerged && !e.untargetable);
+    if (pool.length > 0) {
+      const t = pool.reduce((a, b) => (b.hp < a.hp ? b : a));
+      const dmg = c.gear.tentacleHit + (c.cardsThisTurn ?? 0);
+      fx(c, { kind: 'tick', who: t.uid, amount: dmg, label: 'Tentacule' });
+      damageEnemy(c, t, dmg);
+    }
+  }
   // Adrénaline ardente : 3, puis 5, puis 7… PV perdus.
   if (c.adrenaline && c.phase === 'player' && c.enemies.some((e) => e.defId === 'ysolde' && !e.dead)) {
     const loss = c.adrenaline;
@@ -1289,7 +1300,39 @@ function enemyTurn(c: CombatState): void {
     enemyTurnInner(c);
   } finally {
     c.enemyActing = false;
+    // Les Flammes : tombé pendant le tour des ennemis, ceux qui n'ont pas agi perdent leur action (voir riseFromFall).
+    if (c.phase === 'defeat') c.fellOnEnemyTurn = true;
   }
+}
+
+/**
+ * Une Flamme te relève (« Flammes et butin », décembre 2026) : le tour des ennemis s'arrête net
+ * (ceux qui n'avaient pas encore agi passent à leur intention suivante), les ennemis gagnent 1 Puissance,
+ * ta main est défaussée et tu commences un tour neuf. Les PV et la Blessure sont réglés par la run.
+ */
+export function riseFromFall(c: CombatState, hp: number): void {
+  if (c.phase !== 'defeat') return;
+  if (c.fellOnEnemyTurn) {
+    for (const e of livingEnemies(c)) {
+      if (e.actedTurn === c.turn) continue;
+      e.step += 1;
+      e.intent = intentAt(ENEMIES[e.defId], e.step, e.phase ?? 1, e.hp < e.maxHp / 2);
+      fixIntent(c, e);
+    }
+  }
+  c.fellOnEnemyTurn = false;
+  c.actingUid = undefined;
+  c.dotTicking = false;
+  setFoe(c, null);
+  for (const e of livingEnemies(c)) e.buffs.puissance = (e.buffs.puissance ?? 0) + 1;
+  c.exhaust.push(...c.hand.filter((card) => isEthereal(card)));
+  c.discard.push(...c.hand.filter((card) => !isEthereal(card)));
+  c.hand = [];
+  c.player.hp = hp;
+  c.player.block = 0;
+  c.phase = 'player';
+  log(c, 'Une Flamme te relève ! Les ennemis, qui t\'ont vu tomber, gagnent 1 Puissance.');
+  startPlayerTurn(c);
 }
 
 function enemyTurnInner(c: CombatState): void {
@@ -1461,6 +1504,7 @@ function enemyTurnInner(c: CombatState): void {
       c.actingUid = undefined;
     }
 
+    e.actedTurn = c.turn;
     decayBuffs(e);
     decayPoison(c, e);
     if ((e.buffs.gel ?? 0) > 0 && !c.gear?.gelKeep) e.buffs.gel! -= 1;
@@ -1664,6 +1708,8 @@ function startTurnAct2(c: CombatState): void {
   }
   // Cœur d'Yzhar : un peu de Folie à chaque tour.
   if (c.gear?.turnFolie) gainFolie(c, c.gear.turnFolie);
+  // Œil du brasier : Brûlure à tous les ennemis à chaque tour.
+  if (c.gear?.turnBurn && c.phase === 'player') for (const e of livingEnemies(c)) if (!e.submerged) applyBrulure(c, e, c.gear.turnBurn);
   // Résistance sacrée (Paladin) : les DoT ennemis font moitié moins mal.
   const dot = holyResistActive(c) ? 1 : 2;
   if ((d.toxine ?? 0) > 0) {

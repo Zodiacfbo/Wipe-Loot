@@ -33,7 +33,7 @@ export const DIFFICULTY_TEXT: string[] = [
   'Les gardiens et les seigneurs se déchaînent 1 tour plus tôt.',
   'Le feu de camp soigne 25 % des PV max au lieu de 30 %.',
   'Tu commences l\'expédition avec 80 % de tes PV.',
-  'Une relève de moins (2). Gardiens et seigneurs se déchaînent encore 1 tour plus tôt.',
+  'Une Flamme de moins (1 au départ). Gardiens et seigneurs se déchaînent encore 1 tour plus tôt.',
   'Ton paquet de départ contient une Malédiction.',
   'Tu gagnes 25 % d\'or en moins, et le vendeur gobelin est 20 % plus cher.',
   'Les récompenses de combat proposent 2 cartes au lieu de 3. Gardiens et seigneurs se déchaînent encore 1 tour plus tôt.',
@@ -114,7 +114,7 @@ export function difficultySummary(level: number, exp?: string): { icon: string; 
   add('❤', 'Toi', [
     m.startHpRatio < 1 && `${Math.round(m.startHpRatio * 100)} % de PV au départ`,
     m.campfireHeal < 0.3 && `feu de camp ${Math.round(m.campfireHeal * 100)} %`,
-    m.wipes < 3 && `${m.wipes} relève${m.wipes > 1 ? 's' : ''}`,
+    m.wipes < 2 && `${m.wipes} Flamme au départ`,
     m.startCurse && 'une Malédiction dans ton paquet',
     m.frost > 2 && `Givremort ${m.frost} tours`,
     m.rewardCards < 3 && `${m.rewardCards} cartes en récompense`,
@@ -122,7 +122,6 @@ export function difficultySummary(level: number, exp?: string): { icon: string; 
   add('💰', 'Or et vendeur', [
     m.goldMult < 1 && `${Math.round((1 - m.goldMult) * 100)} % d'or en moins`,
     m.shopMult > 1 && `vendeur ${pct(m.shopMult)}`,
-    m.repairMult > 1 && `réparations ${pct(m.repairMult)}`,
     m.potionChance < 0.4 && 'moins de potions',
   ]);
   return out;
@@ -166,8 +165,8 @@ function baseMods(level: number): DifficultyMods {
     bossEnrageEarlier: 0,
     campfireHeal: at(3) ? 0.25 : 0.3,
     startHpRatio: at(4) ? 0.8 : 1,
-    // Une run fait deux ou trois actes : jamais de niveau sans relève.
-    wipes: at(5) ? 2 : 3,
+    // Les Flammes au départ (« Flammes et butin », décembre 2026) : 2, puis 1 dès la difficulté 5 ; +1 par seigneur vaincu.
+    wipes: at(5) ? 1 : 2,
     startCurse: at(6),
     goldMult: at(7) ? 0.75 : 1,
     shopMult: at(7) ? 1.2 : 1,

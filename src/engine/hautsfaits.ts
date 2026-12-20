@@ -12,7 +12,7 @@ import { ENEMIES_ACTE3 } from './enemies_acte3';
 import { ENEMIES_NECROPOLE } from './enemies_necropole';
 import { POTIONS } from './potions';
 import { classLevel, type ProgressProfile, type RunSummary } from './progression';
-import { mainTree } from './run';
+import { fallsOf, mainTree } from './run';
 import { runHfOf } from './hftrack';
 import { MAX_LEVEL } from './xp';
 import type { RunState } from './types';
@@ -89,7 +89,7 @@ export const HAUTS_FAITS: HautFait[] = [
   { id: 'ex_mur_vivant', group: 'exploits', name: 'Mur vivant', text: 'Avoir 50 blocage (ou Égide) en même temps', icon: '🧱', goal: 50 },
   { id: 'ex_expeditif', group: 'exploits', name: 'Expéditif', text: 'Vaincre un seigneur en 6 tours ou moins', icon: '⚡' },
   { id: 'ex_fil_rasoir', group: 'exploits', name: 'Fil du rasoir', text: 'Vaincre un seigneur avec 5 PV ou moins', icon: '🩸' },
-  { id: 'ex_dernier_souffle', group: 'exploits', name: 'Dernier souffle', text: 'Gagner une expédition après avoir utilisé toutes tes relèves', icon: '🕯' },
+  { id: 'ex_dernier_souffle', group: 'exploits', name: 'Dernier souffle', text: 'Gagner une expédition après avoir brûlé toutes tes Flammes', icon: '🕯' },
   { id: 'ex_bourse', group: 'exploits', name: 'Bourse pleine', text: 'Avoir 500 or en même temps', icon: '💰', goal: 500 },
   { id: 'ex_bon_client', group: 'exploits', name: 'Bon client', text: 'Dépenser 600 or chez le vendeur pendant une expédition', icon: '🛒', goal: 600 },
   { id: 'ex_prudence', group: 'exploits', name: 'Prudence', text: 'Rentrer à la guilde après un seigneur', icon: '🏠' },
@@ -315,18 +315,20 @@ export function runAchievements(run: RunState): string[] {
   // Vulkhar vaincu sans chute dans le chapitre I.
   const falls = (run.choix ?? []).filter((x) => x.t === 'combat' && x.fin === 'chute');
   const vulkharDown = !run.expedition && ((run.kills?.vulkhar ?? 0) > 0 || (run.act ?? 1) >= 2 || !!run.retreated);
-  if (vulkharDown && !falls.some((x) => x.t === 'combat' && x.e <= 10)) got.add('ex_sans_egratignure');
+  // Une chute : un combat perdu (avant les Flammes) ou une Flamme brûlée pour se relever.
+  const risen = (run.choix ?? []).flatMap((x) => (x.t === 'feu' && x.k === 'releve' ? [x] : []));
+  if (vulkharDown && !falls.some((x) => x.t === 'combat' && x.e <= 10) && !risen.some((x) => x.e <= 10)) got.add('ex_sans_egratignure');
   if (run.retreated) got.add('ex_prudence');
   if (run.sourcesQuest === 'done') got.add('co_sources');
   const victory = run.screen === 'victory' && !run.retreated;
   if (victory) {
-    const wipes = (run.maxWipes ?? 0) - run.wipesLeft;
+    const wipes = fallsOf(run);
     if (wipes === 0) got.add('ex_intouchable');
     if (run.talents.length === 0) got.add('ex_sans_filet');
     if (!r.f.potion && !(run.choix ?? []).some((x) => x.t === 'combat' && (x.d?.po?.length ?? 0) > 0)) got.add('ex_abstinent');
     if (run.deck.length <= 15) got.add('ex_paquet_maigre');
     if (run.deck.length >= 40) got.add('ex_paquet_obese');
-    if ((run.maxWipes ?? 0) > 0 && run.wipesLeft === 0) got.add('ex_dernier_souffle');
+    if (run.wipesLeft === 0 && (run.falls !== undefined || (run.maxWipes ?? 0) > 0)) got.add('ex_dernier_souffle');
     if ((run.difficulty ?? 0) >= 10 && wipes === 0) got.add('di_renforces');
     if (run.classId === 'chaman' && run.reincarnated) got.add('cl_chaman_2');
   }

@@ -233,6 +233,8 @@ export interface EnemyState {
   block: number;
   buffs: EnemyBuffs;
   step: number; // position dans la séquence d'intentions
+  /** Le dernier tour où il a fini d'agir (les Flammes : ceux qui n'ont pas agi perdent leur action). */
+  actedTurn?: number;
   intent: Intent;
   interrupted: boolean; // l'incantation en cours a été interrompue
   delayed: boolean; // l'incantation est retardée d'un tour
@@ -483,6 +485,9 @@ export interface CombatState {
   /** La carte en train d'être jouée (pour les bonus qui dépendent de son coût ou de son type). */
   playing?: { cost: number; type: CardType; id: string; school?: School; aoe?: boolean; opener?: boolean; form?: FormId };
   /** Les ennemis sont en train de jouer leur tour. */
+  /** La relève (Flammes) : tombé pendant le tour des ennemis ; la fenêtre « Une Flamme te relève » à montrer. */
+  fellOnEnemyTurn?: boolean;
+  riseNotice?: { flames: number; hp: number; wound: number; puissance: number } | null;
   enemyActing?: boolean;
   /** Puissance déjà gagnée avec la Pierre de magma. */
   magmaGained?: number;
@@ -755,7 +760,7 @@ export interface ShopState {
 }
 
 export interface RunState {
-  version: 33;
+  version: 34;
   /** L'expédition : les Profondeurs Ardentes (par défaut) ou la Nécropole céleste (chapitres 11 à 13, version 33). */
   expedition?: 'necropole';
   /** Nécropole : ce que l'expédition retient (le chien d'os, Vaelith libérée, les Attaques bénies de la chapelle). */
@@ -769,7 +774,20 @@ export interface RunState {
   maxHp: number;
   hp: number;
   deck: CardInstance[];
+  /** Les Flammes qui restent (« Flammes et butin », décembre 2026 ; avant : les relèves). */
   wipesLeft: number;
+  /** Les chutes de l'expédition (une Flamme brûlée pour se relever). */
+  falls: number;
+  /** Blessure : les PV max retirés par les relèves, rendus au prochain repos. */
+  woundHp: number;
+  /** Les relances de récompense de l'expédition (le prix monte) et celles déjà faites sur l'écran en cours. */
+  rerolls: number;
+  rerolledHere: string[];
+  /** Feu de camp : une action de plus (Flamme ravivée) ; le feu a été ravivé ici. */
+  campExtra: number;
+  rekindled: boolean;
+  /** Une Flamme s'est rallumée après le dernier seigneur (écran des épiques). */
+  flameGained?: boolean;
   gold: number;
   /** Or gagné au dernier combat (pour l'écran de récompense). */
   rewardGold: number;
@@ -890,6 +908,8 @@ export interface RunState {
   entry: { hp: number; deck: CardInstance[]; potions: (string | null)[] } | null;
   rewardChoices: string[];
   rewardTitle: string;
+  /** La rareté minimale des cartes proposées (pour la relance). */
+  rewardMin?: Rarity;
   eventId: string | null;
   nextUid: number;
 }

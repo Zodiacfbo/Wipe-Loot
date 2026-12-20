@@ -4,7 +4,7 @@ import { chapterIndex, EXPEDITIONS, expeditionOf } from './acts';
 import { MAX_DIFFICULTY } from './difficulty';
 import { ENEMIES } from './enemies';
 import { ITEMS } from './items';
-import { MAX_WIPES } from './run';
+import { fallsOf } from './run';
 import type { RunState } from './types';
 import { CATCHUP, levelFromXp, type LevelInfo } from './xp';
 
@@ -83,6 +83,8 @@ export interface RunSummary {
 
 /** Le bonus de score par niveau de difficulté. */
 export const DIFFICULTY_SCORE = 0.1;
+/** Le bonus de score par Flamme gardée. */
+export const FLAME_SCORE = 0.05;
 
 export function scoreRun(run: RunState): ScoreLine[] {
   const victory = run.screen === 'victory' && !run.retreated;
@@ -90,7 +92,7 @@ export function scoreRun(run: RunState): ScoreLine[] {
   const ch = chapterIndex(run.act ?? 1);
   const lords = victory || run.retreated ? ch : ch - 1;
   const exp = EXPEDITIONS[expeditionOf(run)];
-  const wipes = (run.maxWipes ?? MAX_WIPES) - run.wipesLeft;
+  const wipes = fallsOf(run);
   const floors = (run.floorsDone ?? 0) + run.path.length;
   const lines: ScoreLine[] = [
     { label: `Étapes franchies (${floors})`, points: floors * 10 },
@@ -115,6 +117,9 @@ export function awardRun(profile: ProgressProfile, run: RunState, classId = 'gue
   const lines = scoreRun(run);
   // Difficulté : +10 % de score par niveau (+100 % en difficulté 10, décembre 2026).
   const base = lines.reduce((a, l) => a + l.points, 0);
+  // Les Flammes gardées à la fin (victoire ou retour à la guilde) : +5 % de score chacune (« Flammes et butin », décembre 2026).
+  const keptFlames = (run.screen === 'victory' || run.retreated) && run.falls !== undefined ? Math.min(3, run.wipesLeft) : 0;
+  if (keptFlames > 0 && base > 0) lines.push({ label: `Flammes gardées (${keptFlames}) +${keptFlames * FLAME_SCORE * 100} %`, points: Math.round(base * FLAME_SCORE * keptFlames) });
   if ((run.difficulty ?? 0) > 0 && base > 0) lines.push({ label: `Difficulté ${run.difficulty} (+${Math.round(run.difficulty * DIFFICULTY_SCORE * 100)} %)`, points: Math.round(base * DIFFICULTY_SCORE * run.difficulty) });
   const score = Math.max(10, lines.reduce((a, l) => a + l.points, 0));
   const before = classLevel(profile, classId);

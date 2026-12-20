@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
-import { afterCombatAction, campfireSwapSpell, chooseNode, learnSpell, leaveSpell, newRun } from '../src/engine/run';
+import { afterCombatAction, campfireSwapSpell, chapterLootOf, chooseNode, learnSpell, leaveSpell, newRun } from '../src/engine/run';
 import { BAR_SLOTS, SPELLS, WARRIOR_LOOT_SPELLS, spellClass } from '../src/engine/spells';
-import { ELITE_ENCOUNTERS } from '../src/engine/enemies';
-import { LOOT_TABLES, itemFor } from '../src/engine/items';
+import { itemFor } from '../src/engine/items';
 import { migrate } from '../src/engine/save';
 import type { CardInstance, CombatState } from '../src/engine/types';
 
@@ -109,7 +108,7 @@ describe('trouver des sorts', () => {
         expect(WARRIOR_LOOT_SPELLS).toContain(run.pendingSpell);
       } else {
         items++;
-        expect(LOOT_TABLES[ELITE_ENCOUNTERS[node.elite!].loot!].map((id) => itemFor(id, 'guerrier'))).toContain(run.pendingItem);
+        expect(chapterLootOf(1).map((id) => itemFor(id, 'guerrier'))).toContain(run.pendingItem);
       }
     }
     expect(spells).toBeGreaterThan(3);
@@ -166,7 +165,7 @@ describe('trouver des sorts', () => {
     const old = { ...newRun(5), version: 29 } as Record<string, unknown>;
     delete old.spellReserve;
     const run = migrate(old)!;
-    expect(run.version).toBe(33);
+    expect(run.version).toBe(34);
     expect(run.spellReserve).toEqual([]);
   });
 
@@ -174,7 +173,7 @@ describe('trouver des sorts', () => {
     const old = { ...newRun(5), version: 8 } as Record<string, unknown>;
     delete old.spells;
     const run = migrate(old)!;
-    expect(run.version).toBe(33);
+    expect(run.version).toBe(34);
     expect(run.spells).toEqual(['charge']);
   });
 });

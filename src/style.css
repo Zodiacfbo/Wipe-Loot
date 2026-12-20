@@ -149,6 +149,11 @@ img[data-anime] {
 .pips { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--texte-2); }
 .pip { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .pip.vide { background: transparent; border: 1px solid #6b5442; }
+/* Les Flammes (« Flammes et butin », décembre 2026) */
+.flammes { display: inline-flex; align-items: center; gap: 2px; }
+.flammes .flamme { font-style: normal; font-size: 13px; line-height: 1; }
+.flammes .flamme.eteinte { filter: grayscale(1) brightness(.6); opacity: .45; }
+.chip.blessure { border: 1px solid #d9534f; background: #3a1414; color: #ffb4a8; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 6px; }
 .bouton {
   height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #5a4433; background: #241a13; font-size: 12px; font-weight: 600;
 }
@@ -1461,3 +1466,22 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .choix-maj .liste button { text-align: left; padding: 8px 10px; border-radius: 8px; border: 0; background: none; color: var(--texte); font: inherit; font-size: 14px; cursor: pointer; }
 .choix-maj .liste button.actif { background: rgba(230, 195, 106, 0.15); color: var(--or-clair); }
 .choix-maj .liste small { display: block; color: var(--texte-2); }
+
+/* « Flammes et butin » : relances, feu ravivé, relève (décembre 2026) */
+.bouton-relance { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; border: 2px dashed #e7b453; background: #2a1d12; color: #f3d38a; font-weight: 800; font-size: 16px; cursor: pointer; font-family: inherit; }
+.bouton-relance small { font-weight: 600; color: #bfa780; font-size: 12px; }
+.bouton-relance.petit { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
+.bouton-relance:disabled { opacity: .45; cursor: not-allowed; }
+.bouton-relance:not(:disabled):hover { background: #3a2816; }
+.actions-recompense { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.ligne-relance { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.note-relance { font-size: 12px; color: #bfa780; margin: 0; text-align: center; }
+.flamme-rallumee, .feu-ravive { color: #ffcf7a; font-weight: 800; }
+.efface-blessure { color: #8fd18f; font-size: 13px; }
+.choix-feu.raviver { border-color: #e7883a; border-style: dashed; }
+.icone-raviver { font-size: 40px; width: 64px; text-align: center; }
+.voile-releve { position: fixed; inset: 0; background: rgba(8, 5, 3, .78); display: flex; align-items: center; justify-content: center; z-index: 60; }
+.fenetre-releve { background: #1d140d; border: 2px solid #e7883a; border-radius: 18px; padding: 22px 30px; max-width: 520px; max-height: 92vh; overflow: auto; text-align: center; box-shadow: 0 0 60px rgba(231, 136, 58, .35); }
+.fenetre-releve h2 { margin: 6px 0 8px; color: #ffcf7a; }
+.fenetre-releve ul { text-align: left; margin: 10px 0 16px; padding-left: 18px; line-height: 1.55; font-size: 15px; }
+.grosse-flamme { font-size: 48px; filter: drop-shadow(0 0 14px #ff9a3c); }

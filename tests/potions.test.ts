@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { endTurn } from '../src/engine/combat';
 import {
-  afterCombatAction, buyPotion, canDrink, chooseNode, discardPotion, drinkPotion, newRun, retryAfterWipe, takePotion,
+  afterCombatAction, buyPotion, canDrink, chooseNode, discardPotion, drinkPotion, newRun, takePotion,
 } from '../src/engine/run';
 import { reachable } from '../src/engine/map';
 import { migrate } from '../src/engine/save';
@@ -102,7 +102,7 @@ describe('potions', () => {
     expect(buyPotion(run, 1)).toBe(false); // plus de place
   });
 
-  it('après un wipe, on retrouve les potions qu\'on avait en entrant', () => {
+  it('après une chute, les potions bues restent bues (on se relève dans le même combat)', () => {
     const run = newRun(7);
     run.potions = ['potion_soins', null, null];
     chooseNode(run, reachable(run.map, null)[0].id);
@@ -110,8 +110,8 @@ describe('potions', () => {
     run.combat!.player.hp = 0;
     run.combat!.phase = 'defeat';
     afterCombatAction(run);
-    retryAfterWipe(run);
-    expect(run.potions[0]).toBe('potion_soins');
+    expect(run.screen).toBe('combat');
+    expect(run.potions[0]).toBe(null);
   });
 
   it('une sauvegarde v4 reçoit 3 emplacements vides', () => {
@@ -119,7 +119,7 @@ describe('potions', () => {
     delete old.potions;
     delete old.pendingPotion;
     const run = migrate(old)!;
-    expect(run.version).toBe(33);
+    expect(run.version).toBe(34);
     expect(run.potions).toEqual([null, null, null]);
   });
 });

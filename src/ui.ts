@@ -19,8 +19,8 @@ import {
   useSpell,
 } from './engine/combat';
 import { ENEMIES, TUNING, intentAt, isInterruptible } from './engine/enemies';
-import { AFFLICTIONS, ENEMIES_ACTE2, ELITE_ENCOUNTERS_2, GRIZZIK_POTIONS } from './engine/enemies_acte2';
-import { ELITE_ENCOUNTERS_3, ENEMIES_ACTE3, IREM, YZHAR } from './engine/enemies_acte3';
+import { AFFLICTIONS, ENEMIES_ACTE2, GRIZZIK_POTIONS } from './engine/enemies_acte2';
+import { ENEMIES_ACTE3, IREM, YZHAR } from './engine/enemies_acte3';
 import { ENEMIES_NECROPOLE, necroChapter } from './engine/enemies_necropole';
 import { turnsBeforeSwap } from './engine/irem';
 import { isNecro, necroChips, necroIntentText } from './engine/necropole';
@@ -35,7 +35,18 @@ import { ACTS, EXPEDITIONS, actDef, chapterIndex, lastActOf } from './engine/act
 import { BLESSINGS, EVENTS, choiceView } from './engine/events';
 import { FLOORS, reachable, type MapNode, type NodeType } from './engine/map';
 import {
-  MAX_WIPES,
+  MAX_FLAMES,
+  chapterLootOf,
+  fallsOf,
+  canReroll,
+  rerollable,
+  rerollPrice,
+  rerollReward,
+  type RerollKind,
+  canRekindle,
+  rekindleFire,
+  isEnergyItem,
+  wornEnergyBijou,
   abandonRun,
   afterCombatAction,
   buyCard,
@@ -81,9 +92,7 @@ import {
   allowedSlots,
   hasOffhand,
   wornSlot,
-  defaultBreakSlot,
   retryHp,
-  wipeBreaks,
   servicePrice,
   buyPotion,
   canDrink,
@@ -94,8 +103,6 @@ import {
   campfireHealAmount,
   runGear,
   learnSpell,
-  breakableSlots,
-  repairBill,
   repairItem,
 } from './engine/run';
 import { POTIONS } from './engine/potions';
@@ -124,8 +131,7 @@ import { AURA_IDS, AURAS, auraChangeCost, auraOf, canChangeAura, changeAura, hol
 import { ELEMENTS, ELEMENT_NAME, IMBUES, TOTEMS, totemDescription } from './engine/chaman';
 import { FORMS, FORM_IDS, MAX_BEAR_RAGE, MAX_CAT_COMBO, canShift, shiftCost } from './engine/druide';
 import { ASPECTS, COMPANIONS, COMPANION_IDS, TRAPS, actionOrder, companionDamage, companionTarget, markBonus, trapDotBonus, trapTargetBlock } from './engine/chasseur';
-import { BOSS_LOOT, FAMILY_LABEL, ITEMS, REPAIR_PRICE, SLOT_KEYS, SLOT_LABEL, LOOT_TABLES, itemFor, slotOf, slotsFor, uselessFx, withTwins, type Slot, type SlotKey } from './engine/items';
-import { ELITE_ENCOUNTERS } from './engine/enemies';
+import { BOSS_LOOT, FAMILY_LABEL, ITEMS, REPAIR_PRICE, SLOT_KEYS, SLOT_LABEL, slotOf, slotsFor, uselessFx, withTwins, type Slot, type SlotKey } from './engine/items';
 import { XP_BOOSTS, isOrganizer } from './organisateur';
 import { cardFlight, dealCards, discardCards, initFx, playFx, transformation, type CardDest } from './fx';
 import type { AuraId, CardInstance, CombatState, CompanionId, EnemyState, FormId, Intent, PlayerCurse, Posture, RunState, Trap } from './engine/types';
@@ -275,7 +281,8 @@ interface UiState {
   /** Comptes en ligne : le joueur a passé l'écran d'accueil pendant cette visite (« Entrer dans la guilde »). */
   entered?: boolean;
   /** Écran de chute : l'objet choisi pour être brisé (le moins précieux par défaut). */
-  wipeBreak?: SlotKey | null;
+  /** Raviver le feu avec sa dernière Flamme : la confirmation. */
+  rekindleConfirm?: boolean;
   /** Premier lancement : la classe de départ dont on confirme le choix (fenêtre), ou null. */
   startConfirm?: string | null;
   /** Archives de la guilde : écran ouvert et onglet. */
@@ -614,16 +621,21 @@ function itemGridOverlay(title: string, intro: string, groups: { title: string; 
 function equipChoices(run: RunState, id: string, action: string, leave: string): string {
   const carried = heirloomSlot(run);
   const slots = allowedSlots(run, id);
+  // Deux emplacements libres du même type : un seul bouton « Équiper ».
+  const seen = new Set<string>();
   const buttons = slots.map((k) => {
     const current = run.equipment[k];
-    const label = current ? `Remplacer : ${ITEMS[current].name}${run.broken.includes(k) ? ' (brisé)' : ''}${k === carried ? ' <span class="mention-coffre">· Coffre</span>' : ''}` : `Équiper (${slotLabel(run, k).toLowerCase()} libre)`;
+    const label = current ? `Remplacer : ${ITEMS[current].name}${k === carried ? ' <span class="mention-coffre">· Coffre</span>' : ''}` : `Équiper (${slotLabel(run, k).toLowerCase()} libre)`;
+    if (!current && seen.has(label)) return '';
+    seen.add(label);
     return `<button type="button" class="bouton-objet" ${action} data-slot="${k}">${label}</button>`;
   }).join('');
   // L'effet des objets qui seraient remplacés, pour comparer.
   const worn = slots.map((k) => run.equipment[k]).filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
   const compare = worn.length ? `<p class="comparaison">${worn.map((w) => `Tu portes <b>${ITEMS[w].name}</b> : ${ITEMS[w].text}`).join('<br>')}</p>` : '';
   // L'objet emporté du coffre serait remplacé : il serait perdu pour de bon.
-  const twin = wornSlot(run, id) ? '<p class="note">Tu portes déjà cet objet : un seul exemplaire à la fois.</p>' : '';
+  const twin = wornSlot(run, id) ? '<p class="note">Tu portes déjà cet objet : un seul exemplaire à la fois.</p>'
+    : ITEMS[id]?.slot === 'bijou' && isEnergyItem(id) && wornEnergyBijou(run) ? '<p class="note">Tu portes déjà un bijou d\'énergie : un seul à la fois, celui-ci ne peut que le remplacer.</p>' : '';
   const warn = carried && slots.includes(carried) ? `<p class="mention-brise alerte-coffre">⚠ ${ITEMS[run.equipment[carried]!].name} vient du coffre de la guilde : le remplacer, c'est le perdre pour de bon.</p>` : '';
   return `${compare}<div class="choix-objet">${buttons}${leave}</div>${twin}${warn}`;
 }
@@ -670,22 +682,37 @@ function enrageChip(run: RunState): string {
   return `<b class="enrage-haut ${n <= 1 ? 'imminent' : ''}" title="Quand il se déchaîne, ses coups doublent">${ICON.sablier}Se déchaîne dans ${n} tour${n > 1 ? 's' : ''}</b>`;
 }
 
+/** Les Flammes dans la barre du haut : 🔥 allumées, puis éteintes jusqu'à 3. */
+function flamesHtml(run: RunState): string {
+  const n = Math.max(0, run.wipesLeft);
+  const icons = Array.from({ length: Math.max(MAX_FLAMES, n) }, (_, i) => `<i class="flamme ${i < n ? '' : 'eteinte'}">🔥</i>`).join('');
+  return `<span class="flammes aide" title="Flammes : tomber en brûle une et tu te relèves dans le combat. Au feu de camp, une Flamme donne une action de plus. +1 après chaque seigneur vaincu (3 au plus).">${icons} <span>Flammes ${n}/${MAX_FLAMES}</span></span>`;
+}
+
+/** La Blessure laissée par les relèves : PV max en moins jusqu'au prochain repos. */
+function woundChip(run: RunState): string {
+  const w = run.woundHp ?? 0;
+  if (w <= 0) return '';
+  const pct = Math.max(10, Math.round((w / (run.maxHp + w)) * 10) * 10);
+  return `<span class="chip blessure" title="Blessure : ${w} PV max en moins jusqu'à ton prochain repos au feu de camp">Blessure −${pct} %</span>`;
+}
+
 function topbar(run: RunState, hp: number): string {
-  const pips = Array.from({ length: run.maxWipes ?? MAX_WIPES }, (_, i) => `<i class="pip ${i < run.wipesLeft ? '' : 'vide'}"></i>`).join('');
   return `<div class="topbar">
     <div class="groupe">
       <span class="nom-classe">${classInfo(run.classId).name}</span>
       <span class="stat pv">${ICON.coeur}<span>${hp} / ${run.maxHp}</span></span>
+      ${woundChip(run)}
       <span class="stat or">${ICON.piece}<span>${run.gold}</span></span>
       ${run.classId === 'demoniste' ? `<span class="stat eclats" title="Éclats d'âme (conservés d'un combat à l'autre)">◆ <span>${run.combat?.shards ?? run.shards}/${MAX_SHARDS}</span></span>` : ''}
       <span class="potions">${run.potions.map((id, i) => `<button type="button" class="potion-slot ${id ? '' : 'vide'}" ${id ? `data-action="potion" data-slot="${i}" aria-label="${POTIONS[id].name}" title="${POTIONS[id].name}"` : 'disabled aria-label="Emplacement de potion vide"'}>${potionIcon(id)}</button>`).join('')}</span>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
       <span class="etape">${chapitre(run.act)} · ${actDef(run.act).name} · ${etageLabel(run)}</span>
-      <span class="pips">${run.difficulty ? `<b class="badge-difficulte">Difficulté ${run.difficulty}</b>` : ''}Relèves ${pips} <span>${run.wipesLeft} restante${run.wipesLeft > 1 ? 's' : ''}</span>${enrageChip(run)}</span>
+      <span class="pips">${run.difficulty ? `<b class="badge-difficulte">Difficulté ${run.difficulty}</b>` : ''}${flamesHtml(run)}${enrageChip(run)}</span>
     </div>
     <div class="groupe">
-      <button type="button" class="bouton" data-action="equipement">Équipement · ${SLOT_KEYS.filter((k) => run.equipment[k]).length}/6${run.broken.length > 0 ? ` <span class="mention-brise">· ${run.broken.length} brisé${run.broken.length > 1 ? 's' : ''}</span>` : ''}</button>
+      <button type="button" class="bouton" data-action="equipement">Équipement · ${SLOT_KEYS.filter((k) => run.equipment[k]).length}/6</button>
       ${run.talents.length ? '<button type="button" class="bouton" data-action="talents-run">Talents</button>' : ''}
       <button type="button" class="bouton" data-action="deck">Paquet · ${run.deck.length}</button>
       ${run.screen === 'combat' ? `<button type="button" class="bouton tuto-bouton ${combatTutoDone(loadProfile(), run.classId) ? '' : 'brille'}" data-action="tuto" aria-label="Tutoriel du combat" title="Tutoriel du combat">?</button>` : ''}
@@ -805,7 +832,7 @@ function mapScreen(run: RunState): string {
       <div class="legende">${legend}</div>
       ${questTracker(run)}
       ${run.questToast ? `<div class="toast-quete ${run.questToast.kind}" role="status">${run.questToast.text}</div>` : ''}
-      ${run.map.nodes.some((n) => n.type === 'elite') ? '<button type="button" class="bouton bouton-loot" data-action="loot">Tables de butin</button>' : ''}
+
     </div>`;
 }
 
@@ -1764,7 +1791,29 @@ function combatScreen(run: RunState, c: CombatState): string {
     <div class="piles"><button type="button" class="pile" data-action="pile" data-pile="draw">Pioche ${c.draw.length}</button><button type="button" class="pile" data-action="pile" data-pile="discard">Défausse ${c.discard.length}</button>${c.exhaust.length ? `<button type="button" class="pile" data-action="pile" data-pile="exhaust">Épuisées ${c.exhaust.length}</button>` : ''}</div>
     <div class="main ${mastery >= 4 ? 'lisere-maitre' : ''}" style="--chevauche:-${handOverlap(c.hand.length)}px">${hand}</div>
     <div class="journal" aria-live="polite">${journal}</div>
-    <button type="button" class="fin-tour" data-action="fin-tour" ${c.phase === 'player' ? '' : 'disabled'}>Fin du tour</button>`;
+    <button type="button" class="fin-tour" data-action="fin-tour" ${c.phase === 'player' ? '' : 'disabled'}>Fin du tour</button>
+    ${riseWindow(run, c)}`;
+}
+
+/** La relève (maquette A, à chaque fois) : la fenêtre « Une Flamme te relève », qui arrête le jeu. */
+function riseWindow(run: RunState, c: CombatState): string {
+  const r = c.riseNotice;
+  if (!r) return '';
+  const alive = c.enemies.filter((e) => !e.dead && !e.gone);
+  const main = alive.find((e) => ENEMIES[e.defId]?.boss) ?? alive.reduce<EnemyState | null>((a, e) => (!a || e.maxHp > a.maxHp ? e : a), null);
+  const pct = Math.max(10, Math.round(((run.woundHp ?? 0) / (run.maxHp + (run.woundHp ?? 0))) * 10) * 10);
+  return `<div class="voile-releve"><div class="fenetre-releve">
+    <div class="grosse-flamme">🔥</div>
+    <h2>Une Flamme te relève</h2>
+    <div class="note">${r.flames > 0 ? `Il te reste ${r.flames} Flamme${r.flames > 1 ? 's' : ''}.` : 'C\'était ta dernière Flamme : si tu tombes encore, l\'expédition est finie.'}</div>
+    <ul>
+      <li>Tu reviens à <b>${r.hp} PV</b> (la moitié de tes PV max).</li>
+      ${main ? `<li>${main.name} garde ses blessures : <b>${main.hp} / ${main.maxHp}</b>.</li>` : ''}
+      <li>Les ennemis t'ont vu tomber : <b>+1 Puissance</b>${r.puissance > 1 ? ` (${r.puissance} en tout)` : ''}.</li>
+      <li><b>Blessure</b> : −${pct} % de PV max jusqu'à ton prochain repos.</li>
+    </ul>
+    <button type="button" class="gros-bouton" data-action="se-relever">Se relever</button>
+  </div></div>`;
 }
 
 /** Chevauchement des cartes en main (px de chaque côté) : jusqu'à 5 cartes, comme avant ; au-delà, la main se resserre pour tenir dans sa zone (770 px), à droite des piles. */
@@ -2174,12 +2223,12 @@ function archiveGroups(tab: UiState['archiveTab']): ArchiveGroup[] {
   if (tab === 'objets') {
     // Chaque arme est suivie de sa jumelle (mêlée et incantation).
     const groups: [string, string[]][] = [['Coffres et vendeur gobelin', withTwins(COMMON_POOL)],
-      ...[...ELITE_ENCOUNTERS, ...ELITE_ENCOUNTERS_2, ...ELITE_ENCOUNTERS_3].map((e) => [e.name, withTwins(LOOT_TABLES[e.loot!])] as [string, string[]]),
-      // Les boss de fin d'acte : leur table, puis leur butin épique.
-      ...[1, 2, 3].map((n) => [`${ACTS[n].boss.name.split(',')[0]} (seigneur du ${chapitre(n).toLowerCase()})`, withTwins([...BOSS_LOOT[n].table, ...BOSS_LOOT[n].epics])] as [string, string[]]),
-      // La Nécropole céleste : ses gardiens, puis ses seigneurs.
-      ...[11, 12, 13].flatMap((n) => ACTS[n].elites).map((e) => [`Nécropole · ${e.name}`, withTwins(LOOT_TABLES[e.loot!])] as [string, string[]]),
-      ...[11, 12, 13].map((n) => [`Nécropole · ${ACTS[n].boss.name} (seigneur du ${chapitre(n).toLowerCase()})`, withTwins([...BOSS_LOOT[n].table, ...BOSS_LOOT[n].epics])] as [string, string[]]),
+      // Le butin de chaque chapitre (gardiens et seigneur), puis les épiques de son seigneur (« Flammes et butin », décembre 2026).
+      ...[1, 2, 3, 11, 12, 13].flatMap((n) => {
+        const where = `${n > 10 ? 'Nécropole · ' : ''}${chapitre(n)}`;
+        const lord = ACTS[n].boss.name.split(',')[0];
+        return [[`${where} · butin des gardiens`, withTwins(chapterLootOf(n))], [`${where} · épiques de ${lord}`, withTwins(BOSS_LOOT[n].epics)]] as [string, string[]][];
+      }),
       ['Légendaires', Object.keys(ITEMS).filter((id) => ITEMS[id].rarity === 'legendaire')]];
     return groups.map(([title, ids]) => ({
       title,
@@ -2441,22 +2490,45 @@ function rewardScreen(run: RunState): string {
   const crowded = (run.pendingItem || run.pendingPotion || run.pendingSpell) && run.rewardChoices.length > 0;
   // Un objet seul (coffre) : pas de bouton « Laisser », le bouton du bas suffit.
   const itemAlone = !!run.pendingItem && !run.pendingAlts.length && !run.pendingPotion && !run.pendingSpell && !run.rewardChoices.length;
+  // Les relances : un objet et des cartes ensemble (gardien) → un petit bouton par élément ; sinon un grand bouton à côté de « Passer ».
+  const epic = run.bossStage === 'epic';
+  const split = !epic && rerollable(run, 'objet') && rerollable(run, 'cartes');
+  const big = epic ? rerollButton(run, 'epiques', 'Relancer les épiques')
+    : split ? '' : rerollable(run, 'cartes') ? rerollButton(run, 'cartes', 'Relancer') : rerollButton(run, 'objet', 'Relancer');
   return `${topbar(run, run.hp)}<div class="ecran ${crowded ? 'serre' : ''}">
     <h2>${run.rewardTitle}</h2>
+    ${epic && run.flameGained ? `<div class="flamme-rallumee">🔥 Une Flamme se rallume : ${run.wipesLeft}/${MAX_FLAMES}</div>` : ''}
     ${run.rewardGold > 0 ? `<div class="gain-or">${ICON.piece}<span>+${run.rewardGold} or</span></div>` : ''}
     ${run.questNote ? `<div class="note-quete"><span class="butin-titre">Objet de quête</span><p>${run.questNote}</p></div>` : ''}
     ${run.pendingSpell ? spellReward(run, run.pendingSpell) : ''}
     ${run.pendingItem || run.pendingPotion ? `<div class="butins">
-      ${run.pendingItem ? `<div class="butin"><span class="butin-titre">${run.pendingAlts.length ? 'Butin · au choix' : 'Butin'}</span>${itemHtml(run.pendingItem)}${equipChoices(run, run.pendingItem, 'data-action="equiper"', run.pendingAlts.length || itemAlone ? '' : '<button type="button" class="bouton-objet secondaire" data-action="laisser">Laisser</button>')}</div>` : ''}
+      ${run.pendingItem ? `<div class="butin"><span class="butin-titre">${run.pendingAlts.length ? 'Butin · au choix' : 'Butin'}</span>${itemHtml(run.pendingItem)}${equipChoices(run, run.pendingItem, 'data-action="equiper"', run.pendingAlts.length || itemAlone ? '' : '<button type="button" class="bouton-objet secondaire" data-action="laisser">Laisser</button>')}${split ? `<div class="choix-objet">${rerollButton(run, 'objet', 'Autre objet', true)}</div>` : ''}</div>` : ''}
       ${run.pendingItem ? run.pendingAlts.map((alt, i) => `<div class="butin"><span class="butin-titre">ou</span>${itemHtml(alt)}${equipChoices(run, alt, `data-action="equiper" data-alt="${i}"`, i === run.pendingAlts.length - 1 ? '<button type="button" class="bouton-objet secondaire" data-action="laisser">Aucun</button>' : '')}</div>`).join('') : ''}
       ${run.pendingPotion ? potionReward(run, run.pendingPotion) : ''}
     </div>` : ''}
-    ${run.rewardChoices.length > 0 ? '<p>Choisis une carte à ajouter à ton paquet.</p>' : ''}
+    ${run.rewardChoices.length > 0 ? `<p class="${split && rerollable(run, 'cartes') ? 'ligne-relance' : ''}"><span>Choisis une carte à ajouter à ton paquet.</span>${split ? rerollButton(run, 'cartes', 'Autres cartes', true) : ''}</p>` : ''}
     ${run.rewardChoices.length > 0 ? `<div class="choix-cartes ${crowded ? 'compact' : ''}">${cards}</div>` : ''}
-    ${itemAlone
-      ? '<button type="button" class="gros-bouton secondaire" data-action="laisser-continuer">Laisser et continuer</button>'
-      : `<button type="button" class="gros-bouton secondaire" data-action="recompense" data-id="">${run.rewardChoices.length > 0 ? 'Passer' : 'Continuer'}</button>`}
+    <div class="actions-recompense">
+      ${big}
+      ${itemAlone
+        ? '<button type="button" class="gros-bouton secondaire" data-action="laisser-continuer">Laisser et continuer</button>'
+        : `<button type="button" class="gros-bouton secondaire" data-action="recompense" data-id="">${run.rewardChoices.length > 0 ? 'Passer' : 'Continuer'}</button>`}
+    </div>
+    ${big || split ? `<p class="note-relance">Une relance par ${split ? 'élément' : 'écran'} · la suivante coûtera ${nextRerollPrice(run)} or</p>` : ''}
   </div>`;
+}
+
+/** Le bouton « ↻ Relancer » d'un écran de récompense (rien si ce n'est pas relançable ici). */
+function rerollButton(run: RunState, kind: RerollKind, label: string, small = false): string {
+  if (!rerollable(run, kind)) return '';
+  const price = rerollPrice(run, kind);
+  const ok = canReroll(run, kind);
+  return `<button type="button" class="bouton-relance ${small ? 'petit' : ''}" data-action="relancer" data-kind="${kind}" ${ok ? '' : 'disabled title="Pas assez d\'or"'}>↻ ${label} · ${price} or${kind === 'epiques' ? ' <small>(double)</small>' : ''}</button>`;
+}
+
+/** Le prix de la relance suivante (le prix monte à chaque relance de l'expédition). */
+function nextRerollPrice(run: RunState): number {
+  return rerollPrice({ ...run, rerolls: (run.rerolls ?? 0) + 1 }, 'cartes');
 }
 
 /** Avant d'améliorer : la carte telle qu'elle est, et telle qu'elle sera. */
@@ -2578,8 +2650,12 @@ function campfireScreen(run: RunState): string {
       <button type="button" class="gros-bouton secondaire" data-action="feu-retour">Retour</button>
     </div>${cardConfirmWindow(run, 'Sacrifier', 'Sacrifier', 'lier-baton', 'La carte est détruite, et le Bâton du Veilleur remplace ton arme.')}`;
   }
-  const heal = Math.min(campfireHealAmount(run), run.maxHp - run.hp);
-  const pct = (n: number) => `${Math.round((100 * n) / run.maxHp)}%`;
+  // Le repos efface la Blessure (les PV max reviennent) avant de soigner.
+  const wound = run.woundHp ?? 0;
+  const restMax = run.maxHp + wound;
+  const heal = campfireHealAmount(run);
+  const pct = (n: number) => `${Math.round((100 * n) / restMax)}%`;
+  const woundLine = wound > 0 ? `<span class="efface-blessure">Efface ta Blessure (PV max ${run.maxHp} → ${restMax})</span>` : '';
   // Les légendaires à forger : une tuile dorée chacun (le texte de l'étape et l'objet obtenu).
   const forges = [
     canReforge(run) && { action: 'reforger', label: 'Reforger Brisemonts', item: 'brisemonts', text: 'Tu poses la Lame brisée sur les braises, et le Cœur de la montagne se met à battre. Reforger Brisemonts prend toute la nuit : pas de repos ni d\'entraînement. L\'épée remplacera ton arme actuelle.' },
@@ -2593,9 +2669,9 @@ function campfireScreen(run: RunState): string {
       <span class="texte-choix"><b>${f.label}</b><span>${f.text}</span><span class="effet-choix"><b>${ITEMS[f.item].name} :</b> ${ITEMS[f.item].text}</span></span></button>`).join('');
   const rest = !canRest(run)
     ? `<button type="button" class="choix-feu" disabled><img class="px" src="${A('icone_repos.png')}" alt=""><span class="texte-choix"><b>Se reposer</b><span>Repos impossible (Flamme captive).</span></span></button>`
-    : heal <= 0
+    : heal <= 0 && wound <= 0
       ? `<button type="button" class="choix-feu" disabled><img class="px" src="${A('icone_repos.png')}" alt=""><span class="texte-choix"><b>Se reposer</b><span>Tu as déjà tous tes PV.</span></span></button>`
-      : `<button type="button" class="choix-feu principal" data-action="repos"><img class="px" src="${A('icone_repos.png')}" alt=""><span class="texte-choix"><b>Se reposer</b><span>+${heal} PV : ${run.hp} → ${run.hp + heal}</span>
+      : `<button type="button" class="choix-feu principal" data-action="repos"><img class="px" src="${A('icone_repos.png')}" alt=""><span class="texte-choix"><b>Se reposer</b><span>+${heal} PV : ${run.hp} → ${run.hp + heal}</span>${woundLine}
           <span class="apercu-pv"><i style="width:${pct(run.hp)}"></i><u style="left:${pct(run.hp)};width:${pct(heal)}"></u></span></span></button>`;
   const hero = classInfo(run.classId);
   return `${topbar(run, run.hp)}<div class="ecran-feu">
@@ -2607,42 +2683,29 @@ function campfireScreen(run: RunState): string {
     </div>
     <div class="choix-du-feu">
       <h2>Feu de camp</h2>
-      <p>La chaleur de la montagne se fait oublier un instant. Une seule action avant de repartir.</p>
+      ${run.rekindled
+        ? `<div class="feu-ravive">🔥 Le feu est ravivé : encore ${(run.campExtra ?? 0) + 1} action${(run.campExtra ?? 0) + 1 > 1 ? 's' : ''}</div>`
+        : `<p>La chaleur de la montagne se fait oublier un instant. Une seule action avant de repartir${run.wipesLeft > 0 ? '… ou deux, si tu ravives le feu' : ''}.</p>`}
       ${run.spellReserve.length > 0 ? '<p class="note-feu">Changer ta barre de sorts est gratuit : ça ne compte pas comme ton action.</p>' : ''}
       ${forgeTiles}
       ${rest}
       <button type="button" class="choix-feu" data-action="feu-ameliorer"><img class="px" src="${A('icone_enclume.png')}" alt=""><span class="texte-choix"><b>Améliorer une carte</b><span>Le maître de classe améliore une carte de ton paquet.</span></span></button>
+      ${canRekindle(run) ? `<button type="button" class="choix-feu raviver" data-action="raviver"><span class="icone-raviver">🔥</span><span class="texte-choix"><b>Raviver le feu</b><span>Brûle 1 Flamme (${run.wipesLeft} → ${run.wipesLeft - 1}) : une action de plus ce soir.</span></span></button>` : ''}
     </div>
-  </div>`;
+  </div>${ui.rekindleConfirm ? `<div class="fenetre-boutique"><aside class="fiche-talent fiche-boutique">
+    <div class="titre-fiche">Brûler ta dernière Flamme ?</div>
+    <p class="note">C'est ta dernière Flamme : si tu tombes, l'expédition est finie.</p>
+    <div class="boutons-fiche"><button type="button" class="gros-bouton" data-action="raviver">Raviver le feu</button><button type="button" class="gros-bouton secondaire" data-action="raviver-annuler">Retour</button></div>
+  </aside></div>` : ''}`;
 }
 
 function wipeScreen(run: RunState): string {
-  const bill = repairBill(run);
-  const canPay = run.gold >= bill;
-  const breaks = wipeBreaks(run);
-  const slots = breaks ? breakableSlots(run) : [];
-  if (!ui.wipeBreak || !slots.includes(ui.wipeBreak)) ui.wipeBreak = defaultBreakSlot(run);
-  const chosen = breaks ? ui.wipeBreak : null;
-  const hp = retryHp(run, chosen);
-  // Le choix de l'objet brisé : chaque objet avec son prix de réparation, le moins précieux présélectionné.
-  const choice = breaks
-    ? `<div class="grille-equipement choix-brise">${slots.map((k) => {
-      const it = ITEMS[run.equipment[k]!];
-      return `<button type="button" class="article-coffre ${k === chosen ? 'choisie' : ''}" data-action="briser-choix" data-slot="${k}" aria-pressed="${k === chosen}">
-        <div class="objet ${it.rarity}"><span class="objet-icone">${SLOT_ICON[it.slot]}</span><div><b>${it.name}</b><em>${SLOT_LABEL[slotsFor(it.id)[0]]} · ${RARITY_LABEL[it.rarity]}</em><span>Réparation : ${REPAIR_PRICE[it.rarity]} or</span></div></div></button>`;
-    }).join('')}</div>`
-    : '';
+  // Une expédition sauvegardée sur l'ancien écran de chute (avant les Flammes, décembre 2026).
   return `${topbar(run, 0)}<div class="ecran">
     <h1>Tu es tombé !</h1>
-    <p>Tu peux te relever et retenter le combat depuis le début, avec les potions que tu avais en entrant. Tu repartiras avec <b>${hp} PV</b> (tes PV d'entrée, au moins la moitié de tes PV max). Il te reste ${run.wipesLeft} relève${run.wipesLeft > 1 ? 's' : ''}.</p>
-    <div class="facture">
-      <span class="facture-titre">Facture de réparation</span>
-      <b>${ICON.piece} ${bill} or</b>
-      <span>${canPay ? `Tu as ${run.gold} or.` : breaks ? `Tu n'as que ${run.gold} or : <strong class="mention-brise">choisis l'objet qui sera brisé</strong>. Son effet sera désactivé jusqu'à sa réparation chez le vendeur gobelin.` : `Tu n'as que ${run.gold} or, mais aucun objet à briser : le gobelin te fait crédit, pour cette fois.`}</span>
-    </div>
-    ${choice}
+    <p>Une Flamme peut te relever : tu retentes le combat depuis le début avec <b>${retryHp(run)} PV</b>. Il te reste ${run.wipesLeft} Flamme${run.wipesLeft > 1 ? 's' : ''}.</p>
     <div class="actions">
-      <button type="button" class="gros-bouton" data-action="retenter">${canPay ? `Te relever · ${bill} or` : chosen ? `Te relever · briser « ${ITEMS[run.equipment[chosen]!].name} »` : 'Te relever'}</button>
+      <button type="button" class="gros-bouton" data-action="retenter">Te relever · 1 Flamme</button>
       <button type="button" class="gros-bouton secondaire" data-action="abandonner">Abandonner l'expédition</button>
     </div>
   </div>`;
@@ -3054,7 +3117,7 @@ function endScreen(run: RunState, victory: boolean): string {
   }
   return `<div class="ecran" style="gap:14px">
     <h1>${victory ? finalTitle : 'Fin de l\'expédition'}</h1>
-    <p>${victory ? `Bravo : ${necro ? 'la Nécropole céleste s\'écrase dans les nuages. Tu as traversé les Ponts d\'os, les Salles d\'embaumement et la Cime de Sarvok' : 'tu as traversé les Profondeurs Ardentes, l\'Aire de Vhaeryx et Irem'} avec ${run.hp} PV et ${(run.maxWipes ?? MAX_WIPES) - run.wipesLeft} chute${(run.maxWipes ?? MAX_WIPES) - run.wipesLeft > 1 ? 's' : ''}${run.difficulty ? `, en difficulté ${run.difficulty}` : ''}.` : `${actDef(run.act).name} ${run.act === 1 || run.act === 11 || run.act === 12 ? 'ont' : 'a'} eu raison de toi. La guilde enverra un autre champion.`}</p>
+    <p>${victory ? `Bravo : ${necro ? 'la Nécropole céleste s\'écrase dans les nuages. Tu as traversé les Ponts d\'os, les Salles d\'embaumement et la Cime de Sarvok' : 'tu as traversé les Profondeurs Ardentes, l\'Aire de Vhaeryx et Irem'} avec ${run.hp} PV et ${fallsOf(run)} chute${fallsOf(run) > 1 ? 's' : ''}${run.difficulty ? `, en difficulté ${run.difficulty}` : ''}.` : `${actDef(run.act).name} ${run.act === 1 || run.act === 11 || run.act === 12 ? 'ont' : 'a'} eu raison de toi. La guilde enverra un autre champion.`}</p>
     ${run.summary ? summaryHtml(run.summary, run.classId) : ''}
     ${victory ? chestPanel(run) : run.heirloom ? `<p class="mention-brise">${ITEMS[run.heirloom].name}, emporté du coffre de la guilde, est perdu.</p>` : ''}
     <div class="actions"><button type="button" class="gros-bouton" data-action="titre">Retour au hall de la guilde</button></div>
@@ -3466,23 +3529,6 @@ function overlayHtml(run: RunState | null): string {
     </div></div>`;
   }
   if (ui.overlay === 'equipement') return equipmentOverlay(run);
-  if (ui.overlay === 'loot') {
-    const profile = loadProfile();
-    const elites = run.map.nodes.filter((n) => n.type === 'elite' && n.elite !== undefined);
-    const seen = new Set<number>();
-    const groups = elites.filter((n) => !seen.has(n.elite!) && seen.add(n.elite!)).map((n) => {
-      const enc = ELITE_ENCOUNTERS[n.elite!];
-      const floors = elites.filter((m) => m.elite === n.elite).map((m) => m.floor + 1).join(', ');
-      // Les armes montrées dans la version de ta classe.
-      const table = enc.loot ? [...new Set(LOOT_TABLES[enc.loot].map((id) => itemFor(id, run.classId)))] : [];
-      return {
-        title: `${enc.name} · étape${floors.includes(',') ? 's' : ''} ${floors}`,
-        entries: table.map((id) => ({ key: `${enc.name}|${id}`, id, seen: profile.discoveredItems.includes(id) })),
-        spell: true,
-      };
-    });
-    return itemGridOverlay('Tables de butin', 'Les gardiens de cette carte, et ce qu\'ils peuvent faire tomber. Un objet reste caché tant que tu ne l\'as jamais obtenu.', groups);
-  }
   if (ui.overlay === 'talents-run' && run) return `<div class="overlay opaque">${talentScreen(run)}</div>`;
   if (ui.overlay === 'menu') {
     return `<div class="overlay"><div class="ecran">
@@ -4270,7 +4316,6 @@ function handleClick(ev: MouseEvent): void {
     case 'fermer': ui.overlay = null; render(); return;
     case 'equipement': ui.overlay = 'equipement'; ui.equipSel = null; render(); return;
     case 'equip-voir': ui.equipSel = el.dataset.id ?? null; render(); return;
-    case 'loot': ui.overlay = 'loot'; ui.itemSel = null; render(); return;
     case 'pile': ui.overlay = 'pile'; ui.pileKind = el.dataset.pile as 'draw' | 'discard' | 'exhaust'; render(); return;
     case 'potion': ui.overlay = 'potion'; ui.potionSlot = Number(el.dataset.slot); render(); return;
     case 'plein-ecran': if (ui.overlay === 'roue') ui.overlay = null; void toggleFullscreen(); return;
@@ -4402,8 +4447,11 @@ function handleClick(ev: MouseEvent): void {
     case 'feu-ameliorer': ui.campfireUpgrade = true; render(); break;
     case 'feu-retour': ui.campfireUpgrade = false; ui.upgradeUid = null; ui.bindStaff = false; ui.cardConfirm = null; render(); break;
     case 'ameliorer': campfireUpgrade(run, Number(el.dataset.uid)); ui.campfireUpgrade = false; ui.upgradeUid = null; commit(); break;
-    case 'briser-choix': ui.wipeBreak = el.dataset.slot as SlotKey; render(); break;
-    case 'retenter': retryAfterWipe(run, ui.wipeBreak); ui.wipeBreak = null; render(); commit(); break; // on affiche le combat avant la bannière « Objet brisé »
+    case 'retenter': retryAfterWipe(run); render(); commit(); break;
+    case 'relancer': rerollReward(run, el.dataset.kind as RerollKind); commit(); break;
+    case 'raviver': if (run.wipesLeft === 1 && !ui.rekindleConfirm) { ui.rekindleConfirm = true; render(); } else { ui.rekindleConfirm = false; rekindleFire(run); commit(); } break;
+    case 'raviver-annuler': ui.rekindleConfirm = false; render(); break;
+    case 'se-relever': if (run.combat) run.combat.riseNotice = null; commit(); break;
     case 'abandonner': abandonRun(run); commit(); break;
   }
 }

@@ -3,7 +3,7 @@ import { createCombat } from '../src/engine/combat';
 import { DIFFICULTY_TEXT, MAX_DIFFICULTY, NORMAL_SCALING, SCALING, difficultyMods } from '../src/engine/difficulty';
 import { BOSS_ENCOUNTER, ELITE_ENCOUNTERS } from '../src/engine/enemies';
 import { awardRun } from '../src/engine/progression';
-import { campfireHealAmount, newRun, repairBill } from '../src/engine/run';
+import { campfireHealAmount, newRun } from '../src/engine/run';
 
 const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, id: 'parade', upgraded: false }));
 
@@ -11,10 +11,10 @@ describe('les niveaux de difficulté', () => {
   it('11 niveaux (0 à 10), les contraintes s\'additionnent et le pourcentage part de la base', () => {
     expect(MAX_DIFFICULTY).toBe(10);
     expect(DIFFICULTY_TEXT).toHaveLength(MAX_DIFFICULTY + 1);
-    expect(difficultyMods(0).wipes).toBe(3);
-    expect(difficultyMods(4).wipes).toBe(3);
-    expect(difficultyMods(5).wipes).toBe(2);
-    expect(difficultyMods(10).wipes).toBe(2);
+    expect(difficultyMods(0).wipes).toBe(2); // les Flammes au départ
+    expect(difficultyMods(4).wipes).toBe(2);
+    expect(difficultyMods(5).wipes).toBe(1);
+    expect(difficultyMods(10).wipes).toBe(1);
     expect(difficultyMods(0).bossHp).toBe(1);
     expect(difficultyMods(5).normalHp).toBeCloseTo(1 + 5 * NORMAL_SCALING.hpPerLevel);
     expect(difficultyMods(10).normalDmg).toBeCloseTo(1.3);
@@ -34,13 +34,12 @@ describe('les niveaux de difficulté', () => {
     expect(difficultyMods(10).bossPuissance).toBe(2);
   });
 
-  it('la run : PV de départ, Malédiction, relèves, feu de camp', () => {
+  it('la run : PV de départ, Malédiction, Flammes, feu de camp', () => {
     const run = newRun(5, null, [], 6);
     expect(run.hp).toBe(64); // 80 %
     expect(run.deck.some((c) => c.id === 'malediction')).toBe(true);
-    expect(run.wipesLeft).toBe(2);
+    expect(run.wipesLeft).toBe(1); // une Flamme dès la difficulté 5
     expect(campfireHealAmount({ ...run, hp: 10 })).toBe(20); // 25 % de 80
-    expect(repairBill(run)).toBe(50);
   });
 
   it('plus de boss secondaires sur la carte à partir de la difficulté 1', () => {

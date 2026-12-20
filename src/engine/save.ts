@@ -8,6 +8,7 @@ import { convertOldXp } from './xp';
 import { enforceTwoTrees, type TalentAlloc } from './talents';
 import type { CompanionId, RunState } from './types';
 import { OLD_PALADIN_CARDS } from './cards_paladin';
+import { ITEMS } from './items';
 
 // La clé dépend du chemin du site : la version officielle (/) et la version de test (/dev/)
 // ont chacune leur sauvegarde.
@@ -202,6 +203,24 @@ export function migrate(raw: unknown): RunState | null {
     // La Nécropole céleste (décembre 2026) : une expédition en cours est dans les Profondeurs Ardentes.
     run.version = 33;
   }
+  if (run.version === 33) {
+    // « Flammes et butin » (décembre 2026) : les relèves restantes deviennent des Flammes, les objets brisés sont réparés.
+    run.falls = Math.max(0, ((run.maxWipes as number) ?? 3) - ((run.wipesLeft as number) ?? 0));
+    run.wipesLeft = Math.min(3, (run.wipesLeft as number) ?? 0);
+    run.woundHp = 0;
+    run.rerolls = 0;
+    run.rerolledHere = [];
+    run.campExtra = 0;
+    run.rekindled = false;
+    const eq = (run.equipment ?? {}) as Record<string, string | null>;
+    for (const slot of (run.broken as string[] | undefined) ?? []) {
+      const id = eq[slot];
+      const lost = id ? ITEMS[id]?.fx.maxHp ?? 0 : 0;
+      run.maxHp = (run.maxHp as number) + lost;
+    }
+    run.broken = [];
+    run.version = 34;
+  }
   // Talents renommés (1er décembre 2026) : Lumière bénie du Prêtre devient Soins débordants.
   if (Array.isArray(run.talents)) run.talents = (run.talents as string[]).map((id) => RENAMED_TALENTS[id] ?? id);
   // Cartes converties : Forme d'Ombre (ancienne carte) → Ombrefiel (1er décembre 2026) ; Éveil du vide et Folie grandissante disparaissent (Triangle de la grâce, 2 décembre 2026).
@@ -218,7 +237,7 @@ export function migrate(raw: unknown): RunState | null {
   if (dc && dc.shards !== undefined && dc.legion === undefined) { dc.legion = 0; dc.impFrenzy = 0; }
   // Un combat de Prêtre commencé avant le Triangle : plus de Foi ni d'Insanité.
   if (run.combat) for (const k of ['faith', 'maxFaith', 'healedFlag', 'vampFaith', 'insanity', 'formTurns', 'tickInsanity', 'aegisInsanity']) delete (run.combat as Record<string, unknown>)[k];
-  return run.version === 33 ? (run as unknown as RunState) : null;
+  return run.version === 34 ? (run as unknown as RunState) : null;
 }
 
 /** Les talents du Démoniste retirés par la refonte « trois voies » (2 décembre 2026). */

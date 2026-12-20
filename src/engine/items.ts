@@ -304,6 +304,9 @@ export interface ItemEffects {
   turnFolie?: number; // tu gagnes X Folie au début de chacun de tes tours
   startExhaust?: number; // au début du combat, X cartes au hasard de ta pioche sont Épuisées
   skipFirstTurn?: number; // ton premier tour de chaque combat est sauté
+  lateEnergy?: number; // l'énergie de turnEnergy ne compte pas au premier tour (Couronne d'Irem)
+  turnBurn?: number; // Brûlure X à tous les ennemis au début de chacun de tes tours (Œil du brasier)
+  tentacleHit?: number; // fin de tour : X dégâts (+1 par carte jouée) à l'ennemi le plus faible (Tentacule greffé)
   startFolie?: number; // chaque combat commence avec X Folie (la Statue qui murmure)
 }
 
@@ -405,10 +408,10 @@ Object.assign(ITEMS, Object.fromEntries([
   item('collier_souverain', 'Collier du Souverain', 'amulette', 'rare', '+8 PV max. Les Zones de feu ne t\'infligent plus de dégâts.', { maxHp: 8, zoneReduce: 100 }),
   item('anneau_lave', 'Anneau de lave éternelle', 'bague', 'rare', 'Commence chaque combat avec 1 Puissance et 1 Robustesse.', { startPuissance: 1, startRobustesse: 1 }),
   // Butin de boss de Vulkhar (épique)
-  item('coeur_magma', 'Cœur de magma', 'bijou', 'epique', '+1 énergie par tour. Tu subis 3 dégâts au début de chacun de tes tours.', { turnEnergy: 1, turnSelfDamage: 3 }),
+  item('coeur_magma', 'Cœur de magma', 'bijou', 'epique', '+1 énergie par tour. Tu subis 2 dégâts au début de chacun de tes tours.', { turnEnergy: 1, turnSelfDamage: 2 }),
   item('flamme_captive', 'Flamme captive', 'bijou', 'epique', '+1 énergie par tour. Tu ne peux plus te reposer aux feux de camp.', { turnEnergy: 1, noRest: 1 }),
   item('sceau_souverain', 'Sceau du Souverain', 'amulette', 'epique', 'Pioche 1 carte de plus par tour. −10 PV max.', { turnDraw: 1, maxHp: -10 }),
-  item('oeil_brasier', 'Œil du brasier', 'bijou', 'epique', 'Tu vois les deux prochaines intentions des ennemis. Chaque combat commence avec 1 Zone de feu dans ta main.', { seeTwoIntents: 1, startZone: 1 }),
+  item('oeil_brasier', 'Œil du brasier', 'bijou', 'epique', 'Au début de chacun de tes tours, Brûlure 2 à tous les ennemis. Tu vois les deux prochaines intentions des ennemis.', { seeTwoIntents: 1, turnBurn: 2 }),
   item('marteau_profondeurs', 'Marteau des profondeurs', 'arme', 'epique', 'Tes Attaques infligent +4 dégâts. Tes Compétences coûtent 1 de plus.', { attackBonus: 4, skillCost: 1 }),
   item('couronne_cendres', 'Couronne de cendres', 'amulette', 'epique', '+1 énergie par tour. Les récompenses ne proposent plus que 2 cartes.', { turnEnergy: 1, fewerCards: 1 }),
   // Skarn
@@ -509,7 +512,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('coeur_ossyrax', 'Cœur d\'Ossyrax', 'amulette', 'epique', 'Au début de chaque combat, gagne 20 blocage. Tes cartes ne donnent pas de blocage pendant le premier tour.', { startBlock: 20, noFirstTurnBlock: 1 }),
   item('lame_lignee', 'Lame de la lignée', 'arme', 'epique', 'Tes Attaques infligent +5 dégâts. −8 PV max.', { attackBonus: 5, maxHp: -8 }),
   item('couronne_alchimiste', 'Couronne de l\'alchimiste', 'amulette', 'epique', '+1 énergie par tour. Au début de chaque combat, 2 Fioles instables dans ta main.', { turnEnergy: 1, startFiole: 2 }),
-  item('ecaille_prismagor', 'Écaille de Prismagor', 'bijou', 'epique', 'Les maléfices magiques sont sans effet sur toi (malédictions, Afflictions de sang, Malédiction de lignée, mana brûlé). Tu subis 10 % de dégâts en plus.', { magicImmune: 1, hurtPct: 10 }),
+  item('ecaille_prismagor', 'Écaille de Prismagor', 'bijou', 'epique', 'Les maléfices magiques sont sans effet sur toi (malédictions, Afflictions de sang, Malédiction de lignée, mana brûlé). 2 Robustesse au début de chaque combat.', { magicImmune: 1, startRobustesse: 2 }),
   // Yzhar (table de butin)
   item('oeil_yzhar', 'Œil d\'Yzhar', 'bijou', 'rare', 'Tu vois les deux prochaines intentions des ennemis. Tu es immunisé à la Folie.', { seeTwoIntents: 1, folieImmune: 1 }),
   item('tentacule_petrifie', 'Tentacule pétrifié', 'arme', 'rare', 'Tes Attaques et tes Sorts infligent +3 dégâts.', { attackBonus: 3, spellBonus: 3 }),
@@ -517,9 +520,10 @@ Object.assign(ITEMS, Object.fromEntries([
   item('bague_dieu_dormant', 'Bague du dieu dormant', 'bague', 'rare', 'Au début de chaque combat, une copie améliorée d\'une carte au hasard de ton paquet arrive dans ta main.', { startCopyUp: 1 }),
   // Butin de boss d'Yzhar (épique)
   item('coeur_yzhar', 'Cœur d\'Yzhar', 'bijou', 'epique', '+1 énergie et +1 carte piochée par tour. Tu gagnes 1 Folie au début de chacun de tes tours.', { turnEnergy: 1, turnDraw: 1, turnFolie: 1 }),
-  item('carapace_divine', 'Carapace divine', 'amulette', 'epique', 'Tu subis 25 % de dégâts en moins. Tes Attaques et tes Sorts infligent 15 % de dégâts en moins.', { hurtPct: -25, dealtCut: 15 }),
+  item('carapace_divine', 'Carapace divine', 'amulette', 'epique', 'Tu subis 20 % de dégâts en moins.', { hurtPct: -20 }),
   item('lame_oubli', 'Lame de l\'oubli', 'arme', 'epique', 'Tes Attaques infligent +8 dégâts. Au début de chaque combat, 2 cartes au hasard de ta pioche sont Épuisées.', { attackBonus: 8, startExhaust: 2 }),
-  item('couronne_irem', 'Couronne d\'Irem', 'amulette', 'epique', '+1 énergie par tour. Ton premier tour de chaque combat est sauté.', { turnEnergy: 1, skipFirstTurn: 1 }),
+  item('couronne_irem', 'Couronne d\'Irem', 'amulette', 'epique', '+1 énergie à chaque tour, sauf au premier tour de chaque combat.', { turnEnergy: 1, lateEnergy: 1 }),
+  item('tentacule_greffe', 'Tentacule greffé', 'bijou', 'epique', 'À la fin de chacun de tes tours, 5 dégâts (+1 par carte jouée ce tour-ci) à l\'ennemi le plus faible.', { tentacleHit: 5 }),
   item('larme_reveur', 'Larme du rêveur', 'bijou', 'rare', 'Quand une Hallucination quitte ta main (jouée, ou retirée par un effet), gagne 1 énergie (1 fois par tour).', { hallucinationEnergy: 1 }),
   // --- Armes jumelles (novembre 2026) : chaque arme de boss existe en mêlée et en incantation, au même effet ---
   item('baton_maudit', 'Bâton maudit', 'arme', 'rare', 'Tes Sorts infligent +3 dégâts. Au début de chaque combat, un Fardeau est ajouté à ta pioche.', { spellBonus: 3, startFardeau: 1 }),
@@ -700,7 +704,7 @@ export const BOSS_LOOT: Record<number, { table: string[]; epics: string[] }> = {
   },
   3: {
     table: ['oeil_yzhar', 'tentacule_petrifie', 'amulette_reveur', 'bague_dieu_dormant'],
-    epics: ['coeur_yzhar', 'carapace_divine', 'lame_oubli', 'couronne_irem'],
+    epics: ['coeur_yzhar', 'carapace_divine', 'lame_oubli', 'couronne_irem', 'tentacule_greffe'],
   },
   // La Nécropole céleste : le Sonneur de glas, le Recouseur, l'Archiliche Sarvok.
   11: {

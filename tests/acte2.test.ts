@@ -4,8 +4,8 @@ import { ACTS, LAST_ACT } from '../src/engine/acts';
 import { createCombat, endTurn, playCard } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
 import { ENEMIES } from '../src/engine/enemies';
-import { BOSS_LOOT, ITEMS, LOOT_TABLES } from '../src/engine/items';
-import { afterCombatAction, chooseNode, chooseReward, leavePending, newRun, resolveEvent, startNextAct } from '../src/engine/run';
+import { BOSS_LOOT, ITEMS, LOOT_TABLES, itemFor } from '../src/engine/items';
+import { afterCombatAction, chapterLootOf, chooseNode, chooseReward, leavePending, newRun, resolveEvent, startNextAct } from '../src/engine/run';
 import { EVENTS } from '../src/engine/events';
 import type { CardInstance, CombatState, RunState } from '../src/engine/types';
 
@@ -29,16 +29,16 @@ function beatBoss(run: RunState): void {
 }
 
 describe('l\'enchaînement des actes', () => {
-  it('Vulkhar vaincu : sa table de loot, puis le butin de boss (3 épiques au choix), puis l\'acte 2', () => {
+  it('Vulkhar vaincu : un objet du chapitre, puis le butin de boss (2 épiques au choix), puis l\'acte 2', () => {
     const run = newRun(5);
     beatBoss(run);
     expect(run.screen).toBe('reward');
     expect(run.bossStage).toBe('loot');
-    expect(run.pendingItem ? BOSS_LOOT[1].table.includes(run.pendingItem) : !!run.pendingSpell).toBe(true);
+    expect(run.pendingItem ? chapterLootOf(1).map((id) => itemFor(id, 'guerrier')).includes(run.pendingItem) : !!run.pendingSpell).toBe(true);
     chooseReward(run, null);
     expect(run.bossStage).toBe('epic');
     expect([run.pendingItem, ...run.pendingAlts].every((id) => ITEMS[id!].rarity === 'epique')).toBe(true);
-    expect(run.pendingAlts).toHaveLength(2);
+    expect(run.pendingAlts).toHaveLength(1);
     leavePending(run);
     chooseReward(run, null);
     expect(run.screen).toBe('act');
@@ -65,7 +65,7 @@ describe('l\'enchaînement des actes', () => {
     beatBoss(run);
     expect(run.bossStage).toBe('loot');
     expect(run.rewardChoices.length).toBeGreaterThan(0); // l'expédition continue : des cartes au choix
-    expect(run.pendingItem ? BOSS_LOOT[2].table.includes(run.pendingItem) : !!run.pendingSpell).toBe(true);
+    expect(run.pendingItem ? chapterLootOf(2).map((id) => itemFor(id, 'guerrier')).includes(run.pendingItem) : !!run.pendingSpell).toBe(true);
     chooseReward(run, null);
     expect(run.bossStage).toBe('epic');
     expect([run.pendingItem, ...run.pendingAlts].every((id) => BOSS_LOOT[2].epics.includes(id!))).toBe(true);

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createCombat, playCard } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
 import { ELITE_ENCOUNTERS } from '../src/engine/enemies';
-import { gearEffects, LOOT_TABLES, slotsFor } from '../src/engine/items';
-import { afterCombatAction, buyItem, chooseNode, equipPending, leavePending, newRun } from '../src/engine/run';
+import { gearEffects, itemFor, slotsFor } from '../src/engine/items';
+import { afterCombatAction, buyItem, chapterLootOf, chooseNode, equipPending, leavePending, newRun } from '../src/engine/run';
 import { migrate } from '../src/engine/save';
 import type { CardInstance, CombatState, RunState } from '../src/engine/types';
 
@@ -88,7 +88,7 @@ describe('équiper et remplacer', () => {
     expect(run.equipment.arme).toBeNull();
   });
 
-  it('un boss secondaire vaincu laisse un objet de sa table de loot', () => {
+  it('un boss secondaire vaincu laisse un objet du butin du chapitre', () => {
     const run = newRun(4);
     run.encounter = ELITE_ENCOUNTERS[0];
     enter(run, 'elite');
@@ -97,7 +97,8 @@ describe('équiper et remplacer', () => {
     run.combat!.phase = 'victory';
     afterCombatAction(run);
     expect(run.screen).toBe('reward');
-    expect(LOOT_TABLES[loot]).toContain(run.pendingItem);
+    expect(loot).toBeTruthy();
+    expect(run.pendingItem ? chapterLootOf(1).map((id) => itemFor(id, 'guerrier')) : []).toContain(run.pendingItem ?? undefined);
   });
 
   it('le vendeur vend 2 objets, à équiper dans un emplacement valide', () => {
@@ -117,7 +118,7 @@ describe('équiper et remplacer', () => {
     delete old.equipment;
     delete old.pendingItem;
     const run = migrate(old)!;
-    expect(run.version).toBe(33);
+    expect(run.version).toBe(34);
     expect(run.equipment.arme).toBeNull();
     expect(run.pendingItem).toBeNull();
   });

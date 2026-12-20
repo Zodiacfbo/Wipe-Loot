@@ -1,7 +1,7 @@
 // La run : la carte de l'acte, les combats, les récompenses, le feu de camp, les événements, les wipes.
 import { CARDS, rewardPool } from './cards';
 import { classInfo } from './classes';
-import { createCombat } from './combat';
+import { createCombat, riseFromFall } from './combat';
 import { type Encounter } from './enemies';
 import { EXPEDITIONS, actDef, chapterName, expeditionOf, lastActOf, type Expedition } from './acts';
 import { BLESSINGS, EVENTS, HIDDEN_FIGHTS, ownsChoice, tradeable } from './events';
@@ -20,11 +20,17 @@ import { ENEMIES } from './enemies';
 import type { AuraId, CardInstance, CompanionId, Posture, Rarity, RunState, ShopCard } from './types';
 
 export const MAX_WIPES = 3;
+/** Les Flammes (« Flammes et butin », décembre 2026) : 3 au plus, on se relève à 50 % des PV max, chaque relève laisse une Blessure de 10 % des PV max. */
+export const MAX_FLAMES = 3;
+export const RISE_HP = 0.5;
+export const WOUND_SHARE = 0.1;
+/** Les chutes de l'expédition (les anciennes runs : les relèves utilisées). */
+export function fallsOf(run: RunState): number {
+  return run.falls ?? Math.max(0, (run.maxWipes ?? MAX_WIPES) - run.wipesLeft);
+}
 export const SAVE_VERSION = 25;
 /** Les légendaires ne se forgent pas avant cet acte. */
 export const LEGENDARY_MIN_ACT = 2;
-/** La facture de réparation du 1er, 2e et 3e wipe. */
-export const REPAIR_BILLS = [50, 100, 150];
 /** Chance de trouver une potion après un combat gagné (hors seigneurs). */
 export const POTION_DROP_CHANCE = 0.4;
 export const SERVICE_BASE_PRICE = 75;
@@ -43,7 +49,7 @@ export function newRun(seed: number = Date.now() % 2147483647, heirloom: string 
   let uid = 1;
   const deck: CardInstance[] = starterDeckFor(classId, talents).map((id) => ({ uid: uid++, id, upgraded: false }));
   const run: RunState = {
-    version: 33, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
+    version: 34, classId: info.id, seed, rng: seed, maxHp: info.hp, hp: info.hp, deck, wipesLeft: mods.wipes, falls: 0, woundHp: 0, rerolls: 0, rerolledHere: [], campExtra: 0, rekindled: false, gold: 99, rewardGold: 0, difficulty, maxWipes: mods.wipes, kills: {},
     removals: 0, upgradesBought: 0, shop: null, equipment: emptyEquipment(), pendingItem: null, pendingAlts: [], broken: [], heirloom, chestDone: false, chestDeposit: null, retreated: false, choix: [],
     potions: Array.from({ length: POTION_SLOTS }, () => null), pendingPotion: null, spells: [info.startSpell ?? 'charge'], spellReserve: [], pendingSpell: null, screen: 'map',
     map: { floors: 0, lanes: 0, nodes: [] }, position: null, path: [], encounter: null, combat: null, entry: null,
@@ -85,7 +91,6 @@ function mapFor(run: RunState, act: number) {
 
 /** Le seigneurs est vaincu : sa table de butin, puis le butin de boss, puis l'acte suivant. */
 function bossDefeated(run: RunState): void {
-  const loot = BOSS_LOOT[run.act];
   run.bossStage = 'loot';
   offerCards(run, `${actDef(run.act).boss.name.split(',')[0]} est vaincu !`, 'rare');
   // Après le dernier seigneur, l'expédition s'arrête : une carte, une potion ou un sort ne serviraient plus à rien.
@@ -98,8 +103,11 @@ function bossDefeated(run: RunState): void {
   const gold = Math.round((70 + Math.floor(random(run) * 31)) * mods(run).goldMult);
   run.gold += gold;
   run.rewardGold = gold;
-  // Sa table : 4 objets et un sort de barre de ta classe.
-  rollTable(run, loot.table, last);
+  // Une Flamme se rallume (3 au plus), sauf après le dernier seigneur : l'expédition s'arrête.
+  run.flameGained = !last && run.wipesLeft < MAX_FLAMES;
+  if (run.flameGained) run.wipesLeft += 1;
+  // Un objet du butin du chapitre, ou un sort de barre de ta classe.
+  rollChapterLoot(run, last);
 }
 
 /** Un objet d'une table de boss, ou un sort de barre de ta classe. Les armes viennent dans la version de ta famille,
@@ -113,6 +121,11 @@ export function wornSlot(run: RunState, id: string): SlotKey | null {
 export function allowedSlots(run: RunState, id: string): SlotKey[] {
   const worn = wornSlot(run, id);
   if (worn) return [worn];
+  // Pas deux bijoux d'énergie : un 2ᵉ ne peut que remplacer le premier.
+  if (ITEMS[id]?.slot === 'bijou' && isEnergyItem(id)) {
+    const energy = wornEnergyBijou(run);
+    if (energy) return [energy];
+  }
   // Deux armes (Guerrier Fureur) : le 2e bijou devient une main gauche, qui porte une arme de mêlée.
   if (hasOffhand(run) && ITEMS[id]?.slot === 'arme' && ITEMS[id].family !== 'incant') return ['arme', 'bijou2'];
   return slotsFor(id);
@@ -129,6 +142,43 @@ function notWorn(run: RunState, ids: string[]): string[] {
   return left.length ? left : ids;
 }
 
+/**
+ * Le butin du chapitre (« Flammes et butin », décembre 2026 : plus de table propre à chaque gardien) :
+ * tous les objets des gardiens et du seigneur du chapitre, dans la version de ta famille d'armes.
+ */
+export function chapterLoot(run: RunState): string[] {
+  return chapterLootOf(run.act);
+}
+
+export function chapterLootOf(actNum: number): string[] {
+  const act = actDef(actNum);
+  const keys = [...act.elites, ...(act.hidden ?? [])].map((e) => e.loot).filter((k): k is string => !!k);
+  const ids = [...keys.flatMap((k) => LOOT_TABLES[k] ?? []), ...(BOSS_LOOT[actNum]?.table ?? [])];
+  return [...new Set(ids)];
+}
+
+/** Un gardien ou un seigneur : un objet du butin du chapitre, ou (une fois sur cinq) un sort de barre de ta classe. */
+function rollChapterLoot(run: RunState, itemsOnly = false): void {
+  const pool = chapterLoot(run);
+  const roll = random(run);
+  const spells = itemsOnly ? [] : lootSpells(run.classId).filter((id) => !run.spells.includes(id) && !run.spellReserve.includes(id));
+  if (roll < 0.2 && spells.length > 0) {
+    run.pendingSpell = spells[Math.floor(random(run) * spells.length)];
+    return;
+  }
+  const id = rollFrom(run, pool, []);
+  if (id) run.pendingItem = id;
+  else if (spells.length > 0) run.pendingSpell = spells[Math.floor(random(run) * spells.length)];
+}
+
+/** Un objet utile à ta classe, pas déjà porté, différent de `not` (null si la liste est vide). */
+function rollFrom(run: RunState, pool: string[], not: (string | null)[]): string | null {
+  const useful = notWorn(run, pool.map((id) => itemFor(id, run.classId, () => random(run))).filter((id) => !uselessFor(id, run.classId)));
+  const left = useful.filter((id) => !not.includes(id));
+  const list = left.length ? left : useful;
+  return list.length ? list[Math.floor(random(run) * list.length)] : null;
+}
+
 function rollTable(run: RunState, table: string[], itemsOnly = false): void {
   const useful = notWorn(run, table.map((id) => itemFor(id, run.classId, () => random(run))).filter((id) => !uselessFor(id, run.classId)));
   const roll = Math.floor(random(run) * (useful.length + (itemsOnly ? 0 : 1)));
@@ -137,14 +187,35 @@ function rollTable(run: RunState, table: string[], itemsOnly = false): void {
   else if (useful.length > 0) run.pendingItem = useful[roll % useful.length];
 }
 
-/** Le butin du seigneur : un objet épique au choix parmi 3 (utile à ta classe). */
-function offerEpics(run: RunState): void {
-  const pool = notWorn(run, [...new Set(BOSS_LOOT[run.act].epics.map((id) => itemFor(id, run.classId, () => random(run))))].filter((id) => !uselessFor(id, run.classId)));
+/** Les épiques proposés après un seigneur (« Flammes et butin », décembre 2026 : 2 au lieu de 3). */
+export const LORD_EPICS = 2;
+
+/** Un objet « +1 énergie par tour ». */
+export function isEnergyItem(id: string | null | undefined): boolean {
+  return !!id && (ITEMS[id]?.fx.turnEnergy ?? 0) > 0;
+}
+
+/** Le bijou d'énergie déjà porté (on n'en porte qu'un ; une amulette d'énergie en plus reste permise). */
+export function wornEnergyBijou(run: RunState): SlotKey | null {
+  return (['bijou1', 'bijou2'] as SlotKey[]).find((k) => ITEMS[run.equipment[k] ?? '']?.slot === 'bijou' && isEnergyItem(run.equipment[k])) ?? null;
+}
+
+/** Le butin du seigneur : 2 épiques au choix (utiles à ta classe), au plus un objet d'énergie, jamais un 2ᵉ bijou d'énergie. */
+function offerEpics(run: RunState, not: string[] = []): void {
+  const energyBijou = !!wornEnergyBijou(run);
+  const all = notWorn(run, [...new Set(BOSS_LOOT[run.act].epics.map((id) => itemFor(id, run.classId, () => random(run))))].filter((id) => !uselessFor(id, run.classId)))
+    .filter((id) => !(energyBijou && ITEMS[id].slot === 'bijou' && isEnergyItem(id)));
+  // La relance : d'autres épiques que ceux qu'on avait, s'il en reste assez.
+  const fresh = all.filter((id) => !not.includes(id));
+  const pool = fresh.length >= Math.min(LORD_EPICS, all.length) ? fresh : all;
   const picks: string[] = [];
-  while (picks.length < 3 && picks.length < pool.length) {
+  for (let i = 0; i < 60 && picks.length < LORD_EPICS && picks.length < pool.length; i++) {
     const id = pool[Math.floor(random(run) * pool.length)];
-    if (!picks.includes(id)) picks.push(id);
+    if (picks.includes(id)) continue;
+    if (isEnergyItem(id) && picks.some(isEnergyItem) && pool.some((x) => !isEnergyItem(x) && !picks.includes(x))) continue;
+    picks.push(id);
   }
+  run.rerolledHere = run.rerolledHere?.filter((k) => k === 'epiques') ?? [];
   run.rewardChoices = [];
   run.rewardTitle = 'Le butin du seigneur';
   run.rewardGold = 0;
@@ -280,7 +351,9 @@ function mods(run: RunState) {
 
 /** Ce que soigne le repos au feu de camp. */
 export function campfireHealAmount(run: RunState): number {
-  return Math.min(run.maxHp - run.hp, Math.floor(run.maxHp * mods(run).campfireHeal));
+  // Les Blessures s'effacent avant le soin : il se calcule sur les PV max rendus.
+  const maxHp = run.maxHp + (run.woundHp ?? 0);
+  return Math.min(maxHp - run.hp, Math.floor(maxHp * mods(run).campfireHeal));
 }
 
 export function currentNode(run: RunState) {
@@ -359,6 +432,8 @@ export function chooseNode(run: RunState, nodeId: number): boolean {
       break;
     case 'campfire':
       run.screen = 'campfire';
+      run.campExtra = 0;
+      run.rekindled = false;
       break;
     case 'shop':
       openShop(run);
@@ -445,6 +520,8 @@ function backToMap(run: RunState): void {
   run.pendingPotion = null;
   run.pendingSpell = null;
   run.questNote = null;
+  run.rerolledHere = [];
+  run.flameGained = false;
   run.rewardChoices = [];
   run.eventId = null;
   run.eventOutcome = null;
@@ -478,6 +555,8 @@ export function afterCombatAction(run: RunState): void {
     run.hp += c.maxHpGain;
     c.maxHpGain = 0;
   }
+  // Les Flammes : tomber en brûle une, et on se relève dans le même combat.
+  if (c.phase === 'defeat' && run.wipesLeft > 0) riseWithFlame(run, c);
   if (c.phase === 'victory' || c.phase === 'defeat') {
     // Les hauts faits : records et marques du combat (avant le journal, pour savoir si c'était le premier combat).
     // Le seigneur du combat (la Cloche est un « boss » qui accompagne le Sonneur : on prend le seigneur de l'expédition d'abord).
@@ -520,11 +599,8 @@ export function afterCombatAction(run: RunState): void {
       run.gold += gold;
       offerCards(run, 'Victoire !', elite ? 'peu_commune' : 'commune');
       run.rewardGold = gold;
-      const table = run.encounter?.loot ? LOOT_TABLES[run.encounter.loot] : null;
-      if (table) {
-        // 5 entrées : les 4 objets du boss, et un sort de barre de ta classe.
-        rollTable(run, table);
-      }
+      // Un gardien : un objet du butin du chapitre, ou un sort de barre de ta classe.
+      if (run.encounter?.loot) rollChapterLoot(run);
       if (random(run) < mods(run).potionChance) run.pendingPotion = rollPotion(run);
       const enc = run.encounter;
       if (enc?.goldReward) {
@@ -589,8 +665,24 @@ export function afterCombatAction(run: RunState): void {
       }
     }
   } else if (c.phase === 'defeat') {
-    run.screen = run.wipesLeft > 0 ? 'wipe' : 'gameover';
+    // Plus de Flamme : l'expédition est finie.
+    run.screen = 'gameover';
   }
+}
+
+/** Une Flamme brûle : Blessure (−10 % des PV max jusqu'au prochain repos), PV à 50 %, et le combat reprend. */
+function riseWithFlame(run: RunState, c: NonNullable<RunState['combat']>): void {
+  run.falls = fallsOf(run) + 1;
+  run.wipesLeft -= 1;
+  const wound = Math.max(1, Math.round(c.player.maxHp * WOUND_SHARE));
+  c.player.maxHp -= wound;
+  run.maxHp -= wound;
+  run.woundHp = (run.woundHp ?? 0) + wound;
+  const hp = Math.max(1, Math.ceil(c.player.maxHp * RISE_HP));
+  riseFromFall(c, hp);
+  const puissance = Math.max(0, ...c.enemies.filter((e) => !e.dead).map((e) => e.buffs.puissance ?? 0));
+  c.riseNotice = { flames: run.wipesLeft, hp, wound, puissance };
+  logChoice(run, { t: 'feu', e: stepOf(run), k: 'releve' });
 }
 
 // --- Récompenses ---
@@ -638,10 +730,68 @@ function offerCards(run: RunState, title: string, min: Rarity): void {
   }
   run.rewardChoices = choices;
   run.rewardTitle = title;
+  run.rewardMin = min;
   run.rewardGold = 0;
   run.questNote = null;
   run.combat = null;
   run.screen = 'reward';
+}
+
+// --- Relances (« Flammes et butin », décembre 2026) ---
+
+export type RerollKind = 'cartes' | 'objet' | 'epiques';
+/** Le prix des relances successives de l'expédition ; au-delà, +35 or à chaque fois. */
+export const REROLL_PRICES = [20, 35, 55, 80, 110];
+
+/** Le prix de la prochaine relance (double pour les épiques d'un seigneur, +20 % comme le vendeur en difficulté 7). */
+export function rerollPrice(run: RunState, kind: RerollKind): number {
+  const n = run.rerolls ?? 0;
+  const base = n < REROLL_PRICES.length ? REROLL_PRICES[n] : REROLL_PRICES[REROLL_PRICES.length - 1] + 35 * (n - REROLL_PRICES.length + 1);
+  return Math.round(base * mods(run).shopMult) * (kind === 'epiques' ? 2 : 1);
+}
+
+/** Ce que l'écran propose et qu'on peut relancer (une fois par écran et par élément). */
+export function rerollable(run: RunState, kind: RerollKind): boolean {
+  if (run.screen !== 'reward' || (run.rerolledHere ?? []).includes(kind)) return false;
+  if (kind === 'epiques') return run.bossStage === 'epic' && !!run.pendingItem;
+  if (run.bossStage === 'epic') return false;
+  if (kind === 'cartes') return run.rewardChoices.length > 0;
+  const id = run.pendingItem;
+  return !!id && run.pendingAlts.length === 0 && ITEMS[id]?.rarity !== 'legendaire';
+}
+
+export function canReroll(run: RunState, kind: RerollKind): boolean {
+  return rerollable(run, kind) && run.gold >= rerollPrice(run, kind);
+}
+
+/** Relancer : de l'or contre un autre tirage (même rareté). Le prix monte pour toute l'expédition. */
+export function rerollReward(run: RunState, kind: RerollKind): boolean {
+  if (!canReroll(run, kind)) return false;
+  const price = rerollPrice(run, kind);
+  run.gold -= price;
+  run.rerolls = (run.rerolls ?? 0) + 1;
+  (run.rerolledHere ??= []).push(kind);
+  logChoice(run, { t: 'relance', e: stepOf(run), k: kind, prix: price });
+  if (kind === 'cartes') {
+    const old = [...run.rewardChoices];
+    const keep = { title: run.rewardTitle, gold: run.rewardGold, note: run.questNote, combat: run.combat };
+    for (let i = 0; i < 5; i++) {
+      offerCards(run, keep.title, run.rewardMin ?? 'commune');
+      if (run.rewardChoices.some((id) => !old.includes(id))) break;
+    }
+    run.rewardGold = keep.gold;
+    run.questNote = keep.note;
+  } else if (kind === 'objet') {
+    const cur = run.pendingItem!;
+    const rarity = ITEMS[cur].rarity;
+    const pool = chapterLoot(run).filter((id) => ITEMS[itemFor(id, run.classId)]?.rarity === rarity);
+    const fromChapter = pool.some((id) => itemFor(id, run.classId) === cur);
+    run.pendingItem = (fromChapter ? rollFrom(run, pool, [cur]) : null) ?? rollOther(run, [cur], rarity === 'epique' ? 'epique' : rarity === 'rare' ? 'rare' : 'commun');
+  } else {
+    const old = [run.pendingItem, ...run.pendingAlts].filter((x): x is string => !!x);
+    offerEpics(run, old);
+  }
+  return true;
 }
 
 export function chooseReward(run: RunState, cardId: string | null): void {
@@ -995,6 +1145,7 @@ function rareCards(run: RunState, title: string): void {
   }
   run.rewardChoices = choices;
   run.rewardTitle = title;
+  run.rewardMin = 'rare';
   run.rewardGold = 0;
   run.screen = 'reward';
 }
@@ -1537,7 +1688,7 @@ export function campfireReforge(run: RunState): boolean {
   if (!canReforge(run)) return false;
   putOn(run, 'brisemonts', 'arme');
   run.brisemonts = 'forged';
-  backToMap(run);
+  leaveCampfire(run);
   return true;
 }
 
@@ -1570,7 +1721,7 @@ export function campfireBindStaffDruid(run: RunState, slot: SlotKey): boolean {
   putOn(run, 'baton_veilleur_druide', 'arme');
   run.veilleur = 'forged';
   runMark(run, 'sc_retour_terre');
-  backToMap(run);
+  leaveCampfire(run);
   return true;
 }
 
@@ -1581,7 +1732,7 @@ export function campfireBindStaff(run: RunState, uid?: number): boolean {
     run.shards -= 3;
     putOn(run, 'baton_veilleur_demo', 'arme');
     run.veilleur = 'forged';
-    backToMap(run);
+    leaveCampfire(run);
     return true;
   }
   const i = run.deck.findIndex((c) => c.uid === uid && CARDS[c.id].rarity === 'rare');
@@ -1590,7 +1741,7 @@ export function campfireBindStaff(run: RunState, uid?: number): boolean {
   runHfOf(run).removed += 1;
   putOn(run, 'baton_veilleur', 'arme');
   run.veilleur = 'forged';
-  backToMap(run);
+  leaveCampfire(run);
   return true;
 }
 
@@ -1605,7 +1756,7 @@ export function campfireEquinoxe(run: RunState): boolean {
   if (!canForgeEquinoxe(run)) return false;
   putOn(run, 'equinoxe', 'arme');
   run.equinoxe = 'forged';
-  backToMap(run);
+  leaveCampfire(run);
   return true;
 }
 
@@ -1620,7 +1771,7 @@ export function campfireAurore(run: RunState): boolean {
   if (!canForgeAurore(run)) return false;
   putOn(run, 'aurore_ardente', 'arme');
   run.aurore = 'forged';
-  backToMap(run);
+  leaveCampfire(run);
   return true;
 }
 
@@ -1635,77 +1786,30 @@ export function campfireCorde(run: RunState): boolean {
   if (!canForgeCorde(run)) return false;
   putOn(run, 'corde_anciens', 'arme');
   run.corde = 'forged';
-  backToMap(run);
+  leaveCampfire(run);
   return true;
 }
 
-// --- Wipe ---
+// --- Ancienne chute (sauvegardes d'avant les Flammes) ---
 
-/** La facture du prochain wipe à payer. */
-export function repairBill(run: RunState): number {
-  const used = (run.maxWipes ?? MAX_WIPES) - run.wipesLeft;
-  return Math.round(REPAIR_BILLS[Math.min(used, REPAIR_BILLS.length - 1)] * mods(run).repairMult);
-}
-
-/** Les objets portés qui peuvent encore être brisés. */
-export function breakableSlots(run: RunState): SlotKey[] {
-  return SLOT_KEYS.filter((k) => run.equipment[k] && !run.broken.includes(k));
-}
-
-const RARITY_RANK: Record<string, number> = { commun: 0, rare: 1, epique: 2, legendaire: 3 };
-
-/** L'objet proposé par défaut quand il faut en briser un : le moins précieux (le premier à rareté égale). */
-export function defaultBreakSlot(run: RunState): SlotKey | null {
-  const slots = breakableSlots(run);
-  if (!slots.length) return null;
-  return slots.reduce((best, k) => (RARITY_RANK[ITEMS[run.equipment[k]!].rarity] < RARITY_RANK[ITEMS[run.equipment[best]!].rarity] ? k : best));
-}
-
-/** Les PV au moment de se relever : ceux d'entrée dans le combat, avec un minimum de 50 % des PV max. */
+/** Les PV au moment de se relever sur l'ancien écran de chute : ceux d'entrée dans le combat, 50 % des PV max au moins. */
 export const RETRY_MIN_HP = 0.5;
-export function retryHp(run: RunState, breakSlot: SlotKey | null = null): number {
-  const maxHp = run.maxHp - (breakSlot ? ITEMS[run.equipment[breakSlot]!].fx.maxHp ?? 0 : 0);
-  return Math.min(maxHp, Math.max(run.entry?.hp ?? maxHp, Math.ceil(maxHp * RETRY_MIN_HP)));
-}
-
-/** Se relever brisera-t-il un objet (pas assez d'or pour la facture, et un objet à briser) ? */
-export function wipeBreaks(run: RunState): boolean {
-  return run.gold < repairBill(run) && breakableSlots(run).length > 0;
-}
-
-function breakItem(run: RunState, slot: SlotKey): void {
-  run.broken.push(slot);
-  const lost = ITEMS[run.equipment[slot]!].fx.maxHp ?? 0;
-  run.maxHp -= lost;
-  run.hp = Math.min(run.hp, run.maxHp);
-  syncPotionSlots(run);
+export function retryHp(run: RunState): number {
+  return Math.min(run.maxHp, Math.max(run.entry?.hp ?? run.maxHp, Math.ceil(run.maxHp * RETRY_MIN_HP)));
 }
 
 /**
- * Se relever : payer la facture de réparation, ou briser l'objet choisi (le moins précieux par défaut),
- * puis retenter le combat avec les PV d'entrée (50 % des PV max au moins).
+ * Une expédition sauvegardée sur l'ancien écran « Tu es tombé ! » (avant les Flammes, décembre 2026) :
+ * une Flamme brûle et le combat recommence, sans facture ni objet brisé.
  */
-export function retryAfterWipe(run: RunState, breakSlot?: SlotKey | null): void {
+export function retryAfterWipe(run: RunState): void {
   if (run.screen !== 'wipe' || !run.entry || !run.encounter || run.wipesLeft <= 0) return;
-  const bill = repairBill(run);
-  let brokenNow: string | null = null;
-  if (run.gold >= bill) {
-    run.gold -= bill;
-  } else {
-    const slot = breakSlot && breakableSlots(run).includes(breakSlot) ? breakSlot : defaultBreakSlot(run);
-    if (slot) {
-      breakItem(run, slot);
-      brokenNow = ITEMS[run.equipment[slot]!].name;
-    }
-  }
   run.wipesLeft -= 1;
   run.hp = retryHp(run);
   run.deck = run.entry.deck.map((c) => ({ ...c }));
-  // Les potions bues pendant l'essai raté sont perdues… mais on retrouve celles qu'on avait en entrant.
   if (run.entry.potions) run.potions = [...run.entry.potions];
   syncPotionSlots(run);
   startEncounter(run, run.encounter);
-  if (brokenNow) run.combat!.fx = [{ kind: 'banner', text: `Objet brisé : ${brokenNow}` }];
 }
 
 export function abandonRun(run: RunState): void {
@@ -1716,6 +1820,35 @@ export function abandonRun(run: RunState): void {
 
 // --- Feu de camp ---
 
+/** Les Blessures s'effacent : les PV max reviennent. */
+function healWounds(run: RunState): void {
+  run.maxHp += run.woundHp ?? 0;
+  run.woundHp = 0;
+}
+
+/** Après une action du feu de camp : une action de plus si le feu est ravivé, sinon on repart. */
+function leaveCampfire(run: RunState): void {
+  if (run.screen === 'campfire' && (run.campExtra ?? 0) > 0) {
+    run.campExtra -= 1;
+    return;
+  }
+  backToMap(run);
+}
+
+/** Raviver le feu : une Flamme pour une action de plus, une fois par feu de camp. */
+export function canRekindle(run: RunState): boolean {
+  return run.screen === 'campfire' && !run.rekindled && run.wipesLeft > 0;
+}
+
+export function rekindleFire(run: RunState): boolean {
+  if (!canRekindle(run)) return false;
+  run.wipesLeft -= 1;
+  run.rekindled = true;
+  run.campExtra = (run.campExtra ?? 0) + 1;
+  logChoice(run, { t: 'feu', e: stepOf(run), k: 'raviver' });
+  return true;
+}
+
 /** Flamme captive : on ne peut plus se reposer. */
 export function canRest(run: RunState): boolean {
   return run.screen === 'campfire' && !runGear(run).noRest;
@@ -1724,8 +1857,10 @@ export function canRest(run: RunState): boolean {
 export function campfireRest(run: RunState): void {
   if (!canRest(run)) return;
   logChoice(run, { t: 'feu', e: stepOf(run), k: 'repos' });
+  // Le repos efface les Blessures (les PV max reviennent), puis soigne.
+  healWounds(run);
   run.hp = Math.min(run.maxHp, run.hp + campfireHealAmount(run));
-  backToMap(run);
+  leaveCampfire(run);
 }
 
 export function campfireUpgrade(run: RunState, uid: number): void {
@@ -1734,7 +1869,7 @@ export function campfireUpgrade(run: RunState, uid: number): void {
   if (!card || card.upgraded) return;
   card.upgraded = true;
   logChoice(run, { t: 'feu', e: stepOf(run), k: 'amelio', id: card.id });
-  backToMap(run);
+  leaveCampfire(run);
 }
 /** Pour les tests. */
 export const rollTableForTest = rollTable;

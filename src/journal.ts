@@ -1,6 +1,6 @@
 // Le journal d'une expédition, envoyé en ligne à la fin (victoire, défaite ou abandon) pour la page admin.
 // Rien de tout ça n'est montré aux autres joueurs. Testé dans tests/journal.test.ts.
-import { MAX_WIPES } from './engine/run';
+import { fallsOf } from './engine/run';
 import type { Choice } from './engine/choices';
 import type { RunSummary } from './engine/progression';
 import type { RunState } from './engine/types';
@@ -56,7 +56,7 @@ export function runJournal(run: RunState, summary: RunSummary | undefined, who: 
     etapes: (run.floorsDone ?? 0) + run.path.length,
     cause: abandon ? 'Abandon' : victory ? null : run.retreated ? 'Retour à la guilde' : run.encounter?.name ?? null,
     causeEnnemis: victory || abandon || run.retreated ? [] : [...new Set(run.encounter?.enemies ?? [])],
-    chutes: (run.maxWipes ?? MAX_WIPES) - run.wipesLeft,
+    chutes: fallsOf(run),
     combats: run.stats.combats,
     gardiens: run.stats.elites,
     score: summary?.score ?? 0,
