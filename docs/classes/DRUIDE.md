@@ -303,3 +303,13 @@ Cet arbre couvre **deux formes**, comme dans les MMO où le druide farouche est 
 ## « Le début du jeu » (10 décembre 2026)
 
 Cœur sauvage Inné. Mesures : `EQUILIBRAGE.md` §39.
+
+## 13. Pistes de refonte (21 décembre 2026)
+
+**Retenu (pas encore codé) :**
+- **Renaissance devient un passif** du talent du palier 3 de Restauration : « Une fois par combat, si tu tombes à 0 PV, tu reviens à 40 % de tes PV max. » Même effet, sans le clic au début de chaque combat (le sort à 0 énergie, toujours lancé, n'était pas un vrai choix) et sans prendre une place de la barre de sorts. À vérifier au bot.
+- **Combat farouche coupé en deux, sans 4ᵉ arbre** : chaque talent marqué 🐻 (Ours) ou 🐱 (Félin), le choix A d'un palier pour l'Ours et le B pour le Félin ; au palier 5, **deux cartes épiques au choix**, une pour l'Ours, une pour le Félin (au lieu de Cœur sauvage seul). Écarté : 4 arbres (écran des talents à 3 colonnes, serré sur téléphone ; une dizaine de talents et un bot à refaire ; seule classe à part ; la règle des deux arbres laisserait deux arbres vides).
+
+**En discussion : le Balancier de l'Astrale** (maquettes A, B et C du 21 décembre 2026, sur le vrai écran de combat). Chaque Sort du Druide est ☀ Solaire (Colère, Feu stellaire, Étoiles filantes, Typhon, Ouragan) ou ☾ Lunaire (Feu de lune, Éclat lunaire, Rayon lunaire, Nuée d'insectes), écrit dans son bandeau. En Astrale, un Sort de l'autre astre que le précédent est une **Bascule** : +4 dégâts (la carte brille, « ⇄ +4 » au-dessus) ; 3 Bascules = **Éclipse** : +1 énergie et 1 carte piochée. L'alternance marche sans la carte Éclipse, qui devient un renfort (talents aussi). Piste : une Bascule vers la Lune soigne 2 PV (peut-être inutile : on trouve des soins). Affichage : A sous les boutons de forme (conseillé), B médaillon à côté de l'énergie, C arc au-dessus du héros. À noter : le paquet de départ n'a aucun Sort lunaire (4 Colère) ; l'arbre Équilibre aurait besoin d'un échange de départ (`starterSwaps`), par exemple 2 Colère → 2 Feu de lune.
+
+**Constat de jeu (21 décembre 2026)** : en jouant, on change très rarement de forme ; on garde une seule forme toute la run. Le changement coûte (1 énergie après le premier tour, cartes +1 hors de leur forme) et les talents poussent vers une forme. À trancher : l'accepter (une forme principale par run, choisie par l'arbre, comme l'Aura du Paladin ou la posture du Guerrier) ou récompenser le changement.
