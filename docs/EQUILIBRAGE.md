@@ -1336,3 +1336,18 @@ Sonde jetable (non gardée) : l'objet équipé au départ, pour comparer les obj
 | Croc chromatique | 48 | 58 | 50 | 52 |
 
 Plus de « piège » à 5 % comme avant : tous les épiques sont entre +7 et +32 points au-dessus de « aucun ». Au-dessus de la Flamme captive : Tentacule greffé, Lame de l'oubli, Œil du brasier. Les plus bas : les trois nouveaux (Croc chromatique, Cendre de phénix, Braise du Souverain), puis Sceau, Fiole, Écaille, Couronne d'Irem. Le bot sous-estime sans doute la Cendre et la Braise (il ne garde pas ses Flammes exprès).
+
+### 40.3 Après les réglages (21 décembre 2026)
+
+Croc chromatique +40 % (au lieu de +25 %), Braise du Souverain +1 Puissance **et +1 Robustesse** par Flamme, Tentacule greffé 4 dégâts (au lieu de 5), Œil du brasier Brûlure 1 (au lieu de 2). Même sonde (difficulté 5, 7 points, 40 runs) :
+
+| Objet | Guerrier | Mage | Prêtre | Moyenne | Avant |
+|---|---|---|---|---|---|
+| (aucun) | 30 | 55 | 48 | 44 | 45 |
+| Flamme captive | 53 | 78 | 78 | 70 | 69 |
+| Tentacule greffé | 53 | 60 | 85 | 66 | 77 |
+| Œil du brasier | 40 | 65 | 73 | 59 | 76 |
+| Braise du Souverain | 45 | 68 | 60 | 58 | 57 |
+| Croc chromatique | 28 | 68 | 70 | 55 | 52 |
+
+Tentacule greffé et Œil du brasier rentrent dans le rang. Croc chromatique et Braise du Souverain bougent peu au bot : à juger sur les choix des joueurs (taux de prise au prochain export) avant de les relever encore.
