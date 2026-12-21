@@ -1919,6 +1919,7 @@ function titleScreen(): string {
       <button type="button" class="gros-bouton" data-action="continuer">Continuer</button>
     </div>` : '';
   return `<div class="hall">
+    <div class="hall-decor" aria-hidden="true" style="background-image:url(${A('hall_fond.png')})"></div>
     <header class="hall-tete"><span class="titre-jeu petit">Wipe &amp; Loot</span><span class="hall-nom">Hall de la guilde</span>
       <div class="hall-options"><button type="button" class="bouton tuto-bouton" data-action="tuto" aria-label="Revoir la visite du hall" title="Revoir la visite du hall">?</button>${isDevBuild() ? '<button type="button" class="bouton bouton-test" data-action="test">🛠 Test</button>' : ''}${cloud.user ? `<span class="hall-pseudo">👤 <b>${esc(cloud.user.pseudo)}</b></span>` : ''}<button type="button" class="bouton bouton-roue ${ui.overlay === 'roue' ? 'actif' : ''}" data-action="roue" aria-label="Menu" title="Menu">⚙${gearCount() > 0 ? `<span class="pastille">${gearCount()}</span>` : ''}</button></div></header>
     <section class="hall-heros">
@@ -4494,7 +4495,7 @@ function fit(): void {
 
 const PRELOAD = [
   'guerrier.png', 'mage.png', 'demoniste.png', 'pretre.png', 'voleur.png', 'paladin.png', 'vendeur_gobelin.png', 'bregan.png',
-  'feu_camp.png', 'icone_repos.png', 'icone_enclume.png', 'accueil_fond.png', 'accueil_necropole.png',
+  'feu_camp.png', 'icone_repos.png', 'icone_enclume.png', 'accueil_fond.png', 'accueil_necropole.png', 'hall_fond.png',
   ...DECOR_FILES,
   ...Object.keys(ANIMES).map((file) => `anim_${file}`),
   ...[...Object.keys(ENEMIES), 'vhaeryx_dragon', 'yzhar_corps'].map((id) => `anim_ennemi_${id}.png`),

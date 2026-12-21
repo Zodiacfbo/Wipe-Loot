@@ -1485,3 +1485,13 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .fenetre-releve h2 { margin: 6px 0 8px; color: #ffcf7a; }
 .fenetre-releve ul { text-align: left; margin: 10px 0 16px; padding-left: 18px; line-height: 1.55; font-size: 15px; }
 .grosse-flamme { font-size: 48px; filter: drop-shadow(0 0 14px #ff9a3c); }
+
+/* Hall : décor (maquette A du 21 décembre 2026). La salle de la guilde (tools/pixel/hall.py), assombrie, derrière
+   des cadres presque opaques et un peu floutés : le texte se lit comme avant. La lueur du feu vacille en bas. */
+.hall { isolation: isolate; }
+.hall-decor { position: absolute; inset: 0; z-index: -2; pointer-events: none; background: center bottom / cover no-repeat; image-rendering: pixelated; }
+.hall-decor::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(12, 8, 6, 0.42), rgba(12, 8, 6, 0.6)); }
+.hall-decor::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 45% 38% at 50% 92%, rgba(255, 140, 50, 0.2), transparent 70%); animation: hall-vacille 2.4s infinite steps(6); }
+@keyframes hall-vacille { 0% { opacity: .75; } 20% { opacity: 1; } 35% { opacity: .82; } 55% { opacity: .95; } 70% { opacity: .7; } 100% { opacity: .75; } }
+.hall > section:not(.hall-coffre), .hall-cadre { background: rgba(18, 12, 9, 0.86); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+@media (prefers-reduced-motion: reduce) { .hall-decor::after { animation: none; } }
