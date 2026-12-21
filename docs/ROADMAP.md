@@ -185,6 +185,7 @@ Pour chaque classe : ses mécaniques, ses cartes et illustrations, ses sorts de 
 - [ ] Accessibilité (contrastes, tailles de texte, lecteurs d'écran)
 - [ ] Performances sur les téléphones modestes
 - [ ] Tests avec d'autres joueurs
+- [x] « Flammes et butin » (21 décembre 2026, `docs/FLAMMES_ET_BUTIN.md`) : les relèves deviennent des Flammes (relève dans le même combat, Blessure, raviver le feu), tables de butin remplacées par le butin du chapitre, relances à l'or, 2 épiques par seigneur, épiques revus et 4 nouveaux
 
 ---
 
