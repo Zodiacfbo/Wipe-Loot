@@ -13,6 +13,16 @@ describe('les notes de mise à jour', () => {
     }
   });
 
+  it('les vraies news : l\'ancienne garde « Le temps du combat », la nouvelle reçoit « Flammes et butin »', () => {
+    const news = [{ id: 1, date: '2026-12-03' }, { id: 2, date: '2026-12-06' }, { id: 3, date: '2026-12-10' }, { id: 4, date: '2026-12-11' }, { id: 5, date: '2026-12-21' }];
+    const m = notesByNews(news);
+    expect(NOTES[m.get(3)!].title).toBe('Le temps du combat · Le début du jeu');
+    expect(NOTES[m.get(5)!].title).toBe('Flammes et butin');
+    expect(m.has(1) || m.has(2) || m.has(4)).toBe(false);
+    // Publiée un jour plus tard : pareil.
+    expect(NOTES[notesByNews([...news.slice(0, 4), { id: 5, date: '2026-12-22' }]).get(5)!].title).toBe('Flammes et butin');
+  });
+
   it('une liste s\'accroche à la première news publiée à sa date ou juste après', () => {
     const notes = [{ date: '2027-01-20' }, { date: '2026-12-10' }];
     const news = [{ id: 1, date: '2026-12-06' }, { id: 2, date: '2026-12-11' }, { id: 3, date: '2026-12-12' }, { id: 4, date: '2027-01-20' }, { id: 5, date: '2027-01-20' }];

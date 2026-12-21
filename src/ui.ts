@@ -3263,7 +3263,7 @@ function newsHtml(): string {
   const isNew = (n: { id: number }) => ui.newsBefore !== undefined && n.id > ui.newsBefore;
   const open = new Set(ui.newsOpen ?? list.filter((n, k) => k === 0 || isNew(n)).map((n) => n.id));
   const linked = notesByNews(list);
-  const btn = (k: number) => `<button type="button" class="btn-notes" data-action="ouvrir-notes" data-note="${k}">📜 <span>Toutes les modifications<small>Le détail de cette mise à jour, classe par classe</small></span><span class="fl">›</span></button>`;
+  const btn = (k: number) => `<button type="button" class="btn-notes" data-action="ouvrir-notes" data-note="${k}">📜 <span>Toutes les modifications<small>Le détail de cette mise à jour</small></span><span class="fl">›</span></button>`;
   const items = list.length
     ? list.map((n) => {
       const k = linked.get(n.id);
