@@ -56,19 +56,19 @@ Un bouton **« ↻ Relancer · X or »** sur chaque écran de récompense :
 ### 2.5 Les épiques revus
 | Objet | Avant | Après |
 |---|---|---|
-| Œil du brasier (bijou, Vulkhar) | 2 intentions, 1 Zone de feu en main à chaque combat | **Brûlure 2 à tous les ennemis au début de chacun de tes tours.** 2 intentions. |
+| Œil du brasier (bijou, Vulkhar) | 2 intentions, 1 Zone de feu en main à chaque combat | **Brûlure 1 à tous les ennemis au début de chacun de tes tours.** 2 intentions. |
 | Écaille de Prismagor (bijou, Vhaeryx) | maléfices magiques sans effet, +10 % de dégâts subis | maléfices magiques sans effet, **2 Robustesse au début de chaque combat** |
 | Carapace divine (amulette, Yzhar) | −25 % de dégâts subis, −15 % de dégâts | **−20 % de dégâts subis**, sans malus |
 | Cœur de magma (bijou, Vulkhar) | +1 énergie, 3 dégâts par tour | +1 énergie, **2** dégâts par tour |
 | Couronne d'Irem (amulette, Yzhar) | +1 énergie, ton premier tour est sauté | **+1 énergie à chaque tour sauf le premier** |
-| **Tentacule greffé** (bijou, Yzhar, nouveau) | — | à la fin de chacun de tes tours, **5 dégâts +1 par carte jouée ce tour-ci** à l'ennemi le plus faible |
+| **Tentacule greffé** (bijou, Yzhar, nouveau) | — | à la fin de chacun de tes tours, **4 dégâts +1 par carte jouée ce tour-ci** à l'ennemi le plus faible |
 
 Écarté : tout ce qui fait baisser le coût des cartes (de l'énergie déguisée). À revoir plus tard : le Marteau des profondeurs (pris 12 %).
 Mesure : chaque objet donné au départ du chapitre II (Guerrier, Mage, Prêtre, difficulté 5, 100 runs), comparé à la Flamme captive : 5 points d'écart au plus.
 
 ### 2.6 D'autres nouveaux objets (proposés, pas encore codés)
-- **Braise du Souverain** (bijou épique, Vulkhar) : « Au début de chaque combat, +1 Puissance par Flamme que tu as. » Récompense ceux qui gardent leurs Flammes.
-- **Croc chromatique** (amulette épique, Vhaeryx) : « Tes Attaques et tes Sorts infligent +25 % de dégâts aux gardiens et aux seigneurs. »
+- **Braise du Souverain** (bijou épique, Vulkhar) : « Au début de chaque combat, +1 Puissance et +1 Robustesse par Flamme que tu as. » Récompense ceux qui gardent leurs Flammes.
+- **Croc chromatique** (amulette épique, Vhaeryx) : « Tes Attaques et tes Sorts infligent +40 % de dégâts aux gardiens et aux seigneurs. »
 - **Cendre de phénix** (amulette épique, Vulkhar) : « Quand une Flamme te relève, tu reviens à 75 % de tes PV et tu ne gardes pas de Blessure. » 
 
 ---

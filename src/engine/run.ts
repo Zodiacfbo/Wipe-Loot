@@ -492,7 +492,10 @@ export function startEncounter(run: RunState, encounter: Encounter): void {
   if (run.classId === 'guerrier') run.combat.player.posture = startPosture(run.talents ?? []);
   if (run.classId === 'paladin') run.combat.aura = startAura(run.talents ?? []);
   const braise = run.combat.gear?.flamePuissance ?? 0; // Braise du Souverain
-  if (braise && run.wipesLeft > 0) run.combat.player.puissance += braise * run.wipesLeft;
+  if (braise && run.wipesLeft > 0) {
+    run.combat.player.puissance += braise * run.wipesLeft;
+    run.combat.player.robustesse += braise * run.wipesLeft;
+  }
   run.screen = 'combat';
 }
 

@@ -414,7 +414,7 @@ Object.assign(ITEMS, Object.fromEntries([
   item('coeur_magma', 'Cœur de magma', 'bijou', 'epique', '+1 énergie par tour. Tu subis 2 dégâts au début de chacun de tes tours.', { turnEnergy: 1, turnSelfDamage: 2 }),
   item('flamme_captive', 'Flamme captive', 'bijou', 'epique', '+1 énergie par tour. Tu ne peux plus te reposer aux feux de camp.', { turnEnergy: 1, noRest: 1 }),
   item('sceau_souverain', 'Sceau du Souverain', 'amulette', 'epique', 'Pioche 1 carte de plus par tour. −10 PV max.', { turnDraw: 1, maxHp: -10 }),
-  item('oeil_brasier', 'Œil du brasier', 'bijou', 'epique', 'Au début de chacun de tes tours, Brûlure 2 à tous les ennemis. Tu vois les deux prochaines intentions des ennemis.', { seeTwoIntents: 1, turnBurn: 2 }),
+  item('oeil_brasier', 'Œil du brasier', 'bijou', 'epique', 'Au début de chacun de tes tours, Brûlure 1 à tous les ennemis. Tu vois les deux prochaines intentions des ennemis.', { seeTwoIntents: 1, turnBurn: 1 }),
   item('marteau_profondeurs', 'Marteau des profondeurs', 'arme', 'epique', 'Tes Attaques infligent +4 dégâts. Tes Compétences coûtent 1 de plus.', { attackBonus: 4, skillCost: 1 }),
   item('couronne_cendres', 'Couronne de cendres', 'amulette', 'epique', '+1 énergie par tour. Les récompenses ne proposent plus que 2 cartes.', { turnEnergy: 1, fewerCards: 1 }),
   // Skarn
@@ -526,10 +526,10 @@ Object.assign(ITEMS, Object.fromEntries([
   item('carapace_divine', 'Carapace divine', 'amulette', 'epique', 'Tu subis 20 % de dégâts en moins.', { hurtPct: -20 }),
   item('lame_oubli', 'Lame de l\'oubli', 'arme', 'epique', 'Tes Attaques infligent +8 dégâts. Au début de chaque combat, 2 cartes au hasard de ta pioche sont Épuisées.', { attackBonus: 8, startExhaust: 2 }),
   item('couronne_irem', 'Couronne d\'Irem', 'amulette', 'epique', '+1 énergie à chaque tour, sauf au premier tour de chaque combat.', { turnEnergy: 1, lateEnergy: 1 }),
-  item('braise_souverain', 'Braise du Souverain', 'bijou', 'epique', 'Au début de chaque combat, +1 Puissance par Flamme qui te reste.', { flamePuissance: 1 }),
+  item('braise_souverain', 'Braise du Souverain', 'bijou', 'epique', 'Au début de chaque combat, +1 Puissance et +1 Robustesse par Flamme qui te reste.', { flamePuissance: 1 }),
   item('cendre_phenix', 'Cendre de phénix', 'amulette', 'epique', 'Quand une Flamme te relève : 75 % de tes PV max et aucune Blessure.', { phoenix: 1 }),
-  item('croc_chromatique', 'Croc chromatique', 'amulette', 'epique', 'Tes Attaques et tes Sorts infligent +25 % de dégâts aux gardiens et aux seigneurs.', { bossDamagePct: 25 }),
-  item('tentacule_greffe', 'Tentacule greffé', 'bijou', 'epique', 'À la fin de chacun de tes tours, 5 dégâts (+1 par carte jouée ce tour-ci) à l\'ennemi le plus faible.', { tentacleHit: 5 }),
+  item('croc_chromatique', 'Croc chromatique', 'amulette', 'epique', 'Tes Attaques et tes Sorts infligent +40 % de dégâts aux gardiens et aux seigneurs.', { bossDamagePct: 40 }),
+  item('tentacule_greffe', 'Tentacule greffé', 'bijou', 'epique', 'À la fin de chacun de tes tours, 4 dégâts (+1 par carte jouée ce tour-ci) à l\'ennemi le plus faible.', { tentacleHit: 4 }),
   item('larme_reveur', 'Larme du rêveur', 'bijou', 'rare', 'Quand une Hallucination quitte ta main (jouée, ou retirée par un effet), gagne 1 énergie (1 fois par tour).', { hallucinationEnergy: 1 }),
   // --- Armes jumelles (novembre 2026) : chaque arme de boss existe en mêlée et en incantation, au même effet ---
   item('baton_maudit', 'Bâton maudit', 'arme', 'rare', 'Tes Sorts infligent +3 dégâts. Au début de chaque combat, un Fardeau est ajouté à ta pioche.', { spellBonus: 3, startFardeau: 1 }),

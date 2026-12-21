@@ -243,19 +243,19 @@ describe('les épiques revus', () => {
     expect(c.player.energy).toBe(4);
   });
 
-  it('Œil du brasier : Brûlure 2 à tous les ennemis à chaque tour', () => {
+  it('Œil du brasier : Brûlure 1 à tous les ennemis à chaque tour', () => {
     const c = fightWith(ITEMS.oeil_brasier.fx as Record<string, number>);
-    expect(c.enemies.every((e) => (e.buffs.brulure ?? 0) >= 2)).toBe(true);
+    expect(c.enemies.every((e) => (e.buffs.brulure ?? 0) >= 1)).toBe(true);
   });
 
-  it('Tentacule greffé : 5 dégâts +1 par carte jouée, à l\'ennemi le plus faible', () => {
+  it('Tentacule greffé : 4 dégâts +1 par carte jouée, à l\'ennemi le plus faible', () => {
     const c = fightWith(ITEMS.tentacule_greffe.fx as Record<string, number>);
     c.enemies[1].hp -= 5;
     const hp = c.enemies[1].hp;
     c.cardsThisTurn = 2;
     for (const e of c.enemies) e.intent = { kind: 'buff', puissance: 0 } as never;
     endTurn(c);
-    expect(hp - c.enemies[1].hp).toBeGreaterThanOrEqual(7);
+    expect(hp - c.enemies[1].hp).toBeGreaterThanOrEqual(6);
   });
 
   it('Braise du Souverain : +1 Puissance par Flamme au début du combat', () => {
@@ -263,6 +263,7 @@ describe('les épiques revus', () => {
     run.equipment.bijou1 = 'braise_souverain';
     inFight(run);
     expect(run.combat!.player.puissance).toBe(2);
+    expect(run.combat!.player.robustesse).toBe(2);
   });
 
   it('Cendre de phénix : relevé à 75 %, sans Blessure', () => {
@@ -276,13 +277,13 @@ describe('les épiques revus', () => {
     expect(run.combat!.riseNotice?.wound).toBe(0);
   });
 
-  it('Croc chromatique : +25 % contre les gardiens et seigneurs seulement', () => {
+  it('Croc chromatique : +40 % contre les gardiens et seigneurs seulement', () => {
     const c = fightWith(ITEMS.croc_chromatique.fx as Record<string, number>);
     c.playing = { id: 'frappe', type: 'Attaque', cost: 1 } as never;
     const normal = attackDamage(c, c.enemies[0], 20);
     c.enemies[0].defId = 'vulkhar';
     expect(normal).toBe(20);
-    expect(attackDamage(c, c.enemies[0], 20)).toBe(25);
+    expect(attackDamage(c, c.enemies[0], 20)).toBe(28);
   });
 
   it('Carapace divine sans malus, Écaille de Prismagor sans dégâts en plus', () => {
