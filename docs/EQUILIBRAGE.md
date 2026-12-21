@@ -1351,3 +1351,22 @@ Croc chromatique +40 % (au lieu de +25 %), Braise du Souverain +1 Puissance **et
 | Croc chromatique | 28 | 68 | 70 | 55 | 52 |
 
 Tentacule greffé et Œil du brasier rentrent dans le rang. Croc chromatique et Braise du Souverain bougent peu au bot : à juger sur les choix des joueurs (taux de prise au prochain export) avant de les relever encore.
+
+## 41. Druide : chaque arbre seul (21 décembre 2026)
+
+Bot moyen, difficulté 0, 60 runs par ligne (**± 13 points**), un seul arbre rempli (sonde jetable). Victoires, chapitre II atteint, tours par combat ordinaire.
+
+| Build | Victoires | Chapitre II | Tours/combat |
+|---|---|---|---|
+| Aucun talent | 2 % | 83 % | 4,9 |
+| Astrale 2 points | 7 % | 95 % | 4,0 |
+| Astrale 4 points (Éclipse Innée) | 10 % | 98 % | 3,9 |
+| Astrale 4 points (Nuit étoilée) | 12 % | 97 % | 4,0 |
+| Astrale 7 points (Convergence) | 52 à 55 % | 100 % | 3,8 |
+| Farouche 4 points | 42 % | 100 % | 4,0 |
+| Farouche 7 points | 45 % | 100 % | 4,1 |
+| Restauration 4 points | 42 % | 98 % | 5,3 |
+| Restauration 7 points | 60 % | 100 % | 6,0 |
+| Équilibre 4 + Restauration 2 (build du banc) | 45 % | 100 % | 4,4 |
+
+Constat : **l'Astrale est l'arbre faible avec peu de points** (10-12 % à 4 points contre 42 % pour Farouche et Restauration) ; elle ne rattrape qu'avec la carte épique (Convergence céleste). Ses paliers 1 à 4 sont des bonus de chiffres qui n'apportent presque rien, et le paquet de départ n'a aucun Sort lunaire. Le faible score du banc (Druide Équi/Resto) venait de là, pas de la Restauration. Piste : le Balancier et un échange de départ pour l'Équilibre (fiche du Druide §13).
