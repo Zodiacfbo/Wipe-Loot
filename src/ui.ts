@@ -1964,7 +1964,7 @@ function titleScreen(): string {
       ${chosen ? `<div class="fiche-coffre ${chosen.rarity}"><b>${chosen.name}</b> <span class="type-talent r-${chosen.rarity}">${RARITY_LABEL[chosen.rarity]}</span><p>${chosen.text}</p><p class="emporte">Emporté pour la prochaine expédition : il revient au coffre si tu gagnes, il est perdu sinon.</p></div>`
         : '<p>Touche un objet pour l\'emporter (un seul).</p>'}
       <button type="button" class="bouton" data-action="voir-coffre">Voir le détail du coffre</button>`
-        : '<p>Vide pour l\'instant : après une expédition gagnée, tu pourras y mettre un objet à l\'abri.</p>'}
+        : '<p>Vide pour l\'instant : après une victoire ou un retour à la guilde, tu pourras y mettre un objet à l\'abri.</p>'}
       </div>
       <div class="hall-cadre">
       <span class="butin-titre">Ta progression</span>

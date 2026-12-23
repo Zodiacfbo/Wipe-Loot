@@ -18,11 +18,11 @@ export interface TutoStep {
 /** La visite du hall : 6 bulles. */
 export const HALL_STEPS: TutoStep[] = [
   { cible: ['.hall-heros > img', '.hall-heros'], texte: 'Bienvenue dans le **hall de la guilde** ! Voici ton héros. Chaque expédition lui rapporte de l\'expérience, gagnée ou non.' },
-  { cible: ['[data-action="talents"]'], texte: '**Talents** : 2 points au départ, puis un de plus à chaque niveau. Dépense-les ici avant de partir : 3 arbres par classe, et tu peux tout redistribuer gratuitement.' },
+  { cible: ['[data-action="talents"]'], texte: '**Talents** : 2 points au départ, puis un de plus à chaque niveau. 3 arbres par classe : un **principal** (jusqu\'à 7 points) et un **secondaire** (3 au plus). Tout se redistribue gratuitement.' },
   { cible: ['[data-action="classes"]'], texte: 'Les autres **classes** se débloquent en montant de niveau : au niveau 2, une 2e classe ; au niveau 3, une 3e…' },
-  { cible: ['.choix-difficulte'], texte: 'Gagne une expédition pour débloquer la **difficulté** suivante. Plus c\'est dur, plus le score monte.' },
-  { cible: ['.hall-coffre'], texte: 'Après une victoire, mets un objet à l\'abri dans le **coffre** : tu pourras l\'emporter la fois suivante. Les **Archives** gardent tout ce que tu as découvert.' },
-  { cible: ['.hall-expedition [data-action="nouvelle"]', '[data-action="nouvelle"]'], texte: '3 chapitres de 10 étapes, un seigneur au bout de chacun. Pendant les combats, touche **?** en haut pour te faire expliquer l\'écran. Bonne chasse !' },
+  { cible: ['.choix-difficulte'], texte: 'Gagne une expédition pour débloquer la **difficulté** suivante : plus c\'est dur, plus le score monte. Dès la difficulté 3, ta **quête légendaire** t\'attend sur la carte.' },
+  { cible: ['.hall-coffre'], texte: 'Après une victoire ou un **retour à la guilde**, mets un objet à l\'abri dans le **coffre** : tu l\'emporteras la fois suivante. Le **📜 Carnet** garde tes hauts faits et tes tenues, les **Archives** tout ce que tu as découvert.' },
+  { cible: ['.onglets-exp', '.hall-expedition [data-action="nouvelle"]', '[data-action="nouvelle"]'], texte: '3 chapitres de 10 étapes, un seigneur au bout de chacun. Vaincs Yzhar pour ouvrir une 2e expédition, la **Nécropole céleste**. En combat, touche **?** pour te faire expliquer l\'écran. Bonne chasse !' },
 ];
 
 /** Le tuto du combat, partie commune : 10 bulles. */
