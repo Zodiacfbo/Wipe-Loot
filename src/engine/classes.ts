@@ -123,6 +123,7 @@ export const CLASSES: ClassInfo[] = [
   {
     id: 'druide', name: 'Druide', color: '#E8742A', playable: true, difficulty: 3, hp: 75,
     starterDeck: ['colere', 'colere', 'colere', 'colere', 'garde_sylvestre', 'garde_sylvestre', 'garde_sylvestre', 'garde_sylvestre', 'coup_de_griffe', 'griffure'],
+    starterSwaps: { equilibre: { from: 'colere', to: 'feu_de_lune', count: 2 } }, // le Balancier : 2 ☀ et 2 ☾ dès le départ
     startSpell: 'seve_vitale', sprite: 'druide.png',
     quote: 'Je suis l\'ours qui protège, le félin qui chasse, la lune qui foudroie.',
     role: 'Ours, félin ou lune : change de forme', resource: 'Formes (Ours, Félin, Astrale)',

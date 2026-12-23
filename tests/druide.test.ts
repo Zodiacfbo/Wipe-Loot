@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { loadProfile, migrate } from '../src/engine/save';
 import { CARDS, energyCost, rewardPool, starterCards } from '../src/engine/cards';
 import { changeForm, createCombat, endTurn, playCard, useSpell } from '../src/engine/combat';
 import type { Encounter } from '../src/engine/enemies';
@@ -118,15 +119,6 @@ describe('les formes', () => {
 });
 
 describe('les cartes et les sorts', () => {
-  it('Éclipse : Feu stellaire puis Feu de lune double', () => {
-    const c = fight(['lieutenant'], ['eclipse', 'feu_stellaire', 'feu_de_lune']);
-    changeForm(c, 'astrale');
-    play(c, 'eclipse');
-    play(c, 'feu_stellaire');
-    const before = lost(c);
-    play(c, 'feu_de_lune');
-    expect(lost(c) - before).toBe((5 + 3) * 2);
-  });
 
   it('Renouveau soigne au début des prochains tours', () => {
     const c = fight(['lieutenant'], ['renouveau']);
@@ -192,5 +184,115 @@ describe('Harmonie', () => {
       expect(healed, form).toBeGreaterThan(0);
       expect(c.player.block, form).toBe(Math.floor(healed / 2));
     }
+  });
+});
+
+describe('le Balancier (Forme astrale)', () => {
+  it('un Sort de l\'autre astre que le dernier est une Bascule : +4 dégâts', () => {
+    const c = fight(['lieutenant'], ['colere', 'feu_de_lune', 'colere']);
+    changeForm(c, 'astrale');
+    play(c, 'colere'); // le premier Sort choisit l'astre : pas de Bascule
+    expect(lost(c)).toBe(7 + 3);
+    expect(c.astre).toBe('soleil');
+    let before = lost(c);
+    play(c, 'feu_de_lune'); // ☾ après ☀ : Bascule
+    expect(lost(c) - before).toBe(5 + 3 + 4);
+    expect(c.bascules).toBe(1);
+    before = lost(c);
+    play(c, 'colere'); // ☀ après ☾ : Bascule
+    expect(lost(c) - before).toBe(7 + 3 + 4);
+    expect(c.bascules).toBe(2);
+  });
+
+  it('deux Sorts du même astre : pas de Bascule ; hors Astrale : pas de Bascule', () => {
+    const c = fight(['lieutenant'], ['colere', 'colere', 'feu_de_lune']);
+    changeForm(c, 'astrale');
+    play(c, 'colere');
+    const before = lost(c);
+    play(c, 'colere');
+    expect(lost(c) - before).toBe(10);
+    changeForm(c, 'normale');
+    const b2 = lost(c);
+    play(c, 'feu_de_lune');
+    expect(lost(c) - b2).toBe(5);
+    expect(c.bascules ?? 0).toBe(0);
+    expect(c.astre).toBe('lune'); // le Balancier suit quand même
+  });
+
+  it('3 Bascules font une Éclipse : +1 énergie, 1 carte, une fois par tour', () => {
+    const c = fight(['lieutenant'], ['colere', 'eclat_lunaire', 'colere', 'eclat_lunaire', 'colere', 'eclat_lunaire', 'colere']);
+    changeForm(c, 'astrale');
+    play(c, 'colere');
+    play(c, 'eclat_lunaire');
+    play(c, 'colere');
+    const energy = c.player.energy, hand = c.hand.length;
+    play(c, 'eclat_lunaire'); // 3ᵉ Bascule : Éclipse
+    expect(c.player.energy).toBe(energy - 0 + 1);
+    expect(c.hand.length).toBe(hand - 1 + 1);
+    expect(c.bascules).toBe(0);
+    play(c, 'colere'); play(c, 'eclat_lunaire');
+    const e2 = c.player.energy;
+    play(c, 'colere'); // 3 Bascules de plus, mais l'Éclipse du tour est prise
+    expect(c.player.energy).toBe(e2 - 1);
+    expect(c.bascules).toBe(3);
+  });
+
+  it('Nuée d\'insectes en Bascule : DoT +2', () => {
+    const c = fight(['lieutenant'], ['colere', 'nuee_insectes']);
+    changeForm(c, 'astrale');
+    play(c, 'colere');
+    play(c, 'nuee_insectes');
+    expect(c.enemies[0].dots?.find((d) => d.id === 'nuee_insectes')?.dmg).toBe(3 + 2);
+  });
+
+  it('Éclipse (carte), Grâce de la nature et les talents renforcent la boucle', () => {
+    const c = fight(['lieutenant'], ['eclipse', 'grace_nature', 'colere', 'feu_de_lune', 'colere'], { basculeBonus: 2, eclipseAfter: 2, eclipseBlock: 6 });
+    changeForm(c, 'astrale');
+    play(c, 'eclipse'); play(c, 'grace_nature');
+    play(c, 'colere');
+    const before = lost(c), block = c.player.block;
+    play(c, 'feu_de_lune');
+    expect(lost(c) - before).toBe(5 + 3 + 4 + 4 + 2);
+    expect(c.player.block - block).toBe(3 + 1); // +1 : la Robustesse de la Forme astrale
+    const energy = c.player.energy, b2 = c.player.block;
+    play(c, 'colere'); // 2ᵉ Bascule : Éclipse avec Cycle céleste, 6 blocage avec Équilibre parfait
+    expect(c.player.energy).toBe(energy - 1 + 1);
+    expect(c.player.block - b2).toBe(3 + 1 + 6 + 1);
+  });
+
+  it('l\'Équilibre en arbre principal : départ en Forme astrale, 2 Feu de lune au lieu de 2 Colère', () => {
+    const tal = talentIds({ ...emptyAlloc('druide'), equilibre: ['A', 'A'] }, 'druide');
+    const run = newRun(1, null, tal, 0, 'druide');
+    expect(run.deck.filter((k) => k.id === 'colere')).toHaveLength(2);
+    expect(run.deck.filter((k) => k.id === 'feu_de_lune')).toHaveLength(2);
+    const other = newRun(1, null, talentIds({ ...emptyAlloc('druide'), farouche: ['A'] }, 'druide'), 0, 'druide');
+    expect(other.deck.filter((k) => k.id === 'colere')).toHaveLength(4);
+  });
+});
+
+describe('la sauvegarde du Balancier', () => {
+  it('les anciens talents de l\'Équilibre sont convertis dans la run', () => {
+    const run = newRun(1, null, [], 0, 'druide');
+    const m = migrate({ ...run, talents: ['colere_amelioree', 'nature_implacable', 'equilibre_parfait'] } as unknown as Record<string, unknown>)!;
+    expect(m.talents).toEqual(['maree_haute', 'cycle_celeste', 'equilibre_parfait']);
+  });
+
+  it('les points du Druide sont rendus s\'il en avait dans l\'Équilibre, avec un message', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    const old = { version: 15, hf: {}, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, startClass: 'druide', unlockedClasses: ['druide'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {},
+      talents: { druide: { equilibre: ['A', 'B'], farouche: [], restauration: ['A'] }, guerrier: { armes: ['A'] } } };
+    store.set('wipe-and-loot:/:profil', JSON.stringify(old));
+    const p = loadProfile();
+    expect(p.version).toBe(16);
+    expect(p.talents.druide).toBeUndefined();
+    expect(p.talents.guerrier).toEqual({ armes: ['A'] });
+    expect(p.druideRework).toBe(true);
+    // Un Druide sans point dans l'Équilibre garde ses talents.
+    store.set('wipe-and-loot:/:profil', JSON.stringify({ ...old, talents: { druide: { equilibre: [], farouche: ['A'], restauration: [] } } }));
+    const q = loadProfile();
+    expect(q.druideRework).toBeUndefined();
+    expect(q.talents.druide).toEqual({ equilibre: [], farouche: ['A'], restauration: [] });
+    vi.unstubAllGlobals();
   });
 });

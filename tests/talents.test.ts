@@ -223,7 +223,7 @@ describe('« Le début du jeu » (9 décembre 2026) : les points de talent', () 
     const old = { version: 14, hf: {}, discoveredItems: [], guildChest: [], classes: { mage: { xp: 0 } }, stats: { runs: 1, wins: 0 }, talents: { mage: { arcane: ['A'], feu: [], givre: [] } }, startClass: 'mage', unlockedClasses: ['mage'], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
     store.set('wipe-and-loot:/:profil', JSON.stringify(old));
     const p = loadProfile();
-    expect(p.version).toBe(15);
+    expect(p.version).toBe(16);
     expect(p.talentBonus).toBe(true);
     expect(p.talents.mage.arcane).toEqual(['A']);
     // Un profil sans classe (premier lancement) : pas de message.

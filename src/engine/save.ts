@@ -243,7 +243,7 @@ export function migrate(raw: unknown): RunState | null {
 /** Les talents du Démoniste retirés par la refonte « trois voies » (2 décembre 2026). */
 const REMOVED_TALENTS = ['moisson_ames', 'demon_robuste', 'lien_maitre', 'maitre_invocateur', 't_cataclysme'];
 
-const RENAMED_TALENTS: Record<string, string> = { ame_rapace: 'premier_appel', t_tempete_afflictions: 't_recolte_ames', invocation_rapide: 'demons_majeurs', lumiere_benie: 'soins_debordants', esprit_sombre: 'sang_noir', foi_ardente: 'lumiere_vive', emprise_vide: 'sang_noir', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_forme_noire', t_ombrefiel: 't_forme_noire', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison' };
+const RENAMED_TALENTS: Record<string, string> = { ame_rapace: 'premier_appel', t_tempete_afflictions: 't_recolte_ames', invocation_rapide: 'demons_majeurs', lumiere_benie: 'soins_debordants', esprit_sombre: 'sang_noir', foi_ardente: 'lumiere_vive', emprise_vide: 'sang_noir', p_quatrieme_emplacement: 'expiation_appliquee', t_forme_ombre: 't_forme_noire', t_ombrefiel: 't_forme_noire', quatrieme_emplacement: 'mur_boucliers', m_quatrieme_emplacement: 'memoire_arcanique', d_quatrieme_emplacement_a: 'tourmenteur', d_quatrieme_emplacement_b: 'chasse_demon', v_quatrieme_emplacement_a: 'dose_mortelle', v_quatrieme_emplacement_f: 'voile_discret', pa_quatrieme_emplacement_s: 'lumiere_protectrice', h_quatrieme_emplacement_b: 'morsure_vorace', h_quatrieme_emplacement_p: 'oeil_acere', dr_quatrieme_emplacement_e: 'nuit_etoilee', dr_quatrieme_emplacement_f: 'peau_fauve', dr_quatrieme_emplacement_r: 'seve_persistante', ch_quatrieme_emplacement_e: 'totem_ardent', ch_quatrieme_emplacement_a: 'lame_impregnee', ch_quatrieme_emplacement_r: 'cercle_guerison', colere_amelioree: 'maree_haute', nature_implacable: 'cycle_celeste' };
 
 /** Les talents de l'ancien Paladin et ceux qui les remplacent (même arbre). */
 const OLD_PALADIN_TALENTS: Record<string, string> = {
@@ -353,7 +353,7 @@ export const localSave: SaveBackend = {
 const PROFILE_KEY = KEY.replace(/:run$/, ':profil');
 
 export interface Profile extends ProgressProfile, ArchiveProfile {
-  version: 15;
+  version: 16;
   /** Les hauts faits obtenus : id → date (ms) (hautsfaits.ts, décembre 2026). */
   hf?: Record<string, number>;
   /** Le carnet du héros : compteurs, records, dernières expéditions (depuis la version 14). */
@@ -374,6 +374,8 @@ export interface Profile extends ProgressProfile, ArchiveProfile {
   pretreRework?: boolean;
   /** Refonte « trois voies » du Démoniste (2 décembre 2026) : ses points de talent ont été rendus, un message le dit une fois. */
   demonisteRework?: boolean;
+  /** Le Balancier du Druide (21 décembre 2026) : ses points rendus, un message une fois. */
+  druideRework?: boolean;
   /** Règle des deux arbres (1er décembre 2026) : des talents ont été retirés (trois arbres ou 4 + 4), un message le dit une fois. */
   talentRule?: boolean;
   /** « Le début du jeu » (9 décembre 2026, version 15) : un point de talent de plus par niveau, un message le dit une fois. */
@@ -506,7 +508,16 @@ export function loadProfile(): Profile {
         if (Object.keys((p.classes ?? {}) as object).length > 0) p.talentBonus = true;
         p.version = 15;
       }
-      if (p.version === 15 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
+      if (p.version === 15) {
+        // Le Balancier du Druide (21 décembre 2026) : l'arbre Équilibre a changé, ses points sont rendus s'il en avait.
+        const talents = (p.talents ?? {}) as Record<string, Record<string, unknown[]>>;
+        if ((talents.druide?.equilibre ?? []).length > 0) {
+          delete talents.druide;
+          p.druideRework = true;
+        }
+        p.version = 16;
+      }
+      if (p.version === 16 && Array.isArray(p.discoveredItems) && Array.isArray(p.guildChest)) return p as unknown as Profile;
     }
   } catch {
     // profil illisible : on repart d'un profil vide
@@ -516,7 +527,7 @@ export function loadProfile(): Profile {
 
 /** Un profil tout neuf (premier lancement). */
 export function emptyProfile(): Profile {
-  return { version: 15, hf: {}, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
+  return { version: 16, hf: {}, discoveredItems: [], guildChest: [], classes: {}, stats: { runs: 0, wins: 0 }, talents: {}, startClass: null, unlockedClasses: [], difficulty: {}, lastDifficulty: 0, seenCards: [], seenEnemies: [], seenPotions: [], kills: {} };
 }
 
 export function saveProfile(profile: Profile): void {

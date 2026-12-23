@@ -1495,3 +1495,17 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 @keyframes hall-vacille { 0% { opacity: .75; } 20% { opacity: 1; } 35% { opacity: .82; } 55% { opacity: .95; } 70% { opacity: .7; } 100% { opacity: .75; } }
 .hall > section:not(.hall-coffre), .hall-cadre { background: rgba(18, 12, 9, 0.86); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
 @media (prefers-reduced-motion: reduce) { .hall-decor::after { animation: none; } }
+
+/* Druide : le Balancier de la Forme astrale (maquette A, 21 décembre 2026) */
+.carte.astre-soleil .type { color: #ffd970; background: rgba(90, 61, 6, 0.85); border-radius: 2px; }
+.carte.astre-lune .type { color: #b9d6ff; background: rgba(20, 40, 74, 0.85); border-radius: 2px; }
+.carte .bascule-tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); z-index: 3; background: #14284a; color: #cfe2ff; border: 1px solid #6fa4ff; border-radius: 6px; padding: 0 5px; font-size: 9px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.balancier { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10px; color: var(--texte-2); min-height: 13px; flex-wrap: wrap; }
+.balancier .astre { font-size: 13px; color: #ffd970; opacity: 0.35; }
+.balancier .astre.lune { color: #b9d6ff; }
+.balancier .astre.on { opacity: 1; text-shadow: 0 0 5px currentColor; }
+.balancier .crans { display: inline-flex; gap: 4px; }
+.balancier .crans i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid #e8b53a; background: #2a1d12; }
+.balancier .crans i.plein { background: linear-gradient(135deg, #ffd970, #9fc4ff); box-shadow: 0 0 4px #ffd970; }
+.balancier b.lune { color: #b9d6ff; }
+.balancier b.soleil { color: #ffd970; }

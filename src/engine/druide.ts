@@ -1,6 +1,6 @@
 // Les mécaniques du Druide : les quatre formes, la rage de l'Ours, le combo du Félin, les soins de la sève.
 // Référence : docs/classes/DRUIDE.md (§2 et §3)
-import { damageEnemy, fx, gainBlock, livingEnemies, log, power } from './actions';
+import { damageEnemy, drawCards, fx, gainBlock, livingEnemies, log, power } from './actions';
 import { random } from './rng';
 import { hfForm } from './hftrack';
 import type { CombatState, EnemyState, FormId } from './types';
@@ -131,40 +131,84 @@ export function druidDamageBonus(c: CombatState): number {
   }
   if (c.playing.type === 'Sort') {
     if (c.form === 'astrale') n += 3 + power(c, 'puissance_astrale') + (c.gear?.starNight ?? 0);
-    if (c.playing.id === 'colere') n += c.gear?.wrathDruidBonus ?? 0;
+    n += basculeNow(c) ? basculeAmount(c) : 0; // le Balancier : une Bascule
   }
   return n;
 }
 
-/** Les multiplicateurs : Rôder (double l'Attaque), Éclipse (double le Sort lunaire). */
+/** Le multiplicateur : Rôder (double l'Attaque). */
 export function druidDamageMult(c: CombatState): number {
   if (!isDruid(c) || !c.playing) return 1;
   if (c.playing.type === 'Attaque' && c.prowl) return 2;
-  if (c.playing.type === 'Sort' && c.eclipseLunar && LUNAR.has(c.playing.id)) return 2;
   return 1;
 }
 
-const LUNAR = new Set(['feu_de_lune', 'eclat_lunaire', 'rayon_lunaire']);
+// --- Le Balancier (Forme astrale) : référence docs/classes/DRUIDE_ASTRALE.md ---
 
-/** Après une carte du Druide : rage des Attaques d'Ours, Rôder, Éclipse, Grâce de la nature, Convergence céleste. */
-export function afterDruidCard(c: CombatState, def: { type: string; id: string; form?: FormId }, cost: number, dealt: boolean): void {
+export type Astre = 'soleil' | 'lune';
+const SOLAR = new Set(['colere', 'feu_stellaire', 'etoiles_filantes', 'typhon', 'ouragan']);
+const LUNAR = new Set(['feu_de_lune', 'eclat_lunaire', 'rayon_lunaire', 'nuee_insectes']);
+/** La Bascule de base, et le nombre de Bascules pour une Éclipse. */
+export const BASCULE = 4;
+export const ECLIPSE_AT = 3;
+
+/** L'astre d'une carte du Druide (seulement ses Sorts). */
+export function astreOf(id: string): Astre | null {
+  return SOLAR.has(id) ? 'soleil' : LUNAR.has(id) ? 'lune' : null;
+}
+
+/** Une Bascule en jouant cette carte : en Forme astrale, un Sort de l'autre astre que le dernier joué. */
+export function isBascule(c: CombatState, id: string): boolean {
+  if (!isDruid(c) || c.form !== 'astrale' || !c.astre) return false;
+  const a = astreOf(id);
+  return !!a && a !== c.astre;
+}
+
+/** La carte en train d'être jouée est-elle une Bascule ? */
+export function basculeNow(c: CombatState): boolean {
+  return !!c.playing && c.playing.type === 'Sort' && isBascule(c, c.playing.id);
+}
+
+/** Les dégâts en plus d'une Bascule : 4, + Éclipse (carte), + Marée haute. */
+export function basculeAmount(c: CombatState): number {
+  return BASCULE + power(c, 'eclipse') + (c.gear?.basculeBonus ?? 0);
+}
+
+/** Le nombre de Bascules pour une Éclipse (Cycle céleste : 2). */
+export function eclipseAt(c: CombatState): number {
+  return c.gear?.eclipseAfter ?? ECLIPSE_AT;
+}
+
+/** Après un Sort : la Bascule (Grâce de la nature, compteur, Éclipse), puis le nouvel astre. */
+function balancierAfter(c: CombatState, id: string): void {
+  const a = astreOf(id);
+  if (!a) return;
+  if (isBascule(c, id)) {
+    if (power(c, 'grace_nature')) gainBlock(c, power(c, 'grace_nature'), false);
+    c.bascules = Math.min(eclipseAt(c), (c.bascules ?? 0) + 1);
+    if (c.bascules >= eclipseAt(c) && !c.eclipseTurn) {
+      // L'Éclipse : +1 énergie, 1 carte, une fois par tour (Équilibre parfait : du blocage en plus).
+      c.bascules = 0;
+      c.eclipseTurn = true;
+      c.player.energy += 1;
+      if (c.gear?.eclipseBlock) gainBlock(c, c.gear.eclipseBlock, false);
+      fx(c, { kind: 'buff', who: 'player', label: 'Éclipse' });
+      log(c, 'Éclipse : +1 énergie, tu pioches 1 carte.');
+      drawCards(c, 1);
+    }
+  }
+  c.astre = a;
+}
+
+/** Après une carte du Druide : rage des Attaques d'Ours, Rôder, le Balancier, Convergence céleste. */
+export function afterDruidCard(c: CombatState, def: { type: string; id: string; form?: FormId }, _cost: number, dealt: boolean): void {
   if (!isDruid(c)) return;
   if (def.type === 'Attaque') {
     if (c.form === 'ours' && def.form === 'ours') gainBearRage(c, 1);
     if (dealt) c.prowl = false;
   }
   if (def.type === 'Sort') {
-    // Éclipse : l'alternance du soleil et de la lune.
-    if (power(c, 'eclipse')) {
-      if (def.id === 'feu_stellaire') {
-        c.eclipseLunar = true;
-        c.eclipseSolar = false;
-      } else if (LUNAR.has(def.id)) {
-        c.eclipseLunar = false;
-        c.eclipseSolar = true;
-      }
-    }
-    if (cost >= 2 && power(c, 'grace_nature')) gainBlock(c, power(c, 'grace_nature'), false);
+    balancierAfter(c, def.id); // le Balancier : Bascule, Éclipse, nouvel astre
     if (power(c, 'convergence') && c.phase === 'player') {
       for (const e of livingEnemies(c)) {
         if (e.submerged || c.phase !== 'player') continue;
@@ -180,7 +224,6 @@ export function druidCostDelta(c: CombatState, id: string, form: FormId | undefi
   if (!isDruid(c)) return 0;
   let d = form && c.form !== form ? 1 : 0;
   if (id === 'feu_stellaire') {
-    if (c.eclipseSolar) d -= 1;
     if (c.gear?.starfireDiscount && !c.starfireUsed) d -= 1;
   }
   return d;
@@ -223,6 +266,7 @@ export function druidStartTurn(c: CombatState): number {
   c.tigerFury = 0;
   c.barkskin = false;
   c.starfireUsed = false;
+  c.eclipseTurn = false;
   if (c.form === 'ours' && c.gear?.wildHide) gainBlock(c, c.gear.wildHide, false); // Peau de fauve
   let heal = power(c, 'esprit_foret'); // Esprit de la forêt
   if ((c.tranquility ?? 0) > 0) {

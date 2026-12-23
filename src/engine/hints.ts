@@ -3,6 +3,7 @@
 // Pur et sans DOM : l'interface ne fait qu'afficher la lueur.
 import { CARDS, energyCost, seenCombat, seenId } from './cards';
 import { isInterruptible } from './enemies';
+import { isBascule } from './druide';
 import type { CombatState, EnemyState } from './types';
 
 const living = (c: CombatState): EnemyState[] => c.enemies.filter((e) => !e.dead && !e.submerged);
@@ -17,6 +18,8 @@ export function cardReady(c: CombatState, index: number): boolean {
   const def = CARDS[card.id];
   if (def.unplayable || energyCost(c, card.id, card.upgraded, card) > c.player.energy) return false;
   const text = def.text(card.upgraded, c.gear ?? {});
+  // Druide : un Sort qui ferait une Bascule (le Balancier de la Forme astrale).
+  if (def.type === 'Sort' && isBascule(c, card.id)) return true;
   // Voleur
   if (def.finisher) return (c.combo ?? 0) >= 5;
   if (def.opener) return !!c.stealth || !!c.shadowStep;

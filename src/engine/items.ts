@@ -207,10 +207,11 @@ export interface ItemEffects {
   trapEnergy?: number; // un Piège se déclenche : +X énergie au prochain tour
   cordeAnciens?: number; // le légendaire du Chasseur : une Flèche des anciens en main à chaque tour (chasseur.ts)
   // Talents du Druide
-  wrathDruidBonus?: number; // Colère +X dégâts
+  basculeBonus?: number; // Marée haute : tes Bascules +X dégâts
+  eclipseAfter?: number; // Cycle céleste : l'Éclipse après X Bascules
+  eclipseBlock?: number; // Équilibre parfait : chaque Éclipse donne X blocage
   moonfireBonus?: number; // Feu de lune +X dégâts par tour
   starfireDiscount?: number; // une fois par tour, Feu stellaire coûte 1 de moins
-  eclipseInnate?: number; // Éclipse est Inné
   feralBonus?: number; // tes Attaques [Ours] et [Félin] +X dégâts
   bearEnterRage?: number; // entrer en forme d'Ours donne X rage
   rageBlock?: number; // en Ours, à la fin de ton tour, X blocage par point de rage
@@ -767,7 +768,7 @@ KEY_CLASSES.allyBonus = ['demoniste', 'chasseur', 'chaman']; // familier, compag
 KEY_CLASSES.freePact = ['demoniste'];
 for (const k of ['compBonus', 'compBleed', 'compOpening', 'packFree', 'shotBonus', 'markBonus', 'fatalBonus', 'hunterFirstFree', 'trapBonus', 'disengageBonus', 'startTrap', 'trapEnergy', 'cordeAnciens'] as const) KEY_CLASSES[k] = ['chasseur'];
 KEY_CLASSES.dotDuration = ['demoniste', 'pretre', 'druide'];
-for (const k of ['wrathDruidBonus', 'moonfireBonus', 'starfireDiscount', 'eclipseInnate', 'feralBonus', 'bearEnterRage', 'rageBlock', 'catEnterCombo', 'freeShift', 'freeShiftAll', 'renewBonus', 'harmony'] as const) KEY_CLASSES[k] = ['druide'];
+for (const k of ['basculeBonus', 'eclipseAfter', 'eclipseBlock', 'moonfireBonus', 'starfireDiscount', 'feralBonus', 'bearEnterRage', 'rageBlock', 'catEnterCombo', 'freeShift', 'freeShiftAll', 'renewBonus', 'harmony'] as const) KEY_CLASSES[k] = ['druide'];
 KEY_CLASSES.dotBonus = ['demoniste'];
 KEY_CLASSES.dotShard = ['demoniste'];
 

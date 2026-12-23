@@ -714,9 +714,10 @@ export interface CombatState {
   /** Rôder : la prochaine Attaque de ce tour inflige double dégâts. Fureur du tigre : +X aux Attaques ce tour-ci. */
   prowl?: boolean;
   tigerFury?: number;
-  /** Éclipse : le prochain Sort lunaire double, ou le prochain Feu stellaire coûte 1 de moins. */
-  eclipseLunar?: boolean;
-  eclipseSolar?: boolean;
+  /** Le Balancier (Forme astrale) : le dernier astre joué, les Bascules comptées, l'Éclipse du tour déjà prise. */
+  astre?: 'soleil' | 'lune';
+  bascules?: number;
+  eclipseTurn?: boolean;
   /** Lumière stellaire : la réduction du tour est utilisée. */
   starfireUsed?: boolean;
   /** Sylvains : dégâts par Sylvain, nombre et tours restants. */

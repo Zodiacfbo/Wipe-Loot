@@ -5,7 +5,7 @@ import { isInterruptible } from './enemies';
 import { applyDot } from './demoniste';
 import { dispelMagic, dispelPoison } from './pretre';
 import { stun } from './voleur';
-import { enterForm, gainBearRage, gainCatCombo, refreshFormRobustesse, spendCatCombo } from './druide';
+import { basculeNow, enterForm, gainBearRage, gainCatCombo, refreshFormRobustesse, spendCatCombo } from './druide';
 import { random } from './rng';
 import type { CardDef, PlayContext } from './cards';
 import type { EnemyState, FormId } from './types';
@@ -157,11 +157,11 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'nuee_insectes', name: 'Nuée d\'insectes', type: 'Sort', form: 'astrale', rarity: 'commune', cost: 1, needsTarget: true, icon: 'sang',
-    text: (up) => `Astrale : DoT ${up ? 4 : 3} pendant 4 tours. Ses attaques −2 dégâts.`,
+    text: (up) => `Astrale : DoT ${up ? 4 : 3} pendant 4 tours (+2 en Bascule). Ses attaques −2.`,
     play: (ctx) => {
       const t = ctx.target;
       if (!t) return;
-      applyDot(ctx.c, t, 'nuee_insectes', ctx.up ? 4 : 3, 4);
+      applyDot(ctx.c, t, 'nuee_insectes', (ctx.up ? 4 : 3) + (basculeNow(ctx.c) ? 2 : 0), 4); // Bascule : DoT +2
       t.fatigue = Math.max(t.fatigue ?? 0, 2);
       t.fatigueTurns = Math.max(t.fatigueTurns ?? 0, 4);
       ctx.dealt = true;
@@ -202,8 +202,8 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'grace_nature', name: 'Grâce de la nature', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
-    text: (up) => `Chaque fois que tu joues un Sort à 2 énergie ou plus, gagne ${up ? 6 : 4} blocage.`,
-    play: (ctx) => powerCard(ctx, 'grace_nature', ctx.up ? 6 : 4, 'Grâce de la nature'),
+    text: (up) => `Chaque Bascule te donne ${up ? 5 : 3} blocage.`,
+    play: (ctx) => powerCard(ctx, 'grace_nature', ctx.up ? 5 : 3, 'Grâce de la nature'),
   },
   {
     id: 'puissance_astrale', name: 'Puissance astrale', type: 'Pouvoir', rarity: 'peu_commune', cost: 1, needsTarget: false, icon: 'pouvoir',
@@ -219,9 +219,9 @@ const LIST: DruidCard[] = [
     },
   },
   {
-    id: 'eclipse', name: 'Éclipse', type: 'Pouvoir', rarity: 'rare', cost: 1, needsTarget: false, innateUp: true, icon: 'pouvoir',
-    text: (up) => `Feu stellaire → Sort lunaire ×2 ; Sort lunaire → Feu stellaire −1.${up ? ' Inné.' : ''}`,
-    play: (ctx) => powerCard(ctx, 'eclipse', 1, 'Éclipse'),
+    id: 'eclipse', name: 'Éclipse', type: 'Pouvoir', rarity: 'rare', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
+    text: () => 'Tes Bascules infligent +4 dégâts de plus.',
+    play: (ctx) => powerCard(ctx, 'eclipse', 4, 'Éclipse'),
   },
   {
     id: 'sylvains', name: 'Sylvains', type: 'Compétence', rarity: 'rare', cost: 2, needsTarget: false, icon: 'pouvoir',

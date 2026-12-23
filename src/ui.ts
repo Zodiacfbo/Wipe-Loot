@@ -129,7 +129,7 @@ import { emptyProfile, loadProfile, localSave, saveProfile } from './engine/save
 import { DEV_IREM_FIGHTS, devFightIrem, devGold, devHeal, devNextAct, devResetClass, devSetLevel, devUnlockClasses, devUnlockDifficulties, devUnlockNecropole, devWinCombat } from './engine/devtools';
 import { AURA_IDS, AURAS, auraChangeCost, auraOf, canChangeAura, changeAura, holyCostOf, MAX_HOLY } from './engine/paladin';
 import { ELEMENTS, ELEMENT_NAME, IMBUES, TOTEMS, totemDescription } from './engine/chaman';
-import { FORMS, FORM_IDS, MAX_BEAR_RAGE, MAX_CAT_COMBO, canShift, shiftCost } from './engine/druide';
+import { FORMS, FORM_IDS, MAX_BEAR_RAGE, MAX_CAT_COMBO, astreOf, basculeAmount, canShift, eclipseAt, isBascule, shiftCost } from './engine/druide';
 import { ASPECTS, COMPANIONS, COMPANION_IDS, TRAPS, actionOrder, companionDamage, companionTarget, markBonus, trapDotBonus, trapTargetBlock } from './engine/chasseur';
 import { BOSS_LOOT, FAMILY_LABEL, ITEMS, REPAIR_PRICE, SLOT_KEYS, SLOT_LABEL, slotOf, slotsFor, uselessFx, withTwins, type Slot, type SlotKey } from './engine/items';
 import { XP_BOOSTS, isOrganizer } from './organisateur';
@@ -391,7 +391,10 @@ function cardHtml(real: CardInstance, opts: { action?: string; disabled?: boolea
   const { ribbon, text } = splitRibbon(fullText);
   // Chaman : une carte Totem montre l'élément de son emplacement (bandeau coloré et pastille).
   const totemEl = def.id.startsWith('totem_') ? TOTEMS[def.id.slice(6)]?.element : undefined;
-  const classes = ['carte', totemEl ? `totem-${totemEl}` : '', opts.disabled ? 'injouable' : '', opts.selected ? 'choisie' : '', opts.panicked ? 'paniquee' : '', unmasked ? 'hallucination' : '', opts.ready && !opts.disabled ? 'prete' : ''].join(' ');
+  // Druide : l'astre d'un Sort (☀ Solaire, ☾ Lunaire) dans le bandeau, et « ⇄ +N » s'il ferait une Bascule.
+  const astre = def.type === 'Sort' && def.classId === 'druide' ? astreOf(card.id) : null;
+  const bascule = !!astre && !!opts.combat && isBascule(opts.combat, card.id);
+  const classes = ['carte', totemEl ? `totem-${totemEl}` : '', astre ? `astre-${astre}` : '', opts.disabled ? 'injouable' : '', opts.selected ? 'choisie' : '', opts.panicked ? 'paniquee' : '', unmasked ? 'hallucination' : '', opts.ready && !opts.disabled ? 'prete' : ''].join(' ');
   return `<button type="button" class="${classes}" ${opts.action ?? ''} ${opts.disabled && opts.reason ? `data-raison="${opts.reason.replace(/"/g, '&quot;')}"` : ''} aria-label="${def.name}${card.upgraded ? ' améliorée' : ''}, coût ${cost}. ${fullText}">
     <img class="cadre px" src="${A(frame)}" alt="">
     <img class="icone px" src="${A(`carte_${card.id}.png`)}" alt="">
@@ -403,7 +406,8 @@ function cardHtml(real: CardInstance, opts: { action?: string; disabled?: boolea
     ${def.shardCost !== undefined && shardCost(opts.combat ?? null, card.id, card.upgraded) !== 0 ? `<span class="cout-rage cout-eclat" title="Éclats d'âme">${shardCost(opts.combat ?? null, card.id, card.upgraded) === 'all' ? 'X' : shardCost(opts.combat ?? null, card.id, card.upgraded)}</span>` : ''}
     <span class="titre ${card.upgraded ? 'ameliore' : ''} ${def.name.length + (card.upgraded ? 1 : 0) > 14 ? 'long' : ''}">${def.name}${card.upgraded ? '+' : ''}</span>
     ${totemEl ? `<span class="pastille-element" title="Totem de ${ELEMENT_NAME[totemEl]}">${ICON_ELEMENT[totemEl]}</span>` : ''}
-    <span class="type" ${ribbon ? `data-type="${def.type}"` : ''}>${totemEl ? `Totem · ${ELEMENT_NAME[totemEl]}` : ribbon ?? `${def.type}${def.school ? ` · ${SCHOOL_LABEL[def.school]}` : ''}`}</span>
+    ${bascule ? (card.id === 'nuee_insectes' ? '<span class="bascule-tag" title="Bascule : DoT +2">⇄ DoT +2</span>' : `<span class="bascule-tag" title="Bascule : +${basculeAmount(opts.combat!)} dégâts">⇄ +${basculeAmount(opts.combat!)}</span>`) : ''}
+    <span class="type" ${ribbon || astre ? `data-type="${def.type}${astre ? ` · ${astre === 'soleil' ? 'Solaire' : 'Lunaire'}` : ''}"` : ''}>${astre ? (astre === 'soleil' ? '☀ ' : '☾ ') : ''}${totemEl ? `Totem · ${ELEMENT_NAME[totemEl]}` : ribbon ?? `${def.type}${def.school ? ` · ${SCHOOL_LABEL[def.school]}` : ''}`}</span>
     <span class="texte ${text.length > 56 ? 'tres-long' : text.length > 42 ? 'long' : ''}"><span>${opts.diffFrom !== undefined ? diffText(opts.diffFrom, text) : cardText(text, opts.hit, opts.block)}</span></span>
   </button>`;
 }
@@ -1357,9 +1361,9 @@ const POWER_LABEL: Record<string, [string, string]> = {
   maitre_pieges: ['Maître des pièges', 'Tes Pièges se déclenchent deux fois'],
   pieges_serie: ['Pièges en série', 'Un Piège se déclenche : pioche 1'],
   epines_druide: ['Épines', 'Tes attaquants subissent des dégâts'],
-  grace_nature: ['Grâce de la nature', 'Sort à 2 énergie ou plus : blocage'],
+  grace_nature: ['Grâce de la nature', 'Chaque Bascule : blocage'],
   puissance_astrale: ['Puissance astrale', 'En Astrale : Sorts +dégâts'],
-  eclipse: ['Éclipse', 'Feu stellaire et Sorts lunaires s\'alternent'],
+  eclipse: ['Éclipse', 'Tes Bascules : +dégâts'],
   convergence: ['Convergence céleste', 'Chaque Sort : dégâts à tous'],
   cuir_epais: ['Cuir épais', 'En Ours : +Robustesse'],
   instinct_protecteur: ['Instinct protecteur', 'Rage gagnée → blocage'],
@@ -1442,8 +1446,6 @@ function playerChips(c: CombatState): string {
   // Druide
   if (c.prowl) chips.push('<span class="chip" title="Prochaine Attaque ×2">Rôder</span>');
   if (c.tigerFury) chips.push(`<span class="chip">Fureur du tigre : +${c.tigerFury}</span>`);
-  if (c.eclipseLunar) chips.push('<span class="chip" title="Prochain Sort lunaire ×2">Éclipse lunaire</span>');
-  if (c.eclipseSolar) chips.push('<span class="chip" title="Feu stellaire coûte 1 de moins">Éclipse solaire</span>');
   if (c.treants?.turns) chips.push(`<span class="chip" title="${c.treants.count} × ${c.treants.dmg} dégâts à ta cible à la fin de tes tours">Sylvains (${c.treants.turns}t)</span>`);
   if (c.tranquility) chips.push(`<span class="chip">Tranquillité (${c.tranquility}t)</span>`);
   if (c.rebirth) chips.push('<span class="chip">Renaissance prête</span>');
@@ -1563,7 +1565,18 @@ function druidResource(c: CombatState): string {
   const why = c.rooted ? ' · enraciné ce tour-ci' : (c.player.debuffs?.lignee ?? 0) > 0 ? ' · forme bloquée' : cost === 0 ? ' · changer est gratuit' : ' · changer coûte 1 énergie';
   return `${gauge}
     <div class="postures formes" role="group" aria-label="Forme">${buttons}</div>
-    <div class="aide-posture"><b>${FORMS[form].short}</b> : ${FORMS[form].text}${why}</div>`;
+    ${form === 'astrale' ? balancierHtml(c) : `<div class="aide-posture"><b>${FORMS[form].short}</b> : ${FORMS[form].text}${why}</div>`}`;
+}
+
+/** Le Balancier de la Forme astrale (maquette A) : le dernier astre, les Bascules vers l'Éclipse, la prochaine Bascule. */
+function balancierHtml(c: CombatState): string {
+  const max = eclipseAt(c);
+  const n = c.bascules ?? 0;
+  const crans = Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'plein' : ''}"></i>`).join('');
+  const next = !c.astre ? 'Joue un Sort ☀ ou ☾' : c.astre === 'soleil' ? 'prochaine Bascule : <b class="lune">☾ Lune</b>' : 'prochaine Bascule : <b class="soleil">☀ Soleil</b>';
+  const done = n >= max && c.eclipseTurn ? ' · Éclipse prête (prochain tour)' : '';
+  const title = `Astrale : ${FORMS.astrale.text} Alterne ☀ Solaire et ☾ Lunaire : chaque Bascule +${basculeAmount(c)} dégâts ; ${max} Bascules = Éclipse (+1 énergie, 1 carte, une fois par tour).`;
+  return `<div class="balancier aide" data-titre="Le Balancier" title="${esc(title)}"><span class="astre ${c.astre === 'soleil' ? 'on' : ''}">☀</span><span class="crans">${crans}</span><span class="astre lune ${c.astre === 'lune' ? 'on' : ''}">☾</span><small>Éclipse ${n}/${max} · ${next}${done}</small></div>`;
 }
 
 /** Les cartes qui posent un Piège. */
@@ -3450,12 +3463,13 @@ function overlayHtml(run: RunState | null): string {
   // Refonte du Paladin (27 novembre 2026) : ses points de talent ont été rendus, on le dit une fois, hors expédition.
   if (!ui.overlay && !run && !tutoActive()) {
     const prof = loadProfile();
-    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.talentBonus || prof.hfIntro) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
+    if ((prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.druideRework || prof.talentRule || prof.talentBonus || prof.hfIntro) && prof.startClass && (!cloud.enabled || (cloud.user && ui.entered))) {
       cloud.notice = [
         prof.paladinRework ? 'Le Paladin a changé : ses Sceaux deviennent la Puissance sacrée, avec trois Auras et des Dépenses. Tes points de talent du Paladin t\'ont été rendus : replace tes talents.' : '',
         prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
         prof.talentBonus ? 'Nouveau : un point de talent de plus à chaque niveau (2 au niveau 1, 10 au niveau 9). Un point t\'attend pour chaque classe : place-le dans l\'écran des talents.' : '',
         prof.pretreRework ? 'Le Prêtre a changé : plus de jauge de Foi ni d\'Insanité. Trois façons de convertir : le Sacré transforme les soins en dégâts, la Discipline les dégâts en Égide, l\'Ombre les dégâts en soins. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
+        prof.druideRework ? 'Le Druide a changé : en Forme astrale, alterne les Sorts ☀ Solaires et ☾ Lunaires. Chaque changement d\'astre est une Bascule (+4 dégâts), 3 Bascules font une Éclipse (+1 énergie, 1 carte). Tes points de talent du Druide t\'ont été rendus : replace tes talents.' : '',
         prof.hfIntro ? `🏆 La guilde tient maintenant tes hauts faits : ${prof.hfIntro} déjà gagné${prof.hfIntro > 1 ? 's' : ''} ! Retrouve-les avec tes records dans le 📜 Carnet.` : '',
       ].filter(Boolean).join('\n\n');
       ui.overlay = 'avis';
@@ -4122,11 +4136,12 @@ function handleClick(ev: MouseEvent): void {
       ui.overlay = null;
       // Refonte du Paladin : le message n'est montré qu'une fois.
       const prof = loadProfile();
-      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.talentRule || prof.talentBonus || prof.hfIntro) {
+      if (prof.paladinRework || prof.pretreRework || prof.demonisteRework || prof.druideRework || prof.talentRule || prof.talentBonus || prof.hfIntro) {
         delete prof.hfIntro;
         delete prof.paladinRework;
         delete prof.pretreRework;
         delete prof.demonisteRework;
+        delete prof.druideRework;
         delete prof.talentRule;
         delete prof.talentBonus;
         saveProfile(prof);

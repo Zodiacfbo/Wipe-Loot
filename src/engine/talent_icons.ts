@@ -88,10 +88,10 @@ export const TALENT_ICONS: Record<string, string> = {
   t_fleche_apaisante: 'carte_dard_paralysant', t_feindre_mort_s: 'carte_ordre_protege',
   instinct_chasseur: 'carte_pieges_serie', survivant: 'carte_sens_aiguises',
   // Druide
-  colere_amelioree: 'carte_colere', lune_ardente: 'carte_feu_de_lune',
-  lumiere_stellaire: 'carte_feu_stellaire', nature_implacable: 'carte_nuee_insectes',
+  maree_haute: 'carte_rayon_lunaire', lune_ardente: 'carte_feu_de_lune',
+  lumiere_stellaire: 'carte_feu_stellaire', cycle_celeste: 'carte_eclipse',
   t_cyclone: 'carte_typhon', t_ecorce: 'carte_ecorce_vive',
-  equilibre_parfait: 'carte_eclipse', nuit_etoilee: 'carte_etoiles_filantes', dr_ferocite: 'carte_laceration', fourrure_epaisse: 'carte_cuir_epais',
+  equilibre_parfait: 'carte_grace_nature', nuit_etoilee: 'carte_etoiles_filantes', dr_ferocite: 'carte_laceration', fourrure_epaisse: 'carte_cuir_epais',
   rage_instinctive: 'carte_rage_frenetique', instinct_predateur: 'carte_forme_felin',
   t_regeneration_sauvage: 'carte_forme_ours', t_instinct_survie_druide: 'carte_enracinement',
   metamorphose_rapide: 'carte_instinct_sauvage', peau_fauve: 'carte_cuir_epais', dr_soins_ameliores: 'carte_toucher_guerisseur', ecorce_naturelle: 'carte_garde_sylvestre',
@@ -186,10 +186,8 @@ export const TALENT_REFS: Record<string, { cards?: string[]; spells?: string[] }
   h_reflexes: { cards: ['desengagement'] },
   piegeur_ne: { cards: ['piege_explosif'] },
   // Druide
-  colere_amelioree: { cards: ['colere'] },
   lune_ardente: { cards: ['feu_de_lune'] },
   lumiere_stellaire: { cards: ['feu_stellaire'] },
-  equilibre_parfait: { cards: ['eclipse'] },
   instinct_predateur: { cards: ['forme_felin'] },
   renouveau_ameliore: { cards: ['renouveau', 'retablissement'] },
   // Chaman

@@ -4,7 +4,7 @@
 import { CARDS, energyCost, seenId } from '../../src/engine/cards';
 import { FULL_RAGE, canPlayCard, canUseSpell, cardNeedsTarget, changeForm, changePosture, choosePet, endTurn, fullRageReady, playCard, useSpell } from '../../src/engine/combat';
 import { trapTargetBlock } from '../../src/engine/chasseur';
-import { FORM_IDS, canShift } from '../../src/engine/druide';
+import { FORM_IDS, canShift, isBascule } from '../../src/engine/druide';
 import type { AuraId, FormId, Posture } from '../../src/engine/types';
 import { AURA_IDS, auraChangeCost, canChangeAura, changeAura, isPaladin } from '../../src/engine/paladin';
 import { ENEMIES } from '../../src/engine/enemies';
@@ -218,12 +218,13 @@ function druidValue(c: CombatState): number {
   const big = c.enemies.some((e) => !e.dead && (ENEMIES[e.defId].elite || ENEMIES[e.defId].boss));
   let v = (c.bearRage ?? 0) * 1 + (c.catCombo ?? 0) * 2.5 + (c.prowl ? 5 : 0) + (c.tigerFury ?? 0) * 1.5
     + (c.treants?.turns ? c.treants.dmg * c.treants.count * c.treants.turns * 0.8 : 0) + (c.tranquility ?? 0) * 10
-    + (c.rebirth && big ? 12 : 0) + (c.eclipseLunar || c.eclipseSolar ? 3 : 0);
+    + (c.rebirth && big ? 12 : 0) + (c.form === 'astrale' ? (c.bascules ?? 0) * 2 : 0); // le Balancier : les Bascules vers l'Éclipse
   // Les cartes en main qui se jouent au juste prix dans la forme actuelle.
   for (const k of c.hand) {
     const d = CARDS[k.id];
     if (d.form && d.form === c.form) v += 3;
     if (c.form === 'astrale' && d.type === 'Sort') v += 1;
+    if (d.type === 'Sort' && isBascule(c, k.id)) v += 1.5; // une Bascule en main pour la suite
     if (c.form === 'felin' && d.type === 'Attaque') v += 1;
   }
   return v;

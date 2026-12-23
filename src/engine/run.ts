@@ -2,6 +2,7 @@
 import { CARDS, rewardPool } from './cards';
 import { classInfo } from './classes';
 import { createCombat, riseFromFall } from './combat';
+import { setForm } from './druide';
 import { type Encounter } from './enemies';
 import { EXPEDITIONS, actDef, chapterName, expeditionOf, lastActOf, type Expedition } from './acts';
 import { BLESSINGS, EVENTS, HIDDEN_FIGHTS, ownsChoice, tradeable } from './events';
@@ -491,6 +492,12 @@ export function startEncounter(run: RunState, encounter: Encounter): void {
   // Guerrier : le combat commence dans la posture de l'arbre principal.
   if (run.classId === 'guerrier') run.combat.player.posture = startPosture(run.talents ?? []);
   if (run.classId === 'paladin') run.combat.aura = startAura(run.talents ?? []);
+  // Druide : avec l'Équilibre en arbre principal, le combat commence en Forme astrale (le premier changement reste gratuit).
+  if (run.classId === 'druide' && mainTree('druide', run.talents ?? []) === 'equilibre') {
+    setForm(run.combat, 'astrale');
+    run.combat.formStartFree = true;
+    run.combat.log = run.combat.log.filter((l) => !l.startsWith('Tu prends la forme astrale'));
+  }
   const braise = run.combat.gear?.flamePuissance ?? 0; // Braise du Souverain
   if (braise && run.wipesLeft > 0) {
     run.combat.player.puissance += braise * run.wipesLeft;
