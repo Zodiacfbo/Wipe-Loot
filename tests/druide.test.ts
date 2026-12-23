@@ -256,11 +256,11 @@ describe('le Balancier (Forme astrale)', () => {
     const before = lost(c), block = c.player.block;
     play(c, 'feu_de_lune');
     expect(lost(c) - before).toBe(5 + 3 + 4 + 4 + 2);
-    expect(c.player.block - block).toBe(3 + 1); // +1 : la Robustesse de la Forme astrale
+    expect(c.player.block - block).toBe(3 + 2); // +2 : la Robustesse de la Forme astrale
     const energy = c.player.energy, b2 = c.player.block;
     play(c, 'colere'); // 2ᵉ Bascule : Éclipse avec Cycle céleste, 6 blocage avec Équilibre parfait
     expect(c.player.energy).toBe(energy - 1 + 1);
-    expect(c.player.block - b2).toBe(3 + 1 + 6 + 1);
+    expect(c.player.block - b2).toBe(3 + 2 + 6 + 2);
   });
 
   it('l\'Équilibre en arbre principal : départ en Forme astrale, 2 Feu de lune au lieu de 2 Colère', () => {

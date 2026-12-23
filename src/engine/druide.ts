@@ -12,7 +12,7 @@ export const FORMS: Record<FormId, { name: string; short: string; text: string }
   normale: { name: 'Forme normale', short: 'Normale', text: 'Tes soins rendent +3 PV.' },
   ours: { name: 'Forme d\'ours', short: 'Ours', text: '+3 Robustesse. Rage : +1 quand tu es attaqué et à chaque Attaque d\'Ours.' },
   felin: { name: 'Forme de félin', short: 'Félin', text: 'Tes Attaques +2 dégâts. Points de combo (0 à 5).' },
-  astrale: { name: 'Forme astrale', short: 'Astrale', text: 'Tes Sorts +3 dégâts. +1 Robustesse.' },
+  astrale: { name: 'Forme astrale', short: 'Astrale', text: 'Tes Sorts +3 dégâts. +2 Robustesse.' },
 };
 export const FORM_IDS = Object.keys(FORMS) as FormId[];
 
@@ -24,7 +24,7 @@ export function isDruid(c: CombatState): boolean {
 /** La Robustesse donnée par une forme (Cuir épais renforce l'Ours). */
 function formRobustesse(c: CombatState, form: FormId): number {
   if (form === 'ours') return 3 + power(c, 'cuir_epais');
-  if (form === 'astrale') return 1;
+  if (form === 'astrale') return 2;
   return 0;
 }
 
