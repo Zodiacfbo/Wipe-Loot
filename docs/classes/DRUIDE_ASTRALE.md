@@ -55,7 +55,7 @@ Les autres cartes (Compétences, Pouvoirs, Attaques) n'ont pas d'astre et ne tou
 
 - **Le bandeau** de chaque Sort : « ☀ Solaire » (or) ou « ☾ Lunaire » (bleu) ; le tag de forme reste lisible à l'appui long.
 - **La carte qui basculerait brille** (comme les autres classes, `cardReady` dans `hints.ts`), avec « ⇄ +4 » au-dessus ; l'aperçu des dégâts montre déjà le chiffre corrigé.
-- **La jauge** : maquette **A conseillée** (sous les boutons de forme : ☀ ◆◆◇ ☾ et « prochaine Bascule : Lune »), à confirmer ; B (médaillon à côté de l'énergie) et C (arc au-dessus du héros) écartées sauf avis contraire.
+- **La jauge** : **maquette A retenue** (21 décembre 2026) : sous les boutons de forme, à la place de la phrase d'aide de la forme : ☀ ◆◆◇ ☾ et « prochaine Bascule : Lune ». Écartées : B (médaillon à côté de l'énergie) et C (arc au-dessus du héros).
 - **Mots-clés** (`keywords.ts`) : Solaire, Lunaire, Bascule, Éclipse.
 - La pastille « Éclipse lunaire / solaire » actuelle disparaît (remplacée par la jauge).
 
@@ -112,7 +112,7 @@ Puis la grille habituelle (`difficulte.sim`, 4, 7 et 10 points) pour vérifier q
 
 1. **Moteur** (`druide.ts`, `types.ts`) : astre des Sorts (`SOLAR`, `LUNAR`), `c.astre` (dernier astre), `c.bascules` (compteur), `c.eclipseTurn` (une Éclipse par tour) ; Bascule dans `druidDamageBonus` (et DoT pour Nuée), Éclipse dans `afterDruidCard` ; retrait de `eclipseLunar`, `eclipseSolar` et de la réduction du Feu stellaire par l'Éclipse ; forme de départ selon l'arbre principal (`run.ts`) ; `starterSwaps` de l'Équilibre (`classes.ts`).
 2. **Cartes et talents** (`cards_druide.ts`, `talents.ts`, `items.ts` : clés `basculeBonus`, `eclipseAfter`, `eclipseBlock`), `talent_icons.ts` (icônes et rappels des deux nouveaux talents), `RENAMED_TALENTS` et profil (`save.ts`).
-3. **Interface** (`ui.ts`, `style.css`) : bandeaux ☀/☾, carte qui brille (`hints.ts`), jauge (maquette retenue), mots-clés, retrait de la pastille Éclipse ; tuto du Druide (`CLASS_STEPS` dans `tuto.ts`, vérifier avec `TUTO=1 npm run e2e`).
+3. **Interface** (`ui.ts`, `style.css`) : bandeaux ☀/☾, carte qui brille (`hints.ts`), jauge (maquette A), mots-clés, retrait de la pastille Éclipse ; tuto du Druide (`CLASS_STEPS` dans `tuto.ts`, vérifier avec `TUTO=1 npm run e2e`).
 4. **Bot** (`bot.ts`) : valeur d'une Bascule et du compteur d'Éclipse dans `evaluate()` (sinon il joue dans le désordre) ; profils Astrale seule dans les sondes.
 5. **Tests** : `tests/druide.test.ts` (Bascule, pas de Bascule hors Astrale, Éclipse à 3 et une par tour, Nuée +2 DoT, forme de départ, paquet de départ, conversion des talents), puis la mesure.
 6. **Docs** : `DRUIDE.md` (sections 5.2, 7.1, « Ce qui est en jeu »), `EQUILIBRAGE.md`, une entrée dans `NOTES` à la publication.
@@ -121,7 +121,6 @@ Pas de nouvelle carte ni de nouveau sprite ; pas de changement de sauvegarde de 
 
 ## 10. Questions ouvertes
 
-1. **L'affichage** : maquette A, B ou C (A conseillée).
-2. **La Bascule hors Astrale** : aucune (proposé), ou la moitié.
-3. **Le soin de la Lune** (§4.5) : de côté, sauf si la mesure le demande.
-4. Dans le même chantier ou après : **Renaissance passive** et **Farouche coupé 🐻/🐱** avec deux épiques (fiche §13), mesurés ensemble pour ne relancer le bot qu'une fois.
+1. **La Bascule hors Astrale** : aucune (proposé), ou la moitié.
+2. **Le soin de la Lune** (§4.5) : de côté, sauf si la mesure le demande.
+3. Dans le même chantier ou après : **Renaissance passive** et **Farouche coupé 🐻/🐱** avec deux épiques (fiche §13), mesurés ensemble pour ne relancer le bot qu'une fois.
