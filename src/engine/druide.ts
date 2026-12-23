@@ -1,6 +1,6 @@
 // Les mécaniques du Druide : les quatre formes, la rage de l'Ours, le combo du Félin, les soins de la sève.
 // Référence : docs/classes/DRUIDE.md (§2 et §3)
-import { damageEnemy, drawCards, fx, gainBlock, livingEnemies, log, power } from './actions';
+import { damageEnemy, drawCards, fx, gainBlock, healPlayer, livingEnemies, log, power } from './actions';
 import { random } from './rng';
 import { hfForm } from './hftrack';
 import type { CombatState, EnemyState, FormId } from './types';
@@ -151,6 +151,8 @@ const LUNAR = new Set(['feu_de_lune', 'eclat_lunaire', 'rayon_lunaire', 'nuee_in
 /** La Bascule de base, et le nombre de Bascules pour une Éclipse. */
 export const BASCULE = 4;
 export const ECLIPSE_AT = 3;
+/** Une Bascule vers la Lune soigne (« la Lune apaise »). */
+export const LUNE_SOIN = 2;
 
 /** L'astre d'une carte du Druide (seulement ses Sorts). */
 export function astreOf(id: string): Astre | null {
@@ -185,6 +187,7 @@ function balancierAfter(c: CombatState, id: string): void {
   if (!a) return;
   if (isBascule(c, id)) {
     if (power(c, 'grace_nature')) gainBlock(c, power(c, 'grace_nature'), false);
+    if (a === 'lune') healPlayer(c, LUNE_SOIN); // la Lune apaise
     c.bascules = Math.min(eclipseAt(c), (c.bascules ?? 0) + 1);
     if (c.bascules >= eclipseAt(c) && !c.eclipseTurn) {
       // L'Éclipse : +1 énergie, 1 carte, une fois par tour (Équilibre parfait : du blocage en plus).

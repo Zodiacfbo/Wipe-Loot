@@ -406,7 +406,7 @@ function cardHtml(real: CardInstance, opts: { action?: string; disabled?: boolea
     ${def.shardCost !== undefined && shardCost(opts.combat ?? null, card.id, card.upgraded) !== 0 ? `<span class="cout-rage cout-eclat" title="Éclats d'âme">${shardCost(opts.combat ?? null, card.id, card.upgraded) === 'all' ? 'X' : shardCost(opts.combat ?? null, card.id, card.upgraded)}</span>` : ''}
     <span class="titre ${card.upgraded ? 'ameliore' : ''} ${def.name.length + (card.upgraded ? 1 : 0) > 14 ? 'long' : ''}">${def.name}${card.upgraded ? '+' : ''}</span>
     ${totemEl ? `<span class="pastille-element" title="Totem de ${ELEMENT_NAME[totemEl]}">${ICON_ELEMENT[totemEl]}</span>` : ''}
-    ${bascule ? (card.id === 'nuee_insectes' ? '<span class="bascule-tag" title="Bascule : DoT +2">⇄ DoT +2</span>' : `<span class="bascule-tag" title="Bascule : +${basculeAmount(opts.combat!)} dégâts">⇄ +${basculeAmount(opts.combat!)}</span>`) : ''}
+    ${bascule ? (card.id === 'nuee_insectes' ? '<span class="bascule-tag" title="Bascule : DoT +2, soigne 2 PV">⇄ DoT +2 · ❤2</span>' : `<span class="bascule-tag" title="Bascule : +${basculeAmount(opts.combat!)} dégâts${astre === 'lune' ? ', soigne 2 PV' : ''}">⇄ +${basculeAmount(opts.combat!)}${astre === 'lune' ? ' · ❤2' : ''}</span>`) : ''}
     <span class="type" ${ribbon || astre ? `data-type="${def.type}${astre ? ` · ${astre === 'soleil' ? 'Solaire' : 'Lunaire'}` : ''}"` : ''}>${astre ? (astre === 'soleil' ? '☀ ' : '☾ ') : ''}${totemEl ? `Totem · ${ELEMENT_NAME[totemEl]}` : ribbon ?? `${def.type}${def.school ? ` · ${SCHOOL_LABEL[def.school]}` : ''}`}</span>
     <span class="texte ${text.length > 56 ? 'tres-long' : text.length > 42 ? 'long' : ''}"><span>${opts.diffFrom !== undefined ? diffText(opts.diffFrom, text) : cardText(text, opts.hit, opts.block)}</span></span>
   </button>`;
@@ -1575,7 +1575,7 @@ function balancierHtml(c: CombatState): string {
   const crans = Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'plein' : ''}"></i>`).join('');
   const next = !c.astre ? 'Joue un Sort ☀ ou ☾' : c.astre === 'soleil' ? 'prochaine Bascule : <b class="lune">☾ Lune</b>' : 'prochaine Bascule : <b class="soleil">☀ Soleil</b>';
   const done = n >= max && c.eclipseTurn ? ' · Éclipse prête (prochain tour)' : '';
-  const title = `Astrale : ${FORMS.astrale.text} Alterne ☀ Solaire et ☾ Lunaire : chaque Bascule +${basculeAmount(c)} dégâts ; ${max} Bascules = Éclipse (+1 énergie, 1 carte, une fois par tour).`;
+  const title = `Astrale : ${FORMS.astrale.text} Alterne ☀ Solaire et ☾ Lunaire : chaque Bascule +${basculeAmount(c)} dégâts (vers la Lune : soigne aussi 2 PV) ; ${max} Bascules = Éclipse (+1 énergie, 1 carte, une fois par tour).`;
   return `<div class="balancier aide" data-titre="Le Balancier" title="${esc(title)}"><span class="astre ${c.astre === 'soleil' ? 'on' : ''}">☀</span><span class="crans">${crans}</span><span class="astre lune ${c.astre === 'lune' ? 'on' : ''}">☾</span><small>Éclipse ${n}/${max} · ${next}${done}</small></div>`;
 }
 
@@ -3469,7 +3469,7 @@ function overlayHtml(run: RunState | null): string {
         prof.talentRule ? 'Nouvelle règle des talents : un arbre principal (jusqu\'à 7 points) et un arbre secondaire (3 points au plus), pas de troisième. Les talents en trop t\'ont été retirés et les points rendus : replace-les.' : '',
         prof.talentBonus ? 'Nouveau : un point de talent de plus à chaque niveau (2 au niveau 1, 10 au niveau 9). Un point t\'attend pour chaque classe : place-le dans l\'écran des talents.' : '',
         prof.pretreRework ? 'Le Prêtre a changé : plus de jauge de Foi ni d\'Insanité. Trois façons de convertir : le Sacré transforme les soins en dégâts, la Discipline les dégâts en Égide, l\'Ombre les dégâts en soins. Tes points de talent du Prêtre t\'ont été rendus : replace tes talents.' : '',
-        prof.druideRework ? 'Le Druide a changé : en Forme astrale, alterne les Sorts ☀ Solaires et ☾ Lunaires. Chaque changement d\'astre est une Bascule (+4 dégâts), 3 Bascules font une Éclipse (+1 énergie, 1 carte). Tes points de talent du Druide t\'ont été rendus : replace tes talents.' : '',
+        prof.druideRework ? 'Le Druide a changé : en Forme astrale, alterne les Sorts ☀ Solaires et ☾ Lunaires. Chaque changement d\'astre est une Bascule (+4 dégâts, et 2 PV soignés vers la Lune), 3 Bascules font une Éclipse (+1 énergie, 1 carte). Tes points de talent du Druide t\'ont été rendus : replace tes talents.' : '',
         prof.hfIntro ? `🏆 La guilde tient maintenant tes hauts faits : ${prof.hfIntro} déjà gagné${prof.hfIntro > 1 ? 's' : ''} ! Retrouve-les avec tes records dans le 📜 Carnet.` : '',
       ].filter(Boolean).join('\n\n');
       ui.overlay = 'avis';

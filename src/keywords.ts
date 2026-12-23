@@ -41,7 +41,7 @@ export const KEYWORDS: Keyword[] = [
   { name: 'Démoralisé', words: ['Démoralisé', 'Démoralisée', 'Démoralisés', 'Démoralisées'], text: 'Inflige 25 % de dégâts en moins. Le nombre indique les tours restants.' },
   { name: 'Ralenti', words: ['Ralenti', 'Ralentie', 'Ralentis', 'Ralenties'], text: 'Gagne 25 % de blocage en moins. Le nombre indique les tours restants.' },
   { name: 'Pleine rage', words: ['pleine rage', 'Pleine rage'], text: 'Guerrier : à rage maximale, ta prochaine Attaque qui blesse vide ta rage. Combat : +6 dégâts. Berserker : +3, et la moitié du coup touche les autres ennemis. Défensive : +8 blocage.' },
-  { name: 'Bascule', words: ['Bascule', 'Bascules'], text: 'Druide, en Forme astrale : un Sort ☀ Solaire après un ☾ Lunaire, ou l\'inverse. Il inflige +4 dégâts (un DoT seul : +2). 3 Bascules font une Éclipse.' },
+  { name: 'Bascule', words: ['Bascule', 'Bascules'], text: 'Druide, en Forme astrale : un Sort ☀ Solaire après un ☾ Lunaire, ou l\'inverse. Il inflige +4 dégâts (un DoT seul : +2) ; vers la Lune, il soigne aussi 2 PV. 3 Bascules font une Éclipse.' },
   { name: 'Éclipse', words: ['l\'Éclipse', 'une Éclipse', 'chaque Éclipse', 'Chaque Éclipse'], text: 'Druide : après 3 Bascules, +1 énergie et 1 carte piochée. Une fois par tour.' },
   { name: 'Solaire', words: ['Solaire', 'Solaires'], text: 'Druide : Colère, Feu stellaire, Étoiles filantes, Typhon, Ouragan (☀). Les alterner avec les Sorts Lunaires fait des Bascules.' },
   { name: 'Lunaire', words: ['Lunaire', 'Lunaires'], text: 'Druide : Feu de lune, Éclat lunaire, Rayon lunaire, Nuée d\'insectes (☾). Les alterner avec les Sorts Solaires fait des Bascules.' },

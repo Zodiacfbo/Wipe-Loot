@@ -195,12 +195,15 @@ describe('le Balancier (Forme astrale)', () => {
     expect(lost(c)).toBe(7 + 3);
     expect(c.astre).toBe('soleil');
     let before = lost(c);
+    c.player.hp = 60;
     play(c, 'feu_de_lune'); // ☾ après ☀ : Bascule
     expect(lost(c) - before).toBe(5 + 3 + 4);
+    expect(c.player.hp).toBe(62); // la Lune apaise : 2 PV
     expect(c.bascules).toBe(1);
     before = lost(c);
-    play(c, 'colere'); // ☀ après ☾ : Bascule
+    play(c, 'colere'); // ☀ après ☾ : Bascule (pas de soin vers le Soleil)
     expect(lost(c) - before).toBe(7 + 3 + 4);
+    expect(c.player.hp).toBe(62);
     expect(c.bascules).toBe(2);
   });
 

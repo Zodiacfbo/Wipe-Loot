@@ -94,7 +94,7 @@ export const CLASS_STEPS: Record<string, TutoStep[]> = {
     { cible: ['.formes'], icone: 'instinct_sauvage', texte: 'Ton **arbre principal** choisit ta forme de départ. En changer coûte 1 énergie (gratuit au premier tour, avant de jouer une carte).' },
     { cible: ['.formes'], icone: 'coup_de_griffe', texte: '**Ours** : robuste, gagne de la rage. **Félin** : Attaques plus fortes et points de combo. **Astrale** : Sorts plus forts. Quitter une forme fait perdre sa **rage** ou son **combo**.' },
     { cible: ['.main'], icone: 'griffure', texte: 'Une carte Ours, Félin ou Astrale coûte **1 de plus** hors de sa forme.' },
-    { cible: ['.balancier', '.formes'], icone: 'eclipse', texte: 'En Astrale, alterne les Sorts **☀ Solaires** et **☾ Lunaires** : chaque **Bascule** inflige +4 dégâts, et 3 Bascules font une **Éclipse** (+1 énergie, 1 carte).' },
+    { cible: ['.balancier', '.formes'], icone: 'eclipse', texte: 'En Astrale, alterne les Sorts **☀ Solaires** et **☾ Lunaires** : chaque **Bascule** inflige +4 dégâts (et soigne 2 PV vers la Lune), et 3 Bascules font une **Éclipse** (+1 énergie, 1 carte).' },
   ],
 };
 
