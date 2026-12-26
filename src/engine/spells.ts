@@ -913,6 +913,7 @@ export function lootSpells(classId = 'guerrier'): string[] {
   const start = new Set(['charge', 'contresort', 'pacte_de_sang', 'egide_sacree', 'sprint', 'jugement', 'tir_arcanique', 'seve_vitale', 'choc_tellurique']);
   // Les sorts retirés (gardés pour les expéditions en cours) ne tombent plus en butin.
   start.add('focalisation_interieure');
+  start.add('renaissance'); // devenue un talent passif (26 décembre 2026)
   return Object.keys(SPELLS).filter((id) => spellClass(id) === classId && !start.has(id) && !TALENT_SPELLS.has(id));
 }
 

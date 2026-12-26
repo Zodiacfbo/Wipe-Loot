@@ -178,6 +178,7 @@ export function createCombat(
   p.puissance += gear.startPuissance ?? 0;
   p.robustesse += gear.startRobustesse ?? 0;
   p.block += gear.startBlock ?? 0;
+  if (gear.rebirth) c.rebirth = true; // Renaissance : passive depuis le 26 décembre 2026
   p.energy += gear.firstTurnEnergy ?? 0;
   gainRage(c, gear.startRage ?? 0);
   if (gear.startCharges) gainCharges(c, gear.startCharges); // Subtilité arcanique

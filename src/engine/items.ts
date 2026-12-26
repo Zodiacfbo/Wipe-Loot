@@ -210,6 +210,7 @@ export interface ItemEffects {
   basculeBonus?: number; // Marée haute : tes Bascules +X dégâts
   eclipseAfter?: number; // Cycle céleste : l'Éclipse après X Bascules
   eclipseBlock?: number; // Équilibre parfait : chaque Éclipse donne X blocage
+  rebirth?: number; // Renaissance (passive) : une fois par combat, à 0 PV, reviens à 40 %
   moonfireBonus?: number; // Feu de lune +X dégâts par tour
   starfireDiscount?: number; // une fois par tour, Feu stellaire coûte 1 de moins
   feralBonus?: number; // tes Attaques [Ours] et [Félin] +X dégâts
@@ -768,7 +769,7 @@ KEY_CLASSES.allyBonus = ['demoniste', 'chasseur', 'chaman']; // familier, compag
 KEY_CLASSES.freePact = ['demoniste'];
 for (const k of ['compBonus', 'compBleed', 'compOpening', 'packFree', 'shotBonus', 'markBonus', 'fatalBonus', 'hunterFirstFree', 'trapBonus', 'disengageBonus', 'startTrap', 'trapEnergy', 'cordeAnciens'] as const) KEY_CLASSES[k] = ['chasseur'];
 KEY_CLASSES.dotDuration = ['demoniste', 'pretre', 'druide'];
-for (const k of ['basculeBonus', 'eclipseAfter', 'eclipseBlock', 'moonfireBonus', 'starfireDiscount', 'feralBonus', 'bearEnterRage', 'rageBlock', 'catEnterCombo', 'freeShift', 'freeShiftAll', 'renewBonus', 'harmony'] as const) KEY_CLASSES[k] = ['druide'];
+for (const k of ['basculeBonus', 'eclipseAfter', 'eclipseBlock', 'rebirth', 'moonfireBonus', 'starfireDiscount', 'feralBonus', 'bearEnterRage', 'rageBlock', 'catEnterCombo', 'freeShift', 'freeShiftAll', 'renewBonus', 'harmony'] as const) KEY_CLASSES[k] = ['druide'];
 KEY_CLASSES.dotBonus = ['demoniste'];
 KEY_CLASSES.dotShard = ['demoniste'];
 

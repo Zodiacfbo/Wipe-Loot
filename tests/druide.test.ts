@@ -129,11 +129,11 @@ describe('les cartes et les sorts', () => {
     expect(c.player.hp).toBe(46);
   });
 
-  it('Sève vitale : +2 énergie ; Renaissance relève à 40 %', () => {
-    const c = fight(['lieutenant'], [], {}, ['seve_vitale', 'renaissance']);
+  it('Sève vitale : +2 énergie ; Renaissance (passive) relève à 40 %', () => {
+    const c = fight(['lieutenant'], [], { rebirth: 1 }, ['seve_vitale']);
     spell(c, 'seve_vitale');
     expect(c.player.energy).toBe(12);
-    spell(c, 'renaissance');
+    expect(c.rebirth).toBe(true); // prête dès le début du combat, sans rien lancer
     c.player.hp = 1;
     c.player.block = 0;
     endTurn(c);
@@ -291,6 +291,14 @@ describe('la sauvegarde du Balancier', () => {
     const run = newRun(1, null, [], 0, 'druide');
     const m = migrate({ ...run, talents: ['colere_amelioree', 'nature_implacable', 'equilibre_parfait'] } as unknown as Record<string, unknown>)!;
     expect(m.talents).toEqual(['maree_haute', 'cycle_celeste', 'equilibre_parfait']);
+  });
+
+  it('Renaissance devient passive : le sort quitte la barre et la réserve d\'une expédition en cours', () => {
+    const run = newRun(1, null, ['t_renaissance'], 0, 'druide');
+    expect(run.spells).not.toContain('renaissance');
+    const m = migrate({ ...run, spells: ['seve_vitale', 'renaissance'], spellReserve: ['renaissance'] } as unknown as Record<string, unknown>)!;
+    expect(m.spells).toEqual(['seve_vitale']);
+    expect(m.spellReserve).toEqual([]);
   });
 
   it('les points du Druide sont rendus s\'il en avait dans l\'Équilibre, avec un message', () => {
