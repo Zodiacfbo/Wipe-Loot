@@ -187,7 +187,6 @@ export const TALENT_REFS: Record<string, { cards?: string[]; spells?: string[] }
   piegeur_ne: { cards: ['piege_explosif'] },
   // Druide
   lune_ardente: { cards: ['feu_de_lune'] },
-  lumiere_stellaire: { cards: ['feu_stellaire'] },
   instinct_predateur: { cards: ['forme_felin'] },
   renouveau_ameliore: { cards: ['renouveau', 'retablissement'] },
   // Chaman

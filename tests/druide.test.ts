@@ -263,6 +263,19 @@ describe('le Balancier (Forme astrale)', () => {
     expect(c.player.block - b2).toBe(3 + 2 + 6 + 2);
   });
 
+  it('Lumière stellaire : le premier Sort Solaire du tour coûte 1 de moins, Convergence inflige 3', () => {
+    const c = fight(['lieutenant'], ['convergence', 'colere', 'etoiles_filantes', 'feu_de_lune'], { starfireDiscount: 1 });
+    changeForm(c, 'astrale');
+    play(c, 'convergence');
+    const e0 = c.player.energy;
+    play(c, 'colere'); // Solaire : 1 − 1 = 0
+    expect(c.player.energy).toBe(e0);
+    const e1 = c.player.energy;
+    play(c, 'etoiles_filantes'); // 2ᵉ Solaire du tour : plein tarif
+    expect(c.player.energy).toBe(e1 - 1);
+    expect(c.powers?.convergence).toBe(3);
+  });
+
   it('l\'Équilibre en arbre principal : départ en Forme astrale, 2 Feu de lune au lieu de 2 Colère', () => {
     const tal = talentIds({ ...emptyAlloc('druide'), equilibre: ['A', 'A'] }, 'druide');
     const run = newRun(1, null, tal, 0, 'druide');

@@ -409,13 +409,13 @@ export const DRUIDE_TREES: TreeDef[] = [
   {
     id: 'equilibre', name: 'Équilibre', theme: 'La forme astrale',
     tiers: [
-      [t('maree_haute', 'Marée haute', 'Tes Bascules infligent +2 dégâts de plus.', { fx: { basculeBonus: 2 } }),
+      [t('maree_haute', 'Marée haute', 'Tes Bascules infligent +3 dégâts de plus.', { fx: { basculeBonus: 3 } }),
         t('lune_ardente', 'Lune ardente', 'Feu de lune inflige +1 dégât par tour.', { fx: { moonfireBonus: 1 } })],
-      [t('lumiere_stellaire', 'Lumière stellaire', 'Une fois par tour, Feu stellaire coûte 1 de moins.', { fx: { starfireDiscount: 1 } }),
+      [t('lumiere_stellaire', 'Lumière stellaire', 'Ton premier Sort ☀ Solaire de chaque tour coûte 1 de moins.', { fx: { starfireDiscount: 1 } }),
         t('cycle_celeste', 'Cycle céleste', 'L\'Éclipse arrive après 2 Bascules au lieu de 3.', { fx: { eclipseAfter: 2 } })],
       [t('t_cyclone', 'Cyclone', 'Ajoute ce sort à ta barre (1 énergie) : Contrôle 2 tours, Interruption contre un boss.', { spell: 'cyclone' }),
         t('t_ecorce', 'Écorce', 'Ajoute ce sort à ta barre : −30 % de dégâts subis jusqu\'à ton prochain tour.', { spell: 'ecorce' })],
-      [t('equilibre_parfait', 'Équilibre parfait', 'Chaque Éclipse te donne aussi 6 blocage.', { fx: { eclipseBlock: 6 } }),
+      [t('equilibre_parfait', 'Équilibre parfait', 'Chaque Éclipse te donne aussi 8 blocage.', { fx: { eclipseBlock: 8 } }),
         t('nuit_etoilee', 'Nuit étoilée', 'En forme Astrale, tes Sorts infligent +2 dégâts.', { fx: { starNight: 2 } })],
       [t('t_convergence', 'Convergence céleste', 'Carte épique : un exemplaire dans ton paquet de départ.', { card: 'convergence' })],
     ],

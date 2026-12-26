@@ -211,6 +211,7 @@ export function afterDruidCard(c: CombatState, def: { type: string; id: string; 
     if (dealt) c.prowl = false;
   }
   if (def.type === 'Sort') {
+    if (c.gear?.starfireDiscount && SOLAR.has(def.id)) c.starfireUsed = true;
     balancierAfter(c, def.id); // le Balancier : Bascule, Éclipse, nouvel astre
     if (power(c, 'convergence') && c.phase === 'player') {
       for (const e of livingEnemies(c)) {
@@ -226,9 +227,8 @@ export function afterDruidCard(c: CombatState, def: { type: string; id: string; 
 export function druidCostDelta(c: CombatState, id: string, form: FormId | undefined): number {
   if (!isDruid(c)) return 0;
   let d = form && c.form !== form ? 1 : 0;
-  if (id === 'feu_stellaire') {
-    if (c.gear?.starfireDiscount && !c.starfireUsed) d -= 1;
-  }
+  // Lumière stellaire : ton premier Sort Solaire de chaque tour coûte 1 de moins.
+  if (c.gear?.starfireDiscount && !c.starfireUsed && SOLAR.has(id)) d -= 1;
   return d;
 }
 

@@ -146,7 +146,6 @@ const LIST: DruidCard[] = [
     id: 'feu_stellaire', name: 'Feu stellaire', type: 'Sort', form: 'astrale', rarity: 'commune', cost: 2, needsTarget: true, icon: 'feu',
     text: (up) => `Astrale : inflige ${up ? 22 : 17} dégâts.`,
     play: (ctx) => {
-      if (ctx.c.gear?.starfireDiscount) ctx.c.starfireUsed = true;
       hit(ctx, ctx.up ? 22 : 17);
     },
   },
@@ -233,8 +232,8 @@ const LIST: DruidCard[] = [
   },
   {
     id: 'convergence', name: 'Convergence céleste', type: 'Pouvoir', rarity: 'epique', cost: 1, costUp: 0, needsTarget: false, icon: 'pouvoir',
-    text: () => 'Chaque fois que tu joues un Sort, inflige 4 dégâts à tous les ennemis.',
-    play: (ctx) => powerCard(ctx, 'convergence', 4, 'Convergence céleste'),
+    text: () => 'Chaque fois que tu joues un Sort, inflige 3 dégâts à tous les ennemis.',
+    play: (ctx) => powerCard(ctx, 'convergence', 3, 'Convergence céleste'),
   },
 
   // --- Arbre Combat farouche : l'Ours ---
