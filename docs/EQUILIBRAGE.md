@@ -1370,3 +1370,23 @@ Bot moyen, difficulté 0, 60 runs par ligne (**± 13 points**), un seul arbre re
 | Équilibre 4 + Restauration 2 (build du banc) | 45 % | 100 % | 4,4 |
 
 Constat : **l'Astrale est l'arbre faible avec peu de points** (10-12 % à 4 points contre 42 % pour Farouche et Restauration) ; elle ne rattrape qu'avec la carte épique (Convergence céleste). Ses paliers 1 à 4 sont des bonus de chiffres qui n'apportent presque rien, et le paquet de départ n'a aucun Sort lunaire. Le faible score du banc (Druide Équi/Resto) venait de là, pas de la Restauration. Piste : le Balancier et un échange de départ pour l'Équilibre (fiche du Druide §13).
+
+## 42. Druide : le Balancier de l'Astrale (26 décembre 2026)
+
+Sonde jetable (chaque arbre seul, difficulté 0, 60 runs, ± 13 points), mêmes graines que le §41. Cibles : Astrale 2 points 15-25 %, 4 points 35-45 %, 7 points 50-60 %.
+
+| Build | §41 (avant) | Balancier | + Lune qui soigne | + Robustesse 2 | **+ Convergence 3, paliers relevés (retenu)** |
+|---|---|---|---|---|---|
+| Astrale 2 points (A,A) | 7 % | 15 % | 10 % | 22 % | **18 %** |
+| Astrale 2 points (B,B) | — | 10 % | 10 % | 12 % | **12 %** |
+| Astrale 4 points (A,A,B,A) | 10-12 % | 5 % | 7 % | 25 % | **37 %** |
+| Astrale 4 points (A,B,B,B) | — | 13 % | 22 % | 25 % | **23 %** |
+| Astrale 7 points | 52-55 % | 52 % | 68 % | 67 % | **57 %** |
+| Équilibre 4 + Restauration 2 | 45 % | 43 % | 43 % | 53 % | **67 %** |
+| Farouche 4 (inchangé) | 42 % | 45 % | 45 % | 42 % | 42 % |
+| Restauration 4 (inchangée) | 42 % | 45 % | 47 % | 52 % | 52 % |
+
+- **Où l'Astrale tombait** (30 runs, 4 points, avant la Robustesse) : 21 runs sur 30 contre Yzhar (66 PV perdus, les Tentacules géants résistent aux Sorts), 28 PV perdus contre Vulkhar (Farouche : 7). Il lui manquait de la tenue, pas des dégâts : d'où la Lune qui soigne et +2 Robustesse.
+- **Convergence céleste** (sonde, 60 runs) : seule, sans autre talent, 45-47 % ; à 7 points, 67 % à 4 dégâts, **50 % à 3**, 32 % à 2. Elle faisait à elle seule le saut de 4 à 7 points.
+- **À surveiller** : la voie B à 4 points (Cycle céleste, Nuit étoilée) reste basse, le mélange Équilibre 4 + Restauration 2 haut (67 %) ; non confirmé à 200 runs (choix de l'utilisateur). Renaissance passive non mesurée.
+

@@ -1,7 +1,7 @@
 # Druide : la refonte de l'Astrale, « le Balancier »
 
 > Wipe & Loot · Plan de refonte de l'arbre Équilibre · Version 0.1 (21 décembre 2026)
-> Rien n'est codé. Les chiffres sont **à mesurer au bot** avant d'être publiés.
+> **Codé le 26 décembre 2026**, avec des retouches après mesure : voir `DRUIDE.md` §14 et `EQUILIBRAGE.md` §42.
 > La fiche du Druide reste `DRUIDE.md` ; les décisions de départ sont dans son §13.
 
 ---

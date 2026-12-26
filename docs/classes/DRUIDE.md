@@ -94,6 +94,8 @@ Le Druide est toujours dans **une forme parmi quatre** :
 
 ### 5.2 Arbre Équilibre (14 cartes) : la forme astrale
 
+> Depuis le 26 décembre 2026, Éclipse, Grâce de la nature et Convergence céleste ont changé : voir le §14.
+
 | Carte | Coût | Type | Rareté | Effet | Amélioration (+) |
 |---|---|---|---|---|---|
 | **Forme astrale** | 0 | Compétence | C | Entre en forme Astrale. Pioche 1 carte. | Pioche 2 cartes |
@@ -186,6 +188,8 @@ Cet arbre couvre **deux formes**, comme dans les MMO où le druide farouche est 
 ## 7. Les talents
 
 ### 7.1 Arbre Équilibre
+
+> Depuis le 26 décembre 2026 : Marée haute, Lumière stellaire, Cycle céleste et Équilibre parfait, voir le §14.
 
 | Palier | Choix A | Choix B |
 |---|---|---|
@@ -317,3 +321,19 @@ Cœur sauvage Inné. Mesures : `EQUILIBRAGE.md` §39.
 **Mesure (21 décembre 2026, `EQUILIBRAGE.md` §41)** : chaque arbre seul, à 4 points : Astrale 10-12 %, Farouche 42 %, Restauration 42 % ; à 7 points : Astrale 52-55 % (grâce à Convergence céleste), Farouche 45 %, Restauration 60 %. L'Astrale est l'arbre à reprendre en priorité ; Farouche n'est pas faible malgré le partage Ours/Félin.
 
 **Plan détaillé de la refonte de l'Astrale : `DRUIDE_ASTRALE.md`** (v0.1, 21 décembre 2026).
+
+## 14. Le Balancier, mis en jeu (26 décembre 2026)
+
+Plan : `DRUIDE_ASTRALE.md`, maquette A. Mesures : `EQUILIBRAGE.md` §42.
+
+- **Astres** : ☀ Solaires (Colère, Feu stellaire, Étoiles filantes, Typhon, Ouragan) et ☾ Lunaires (Feu de lune, Éclat lunaire, Rayon lunaire, Nuée d'insectes), écrits dans le bandeau.
+- **Bascule** (en Forme astrale) : un Sort de l'autre astre que le précédent inflige **+4 dégâts** (Nuée d'insectes : DoT +2). Une Bascule **vers la Lune soigne 2 PV** (ajouté après la première mesure). Le premier Sort du combat fixe l'astre sans Bascule ; l'astre suit le dernier Sort joué dans toutes les formes.
+- **Éclipse** : 3 Bascules (2 avec Cycle céleste) donnent **+1 énergie et 1 carte**, une fois par tour.
+- **Forme astrale** : Sorts +3 dégâts, **+2 Robustesse** (+1 avant).
+- **Équilibre en arbre principal** : chaque combat commence en Forme astrale (le premier changement reste gratuit), 2 Colère deviennent 2 Feu de lune dans le paquet de départ.
+- **Cartes** : Éclipse (rare, 1 énergie, 0 améliorée) : tes Bascules +4 de plus ; Grâce de la nature : 3 blocage par Bascule (5) ; **Convergence céleste : 3 dégâts à tous par Sort** (4 avant : à elle seule elle valait +40 points au bot).
+- **Talents de l'Équilibre** : 1A **Marée haute** (Bascules +3, remplace Colère améliorée) ; 2A **Lumière stellaire** (ton premier Sort ☀ du tour coûte 1 de moins) ; 2B **Cycle céleste** (Éclipse en 2 Bascules, remplace Nature implacable) ; 4A **Équilibre parfait** (8 blocage par Éclipse). Anciens ids convertis (`RENAMED_TALENTS`), points du Druide rendus s'il en avait dans l'Équilibre (profil version 16, message une fois).
+- **Renaissance devient passive** (Restauration, palier 3) : une fois par combat, à 0 PV, tu reviens à 40 % de tes PV max (clé `rebirth`). Le sort quitte la barre et la réserve des expéditions en cours, et ne tombe pas en butin. **Pas mesurée au bot.**
+- **Interface** : « ⇄ +4 » (« · ❤2 » vers la Lune) au-dessus d'un Sort qui ferait une Bascule, la carte brille ; jauge sous les formes (☀ ◇◇◇ ☾, Éclipse n/3, prochain astre) ; mots-clés Bascule, Éclipse, Solaire, Lunaire ; bulles du tuto réécrites.
+- **Pas fait** : la séparation Farouche Ours/Félin (§13), à décider plus tard.
+
