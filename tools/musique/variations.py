@@ -9,14 +9,14 @@ def flute(m, d, st):                    # les hauteurs : un souffle, vibrato qui
     n = int((d*st+.22)*SR); t = np.arange(n)/SR; f = mtof(m); ph = 2*np.pi*np.cumsum(f*(1+.005*np.clip((t-.25)/.4, 0, 1)*np.sin(2*np.pi*4.7*t)))/SR
     b, a = butter(1, [f*.9/(SR/2), f*1.2/(SR/2)], 'band'); souffle = lfilter(b, a, np.random.default_rng(int(m)).standard_normal(n))
     return (np.sin(ph)+.2*np.sin(2*ph)+.07*np.sin(3*ph)+.12*souffle)*env(n, .05, .3, .8, .2, hold=d*st)
-def luth(m, d, st):                     # le désert : corde pincée, avec une petite note d'élan sur les longues
-    def corde(m, dur, g):
+def luth(m, d, st, orne=True):          # le désert : corde pincée ; ornée = petite note d'élan et corde repincée sur les longues
+    def corde(m, dur, g, tenue=.42):
         n = int(dur*SR); t = np.arange(n)/SR; x = osc('saw', mtof(m), n)+.5*osc('square', mtof(m), n, .3, .003)
-        return g*(lp(x, 3200)*np.exp(-t/.09)+.8*lp(x, 1100)*np.exp(-t/.42))*np.minimum(1, t/.002)*np.minimum(1, (n-np.arange(n))/900)
-    x = np.zeros(int((max(d*st, .5)+.9)*SR)); q = int(.055*SR) if d >= 4 else 0
+        return g*(lp(x, 3200)*np.exp(-t/.09)+.8*lp(x, 1100)*np.exp(-t/tenue))*np.minimum(1, t/.002)*np.minimum(1, (n-np.arange(n))/900)
+    x = np.zeros(int((max(d*st, .5)+.9)*SR)); q = int(.055*SR) if orne and d >= 4 else 0
     if q: g = corde(m+1, .07, .5); x[:len(g)] += g
-    y = corde(m, min(1.5, (len(x)-q)/SR), 1); x[q:q+len(y)] += y
-    for k in range(4, d, 4): y = corde(m, .8, .2); i = int(k*st*SR); y = y[:len(x)-i]; x[i:i+len(y)] += y      # la corde est repincée sur les notes tenues
+    y = corde(m, min(1.5 if orne else 2.2, (len(x)-q)/SR), 1, .42 if orne else .7); x[q:q+len(y)] += y
+    for k in range(4, d, 4) if orne else (): y = corde(m, .8, .2); i = int(k*st*SR); y = y[:len(x)-i]; x[i:i+len(y)] += y      # la corde est repincée sur les notes tenues
     return x
 def cristal(m, d, st):                  # le givre : verre frappé qui résonne
     n = int((d*st+1.4)*SR); t = np.arange(n)/SR; f = mtof(m)
@@ -30,8 +30,10 @@ def bois(m, d, st):                     # l'échiquier : lames de bois, roulées
     x = np.zeros(int((d*st+.55)*SR))
     for k in range(0, d, 2 if d >= 6 else d): y = lame(1 if k == 0 else .42+.03*(k % 4)); i = int(k*st*SR); y = y[:len(x)-i]; x[i:i+len(y)] += y
     return x
+def luth_simple(m, d, st): return luth(m, d, st, False)      # une note = un seul son
 def _force(v): x = v(74, 6, .16)[:int(.9*SR)]; S = np.fft.rfft(x); S[np.fft.rfftfreq(len(x), 1/SR) < 300] = 0; return _rms(np.fft.irfft(S))
 def egale(v): k = _force(voix_B)/_force(v); return lambda m, d, st: k*v(m, d, st)       # toutes les voix à la même force que la voix de la B
+_l = luth; luth_simple = egale(lambda m, d, st: _l(m, d, st, False))
 flute, luth, cristal, musette, anche, bois, carre, grave, choeur, boite = map(egale, (flute, luth, cristal, musette, anche, bois, carre, grave, choeur, boite))
 
 # ---------- constructions ----------
@@ -78,10 +80,11 @@ def ancien(f):
 def couvoirs():     # commence par la mélodie, seule dans le vent ; la batterie n'arrive qu'après
     A, B, t1, t2 = morceau('couvoirs'); k = dict(plus=lambda F, st, ch: vent(F, .02, 1100), arp=[0, 2, 1, 3, 2, 4, 1, 2], rev=(.28, 2.6))
     suite('couvoirs', 100, [(A, [(t1, flute, .24, 0)], None, 0, .05, 0, .5), (A, dialogue(t1, flute, grave, .24, .19, -12), 'pose', .9, .07, .05, 1), (B, [(t2, flute, .21, 0)], 'pose', 1, .075, .055, 1), (B[:4], [], 'pas', .8, .05, .06, .6), (A, [(t1, flute, .23, 0), (t1, grave, .09, -12)], 'pose', 1, .07, .05, 1)], **k)
-def sables():       # commence par les tambours seuls ; le luth et une voix grave se répondent
-    A, B, t1, t2 = morceau('sables')
-    suite('sables', 96, [(A[:4], [], 'desert', 1, 0, 0, 0), (A, [(t1, luth, .25, 0)], 'desert', 1, .045, 0, 1), (B, dialogue(t2, luth, grave, .25, .2, -12), 'desert', 1, .06, 0, 1), (A[:4], [], 'desert', .8, .05, .05, .7), (A, [(t1, luth, .25, 0)], 'desert', 1.05, .06, 0, 1)],
-          arp=[0, 1, 2, 1], arp_voix=luth, plus=lambda F, st, ch: vent(F, .022, 700, 4), derive=.0012, echo=0)       # sans écho : sur une corde pincée, il s'entend comme une deuxième mélodie
+def sables(fin=None):   # commence par les tambours seuls ; le luth joue d'abord sans aucun ornement, puis répond à une voix grave
+    A, B, t1, t2 = morceau('sables'); fin = fin or luth
+    suite(NOM, 96, [(A[:4], [], 'desert', 1, 0, 0, 0), (A, [(t1, luth_simple, .25, 0)], 'desert', 1, .045, 0, 1), (B, dialogue(t2, luth_simple, grave, .25, .2, -12), 'desert', 1, .06, 0, 1), (A[:4], [], 'desert', .8, .05, .05, .7), (A, [(t1, fin, .25, 0)], 'desert', 1.05, .06, 0, 1)],
+          arp=[0, 1, 2, 1], arp_voix=luth_simple, plus=lambda F, st, ch: vent(F, .022, 700, 4), derive=.0012, echo=0)       # sans écho : sur une corde pincée, il s'entend comme une deuxième mélodie
+def sables_simple(): sables(luth_simple)     # simple du début à la fin
 def allees():       # la cloche d'abord, puis la voix grave ; le chœur lui répond
     A, B, t1, t2 = morceau('allees')
     glas = lambda F, st, ch: [F.add(cloche(60 if ch[b] != 'G' else 55), b*16, pan=-.2, gain=.13 if b < 4 else .09) for b in range(0, len(ch), 4)]
