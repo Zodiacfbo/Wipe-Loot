@@ -16,7 +16,7 @@ def luth(m, d, st):                     # le désert : corde pincée, avec une p
     x = np.zeros(int((max(d*st, .5)+.9)*SR)); q = int(.055*SR) if d >= 4 else 0
     if q: g = corde(m+1, .07, .5); x[:len(g)] += g
     y = corde(m, min(1.5, (len(x)-q)/SR), 1); x[q:q+len(y)] += y
-    for k in range(4, d, 4): y = corde(m, .8, .45); i = int(k*st*SR); y = y[:len(x)-i]; x[i:i+len(y)] += y      # la corde est repincée sur les notes tenues
+    for k in range(4, d, 4): y = corde(m, .8, .2); i = int(k*st*SR); y = y[:len(x)-i]; x[i:i+len(y)] += y      # la corde est repincée sur les notes tenues
     return x
 def cristal(m, d, st):                  # le givre : verre frappé qui résonne
     n = int((d*st+1.4)*SR); t = np.arange(n)/SR; f = mtof(m)
@@ -39,7 +39,7 @@ VIDE = '. . . . . . . .'
 def question(rows, pair):               # deux mesures pour l'une, deux mesures pour l'autre
     return [r if (i//2) % 2 == pair else ' '.join('.'*len(r.split())) for i, r in enumerate(rows)]
 def dialogue(rows, v1, v2, g1, g2, tr2=0): return [(question(rows, 0), v1, g1, 0), (question(rows, 1), v2, g2, tr2)]
-def suite(nom, bpm, parties, bar=16, basse=B1, arp=(0, 1, 2, 1), arp_voix=None, rev=(.22, 2.2), ouvre=(350, 1300), plus=None, derive=0):
+def suite(nom, bpm, parties, bar=16, basse=B1, arp=(0, 1, 2, 1), arp_voix=None, rev=(.22, 2.2), ouvre=(350, 1300), plus=None, derive=0, echo=.28):
     """parties : (accords, [(mélodie, voix, force, transposition)], batterie ou None, force de la batterie, nappe, arpège, basse)"""
     bars = sum(len(p[0]) for p in parties); F, N = Loop(bpm, bars*bar/16), Loop(bpm, bars*bar/16); st = F.step; b0 = 0; ks = []; tout = []
     for ch, mels, bat, fb, nap, ga, gb in parties:
@@ -56,7 +56,7 @@ def suite(nom, bpm, parties, bar=16, basse=B1, arp=(0, 1, 2, 1), arp_voix=None, 
             for rows, *_ in mels:
                 x = rows[i].split()[0]
                 if x not in '-.' and int(x) % 12 not in {y % 12 for y in t}: print('  hors accord', nom, b0+i+1, x, c)
-        for rows, v, g, tr in mels: chant(F, rows, b0, bar, st, g, v, tr=tr, echo=.28)
+        for rows, v, g, tr in mels: chant(F, rows, b0, bar, st, g, v, tr=tr, echo=echo)
         if bat: ks += batterie(F, bat, b0+len(ch), bar, b0, force=fb)
         tout += ch; b0 += len(ch)
     if plus: plus(F, st, tout)
@@ -80,8 +80,8 @@ def couvoirs():     # commence par la mélodie, seule dans le vent ; la batterie
     suite('couvoirs', 100, [(A, [(t1, flute, .24, 0)], None, 0, .05, 0, .5), (A, dialogue(t1, flute, grave, .24, .19, -12), 'pose', .9, .07, .05, 1), (B, [(t2, flute, .21, 0)], 'pose', 1, .075, .055, 1), (B[:4], [], 'pas', .8, .05, .06, .6), (A, [(t1, flute, .23, 0), (t1, grave, .09, -12)], 'pose', 1, .07, .05, 1)], **k)
 def sables():       # commence par les tambours seuls ; le luth et une voix grave se répondent
     A, B, t1, t2 = morceau('sables')
-    suite('sables', 96, [(A[:4], [], 'desert', 1, 0, 0, 0), (A, [(t1, luth, .25, 0)], 'desert', 1, .045, 0, 1), (B, dialogue(t2, luth, grave, .25, .2, -12), 'desert', 1, .06, 0, 1), (A[:4], [], 'desert', .8, .05, .05, .7), (A, [(t1, luth, .24, 0), (t1, flute, .10, 0)], 'desert', 1.05, .06, 0, 1)],
-          arp=[0, 1, 2, 1], arp_voix=luth, plus=lambda F, st, ch: vent(F, .022, 700, 4), derive=.0012)
+    suite('sables', 96, [(A[:4], [], 'desert', 1, 0, 0, 0), (A, [(t1, luth, .25, 0)], 'desert', 1, .045, 0, 1), (B, dialogue(t2, luth, grave, .25, .2, -12), 'desert', 1, .06, 0, 1), (A[:4], [], 'desert', .8, .05, .05, .7), (A, [(t1, luth, .25, 0)], 'desert', 1.05, .06, 0, 1)],
+          arp=[0, 1, 2, 1], arp_voix=luth, plus=lambda F, st, ch: vent(F, .022, 700, 4), derive=.0012, echo=0)       # sans écho : sur une corde pincée, il s'entend comme une deuxième mélodie
 def allees():       # la cloche d'abord, puis la voix grave ; le chœur lui répond
     A, B, t1, t2 = morceau('allees')
     glas = lambda F, st, ch: [F.add(cloche(60 if ch[b] != 'G' else 55), b*16, pan=-.2, gain=.13 if b < 4 else .09) for b in range(0, len(ch), 4)]
