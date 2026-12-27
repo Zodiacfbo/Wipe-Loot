@@ -17,6 +17,7 @@ Refaire les fichiers : `apt-get install fluidsynth fluid-soundfont-gm`, `pip ins
 | Charge (C) | `boucles.py` | Mi mineur, 160 | rapide, électro | code |
 | Veillée | `veillee` | Ré mineur, 88 | flûte, harpe, violon | code, instruments |
 | Veillée au piano | `veillee_piano` | Ré mineur, 88 | piano | code, instruments |
+| Veillée au piano feutré | `veillee_feutree` | Ré mineur, 88 | piano doux, cordes (la version d'avant était jugée agressive) | instruments, et mélange avec la version code (`hybride.py`) |
 | Braises | `braises` | La mineur, 76 | harpe, flûte, violoncelle | code, instruments |
 | Échiquier | `echiquier` | Ré mineur, 94 | marimba, mystérieuse | code, instruments |
 | Valse des cendres | `valse` | Sol mineur, 100 (3 temps) | boîte à musique, violon | code, instruments |

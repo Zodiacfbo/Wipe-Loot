@@ -14,7 +14,7 @@ CH = {'Dm':(38,[62,65,69]),'Bb':(34,[62,65,70]),'Gm':(43,[62,67,70]),'A':(33,[61
 
 class M:
     def __init__(s, bpm, bars, bar=16, seed=1):
-        s.bpm, s.bars, s.bar, s.parts, s.ev, s.r = bpm, bars, bar, {}, [], random.Random(seed); s.check = []
+        s.bpm, s.bars, s.bar, s.parts, s.ev, s.r = bpm, bars, bar, {}, [], random.Random(seed); s.check = []; s.doux = None
     def part(s, nom, inst, vol=90, pan=64, rev=60):
         s.parts[nom] = (len(s.parts) + (len(s.parts) >= 9), I[inst], vol, pan, rev)
     def n(s, nom, at, d, m, v=80, jeu=4):       # jeu : petites irrégularités humaines
@@ -46,6 +46,8 @@ class M:
                         '-o', 'synth.reverb.width=0.9', '-o', 'synth.reverb.level=0.75', '-o', 'synth.chorus.active=0', '-F', f+'_brut.wav', SF, f+'.mid'], check=True, capture_output=True)
         w = wave.open(f+'_brut.wav'); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2)/32768; n = int(round(D*SR)); tout, x = x, x[n:2*n].copy()
         z = int(0.04*SR); g = np.linspace(0, 1, z)[:, None]; x[-z:] = x[-z:]*np.sqrt(1-g) + tout[n-z:n]*np.sqrt(g)   # fondu vers ce qui précède le début : raccord exact
+        if s.doux:                              # filtre doux (calculé en boucle) : moins de marteaux, plus de feutre
+            fr = np.fft.rfftfreq(n, 1/SR); x = np.fft.irfft(np.fft.rfft(x, axis=0)/np.sqrt(1+(fr/s.doux)**4)[:, None], n, axis=0)
         x = x*0.125/np.sqrt((x**2).mean()); k = 0.7; x = np.where(np.abs(x) > k, np.sign(x)*(k+(1-k)*np.tanh((np.abs(x)-k)/(1-k))), x)*0.95
         saut = np.abs(x[0]-x[-1]).max(); mx = np.abs(np.diff(x, axis=0)).max(); e = SR//10
         for y, suf in ((x, ''), (np.concatenate([x[-e:], x, x[:e]]), '_bord')):
@@ -86,6 +88,15 @@ def veillee(piano=False):
     s.chant('m', T_PROF, 8, ch, 80); s.chant('m2', T_VEIL, 16, ch, 82); s.chant('m', T_PROF, 24, ch, 84)
     if not piano: s.chant('m2', T_PROF, 24, None, 56, -12)
     return s
+def veillee_feutree():   # Veillée au piano, jouée doucement : toucher léger, notes liées, accompagnement clairsemé
+    s = M(88, 32); ch = A_DM*4 + ['Bb','C','Dm','Dm','Gm','Bb','A','A'] + A_DM*2; s.doux = 1500
+    s.part('b','contrebasse',62); s.part('n','cordes2',66,64,95); s.part('h','piano',70,48,105); s.part('m','piano',92,70,110)
+    for b, c in enumerate(ch):
+        r, t = CH[c]; r = bas(33, r); o = b*16; s.n('b', o, 15, r, 54)
+        for m in t: s.n('n', o, 16, m, 50)
+        for k, m in enumerate([r+12, t[0], t[2], t[1]]): s.n('h', o+4*k, 9, m, 46 if k == 0 else 38, 12)
+    s.chant('m', T_PROF, 8, ch, 54, 0, 1.5); s.chant('m', T_VEIL, 16, ch, 52, 0, 1.5); s.chant('m', T_PROF, 24, ch, 56, 0, 1.5)
+    s.ev = [(c, t, d, m, min(v, 60)) for c, t, d, m, v in s.ev]; return s
 def braises():
     s = M(76, 24); ch = 'Am F C G Am F Dm E'.split()*3
     th = ['76 - - - 72 - 69 -','77 - - - 76 - 72 -','79 - - - 76 - 72 -','74 - - - - - 71 -','72 - - - 76 - 81 -','81 - - - 77 - 72 -','77 - - - 74 - 69 -','71 - - - 68 - - -']
@@ -222,7 +233,7 @@ def pierre():       # gardien, lourd et malicieux : Sol mineur
         if b in (8, 16, 24): s.n('bat', o, 8, CRASH, 66)
         if b % 8 == 7: [s.n('t', o+10+i, 1, 43, 58+9*i) for i in range(6)]
     s.chant('f', t1, 0, ch, 86, -12); s.chant('m', t1, 8, ch, 90); s.chant('f', t1, 8, None, 74, -12); s.chant('h', t2, 16, ch, 94, -12); s.chant('m', t2, 16, None, 76); s.chant('m', t1, 24, ch, 92); s.chant('h', t1, 24, None, 84, -12); return s
-MORCEAUX = dict(profondeurs=profondeurs, veillee=veillee, veillee_piano=lambda: veillee(True), braises=braises, echiquier=echiquier, valse=valse, aube=aube, souverain=souverain, oeil=oeil,
+MORCEAUX = dict(profondeurs=profondeurs, veillee=veillee, veillee_piano=lambda: veillee(True), veillee_feutree=veillee_feutree, braises=braises, echiquier=echiquier, valse=valse, aube=aube, souverain=souverain, oeil=oeil,
                 taverne=taverne, champs=champs, duel=duel, pierre=pierre)
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
