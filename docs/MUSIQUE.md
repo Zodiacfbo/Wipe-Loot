@@ -110,4 +110,6 @@ Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, B
 - Réglage (maquette A) : bouton 🔊 dans la barre du haut, volume dans le Menu et dans la roue ⚙ du hall.
 - **La version forte suit les phases, plus seulement le déchaînement** (que les joueurs voient rarement) : Vulkhar quand il ressort de la lave, Vhaeryx en dragon, le Sonneur à la moitié de ses PV, le Recouseur quand il se coud lui-même, Sarvok en phase 3 ; et toujours si le seigneur se déchaîne. Yzhar change de morceau quand le Corps se réveille.
 
-À étudier : varier les voix et la construction des morceaux qui se ressemblent le plus.
+## 8. Variantes à l'essai (27 décembre 2026, pas dans le jeu)
+
+`tools/musique/variations.py` : mêmes mélodies et mêmes accords, toujours 100 % rétro, avec une voix par lieu, des constructions différentes et des mélodies qui se répondent. Couvoirs (flûte), Sables d'Irem (luth, tambours seuls au début), Allées du glas (voix grave et chœur), Valse des cendres (orgue de rue), Givre (verre), Veillée (question et réponse), Échiquier (bois), Aube grise (flûte). **Profondeurs reste intacte.** Une variante gardée remplace le fichier dans `public/musique/`, avec sa durée dans `DUREES`.
