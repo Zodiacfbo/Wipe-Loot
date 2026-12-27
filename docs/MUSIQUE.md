@@ -54,3 +54,22 @@ Règles proposées : fondu d'une seconde entre deux musiques ; une musique repre
 - **Dernière Flamme** : la musique devient sourde, avec un battement de cœur.
 - **Folie (Irem)** : la musique se désaccorde légèrement.
 - Thèmes à composer : Sables d'Irem (oriental, étrange), Glas (cloches et chœur glacé), Vhaeryx (dragon, cuivres), le vendeur (malicieux), la quête légendaire (héroïque).
+
+## 4. La recette retenue pour les essais (27 décembre 2026)
+
+`tools/musique/melange.py` : mélodie rétro, fond électro calme, un ou deux vrais instruments. Essais : `profondeurs` (104) et `vulkhar` (72, avec une couche « il se déchaîne » calée sur la même boucle). À valider à l'oreille avant d'en faire d'autres.
+
+Consignes : rythme posé (jeu de réflexion), y compris pour des gardiens et des seigneurs ; piano doux ; ne pas trop s'inspirer de Dofus ni de Pokémon ; coller à l'histoire de l'ennemi.
+
+| Ennemi | Ambiance | Vitesse |
+|---|---|---|
+| Vulkhar | tambours profonds, basse qui gronde | lente, plus forte quand il se déchaîne |
+| Vhaeryx | valse inquiétante, sons de verre | moyenne |
+| Yzhar | chœur, notes qui se désaccordent | très lente |
+| Sonneur de glas | une grande cloche, du silence | très lente |
+| Recouseur | berceuse à la boîte à musique, un peu fausse | lente |
+| Sarvok | orgue et électro glacée | moyenne |
+| Ysolde | triste et noble, piano ou violoncelle | lente |
+| Krâgg | pas lourds, tuba | lente |
+
+Besoin estimé : 10 morceaux au minimum, 18 conseillés (hall 1, carte et feu 2, combats 6, gardiens 3, seigneurs 6), plus 2 ou 3 airs courts.
