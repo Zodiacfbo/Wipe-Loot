@@ -4,7 +4,7 @@ Usage : python3 retro.py <dossier> profondeurs|vulkhar|veillee|braises|echiquier
 import sys, os, wave, numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); os.chdir(ICI) if len(sys.argv) < 2 else None
 DOS = os.path.abspath(sys.argv[1]); QUOI = sys.argv[2]; os.chdir(ICI)
-NEUF = QUOI in ('profondeurs', 'vulkhar')
+NEUF = QUOI not in ('veillee', 'braises', 'echiquier', 'valse', 'aube', 'souverain', 'oeil')     # les anciens morceaux viennent de calmes, suite et boss
 if NEUF: s = open('melange.py').read(); exec(s[:s.index('def profondeurs(dos)')])
 else: s = open('boss.py').read(); exec(s[:s.index('save(globals()')])
 
@@ -16,6 +16,8 @@ def onde(kind, ph, dt, duty=0.5):
     if kind == 'tri': return 4*np.abs(ph-0.5)-1
     return np.sin(2*np.pi*ph)
 def osc(kind, f, n, duty=0.5, detune=0.0): f = f*(1+detune); return onde(kind, f*np.arange(n)/SR % 1.0, f/SR, duty)
+from functools import lru_cache
+note = lru_cache(400)(note)            # une même note n'est calculée qu'une fois
 def _rms(x): return np.sqrt((x**2).mean())
 def finition(x, nom, vol=0.125, eq=True):
     n = x.shape[1]; f = np.fft.rfftfreq(n, 1/SR)

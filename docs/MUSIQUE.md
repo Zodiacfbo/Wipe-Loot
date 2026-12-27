@@ -77,3 +77,27 @@ Besoin estimé : 10 morceaux au minimum, 18 conseillés (hall 1, carte et feu 2,
 ## 5. Retour au rétro (27 décembre 2026)
 
 Les vrais instruments faisaient perdre l'esprit des premiers thèmes, et le violoncelle couvrait le reste. **Direction : 100 % rétro**, avec un meilleur son : `tools/musique/retro.py` (ondes propres, stéréo, écho, mixage ; mêmes notes). Usage : `python3 retro.py <dossier> <morceau>`, pour `profondeurs`, `vulkhar` (avec sa couche « il se déchaîne »), `veillee`, `braises`, `echiquier`, `valse`, `aube`, `souverain`, `oeil`. Les versions avec instruments restent dans la collection.
+
+## 6. La bande-son complète (27 décembre 2026, à valider à l'oreille)
+
+`tools/musique/bande_son.py` : 21 boucles et 3 airs courts, tout en rétro. `python3 bande_son.py liste`, puis `python3 bande_son.py <dossier> <morceau>`. Environ 24 Mo en MP3 à 96 kb/s (1 Mo par boucle), à charger à la demande.
+
+| Où dans le jeu | Morceau (clé) |
+|---|---|
+| Accueil et hall | La guilde (`guilde`) |
+| Carte, vendeur, événements | Aube grise (`aube`) |
+| Feu de camp | Braises (`braises`) |
+| Combats, Profondeurs I | Profondeurs (`profondeurs`), Veillée (`veillee`) |
+| Combats, Profondeurs II | Les Couvoirs (`couvoirs`), Échiquier (`echiquier`) |
+| Combats, Profondeurs III (Irem) | Sables d'Irem (`sables`), Échiquier |
+| Combats, Nécropole I | Les Allées du glas (`allees`), Veillée |
+| Combats, Nécropole II | Valse des cendres (`valse`), Échiquier |
+| Combats, Nécropole III | Givre (`givre`), Veillée |
+| Gardiens colosses | Pas de géant (`geant`) |
+| Gardiens combattants | La Garde (`garde`, Le Souverain adouci) |
+| Gardiens prisonniers (Ysolde, Vaelith) | La Dragonne enchaînée (`dragonne`) |
+| Vulkhar, Vhaeryx, Sonneur, Recouseur, Sarvok | leur thème, plus une couche `_dechaine` calée sur la même boucle |
+| Yzhar | `yzhar` pour l'Œil, `oeil` quand le Corps se réveille |
+| Victoire, chute, légendaire forgé | `air_victoire`, `air_chute`, `air_legende` (joués une fois) |
+
+Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, Braises, Échiquier, Valse et Aube ; Le Souverain une octave plus bas, moins vite et sans piano martelé.
