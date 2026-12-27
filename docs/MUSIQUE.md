@@ -73,3 +73,7 @@ Consignes : rythme posé (jeu de réflexion), y compris pour des gardiens et des
 | Krâgg | pas lourds, tuba | lente |
 
 Besoin estimé : 10 morceaux au minimum, 18 conseillés (hall 1, carte et feu 2, combats 6, gardiens 3, seigneurs 6), plus 2 ou 3 airs courts.
+
+## 5. Retour au rétro (27 décembre 2026)
+
+Les vrais instruments faisaient perdre l'esprit des premiers thèmes, et le violoncelle couvrait le reste. **Direction : 100 % rétro**, avec un meilleur son : `tools/musique/retro.py` (ondes propres, stéréo, écho, mixage ; mêmes notes). Usage : `python3 retro.py <dossier> <morceau>`, pour `profondeurs`, `vulkhar` (avec sa couche « il se déchaîne »), `veillee`, `braises`, `echiquier`, `valse`, `aube`, `souverain`, `oeil`. Les versions avec instruments restent dans la collection.

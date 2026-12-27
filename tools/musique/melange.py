@@ -9,12 +9,13 @@ def mel(L, rows, b0, st, gain, inst, pan=0.1, echo=0.3, wait=3, tr=0):
     for b, row in enumerate(rows):
         for s, d, m in parse([row]):
             x = inst(m+tr, d, st); L.add(x, (b0+b)*16+s, pan=pan, gain=gain); L.delay(x, (b0+b)*16+s, wait, echo, 3, pan=-0.4, gain=gain)
+def onde(kind, ph, dt, duty=0.5): return np.where(ph < duty, 1.0, -1.0)      # remplacée par une onde plus propre dans retro.py
 def retro(m, d, st, cut=2600):          # la voix « console » : carré fin, vibrato qui arrive tard, filtré pour rester doux
     n = int((d*st+0.18)*SR); t = np.arange(n)/SR; v = 0.0045*np.clip((t-0.3)/0.4, 0, 1)*np.sin(2*np.pi*5.2*t); ph = np.cumsum(mtof(m)*(1+v))/SR
-    p = 0.25+0.06*np.sin(2*np.pi*0.7*t); x = np.where(ph % 1 < p, 1.0, -1.0); x = x - x.mean() + 0.5*np.sin(2*np.pi*ph)
+    p = 0.25+0.06*np.sin(2*np.pi*0.7*t); x = onde('square', ph % 1, mtof(m)/SR, p); x = x - x.mean() + 0.5*np.sin(2*np.pi*ph)
     return lp(x, cut)*env(n, 0.012, 0.25, 0.7, 0.16, hold=d*st)*0.6
 def puce(m, st, cut=2200):              # arpège court, carré
-    n = int(0.28*SR); t = np.arange(n)/SR; x = np.sign(np.sin(2*np.pi*mtof(m)*t)); return lp(x, cut)*np.exp(-t/0.07)*np.minimum(1, t/0.003)*np.minimum(1, (n-np.arange(n))/400)
+    n = int(0.28*SR); t = np.arange(n)/SR; x = osc('square', mtof(m), n); return lp(x, cut)*np.exp(-t/0.07)*np.minimum(1, t/0.003)*np.minimum(1, (n-np.arange(n))/400)
 def nappe(m, steps, st, lo=350, hi=1300):   # nappe dont le filtre s'ouvre puis se referme
     n = int((steps*st+0.6)*SR); x = sum(note('saw', m, steps, st, a=0.4, d=0.3, s=0.85, r=0.6, det=k)[:n] for k in (-0.006, 0.005)); n = len(x)
     g = 0.5-0.5*np.cos(2*np.pi*np.arange(n)/n); return lp(x, lo)*(1-g) + lp(x, hi)*g
