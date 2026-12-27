@@ -3,7 +3,7 @@ import { ACTS } from '../src/engine/acts';
 import { newRun } from '../src/engine/run';
 import { createCombat } from '../src/engine/combat';
 import type { RunState } from '../src/engine/types';
-import { airCourt, choixMusique, COLOSSES, DUREES, instant, PRISONNIERS } from '../src/musique_choix';
+import { airCourt, choixMusique, COLOSSES, DUREES, instant, nomPiste, PRISONNIERS } from '../src/musique_choix';
 
 const enCombat = (act: number, enemies: string[], enrageTurn: number | null = null): RunState => {
   const run = newRun(7, 'guerrier');
@@ -42,6 +42,13 @@ describe('Musique', () => {
     const un = choixMusique(run).piste;
     run.choix = [...(run.choix ?? []), { t: 'combat', e: 1, n: 'x', k: 'combat', tours: 2, pv: 0, fin: 'victoire' } as never];
     expect(choixMusique(run).piste).not.toBe(un);
+  });
+  it('les variantes passent après les premières versions, et chaque morceau a un nom', () => {
+    const run = enCombat(2, ACTS[2].easy[0].enemies), vus: string[] = [];
+    run.choix = [];
+    for (let i = 0; i < 4; i++) { vus.push(choixMusique(run).piste); run.choix.push({ t: 'combat', e: i, n: 'x', k: 'combat', tours: 2, pv: 0, fin: 'victoire' } as never); }
+    expect(vus).toEqual(['couvoirs', 'echiquier', 'couvoirs_v', 'echiquier_v']);
+    for (const k of Object.keys(DUREES)) if (!/^air_|_dechaine$/.test(k)) expect(nomPiste(k), k).not.toBe(k);
   });
   it('la version forte suit les phases du seigneur, ou son déchaînement', () => {
     for (const [act, id, phase] of [[1, 'vulkhar', 2], [2, 'vhaeryx', 2], [12, 'recouseur', 2], [13, 'sarvok', 3]] as const) {

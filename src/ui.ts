@@ -121,6 +121,7 @@ import { POTION_IDS } from './engine/potions';
 import { NOTES, noteCount, notesByNews } from './notes';
 import { decorHtml, decorKey, DECOR_FILES } from './decor';
 import { basculerSon, etatMusique, initMusique, muet, reglerVolume, son, suivreMusique } from './musique';
+import { nomPiste } from './musique_choix';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
@@ -3566,6 +3567,7 @@ function overlayHtml(run: RunState | null): string {
     return `<div class="overlay"><div class="ecran">
       <h2>Menu</h2>
       ${volumeRow()}
+      ${isDevBuild() && etatMusique().piste ? `<p class="piste-en-cours">En cours : ${nomPiste(etatMusique().piste!)}</p>` : ''}
       <div class="actions">
         <button type="button" class="gros-bouton" data-action="fermer">Reprendre</button>
         <button type="button" class="gros-bouton secondaire" data-action="titre">Retour au hall<small>la partie est gardée</small></button>

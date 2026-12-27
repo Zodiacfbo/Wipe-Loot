@@ -35,13 +35,22 @@ export const DUREES = {
   vulkhar: 80.00000,
   vulkhar_dechaine: 80.00000,
   yzhar: 82.28571,
+  // Les variantes (tools/musique/variations.py) : à trier plus tard, elles alternent avec les premières versions.
+  couvoirs_v: 86.40000,
+  sables_v: 80.00000,
+  allees_v: 87.27272,
+  valse_v: 72.00000,
+  givre_v: 81.70213,
+  veillee_v: 98.18181,
+  echiquier_v: 81.70213,
+  aube_v: 74.66667,
 } as const;
 export type Piste = keyof typeof DUREES;
 
 /** Ce qu'il faut entendre : un morceau et, pour un seigneur, sa version forte. */
 export interface Choix { piste: Piste; fort: boolean }
 
-/** Les combats ordinaires : le thème du chapitre et un morceau commun, en alternance. */
+/** Les combats ordinaires : le thème du chapitre et un morceau commun, en alternance, puis leurs variantes. */
 const CHAPITRES: Record<number, [Piste, Piste]> = {
   1: ['profondeurs', 'veillee'], 2: ['couvoirs', 'echiquier'], 3: ['sables', 'echiquier'],
   11: ['allees', 'veillee'], 12: ['valse', 'echiquier'], 13: ['givre', 'veillee'],
@@ -68,8 +77,28 @@ function choixCombat(run: RunState, c: CombatState): Choix {
     return { piste: a(PRISONNIERS) ? 'dragonne' : a(COLOSSES) ? 'geant' : 'garde', fort: false };
   }
   const paire = CHAPITRES[run.act ?? 1] ?? CHAPITRES[1];
-  const combats = (run.choix ?? []).filter((x) => x.t === 'combat').length;
-  return { piste: paire[combats % 2], fort: false };
+  const n = combatsFinis(run);
+  return { piste: version(paire[n % 2], n % 4 >= 2), fort: false };
+}
+
+const combatsFinis = (run: RunState): number => (run.choix ?? []).filter((x) => x.t === 'combat').length;
+
+/** La variante d'un morceau, s'il en a une. */
+function version(piste: Piste, variante: boolean): Piste {
+  const v = `${piste}_v`;
+  return variante && v in DUREES ? (v as Piste) : piste;
+}
+
+/** Le nom affiché dans le Menu de la version de test, pour faire le tri en jouant. */
+export function nomPiste(piste: string): string {
+  const noms: Record<string, string> = {
+    guilde: 'La guilde', aube: 'Aube grise', braises: 'Braises', profondeurs: 'Profondeurs', couvoirs: 'Les Couvoirs', sables: "Sables d'Irem",
+    allees: 'Les Allées du glas', valse: 'Valse des cendres', givre: 'Givre', veillee: 'Veillée', echiquier: 'Échiquier', geant: 'Pas de géant',
+    garde: 'La Garde', dragonne: 'La Dragonne enchaînée', vulkhar: 'Vulkhar', vhaeryx: 'Vhaeryx', yzhar: "Yzhar, l'Œil", oeil: 'Yzhar, le Corps',
+    sonneur: 'Le Sonneur de glas', recouseur: 'Le Recouseur', sarvok: 'Sarvok',
+  };
+  const base = piste.replace(/_v$/, '');
+  return `${noms[base] ?? base}${piste.endsWith('_v') ? ' (variante)' : `${piste}_v` in DUREES ? ' (première version)' : ''}`;
 }
 
 /** La musique de l'écran affiché (pas d'expédition ouverte : le hall et l'accueil). */
@@ -78,7 +107,7 @@ export function choixMusique(run: RunState | null | undefined): Choix {
   if (run.screen === 'combat' && run.combat) return choixCombat(run, run.combat);
   if (run.screen === 'campfire') return { piste: 'braises', fort: false };
   if (run.screen === 'victory' || run.screen === 'gameover') return { piste: 'guilde', fort: false };
-  return { piste: 'aube', fort: false };
+  return { piste: version('aube', combatsFinis(run) % 2 === 1), fort: false };
 }
 
 /** Ce qu'on retient d'un affichage à l'autre, pour reconnaître les grands moments. */

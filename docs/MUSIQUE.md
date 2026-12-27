@@ -110,6 +110,12 @@ Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, B
 - Réglage (maquette A) : bouton 🔊 dans la barre du haut, volume dans le Menu et dans la roue ⚙ du hall.
 - **La version forte suit les phases, plus seulement le déchaînement** (que les joueurs voient rarement) : Vulkhar quand il ressort de la lave, Vhaeryx en dragon, le Sonneur à la moitié de ses PV, le Recouseur quand il se coud lui-même, Sarvok en phase 3 ; et toujours si le seigneur se déchaîne. Yzhar change de morceau quand le Corps se réveille.
 
-## 8. Variantes à l'essai (27 décembre 2026, pas dans le jeu)
+## 8. Variantes (27 décembre 2026)
 
-`tools/musique/variations.py` : mêmes mélodies et mêmes accords, toujours 100 % rétro, avec une voix par lieu, des constructions différentes et des mélodies qui se répondent. Couvoirs (flûte), Sables d'Irem (luth, tambours seuls au début), Allées du glas (voix grave et chœur), Valse des cendres (orgue de rue), Givre (verre), Veillée (question et réponse), Échiquier (bois), Aube grise (flûte). **Profondeurs reste intacte.** Une variante gardée remplace le fichier dans `public/musique/`, avec sa durée dans `DUREES`.
+`tools/musique/variations.py` : mêmes mélodies et mêmes accords, toujours 100 % rétro, avec une voix par lieu, des constructions différentes et des mélodies qui se répondent. Couvoirs (flûte), Sables d'Irem (luth, « simple puis ornée », sans écho : une corde pincée avec écho s'entend comme une mélodie doublée), Allées du glas (voix grave et chœur), Valse des cendres (orgue de rue), Givre (verre), Veillée (question et réponse), Échiquier (bois), Aube grise (flûte). **Profondeurs reste intacte.**
+
+**Les deux versions sont dans le jeu (`<clé>_v.mp3`), le tri se fera plus tard.** Elles alternent : combats 1 et 2 en première version, 3 et 4 en variante, et ainsi de suite ; la carte change à chaque combat. Sur la version de test, le Menu affiche le nom du morceau en cours (`nomPiste`). Retirer une version : supprimer le fichier et sa ligne dans `DUREES` (pour garder la variante, la renommer sans `_v`).
+
+## 9. Effets sonores (à l'essai, pas dans le jeu)
+
+`tools/musique/effets.py` : 32 effets fabriqués par le code, en deux styles à choisir (« doux », « console »). Prévu une fois le style choisi : les brancher sur les événements d'animation du combat (`c.fx`), avec une ligne « Effets » à côté de « Musique ».
