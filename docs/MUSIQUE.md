@@ -1,0 +1,55 @@
+# Musique : la collection et la proposition d'utilisation
+
+État : maquettes. **Rien n'est branché dans le jeu.** On garde tout, le tri se fera plus tard.
+
+## 1. La collection
+
+Deux façons de jouer les morceaux :
+- **vrais instruments** : `tools/musique/orchestre.py` (instruments enregistrés de la banque FluidR3 GM, Frank Wen, licence MIT : usage commercial permis, garder la mention de licence avec le jeu) ;
+- **son fabriqué par le code** (première version) : `boucles.py`, `calmes.py`, `suite.py`, `boss.py`.
+
+Refaire les fichiers : `apt-get install fluidsynth fluid-soundfont-gm`, `pip install mido numpy scipy`, puis `python3 orchestre.py <dossier>` (environ 20 s, tous les morceaux). Les premières versions : `python3 boucles.py <dossier>`, `python3 calmes.py`, `python3 suite.py`, `python3 boss.py souverain S1_souverain` (ou `oeil`, `veillee_piano`).
+
+| Morceau | Clé | Gamme, tempo | Style | Versions |
+|---|---|---|---|---|
+| Forge ardente (A) | `boucles.py` | La mineur, 140 | électro rétro, entraînante | code |
+| Profondeurs (B, l'origine) | `profondeurs` | Ré mineur, 112 | sombre, cloche lointaine | code, instruments |
+| Charge (C) | `boucles.py` | Mi mineur, 160 | rapide, électro | code |
+| Veillée | `veillee` | Ré mineur, 88 | flûte, harpe, violon | code, instruments |
+| Veillée au piano | `veillee_piano` | Ré mineur, 88 | piano | code, instruments |
+| Braises | `braises` | La mineur, 76 | harpe, flûte, violoncelle | code, instruments |
+| Échiquier | `echiquier` | Ré mineur, 94 | marimba, mystérieuse | code, instruments |
+| Valse des cendres | `valse` | Sol mineur, 100 (3 temps) | boîte à musique, violon | code, instruments |
+| Aube grise | `aube` | Mi dorien, 90 | guitare, cor, espoir | code, instruments |
+| La Ronde des tonneliers | `taverne` | Ré dorien, 132 (6/8) | danse de conte | instruments |
+| Le Chemin des blés | `champs` | Sol, 84 | promenade, ocarina | instruments |
+| Face au gardien | `duel` | La mineur, 138 | vive, cuivres et batterie | instruments |
+| Le Gardien de pierre | `pierre` | Sol mineur, 120 | lourde, tuba et basson | instruments |
+| Le Souverain (seigneur) | `souverain` | Do mineur, 116 | piano, timbales, cor | code, instruments |
+| L'Œil (seigneur) | `oeil` | Mi phrygien, 126 | chœur, tambours | code, instruments |
+
+« Esprit Dofus » et « esprit Pokémon » désignent un style : aucun de leurs thèmes n'est repris.
+
+## 2. Proposition : où et quand (à valider)
+
+| Endroit | Musique proposée |
+|---|---|
+| Accueil et hall | La Ronde des tonneliers |
+| Carte et vendeur | Le Chemin des blés, Aube grise |
+| Feu de camp | Braises |
+| Combats, chapitre I | Profondeurs, Veillée |
+| Combats, chapitre II | Valse des cendres, Aube grise |
+| Combats, chapitre III (Irem) | Échiquier, et une nouvelle « Sables d'Irem » |
+| Combats, Nécropole | Veillée au piano, et une nouvelle « Glas » |
+| Gardiens | Face au gardien, Le Gardien de pierre |
+| Seigneurs | Le Souverain (Vulkhar), L'Œil (Yzhar), à composer pour les autres |
+| Victoire, chute, objet légendaire | de courts airs de 3 à 5 secondes |
+
+Règles proposées : fondu d'une seconde entre deux musiques ; une musique reprend où elle s'était arrêtée ; jamais deux fois de suite le même morceau de combat ; baisse du volume pendant une fenêtre ; chargement à la demande (environ 1 Mo par morceau).
+
+## 3. Idées de changement d'ambiance
+
+- **Seigneur en deuxième phase ou qui se déchaîne** : la même musique, avec les tambours en plus.
+- **Dernière Flamme** : la musique devient sourde, avec un battement de cœur.
+- **Folie (Irem)** : la musique se désaccorde légèrement.
+- Thèmes à composer : Sables d'Irem (oriental, étrange), Glas (cloches et chœur glacé), Vhaeryx (dragon, cuivres), le vendeur (malicieux), la quête légendaire (héroïque).
