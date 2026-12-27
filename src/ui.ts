@@ -120,6 +120,7 @@ import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { NOTES, noteCount, notesByNews } from './notes';
 import { decorHtml, decorKey, DECOR_FILES } from './decor';
+import { basculerSon, etatMusique, initMusique, muet, reglerVolume, son, suivreMusique } from './musique';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
 import { CLASS_NAME, HAUTS_FAITS, HF_BY_ID, HF_GROUPS, emptyTally, necroWonAt, grant, grantDuringRun, hfProgress, profileAchievements, recordRun, type HautFait, type Tally } from './engine/hautsfaits';
@@ -444,6 +445,21 @@ function deckList(deck: CardInstance[], render: (card: CardInstance) => string):
     : render(card)).join('');
 }
 
+// ---------- Musique ----------
+
+/** Le bouton de la barre du haut : il coupe ou remet la musique d'un geste (maquette A). */
+function sonButton(): string {
+  const t = muet() ? 'Remettre la musique' : 'Couper la musique';
+  return `<button type="button" class="bouton bouton-son" data-action="son" aria-label="${t}" title="${t}">${muet() ? '🔇' : '🔊'}</button>`;
+}
+
+/** Le volume, dans le Menu de l'expédition et dans la roue ⚙ du hall. */
+function volumeRow(): string {
+  const v = son.coupe ? 0 : son.volume;
+  return `<label class="volume"><span>🎵 Musique</span><input type="range" min="0" max="100" step="5" value="${v}" data-volume aria-label="Volume de la musique"><b data-volume-texte>${volumeText()}</b></label>`;
+}
+const volumeText = (): string => (muet() ? 'Coupée' : `${son.volume} %`);
+
 // ---------- Plein écran ----------
 
 function canFullscreen(): boolean {
@@ -720,6 +736,7 @@ function topbar(run: RunState, hp: number): string {
       ${run.talents.length ? '<button type="button" class="bouton" data-action="talents-run">Talents</button>' : ''}
       <button type="button" class="bouton" data-action="deck">Paquet · ${run.deck.length}</button>
       ${run.screen === 'combat' ? `<button type="button" class="bouton tuto-bouton ${combatTutoDone(loadProfile(), run.classId) ? '' : 'brille'}" data-action="tuto" aria-label="Tutoriel du combat" title="Tutoriel du combat">?</button>` : ''}
+      ${sonButton()}
       <button type="button" class="bouton" data-action="menu">Menu</button>
     </div>
   </div>`;
@@ -3235,7 +3252,7 @@ function organizerHtml(): string {
 
 /** Le menu de la roue ⚙ du hall. */
 function gearMenuHtml(): string {
-  const items: string[] = [];
+  const items: string[] = [volumeRow()];
   if (cloud.user) {
     const n = newsUnread();
     const m = messagesUnread();
@@ -3548,6 +3565,7 @@ function overlayHtml(run: RunState | null): string {
   if (ui.overlay === 'menu') {
     return `<div class="overlay"><div class="ecran">
       <h2>Menu</h2>
+      ${volumeRow()}
       <div class="actions">
         <button type="button" class="gros-bouton" data-action="fermer">Reprendre</button>
         <button type="button" class="gros-bouton secondaire" data-action="titre">Retour au hall<small>la partie est gardée</small></button>
@@ -3678,6 +3696,7 @@ export function render(): void {
   legCache = null;
   const scroll = saveScroll();
   const run = ui.run;
+  suivreMusique(run);
   if (!run || run.screen !== 'campfire') ui.spellSwap = undefined;
   if (!run) {
     stage.dataset.acte = '1';
@@ -4328,6 +4347,7 @@ function handleClick(ev: MouseEvent): void {
     case 'deck-type': ui.deckType = el.dataset.type || null; render(); return;
     case 'deck-tri': ui.deckSort = el.dataset.tri as UiState['deckSort']; render(); return;
     case 'menu': ui.overlay = 'menu'; render(); return;
+    case 'son': basculerSon(); render(); return;
     case 'talents-run': ui.overlay = 'talents-run'; ui.talentSel = null; render(); return;
     case 'fermer': ui.overlay = null; render(); return;
     case 'equipement': ui.overlay = 'equipement'; ui.equipSel = null; render(); return;
@@ -4525,6 +4545,8 @@ export function mount(root: HTMLElement): void {
   for (const file of PRELOAD) new Image().src = A(file);
   stage = root;
   initFx(root);
+  initMusique();
+  if (isDevBuild()) (window as unknown as { __musique: unknown }).__musique = etatMusique; // lu par les tests du navigateur
   initAides(root, () => ui.run?.combat, () => (ui.selection?.kind === 'card' ? ui.selection.index : null));
   stage.addEventListener('click', handleClick);
   // Case « Je l'ai noté » : elle active le bouton de l'écran « Note ton mot de passe ».
@@ -4537,6 +4559,13 @@ export function mount(root: HTMLElement): void {
   });
   stage.addEventListener('input', (ev) => {
     const t = ev.target as HTMLElement;
+    if (t instanceof HTMLInputElement && t.hasAttribute('data-volume')) {
+      reglerVolume(Number(t.value));
+      const texte = stage.querySelector('[data-volume-texte]');
+      if (texte) texte.textContent = volumeText();
+      const bouton = stage.querySelector('.bouton-son');
+      if (bouton) bouton.textContent = muet() ? '🔇' : '🔊';
+    }
     // Création de compte et changement de mot de passe : dit tout de suite si les deux mots de passe sont identiques.
     if (t instanceof HTMLInputElement && (t.name === 'mdp' || t.name === 'mdp2')) {
       const form = t.form;

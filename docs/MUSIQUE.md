@@ -1,6 +1,6 @@
 # Musique : la collection et la proposition d'utilisation
 
-État : maquettes. **Rien n'est branché dans le jeu.** On garde tout, le tri se fera plus tard.
+État (27 décembre 2026) : la bande-son du §6 est **branchée dans le jeu** (§7), pas encore publiée. Les autres versions restent en réserve.
 
 ## 1. La collection
 
@@ -101,3 +101,13 @@ Les vrais instruments faisaient perdre l'esprit des premiers thèmes, et le viol
 | Victoire, chute, légendaire forgé | `air_victoire`, `air_chute`, `air_legende` (joués une fois) |
 
 Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, Braises, Échiquier, Valse et Aube ; Le Souverain une octave plus bas, moins vite et sans piano martelé.
+
+## 7. Dans le jeu
+
+- `public/musique/<clé>.mp3` : les fichiers (0,1 s de la boucle en plus au début et à la fin, pour un raccord sans blanc). Remplacer un morceau : `bande_son.py`, puis `ffmpeg -i r_<clé>_bord.wav -b:a 96k <clé>.mp3`, et sa durée exacte dans `DUREES`.
+- `src/musique_choix.ts` : quel morceau pour quel écran et quel combat (testé dans `tests/musique.test.ts`). Un nouveau gardien joue « La Garde », sauf s'il est ajouté à `COLOSSES` ou `PRISONNIERS`.
+- `src/musique.ts` : le lecteur (fondu d'une seconde, reprise où le morceau s'était arrêté, chargement à la demande, arrêt complet quand le son est coupé ou le jeu en arrière-plan). Réglage gardé sur l'appareil (`wipe-and-loot:son`), 60 % au départ.
+- Réglage (maquette A) : bouton 🔊 dans la barre du haut, volume dans le Menu et dans la roue ⚙ du hall.
+- **La version forte suit les phases, plus seulement le déchaînement** (que les joueurs voient rarement) : Vulkhar quand il ressort de la lave, Vhaeryx en dragon, le Sonneur à la moitié de ses PV, le Recouseur quand il se coud lui-même, Sarvok en phase 3 ; et toujours si le seigneur se déchaîne. Yzhar change de morceau quand le Corps se réveille.
+
+À étudier : varier les voix et la construction des morceaux qui se ressemblent le plus.

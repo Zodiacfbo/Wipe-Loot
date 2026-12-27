@@ -1509,3 +1509,11 @@ button.hall-quete { color: inherit; font: inherit; font-size: 12.5px; padding: 6
 .balancier .crans i.plein { background: linear-gradient(135deg, #ffd970, #9fc4ff); box-shadow: 0 0 4px #ffd970; }
 .balancier b.lune { color: #b9d6ff; }
 .balancier b.soleil { color: #ffd970; }
+
+/* ---------- Musique : bouton de la barre du haut et volume ---------- */
+.bouton-son { min-width: 44px; padding-left: 8px; padding-right: 8px; font-size: 17px; }
+.volume { display: grid; grid-template-columns: auto minmax(0, 1fr) 62px; gap: 12px; align-items: center; font-size: 15px; }
+.volume b { text-align: right; color: var(--or-clair); }
+.volume input { width: 100%; height: 32px; margin: 0; accent-color: var(--or); cursor: pointer; }
+.overlay .ecran > .volume { width: 380px; margin: 0 auto 14px; }
+.menu-roue .volume { padding: 6px 12px; border-radius: 8px; background: #221913; font-size: 14px; }
