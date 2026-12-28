@@ -119,3 +119,9 @@ Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, B
 ## 9. Effets sonores (à l'essai, pas dans le jeu)
 
 `tools/musique/effets.py` : 32 effets fabriqués par le code, en deux styles à choisir (« doux », « console »). Prévu une fois le style choisi : les brancher sur les événements d'animation du combat (`c.fx`), avec une ligne « Effets » à côté de « Musique ».
+
+## 10. Le tri (28 décembre 2026)
+
+`tools/musique/page_choix/` : la page unique qui réunit toutes les versions des musiques et les effets, avec des choix à cocher et un résumé à renvoyer (`tout.py`, à lancer dans le dossier où les morceaux ont été calculés). Le tri reste à faire à partir de ce résumé.
+
+**Demandé pour plus tard : des pistes MIDI** des morceaux choisis, pour Ableton Live (un fichier par morceau, au bon tempo, une piste par voix : mélodie, basse, accords, arpège, batterie).
