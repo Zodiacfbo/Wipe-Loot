@@ -125,3 +125,11 @@ Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, B
 `tools/musique/page_choix/` : la page unique qui réunit toutes les versions des musiques et les effets, avec des choix à cocher et un résumé à renvoyer (`tout.py`, à lancer dans le dossier où les morceaux ont été calculés). Le tri reste à faire à partir de ce résumé.
 
 **Demandé pour plus tard : des pistes MIDI** des morceaux choisis, pour Ableton Live (un fichier par morceau, au bon tempo, une piste par voix : mélodie, basse, accords, arpège, batterie).
+
+## 11. Nouveau départ : une famille autour du thème original (29 décembre 2026)
+
+Constat : trop de morceaux, sans fil conducteur. **Décidé : repartir de Profondeurs (version « dans le jeu », 1 min 09), qui devient la musique du hall et le thème du jeu.** Les autres morceaux partagent ses sons, sa gamme (Ré mineur) et sa signature : **trois notes qui descendent, ré, do, la**.
+
+Environ 10 morceaux au lieu de 29 (proposé) : hall (le thème entier), voyage (carte et vendeur, au ralenti), feu de camp (les trois notes, très espacées), combat Profondeurs ×2, combat Nécropole ×2 (le thème à l'envers, il monte), gardiens (les trois notes à la basse), seigneurs (le thème en grand, avec sa version forte), Yzhar et Sarvok (le thème abîmé) ; 3 airs courts sur les trois notes. Idées : une couleur par chapitre sur la même musique (vent, tambours), et le thème entier qui ne revient qu'à la victoire sur le dernier seigneur.
+
+`tools/musique/famille.py` : les trois premières maquettes, `hall` (aucune note changée, la mélodie arrive après 4 s au lieu de 17), `combat` (104) et `seigneur` (84, avec sa version forte). À valider à l'oreille avant de faire les autres. Le jeu garde en attendant la bande-son du §6, non publiée.
