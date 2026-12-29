@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La musique d’Eldrava</title><style>
+:root{--f:#15100d;--p:#1f1712;--b:#3d2f25;--t:#efe4d2;--s:#c3b29c;--or:#e6c36a;--ok:#7fc98a;--non:#e08a78}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.5 system-ui,sans-serif;padding-bottom:160px}
+main{max-width:760px;margin:0 auto;padding:22px 14px}h1{font-size:26px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;color:var(--or);margin:38px 0 8px}h3{font-size:18px;margin:0;line-height:1.3}p{margin:0 0 12px;color:var(--s)}p b,li b{color:var(--t)}ul{margin:0 0 12px;padding-left:20px;color:var(--s)}li{margin-bottom:6px}
+button,input,textarea{font:inherit;color:var(--t)}button{min-height:44px;min-width:44px;padding:8px 13px;border-radius:10px;border:1px solid #5a4636;background:#2a1f18;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.on{background:var(--or)!important;color:#1a120c!important;border-color:var(--or)!important}.g.oui{background:#24432b;border-color:var(--ok)}.n.oui{background:#4a231c;border-color:var(--non)}
+.r{display:flex;flex-wrap:wrap;gap:8px}.m{background:var(--p);border:1px solid var(--b);border-radius:12px;margin-bottom:14px;overflow:hidden}.m>div{padding:12px 14px 14px}.m img,#sc img{display:block;width:100%;image-rendering:pixelated}.m>img{height:120px;object-fit:cover;object-position:center 70%}
+.et{font-size:14px;color:var(--or);margin:0 0 4px}.m p{margin:6px 0 10px}.li{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.li .fin{margin-left:auto;display:flex;gap:8px}.li .fin button{padding:0}
+.rq{width:100%;min-height:44px;background:#17110e;border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin-top:10px}
+#sc{background:var(--p);border:1px solid var(--b);border-radius:12px;overflow:hidden}#vue{aspect-ratio:336/97;object-fit:cover;object-position:center 75%}#sc>div{padding:12px 14px 14px}#sc .r{margin-bottom:12px}#dit{min-height:48px;margin:10px 0}.lab{font-size:14px;color:var(--s);margin:0 0 6px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.notes figure{margin:0;background:var(--p);border:1px solid var(--b);border-radius:12px;padding:12px}.notes svg{width:100%;height:78px;display:block}.notes figcaption{font-size:14px;color:var(--s);line-height:1.35}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid #2c211a;vertical-align:top}th{color:var(--or);font-weight:600;border:0}td{color:var(--s)}td:first-child{color:var(--t)}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:3;background:#1b1410;border-top:1px solid var(--b);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}footer>div{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}#lit{flex:1;min-width:0;font-size:14px;line-height:1.25;color:var(--s)}
+#barre{font-size:14px;color:var(--s);font-variant-numeric:tabular-nums;margin-bottom:6px}#barre input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--or);cursor:pointer;touch-action:none}
+dialog{width:min(680px,94vw);max-height:88vh;background:var(--p);color:var(--t);border:1px solid #5a4636;border-radius:14px;padding:16px}dialog::backdrop{background:#000a}textarea{width:100%;height:42vh;background:#17110e;border:1px solid var(--b);border-radius:10px;padding:10px;font-size:14px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>La musique d’Eldrava</h1><p>Tout est reparti de ton thème. <b>12 morceaux et 3 airs courts</b>, au lieu de 29. Rien n’est encore dans le jeu.</p>
+<p id="perte" hidden style="color:var(--non)">Ici, tes choix ne sont pas gardés si tu fermes la page : copie-les avant de partir.</p>
+<h2>L’idée : trois notes</h2>
+<div class="notes"><figure><svg viewBox="0 0 160 78" aria-hidden="true"><path d="M28 18 80 36 132 62" fill="none" stroke="#5a4636" stroke-width="2"/><g fill="#e6c36a"><circle cx="28" cy="18" r="9"/><circle cx="80" cy="36" r="9"/><circle cx="132" cy="62" r="9"/></g></svg><figcaption><b>Profondeurs : ré, do, la.</b> Elles descendent, comme on s’enfonce sous la montagne.</figcaption></figure>
+<figure><svg viewBox="0 0 160 78" aria-hidden="true"><path d="M28 62 80 36 132 18" fill="none" stroke="#5a4636" stroke-width="2"/><g fill="#8fdcff"><circle cx="28" cy="62" r="9"/><circle cx="80" cy="36" r="9"/><circle cx="132" cy="18" r="9"/></g></svg><figcaption><b>Nécropole : la, do, ré.</b> Le même thème à l’envers : il monte, vers la cité qui flotte.</figcaption></figure></div>
+<p>Ce sont les trois premières notes de ton thème. On les retrouve partout, jouées autrement. Le thème entier, lui, reste rare : au hall, et face aux seigneurs.</p>
+
+<h2>Vivre une expédition</h2><p>Un combat ordinaire dure deux ou trois tours : changer de musique à chaque fois couperait sans arrêt. Ici, <b>un chapitre garde la même musique</b>. Sur la carte, elle est calme. Quand le combat commence, la batterie et la mélodie entrent, sans coupure.</p>
+<div id="sc"><img id="vue" alt=""><div><div id="chaps"></div><p class="lab">Touche un moment, comme dans le jeu</p><div class="r" id="moments"></div><p id="dit"></p><button id="auto">▶ Jouer tout le chapitre (2 min)</button></div></div>
+
+<h2>Tous les morceaux</h2><div id="liste"></div>
+
+<h2>La musique réagit</h2><p>Ces deux effets sont faits par le jeu, sans morceau en plus. Lance une musique, puis essaie :</p>
+<div class="r" style="margin-bottom:12px"><button id="danger">❤ Danger</button><button id="folie">🌀 Folie</button></div>
+<ul><li><b>Danger</b> : sur ta dernière Flamme avec peu de PV, la musique devient sourde et un cœur bat.</li><li><b>Folie</b> (Irem) : plus ta Folie monte, plus la musique tangue.</li></ul>
+
+<h2>Les règles</h2><ul><li><b>Du calme pour réfléchir</b> : entre 72 et 112, jamais plus vite que ton thème. L’énergie vient de la batterie.</li><li><b>Une couleur par lieu</b> : flûte, luth, orgue de rue, verre. On sait où on est les yeux fermés.</li><li><b>Pas de répétition</b> : un morceau reprend où il s’était arrêté, on l’entend donc en entier au fil du chapitre.</li><li><b>Les seigneurs montent</b> quand ils changent de phase, pas seulement quand ils se déchaînent.</li><li><b>La récompense</b> : après le dernier seigneur, l’air de victoire, puis ton thème en entier au hall.</li></ul>
+<h2>Ce qui sort du jeu</h2><p>Les anciens morceaux (Veillée, Échiquier, Valse des cendres, La Dragonne enchaînée…) restent dans la collection. Si l’un d’eux te manque, écris-le en remarque et je lui trouve une place.</p>
+<input class="rq" data-q="tout" placeholder="Une remarque sur l’ensemble ? (facultatif)" aria-label="Remarque sur l’ensemble">
+</main><footer><div id="barre" hidden><span id="ici">0:00</span><input type="range" min="0" step="0.5" value="0" aria-label="Position dans la musique"><span id="total">0:00</span></div><div><span id="lit">Chargement des sons…</span><button id="stop" hidden>■ Stop</button><button id="choix">Mes choix</button></div></footer>
+<dialog><h3>Mes choix</h3><p id="bilan"></p><textarea readonly aria-label="Résumé de mes choix"></textarea><div class="r" style="margin-top:10px"><button id="copier">Copier</button><button id="fermer">Fermer</button></div></dialog>
+<script>/*DATA*/
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+// id, nom, où, vitesse, ambiance, lien avec le thème, image, couches [fichier, nom]
+const LISTE=[
+['Le thème',[
+ ['hall','Eldrava','Accueil et hall de la guilde','112','Ton thème, sans une note changée. La mélodie arrive après 4 secondes.','C’est l’original : tout part d’ici.','hall',[['hall','Écouter']]]]],
+['Les Profondeurs Ardentes · les trois notes descendent',[
+ ['c1','Les Profondeurs Ardentes','Chapitre I','112','Sombre et décidée. C’est le combat refait : grosse caisse, caisse claire, tambours et relances.','Les trois notes, courtes et répétées, puis une réponse plus chantée.','combat1',[['c1','Combat'],['c1_m','Carte']]],
+ ['c2','L’Aire de Vhaeryx','Chapitre II','108','La flûte dans le vent des hauteurs, des arpèges qui tournent comme les dragons.','Les trois notes, étirées à la flûte.','combat2',[['c2','Combat'],['c2_m','Carte']]],
+ ['c3','Irem, la cité ensevelie','Chapitre III','100','Orientale : le luth, les tambours du désert, une musique qui se désaccorde un peu.','Les trois notes au luth, sur une gamme orientale.','combat3',[['c3','Combat'],['c3_m','Carte']]]]],
+['La Nécropole céleste · les trois notes montent',[
+ ['c11','Les Ponts d’os','Chapitre I','96','Une marche de cortège : la cloche, une voix grave, le chœur qui répond.','Les trois notes à l’envers, puis un silence.','combat11',[['c11','Combat'],['c11_m','Carte']]],
+ ['c12','Les Salles d’embaumement','Chapitre II','108, à trois temps','Une valse d’atelier : vieil orgue de rue et boîte à musique.','Les trois notes à l’envers, en valse.','combat12',[['c12','Combat'],['c12_m','Carte']]],
+ ['c13','La Cime de Sarvok','Chapitre III','104','Le verre et le givre, avec un fond électro glacé.','Les trois notes à l’envers, plus haut, en cristal.','combat13',[['c13','Combat'],['c13_m','Carte']]]]],
+['Les moments',[
+ ['camp','Braises','Feu de camp, dans tous les chapitres','72','Flûte, luth et bois qui crépite. Pas de batterie, juste un cœur lent.','Les mêmes trois notes, sur des accords chaleureux : elles deviennent tendres.','camp',[['camp','Écouter']]],
+ ['gardien','Le Gardien','Tous les gardiens','96','Lourde et lente à avancer : gros tambours, le chœur au milieu.','Les trois notes passent dans la basse, énormes.','gardien1',[['gardien','Écouter']]],
+ ['seigneur','Le Seigneur','Vulkhar, Vhaeryx, le Sonneur de glas, le Recouseur','84','Lente et menaçante. La maquette que tu as déjà entendue.','Les trois notes en très grand, puis ton thème en entier.','seigneur1',[['seigneur','Calme'],['seigneur_f','🔥 Changement de phase']]],
+ ['yzhar','Yzhar, le dieu endormi','Dernier seigneur des Profondeurs','72','Très lente. Un chœur, du vent, une musique qui glisse.','Ton thème en morceaux, avec des trous. Quand le Corps se réveille, il se recompose.','seigneur3',[['yzhar','L’Œil'],['yzhar_f','🔥 Le Corps se réveille']]],
+ ['sarvok','Sarvok, l’Archiliche','Dernier seigneur de la Nécropole','92','Orgue, chœur et givre.','À la fin, ton thème et son reflet à l’envers jouent en même temps.','seigneur13',[['sarvok','Calme'],['sarvok_f','🔥 Dernière phase']]]]],
+['Les airs courts',[
+ ['victoire','Victoire','Un seigneur tombe','7 s','Les trois notes montent et s’ouvrent sur un accord lumineux.','La montée, dans les deux expéditions.','',[['victoire','Écouter']]],
+ ['chute','Chute','L’expédition est perdue','8 s','Les trois notes descendent, puis une dernière, très grave.','Le début de ton thème, au ralenti.','',[['chute','Écouter']]],
+ ['legende','Légendaire','Un objet légendaire est forgé','8 s','La boîte à musique grimpe, puis les trois notes montent.','La montée, en fête.','',[['legende','Écouter']]]]]];
+const INF={};for(const [,l] of LISTE)for(const p of l)p[7].forEach(([f,n])=>INF[f]={p,n,une:DU[f]<12});
+let C={v:{},q:{}},garde=true;const CLE='wipe-loot:structure';
+try{const s=localStorage.getItem(CLE);if(s)C=JSON.parse(s);localStorage.setItem(CLE,JSON.stringify(C))}catch(e){garde=false;$('#perte').hidden=false}
+const mn=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+$('#liste').innerHTML=LISTE.map(([g,l])=>`<h3 style="margin:22px 0 10px">${g}</h3>`+l.map(([id,n,ou,vit,amb,lien,img,cs])=>`<div class="m">${img?`<img src="${IMG[img]}" alt="">`:''}<div><p class="et">${ou}</p><h3>${n}</h3><p>${amb}<br><b>Lien avec ton thème :</b> ${lien}<br><b>${DU[cs[0][0]]<12?'Durée':'Vitesse'} :</b> ${vit}${DU[cs[0][0]]<12?'':` · boucle de ${mn(DU[cs[0][0]])}`}</p><div class="li">${cs.map(([f,t])=>`<button data-p="${f}" aria-label="${n}, ${t}">▶ ${t}</button>`).join('')}<span class="fin"><button class="g" data-c="${id}" data-a="oui" aria-label="Garder ${n}">✓</button><button class="n" data-c="${id}" data-a="non" aria-label="À revoir : ${n}">✗</button></span></div><input class="rq" data-q="${id}" placeholder="Une remarque ? (facultatif)" aria-label="Remarque sur ${n}"></div></div>`).join('')).join('');
+$$('[data-q]').forEach(i=>i.value=C.q[i.dataset.q]||'');
+function peint(){$$('[data-c]').forEach(b=>{const o=C.v[b.dataset.c]===b.dataset.a;b.classList.toggle('oui',o);b.setAttribute('aria-pressed',o)});const n=Object.keys(C.v).length;$('#choix').textContent=n?`Mes choix (${n})`:'Mes choix';if(garde)try{localStorage.setItem(CLE,JSON.stringify(C))}catch(e){}}
+/* ---- lecteur : comme dans le jeu (fondus, reprise de la position, couches calées) ---- */
+let A,filtre,lfo,balance,cur=null,tour=0,B=new Map(),pos={},danger=false,folie=false,coeur=0;
+const oct=id=>Uint8Array.from(atob(document.getElementById('a-'+id).textContent),c=>c.charCodeAt(0)).buffer;
+async function pret(){if(!A){A=new(window.AudioContext||webkitAudioContext)();try{navigator.audioSession.type='playback'}catch(e){}filtre=A.createBiquadFilter();filtre.type='lowpass';filtre.frequency.value=20000;filtre.connect(A.destination);lfo=A.createOscillator();lfo.frequency.value=.27;balance=A.createGain();balance.gain.value=0;lfo.connect(balance);lfo.start();effets()}if(A.state!=='running')await A.resume()}
+async function buf(id){let b=B.get(id);if(b)B.delete(id);else b=await new Promise((r,j)=>A.decodeAudioData(oct(id),r,j));B.set(id,b);while(B.size>4)B.delete(B.keys().next().value);return b}
+function ou(){const D=DU[cur.f],p=Math.max(0,A.currentTime-cur.t0);return INF[cur.f].une?Math.min(p,D):p%D}
+function lache(c,s){c.s.onended=null;c.g.gain.cancelScheduledValues(A.currentTime);c.g.gain.setTargetAtTime(0,A.currentTime,s/3);try{c.s.stop(A.currentTime+s*1.6)}catch(e){}}
+function part(f,b,p,fondu){const i=INF[f],D=DU[f],t=A.currentTime+.04,s=A.createBufferSource(),g=A.createGain();p=Math.min(p,D-.05);s.buffer=b;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+fondu);balance.connect(s.playbackRate);s.connect(g).connect(filtre);if(!i.une){s.loop=true;s.loopStart=.1;s.loopEnd=.1+D}s.start(t,.1+p);return{f,s,g,t0:t-p}}
+async function lance(f,opt={}){const moi=++tour,i=INF[f];$('#lit').textContent='Chargement…';const b=await buf(f);if(moi!==tour)return false;
+ const meme=cur&&INF[cur.f].p[0]===i.p[0];if(cur&&!INF[cur.f].une)pos[INF[cur.f].p[0]]=ou();
+ const p=i.une?0:opt.debut?0:meme?ou():(pos[i.p[0]]||0),v=cur,fd=i.une?.02:meme?(opt.vite??.9):v?1:.05;if(v)lache(v,fd);
+ cur=part(f,b,p+(meme?.04:0),fd);if(i.une){const c=cur;c.s.onended=()=>{if(cur===c){cur=null;opt.apres?opt.apres():stop()}}}affiche();return true}
+function stop(){tour++;clearTimeout(minuteur);auto=false;if(cur){if(!INF[cur.f].une)pos[INF[cur.f].p[0]]=ou();lache(cur,.15);cur=null}affiche()}
+function affiche(){$$('[data-p]').forEach(b=>{const o=!!cur&&b.dataset.p===cur.f;b.classList.toggle('on',o);b.textContent=(o?'■ ':'▶ ')+INF[b.dataset.p].n.replace('🔥 ',o?'':'🔥 ')});$('#lit').textContent=cur?`${INF[cur.f].p[1]}${INF[cur.f].n==='Écouter'?'':' · '+INF[cur.f].n.replace('🔥 ','')}`:'Rien en cours';$('#stop').hidden=$('#barre').hidden=!cur;$('#auto').textContent=auto?'■ Arrêter':'▶ Jouer tout le chapitre (2 min)';$('#auto').classList.toggle('on',auto);if(!cur&&!auto)$$('[data-s]').forEach(b=>b.classList.remove('on'));if(cur){BA.max=DU[cur.f];$('#total').textContent=mn(DU[cur.f]);avance()}window.etat=cur?cur.f:null}
+const BA=$('#barre input');let tient=false,auto=false,minuteur=0;
+function avance(){if(!cur||tient)return;const p=ou();BA.value=p;$('#ici').textContent=mn(p)}setInterval(avance,250);
+BA.addEventListener('input',()=>{tient=true;$('#ici').textContent=mn(+BA.value)});
+BA.addEventListener('change',async()=>{tient=false;if(!cur)return;const c=cur,b=await buf(c.f);if(cur!==c)return;const fin=c.s.onended;lache(c,.05);cur=part(c.f,b,+BA.value,.03);if(INF[c.f].une){const d=cur;d.s.onended=()=>{if(cur===d)stop()}}avance()});
+function effets(){$('#danger').classList.toggle('on',danger);$('#folie').classList.toggle('on',folie);if(!A)return;filtre.frequency.setTargetAtTime(danger?520:20000,A.currentTime,danger?.25:.12);balance.gain.setTargetAtTime(folie?.022:0,A.currentTime,.4)}
+setInterval(()=>{if(!danger||!cur||A.state!=='running')return;for(const [d,v] of [[0,.55],[.24,.36]]){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+.03+d;o.type='triangle';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.22)}},1050);
+/* ---- la scène ---- */
+const CH=[[1,'I · Profondeurs'],[2,'II · L’Aire'],[3,'III · Irem'],[11,'I · Ponts d’os'],[12,'II · Salles'],[13,'III · Cime']];let chap=1,mom='carte';
+const MO=[['hall','Hall'],['carte','Carte'],['combat','Combat'],['camp','Feu de camp'],['gardien','Gardien'],['seigneur','Seigneur'],['phase','🔥 Change de phase'],['victoire','Victoire'],['chute','Chute']];
+const boss=()=>chap===3?'yzhar':chap===13?'sarvok':'seigneur';
+const NB={1:'Vulkhar',2:'Vhaeryx',3:'Yzhar',11:'Le Sonneur de glas',12:'Le Recouseur',13:'Sarvok'};
+const fich=m=>({hall:'hall',carte:`c${chap}_m`,combat:`c${chap}`,camp:'camp',gardien:'gardien',seigneur:boss(),phase:boss()+'_f',victoire:'victoire',chute:'chute'})[m];
+const DIT={hall:()=>'Ton thème, en entier.',carte:()=>'La musique du chapitre, sans batterie : on choisit son chemin.',combat:()=>'La même musique, au même endroit : la batterie, la basse et la mélodie entrent.',camp:()=>'Une pause. Le même feu dans tous les chapitres.',gardien:()=>'Le chapitre s’arrête : les trois notes passent dans la basse.',seigneur:()=>`${NB[chap]} se dresse.`,phase:()=>`${NB[chap]} change de phase : la même musique, avec tout par-dessus.`,victoire:()=>'Le seigneur tombe. Puis la carte revient.',chute:()=>'L’expédition est perdue. Puis le hall revient.'};
+function dessine(){$('#chaps').innerHTML=[['Les Profondeurs Ardentes',CH.slice(0,3)],['La Nécropole céleste',CH.slice(3)]].map(([t,l])=>`<p class="lab">${t}</p><div class="r">${l.map(([c,n])=>`<button data-h="${c}" class="${c===chap?'on':''}">${n}</button>`).join('')}</div>`).join('');const v=mom==='hall'||mom==='chute'?'hall':mom==='camp'?'camp':mom==='gardien'?'gardien'+chap:['seigneur','phase'].includes(mom)?'seigneur'+chap:mom==='combat'?'combat'+chap:'carte'+chap;$('#vue').src=IMG[v];$('#moments').innerHTML=MO.map(([m,n])=>`<button data-s="${m}" class="${cur&&m===mom?'on':''}">${n}</button>`).join('');$('#dit').textContent=DIT[mom]()}
+async function va(m,suite){mom=m;const apres=m==='victoire'?()=>va('carte'):m==='chute'?()=>va('hall'):undefined;const o=await lance(fich(m),{apres:suite||apres,vite:m==='phase'?.4:.9});dessine();return o}
+const PLAN=[['hall',14],['carte',9],['combat',20],['carte',8],['combat',16],['gardien',16],['camp',12],['seigneur',18],['phase',16],['victoire',0]];
+async function joueTout(){stop();auto=true;pos={};const pas=async i=>{if(!auto)return;if(i>=PLAN.length){auto=false;await va('hall');return}const [m,s]=PLAN[i];if(!s){await va(m,()=>pas(i+1));return}const o=await va(m);if(!o||!auto)return;const suiv=PLAN[i+1];if(suiv)buf(fichSuite(suiv[0]));minuteur=setTimeout(()=>pas(i+1),s*1000*(window.vite||1))};await pas(0)}
+const fichSuite=m=>fich(m);
+/* ---- choix ---- */
+function resume(){let s='',n=0;for(const [,l] of LISTE)for(const [id,nom] of l){const v=C.v[id],q=(C.q[id]||'').trim();if(v)n++;if(v||q)s+=`- ${nom} : ${[v&&(v==='oui'?'garder':'à revoir'),q&&'« '+q+' »'].filter(Boolean).join(' ; ')}\n`}const q=(C.q.tout||'').trim();if(q)s+=`- Ensemble : « ${q} »\n`;return[s||'(rien pour l’instant)',`${n} morceaux sur ${LISTE.reduce((a,[,l])=>a+l.length,0)}. Colle ce texte dans la conversation, même incomplet.`]}
+document.addEventListener('input',e=>{const k=e.target.dataset.q;if(k){C.q[k]=e.target.value;peint()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.c){C.v[d.c]===d.a?delete C.v[d.c]:C.v[d.c]=d.a;peint()}else if(b.id==='choix'){const [s,n]=resume();$('textarea').value=s;$('#bilan').textContent=n;$('#copier').textContent='Copier';$('dialog').showModal()}else if(b.id==='fermer')$('dialog').close();
+else if(b.id==='copier'){const t=$('textarea');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.focus();t.select();try{ok=document.execCommand('copy')}catch(y){}}b.textContent=ok?'Copié ✓':'Sélectionné : copie à la main'}
+else if(b.id==='stop'){stop();dessine()}
+else try{await pret();if(b.id==='danger'){danger=!danger;effets()}else if(b.id==='folie'){folie=!folie;effets()}
+else if(b.id==='auto'){if(auto){stop();dessine()}else await joueTout()}
+else if(d.p){clearTimeout(minuteur);auto=false;if(cur&&cur.f===d.p)stop();else await lance(d.p);dessine();if(cur)$$('[data-s]').forEach(x=>x.classList.remove('on'))}
+else if(d.h){const joue=!!cur;clearTimeout(minuteur);auto=false;chap=+d.h;if(joue)await va(['victoire','chute','hall'].includes(mom)?'carte':mom);else{if(mom==='hall')mom='carte';dessine()}}
+else if(d.s){clearTimeout(minuteur);auto=false;if(cur&&mom===d.s&&cur.f===fich(d.s)){stop();dessine()}else await va(d.s)}}catch(x){$('#lit').textContent='Ce son n’a pas pu se lancer, réessaie.';window.rate=(window.rate||[]).concat(String(x))}});
+dessine();peint();document.addEventListener('DOMContentLoaded',()=>{$('#lit').textContent='Rien en cours'});
+</script>
+<!--SONS--></body></html>

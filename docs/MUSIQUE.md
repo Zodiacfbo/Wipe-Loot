@@ -133,3 +133,29 @@ Constat : trop de morceaux, sans fil conducteur. **Décidé : repartir de Profon
 Environ 10 morceaux au lieu de 29 (proposé) : hall (le thème entier), voyage (carte et vendeur, au ralenti), feu de camp (les trois notes, très espacées), combat Profondeurs ×2, combat Nécropole ×2 (le thème à l'envers, il monte), gardiens (les trois notes à la basse), seigneurs (le thème en grand, avec sa version forte), Yzhar et Sarvok (le thème abîmé) ; 3 airs courts sur les trois notes. Idées : une couleur par chapitre sur la même musique (vent, tambours), et le thème entier qui ne revient qu'à la victoire sur le dernier seigneur.
 
 `tools/musique/famille.py` : les trois premières maquettes, `hall` (aucune note changée, la mélodie arrive après 4 s au lieu de 17), `combat` (104) et `seigneur` (84, avec sa version forte). À valider à l'oreille avant de faire les autres. Le jeu garde en attendant la bande-son du §6, non publiée.
+
+## 12. La bande-son repensée (29 décembre 2026, carte blanche, à valider à l'oreille)
+
+**12 morceaux et 3 airs**, au lieu de 29. Code : `tools/musique/structure.py` (chapitres, feu de camp, gardien, Yzhar, Sarvok, airs) et `famille.py` (hall, seigneur). Page de présentation : `tools/musique/page_structure/`.
+
+- **Constat** : un combat ordinaire dure 2 ou 3 tours et la carte revient entre chaque. Une musique de carte et une de combat couperaient sans arrêt.
+- **Un chapitre = un seul morceau en deux couches calées** (`s_chap<n>_carte`, `s_chap<n>`) : la carte, les récompenses, le vendeur et les événements jouent la couche calme ; au combat, la batterie, la basse et la mélodie entrent au même endroit de la boucle.
+- **La signature** : ré, do, la dans les Profondeurs (elles descendent) ; la, do, ré dans la Nécropole (le thème à l'envers). Le thème entier est réservé au hall et aux seigneurs.
+
+| Morceau | Où | Vitesse | Couleur |
+|---|---|---|---|
+| Eldrava (`f_hall`) | accueil, hall, fin d'expédition | 112 | le thème, aucune note changée |
+| `chap1` Profondeurs | chapitre I | 112 | le combat refait, batterie complète |
+| `chap2` L'Aire | chapitre II | 108 | flûte, vent, arpèges |
+| `chap3` Irem | chapitre III | 100 | luth, tambours du désert, gamme orientale |
+| `chap11` Ponts d'os | Nécropole I | 96 | cloche, voix grave, chœur |
+| `chap12` Salles d'embaumement | Nécropole II | 108, à trois temps | orgue de rue, boîte à musique |
+| `chap13` Cime de Sarvok | Nécropole III | 104 | verre, électro glacée |
+| `camp` Braises | feux de camp | 72 | flûte, luth, bois qui crépite |
+| `gardien` | tous les gardiens | 96 | les trois notes à la basse |
+| Seigneur (`f_seigneur`, `_forte`) | Vulkhar, Vhaeryx, Sonneur, Recouseur | 84 | le thème en grand |
+| `yzhar` (`_forte` : le Corps) | Yzhar | 72 | le thème en morceaux, puis recomposé |
+| `sarvok` (`_forte`) | Sarvok | 92 | le thème et son reflet ensemble |
+| `victoire`, `chute`, `legende` | airs courts | | les trois notes montent, descendent, montent en fête |
+
+**Fait par le jeu, sans fichier** (à brancher) : « Danger » (dernière Flamme et peu de PV : musique sourde et battement de cœur) ; « Folie » (la vitesse ondule avec la Folie). Pour le branchement : la carte et le combat partagent la même position, les versions fortes gardent les déclencheurs du §7.
