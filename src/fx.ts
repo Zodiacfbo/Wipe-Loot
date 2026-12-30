@@ -1,6 +1,8 @@
 // Animations du combat : attaques au corps à corps, projectiles, chiffres flottants, morts.
 // Le moteur produit une liste d'événements ; on les joue ici, sur l'écran tel qu'il était
 // avant l'action, puis l'interface affiche le nouvel état.
+import { jouer, jouerTous } from './effets';
+import { sonEvenement, sonsCoups, type Son } from './effets_choix';
 import type { FxEvent, FxTarget } from './engine/types';
 
 let stage: HTMLElement;
@@ -392,6 +394,7 @@ function destPoint(dest: CardDest): { x: number; y: number } | null {
 /** La carte jouée : elle se soulève, file vers sa destination et éclate. Renvoie à l'arrivée. */
 export async function cardFlight(el: HTMLElement | null, dest: CardDest, color: string): Promise<void> {
   if (!el || !stage) return;
+  jouer('carte');
   if (reduceMotion) {
     el.style.visibility = 'hidden';
     return;
@@ -431,6 +434,7 @@ export async function cardFlight(el: HTMLElement | null, dest: CardDest, color: 
 
 /** Les cartes qui arrivent en main : elles partent de la pioche, l'une après l'autre. */
 export function dealCards(els: HTMLElement[]): void {
+  els.slice(0, reduceMotion ? 1 : 6).forEach((_, i) => jouer('pioche', { dans: ms(i * 55) / 1000 }));
   if (reduceMotion || !stage || els.length === 0) return;
   const pile = stage.querySelector<HTMLElement>('.pile[data-pile="draw"]');
   if (!pile) return;
@@ -474,9 +478,10 @@ export async function discardCards(els: HTMLElement[]): Promise<void> {
   pile.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: ms(200) });
 }
 
-/** Joue une liste d'événements, dans l'ordre. */
-export async function playFx(events: FxEvent[]): Promise<void> {
+/** Joue une liste d'événements, dans l'ordre. `bruit` : le son de la carte ou du sort joué quand il touche. */
+export async function playFx(events: FxEvent[], bruit: Son = 'coup'): Promise<void> {
   let i = 0;
+  let suite = false; // la carte a déjà touché une fois
   while (i < events.length) {
     const ev = events[i];
 
@@ -499,27 +504,34 @@ export async function playFx(events: FxEvent[]): Promise<void> {
           { duration: ms(420), easing: 'ease-in-out' },
         );
         await wait(200);
+        jouerTous(sonsCoups(hits, bruit, suite));
         await hitStop('player', hits);
         hits.forEach((h) => impact(h));
         await wait(260);
       } else {
         for (const h of hits) {
           await lunge('player', h.to);
+          jouerTous(sonsCoups([h], bruit, suite));
+          suite = true;
           await hitStop('player', [h]);
           impact(h);
           await wait(140);
         }
       }
+      suite = true;
+      jouerTous(group.filter((e) => e.kind === 'death').slice(0, 1).map(sonEvenement));
       group.filter((e) => e.kind === 'death').forEach((d) => fade((d as { who: number }).who));
       if (group.some((e) => e.kind === 'death')) await wait(250);
       i = j;
       continue;
     }
 
+    if (ev.kind !== 'hit' && ev.kind !== 'heal') jouerTous([sonEvenement(ev)]);
     switch (ev.kind) {
       case 'hit':
         if (ev.ranged) await projectile(ev.from, ev.to, '#ff8a2a', 26);
         else await lunge(ev.from, ev.to);
+        jouerTous(sonsCoups([ev], 'coup'));
         await hitStop(ev.from, [ev]);
         impact(ev);
         await wait(220);
@@ -546,6 +558,7 @@ export async function playFx(events: FxEvent[]): Promise<void> {
         break;
       case 'heal':
         await projectile(ev.from, ev.to, '#7be07b', 18);
+        jouerTous([sonEvenement(ev)]);
         glow(ev.to, '#7be07b');
         shiftHp(ev.to, ev.amount);
         floatText(ev.to, `+${ev.amount}`, '#8fe08a');

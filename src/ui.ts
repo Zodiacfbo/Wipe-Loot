@@ -120,7 +120,10 @@ import { COMMON_POOL } from './engine/items';
 import { POTION_IDS } from './engine/potions';
 import { NOTES, noteCount, notesByNews } from './notes';
 import { decorHtml, decorKey, DECOR_FILES } from './decor';
-import { basculerSon, etatMusique, initMusique, muet, reglerVolume, son, suivreMusique } from './musique';
+import { etatMusique, initMusique, suivreMusique } from './musique';
+import { basculerSon, initSon, muet, reglerVolume, son } from './son';
+import { etatEffets, initEffets, jouer, niveauGagne, suivreEffets } from './effets';
+import { sonCarte, sonSort, type Son } from './effets_choix';
 import { nomPiste } from './musique_choix';
 import { MAX_LEVEL, awardRun, classLevel, necropoleOpen, rackLegendary, unlockedDifficulty, type RunSummary } from './engine/progression';
 import { HERO_FILES, LEG_ITEMS, MASTERY_MAX, MASTERY_REWARDS, TENUES, dressedFile, legendaryShown, masteryOfXp, masteryRank, ownedTenues, tenueCondition, wornTenue, type MasteryInfo } from './engine/tenues';
@@ -446,20 +449,21 @@ function deckList(deck: CardInstance[], render: (card: CardInstance) => string):
     : render(card)).join('');
 }
 
-// ---------- Musique ----------
+// ---------- Musique et effets ----------
 
-/** Le bouton de la barre du haut : il coupe ou remet la musique d'un geste (maquette A). */
+/** Le bouton de la barre du haut : il coupe ou remet tout le son d'un geste (maquette A). */
 function sonButton(): string {
-  const t = muet() ? 'Remettre la musique' : 'Couper la musique';
+  const t = muet() ? 'Remettre le son' : 'Couper le son';
   return `<button type="button" class="bouton bouton-son" data-action="son" aria-label="${t}" title="${t}">${muet() ? '🔇' : '🔊'}</button>`;
 }
 
-/** Le volume, dans le Menu de l'expédition et dans la roue ⚙ du hall. */
+/** Les deux volumes, dans le Menu de l'expédition et dans la roue ⚙ du hall. */
 function volumeRow(): string {
-  const v = son.coupe ? 0 : son.volume;
-  return `<label class="volume"><span>🎵 Musique</span><input type="range" min="0" max="100" step="5" value="${v}" data-volume aria-label="Volume de la musique"><b data-volume-texte>${volumeText()}</b></label>`;
+  const ligne = (quoi: 'volume' | 'effets', nom: string, aide: string) =>
+    `<label class="volume"><span>${nom}</span><input type="range" min="0" max="100" step="5" value="${son.coupe ? 0 : son[quoi]}" data-volume="${quoi}" aria-label="${aide}"><b data-volume-texte="${quoi}">${volumeText(quoi)}</b></label>`;
+  return ligne('volume', '🎵 Musique', 'Volume de la musique') + ligne('effets', '⚔ Effets', 'Volume des effets sonores');
 }
-const volumeText = (): string => (muet() ? 'Coupée' : `${son.volume} %`);
+const volumeText = (quoi: 'volume' | 'effets'): string => (son.coupe || son[quoi] === 0 ? (quoi === 'volume' ? 'Coupée' : 'Coupés') : `${son[quoi]} %`);
 
 // ---------- Plein écran ----------
 
@@ -3699,6 +3703,7 @@ export function render(): void {
   const scroll = saveScroll();
   const run = ui.run;
   suivreMusique(run);
+  suivreEffets(run);
   if (!run || run.screen !== 'campfire') ui.spellSwap = undefined;
   if (!run) {
     stage.dataset.acte = '1';
@@ -3749,8 +3754,10 @@ export function render(): void {
   placeTuto(stage);
 }
 
-async function commit(before?: Promise<void>): Promise<void> {
+/** `bruit` : le son de la carte ou du sort joué quand il touche. */
+async function commit(before?: Promise<void>, bruit?: Son): Promise<void> {
   const run = ui.run;
+  let monte = false;
   const events = run?.combat?.fx?.splice(0) ?? [];
   // On sauvegarde tout de suite : fermer le jeu pendant une animation ne perd pas l'action.
   if (run) localSave.save(run);
@@ -3758,7 +3765,7 @@ async function commit(before?: Promise<void>): Promise<void> {
     busy = true;
     try {
       if (before) await before; // la carte jouée vole vers sa cible avant ses effets
-      await playFx(events);
+      await playFx(events, bruit);
     } finally {
       busy = false;
     }
@@ -3786,6 +3793,7 @@ async function commit(before?: Promise<void>): Promise<void> {
         const after = masteryOfXp(xp);
         if (run.summary.levelAfter >= MAX_LEVEL) run.summary.mastery = { before: masteryOfXp(xp - run.summary.xp).rank, ...after };
       }
+      monte = run.summary.levelAfter > run.summary.levelBefore;
       recordKills(profile, run.kills ?? {});
       // Le carnet et les hauts faits (lot 1 de la progression).
       const owned = new Set(Object.keys(profile.hf ?? {}));
@@ -3809,6 +3817,7 @@ async function commit(before?: Promise<void>): Promise<void> {
     rememberItems(run);
   }
   render();
+  if (monte) niveauGagne(() => ui.run === run);
 }
 
 /** Cache tout de suite la carte jouée, pendant que l'animation se joue. */
@@ -3917,6 +3926,7 @@ function onCard(index: number): void {
   if (!c) return;
   // Une carte grisée : on dit pourquoi.
   if (!canPlayCard(c, index)) {
+    jouer('refus');
     const el = stage.querySelector<HTMLElement>(`.main .carte[data-index="${index}"]`);
     if (el) explainCard(el);
     return;
@@ -3934,14 +3944,16 @@ function onCard(index: number): void {
     return;
   }
   const flight = flyCard(c, index);
+  const bruit = sonCarte(seenId(c.hand[index]));
   playCard(c, index);
   ui.selection = null;
-  void commit(flight);
+  void commit(flight, bruit);
 }
 
 function onSpell(index: number): void {
   const c = ui.run?.combat;
-  if (!c || !canUseSpell(c, index)) return;
+  if (!c) return;
+  if (!canUseSpell(c, index)) { jouer('refus'); return; }
   const sel = ui.selection;
   const def = SPELLS[c.spells[index].id];
   const targets = c.enemies.filter((e) => !e.dead && !e.submerged && !e.untargetable).length;
@@ -3956,9 +3968,10 @@ function onSpell(index: number): void {
     render();
     return;
   }
+  jouer('carte', { force: 0.8 });
   useSpell(c, index);
   ui.selection = null;
-  commit();
+  void commit(undefined, sonSort(def.id));
 }
 
 function onTarget(uid: number): void {
@@ -3966,14 +3979,16 @@ function onTarget(uid: number): void {
   const sel = ui.selection;
   if (!c || !sel) return;
   let flight: Promise<void> | undefined;
+  const bruit = sel.kind === 'card' ? sonCarte(seenId(c.hand[sel.index])) : sonSort(c.spells[sel.index].id);
   if (sel.kind === 'card') {
     flight = flyCard(c, sel.index, uid);
     playCard(c, sel.index, uid);
   } else {
+    jouer('carte', { force: 0.8 });
     useSpell(c, sel.index, uid);
   }
   ui.selection = null;
-  void commit(flight);
+  void commit(flight, bruit);
 }
 
 /** Les boutons du tutoriel : « ? », Suivant, Retour, Passer, Tout revoir. */
@@ -4000,12 +4015,16 @@ function onTuto(action: string): boolean {
   return true;
 }
 
+/** Ces gestes ont leur propre son : pas de petit bruit de bouton en plus. */
+const SANS_CLIC = new Set(['carte', 'cible', 'sort', 'fin-tour', 'boire', 'repos', 'fermer-fond', 'acheter', 'acheter-objet', 'acheter-potion', 'ameliorer', 'equiper']);
+
 function handleClick(ev: MouseEvent): void {
   if (busy) return;
   const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
   if (!el || (el as HTMLButtonElement).disabled) return;
   const run = ui.run;
   const action = el.dataset.action;
+  if (action && !SANS_CLIC.has(action)) jouer('bouton');
   if (action && isDevBuild() && devAction(action, el)) return; // Outil de test
   // La mini-bulle du « ? » se ferme au premier toucher en combat.
   if (run?.screen === 'combat' && stage.querySelector('.tuto-mini')) {
@@ -4382,6 +4401,7 @@ function handleClick(ev: MouseEvent): void {
       commit();
       break;
     case 'fin-tour': {
+      jouer('fin_tour');
       // La main part à la défausse avant le tour des ennemis.
       const flight = discardCards([...stage.querySelectorAll<HTMLElement>('.main .carte')]);
       if (run.combat) endTurn(run.combat);
@@ -4442,7 +4462,7 @@ function handleClick(ev: MouseEvent): void {
     case 'equiper': equipPending(run, el.dataset.slot as SlotKey, el.dataset.alt === undefined ? undefined : Number(el.dataset.alt)); commit(); break;
     case 'laisser': leavePending(run); commit(); break;
     case 'laisser-continuer': leavePending(run); chooseReward(run, null); commit(); break;
-    case 'boire': drinkPotion(run, Number(el.dataset.slot)); ui.overlay = null; ui.selection = null; commit(); break;
+    case 'boire': jouer('potion'); drinkPotion(run, Number(el.dataset.slot)); ui.overlay = null; ui.selection = null; commit(); break;
     case 'jeter': discardPotion(run, Number(el.dataset.slot)); ui.overlay = null; commit(); break;
     case 'prendre-potion': takePotion(run, el.dataset.slot === undefined ? undefined : Number(el.dataset.slot)); commit(); break;
     case 'laisser-potion': run.pendingPotion = null; commit(); break;
@@ -4471,7 +4491,7 @@ function handleClick(ev: MouseEvent): void {
     }
     case 'annuler-depot': ui.depositSlot = null; render(); break;
     case 'reparer': repairItem(run, el.dataset.slot as SlotKey); commit(); break;
-    case 'repos': campfireRest(run); commit(); break;
+    case 'repos': jouer('repos'); campfireRest(run); commit(); break;
     case 'barre-ouvrir': ui.spellSwap = { slot: null, res: null }; render(); break;
     case 'barre-fermer': ui.spellSwap = undefined; render(); break;
     case 'barre-slot': if (ui.spellSwap) { ui.spellSwap.slot = Number(el.dataset.index); render(); } break;
@@ -4487,7 +4507,7 @@ function handleClick(ev: MouseEvent): void {
     case 'ameliorer': campfireUpgrade(run, Number(el.dataset.uid)); ui.campfireUpgrade = false; ui.upgradeUid = null; commit(); break;
     case 'retenter': retryAfterWipe(run); render(); commit(); break;
     case 'relancer': rerollReward(run, el.dataset.kind as RerollKind); commit(); break;
-    case 'raviver': if (run.wipesLeft === 1 && !ui.rekindleConfirm) { ui.rekindleConfirm = true; render(); } else { ui.rekindleConfirm = false; rekindleFire(run); commit(); } break;
+    case 'raviver': if (run.wipesLeft === 1 && !ui.rekindleConfirm) { ui.rekindleConfirm = true; render(); } else { ui.rekindleConfirm = false; jouer('flamme'); rekindleFire(run); commit(); } break;
     case 'raviver-annuler': ui.rekindleConfirm = false; render(); break;
     case 'se-relever': if (run.combat) run.combat.riseNotice = null; commit(); break;
     case 'abandonner': abandonRun(run); commit(); break;
@@ -4548,12 +4568,15 @@ export function mount(root: HTMLElement): void {
   stage = root;
   initFx(root);
   initMusique();
-  if (isDevBuild()) (window as unknown as { __musique: unknown }).__musique = etatMusique; // lu par les tests du navigateur
+  initEffets();
+  initSon();
+  if (isDevBuild()) Object.assign(window, { __musique: etatMusique, __effets: etatEffets }); // lus par les tests du navigateur
   initAides(root, () => ui.run?.combat, () => (ui.selection?.kind === 'card' ? ui.selection.index : null));
   stage.addEventListener('click', handleClick);
   // Case « Je l'ai noté » : elle active le bouton de l'écran « Note ton mot de passe ».
   stage.addEventListener('change', (ev) => {
     const t = ev.target as HTMLElement;
+    if (t instanceof HTMLInputElement && t.dataset.volume === 'effets') jouer('coup'); // un exemple, pour régler à l'oreille
     if (t instanceof HTMLInputElement && t.hasAttribute('data-note')) {
       const b = stage.querySelector<HTMLButtonElement>('[data-note-bouton]');
       if (b) b.disabled = !t.checked;
@@ -4562,9 +4585,13 @@ export function mount(root: HTMLElement): void {
   stage.addEventListener('input', (ev) => {
     const t = ev.target as HTMLElement;
     if (t instanceof HTMLInputElement && t.hasAttribute('data-volume')) {
-      reglerVolume(Number(t.value));
-      const texte = stage.querySelector('[data-volume-texte]');
-      if (texte) texte.textContent = volumeText();
+      reglerVolume(t.dataset.volume === 'effets' ? 'effets' : 'volume', Number(t.value));
+      for (const quoi of ['volume', 'effets'] as const) {
+        const texte = stage.querySelector(`[data-volume-texte="${quoi}"]`);
+        if (texte) texte.textContent = volumeText(quoi);
+        const autre = stage.querySelector<HTMLInputElement>(`input[data-volume="${quoi}"]`);
+        if (autre && autre !== t) autre.value = String(son[quoi]); // le son était coupé : l'autre volume revient aussi
+      }
       const bouton = stage.querySelector('.bouton-son');
       if (bouton) bouton.textContent = muet() ? '🔇' : '🔊';
     }

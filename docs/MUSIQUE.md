@@ -116,9 +116,9 @@ Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, B
 
 **Les deux versions sont dans le jeu (`<clé>_v.mp3`), le tri se fera plus tard.** Elles alternent : combats 1 et 2 en première version, 3 et 4 en variante, et ainsi de suite ; la carte change à chaque combat. Sur la version de test, le Menu affiche le nom du morceau en cours (`nomPiste`). Retirer une version : supprimer le fichier et sa ligne dans `DUREES` (pour garder la variante, la renommer sans `_v`).
 
-## 9. Effets sonores (à l'essai, pas dans le jeu)
+## 9. Effets sonores (fabrication)
 
-`tools/musique/effets.py` : 32 effets fabriqués par le code, en deux styles à choisir (« doux », « console »). Prévu une fois le style choisi : les brancher sur les événements d'animation du combat (`c.fx`), avec une ligne « Effets » à côté de « Musique ».
+`tools/musique/effets.py` : 32 effets fabriqués par le code, en deux styles (« doux », « console »). **Retenu le 30 décembre 2026 : les doux.** Leur place dans le jeu est au §15.
 
 ## 10. Le tri (28 décembre 2026)
 
@@ -172,3 +172,15 @@ Pour un éventuel **niveau secret** où l'on n'a qu'une vie (idée de l'utilisat
 - **Reprise** : un morceau reprend où il s'était arrêté, sauf les seigneurs (du début à chaque combat) et après un air de victoire ou de chute (tout repart du début).
 - **Danger** : plus aucune Flamme et 30 % des PV ou moins. **Folie** : proportionnelle à la jauge (0 à 10). Les deux seulement en combat (`reglerEffets` dans `src/musique.ts`).
 - **Lecteur** : bouton 🔊 en haut, volume dans le Menu et la roue ⚙, réglage propre à l'appareil. Sur `/dev/`, le Menu affiche le nom du morceau en cours.
+
+## 15. Les effets dans le jeu, et leur mélange avec la musique (30 décembre 2026)
+
+- **Fichier** : un seul, `public/sons/effets.mp3` (420 Ko), chargé au premier toucher. Le refaire : `python3 effets_vers_le_jeu.py <dossier>`, puis recopier la table affichée dans `SONS`.
+- **Choix du son** : `src/effets_choix.ts` (testé dans `tests/effets.test.ts`). Le bruit d'une carte suit son école, sinon sa classe et son nom (`sonCarte`, `sonSort`). En combat, les sons partent avec les animations (`playFx` dans `src/fx.ts`) ; hors combat, on compare l'expédition avant et après (`sonsChangement` : or, objet, amélioration, potion, Flamme, déchaînement).
+- **Lecteur** : `src/effets.ts`. **Sortie commune et réglages** : `src/son.ts` (volumes « Musique » et « Effets » séparés, le bouton 🔊 coupe tout).
+- **Pour que tout reste lisible** :
+  - les effets sont dans la tonalité des musiques (ré), sans la note qui sonnerait faux dans un morceau mineur ou oriental ;
+  - la musique baisse un instant sur les moments forts (`CREUX` : gros coup, mort, changement de phase, Flamme, objet, niveau) ;
+  - deux fois le même son en moins de 0,07 s n'en font qu'un, 7 sons à la fois au plus ;
+  - un limiteur en sortie empêche la saturation.
+- **Mesuré** (réglages égaux, calcul par bandes de fréquences face aux 10 musiques de combat) : chaque effet de combat dépasse la musique d'au moins 6 dB dans sa meilleure bande, presque tous de 10 à 30 dB. Les plus discrets : « tu es touché » (7 dB) et « le seigneur change de phase » (6 dB), c'est pourquoi la musique baisse à ce moment-là. **L'oreille n'a pas encore tranché.**

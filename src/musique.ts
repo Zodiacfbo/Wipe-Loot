@@ -1,23 +1,15 @@
 // Le lecteur de musique : une boucle à la fois, en fondu, chargée seulement quand on en a besoin (environ 1 Mo).
-// Les navigateurs n'autorisent le son qu'après un premier toucher : tout démarre à ce moment-là.
+// La sortie audio et le volume sont dans son.ts.
 import { airCourt, choixMusique, DU_DEBUT, DUREES, instant, type Choix, type Instant, type Piste } from './musique_choix';
+import { audio, muetMusique, quandSon } from './son';
 import type { RunState } from './engine/types';
 
-const CLE = 'wipe-and-loot:son';
 const MARGE = 0.1; // le fichier commence et finit par 0,1 s de la boucle, pour un raccord sans blanc
 const FONDU = 1;
-const DEFAUT = 60;
-
-/** Le réglage est propre à l'appareil (téléphone et PC n'ont pas le même volume). */
-export const son = { volume: DEFAUT, coupe: false };
-try {
-  const s = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Partial<typeof son> | null;
-  if (typeof s?.volume === 'number') son.volume = Math.min(100, Math.max(0, s.volume));
-  if (typeof s?.coupe === 'boolean') son.coupe = s.coupe;
-} catch { /* stockage indisponible : réglages par défaut */ }
 
 interface Voix { piste: Piste; gain: GainNode; sources: AudioBufferSourceNode[]; debut: number; fort: GainNode | null; calme: GainNode }
 
+/** La sortie de son.ts, connue au premier toucher. */
 let ctx: AudioContext | null = null;
 let sortie: GainNode | null = null;
 /** « Danger » : la musique devient sourde et un cœur bat. « Folie » : la vitesse ondule, la musique tangue. */
@@ -31,15 +23,10 @@ let air: AudioBufferSourceNode | null = null;
 let chargement: Piste | null = null;
 /** Où chaque morceau s'est arrêté : il reprend de là. */
 const reprise = new Map<Piste, number>();
+/** Ce qui attend la fin de l'air court (le son « niveau gagné »). */
+let apres: (() => void)[] = [];
 /** Les derniers morceaux décodés (un morceau décodé prend environ 35 Mo de mémoire : on en garde peu). */
 const memoire = new Map<string, AudioBuffer>();
-
-export const muet = (): boolean => son.coupe || son.volume === 0;
-const niveau = (): number => (muet() ? 0 : (son.volume / 100) ** 1.5);
-
-function garder(): void {
-  try { localStorage.setItem(CLE, JSON.stringify(son)); } catch { /* rien */ }
-}
 
 async function charger(nom: string): Promise<AudioBuffer | null> {
   const deja = memoire.get(nom);
@@ -78,7 +65,7 @@ function eteindre(v: Voix, duree = FONDU): void {
 
 /** Deux coups sourds, comme un cœur. */
 function battre(): void {
-  if (!ctx || !sortie || ctx.state !== 'running' || muet() || air) return;
+  if (!ctx || !sortie || ctx.state !== 'running' || muetMusique() || air) return;
   for (const [d, force] of [[0, 0.55], [0.24, 0.36]]) {
     const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.03 + d;
     o.type = 'triangle';
@@ -110,7 +97,7 @@ function reglerFort(v: Voix, fort: boolean): void {
 
 /** Met en route le morceau voulu, s'il ne joue pas déjà. */
 async function accorder(): Promise<void> {
-  if (!ctx || !sortie || !voulu || muet() || ctx.state !== 'running' || air) return;
+  if (!ctx || !sortie || !voulu || muetMusique() || ctx.state !== 'running' || air) return;
   const { piste } = voulu;
   if (voix?.piste === piste) { reglerFort(voix, voulu.fort); return; }
   if (chargement === piste) return;
@@ -118,7 +105,7 @@ async function accorder(): Promise<void> {
   const buf = await charger(piste);
   if (chargement === piste) chargement = null;
   // Pendant le chargement, l'écran a pu changer ou le son être coupé.
-  if (!buf || !voulu || voulu.piste !== piste || muet() || air || (voix as Voix | null)?.piste === piste) return;
+  if (!buf || !voulu || voulu.piste !== piste || muetMusique() || air || (voix as Voix | null)?.piste === piste) return;
   if (voix) eteindre(voix);
   const t = ctx.currentTime + 0.05;
   const depuis = DU_DEBUT.includes(piste) ? 0 : reprise.get(piste) ?? 0;
@@ -143,19 +130,29 @@ async function accorder(): Promise<void> {
   }
 }
 
+function suite(): void {
+  const f = apres;
+  apres = [];
+  f.forEach((g) => g());
+}
+/** Un air court est en train de jouer. */
+export const airEnCours = (): boolean => !!air;
+/** Fait quelque chose après l'air court, ou tout de suite s'il n'y en a pas. */
+export function apresAir(f: () => void): void { if (air) apres.push(f); else f(); }
+
 /** Un air court : la musique se tait, l'air joue une fois, puis la musique de l'écran arrive. */
 async function jouerAir(piste: Piste): Promise<void> {
-  if (!ctx || !sortie || muet() || ctx.state !== 'running') return;
+  if (!ctx || !sortie || muetMusique() || ctx.state !== 'running') return;
   if (voix) { eteindre(voix, 0.4); voix = null; }
   if (piste !== 'air_legende') reprise.clear(); // un seigneur vaincu ou la fin de l'expédition : la suite repart du début
   const s = ctx.createBufferSource();
   air = s;
   const buf = await charger(piste);
   if (air !== s) return;
-  if (!buf || muet()) { air = null; void accorder(); return; }
+  if (!buf || muetMusique()) { air = null; suite(); void accorder(); return; }
   s.buffer = buf;
   s.connect(sortie);
-  s.onended = () => { if (air === s) air = null; void accorder(); };
+  s.onended = () => { if (air === s) air = null; suite(); void accorder(); };
   s.start(0, MARGE);
 }
 
@@ -170,42 +167,12 @@ export function suivreMusique(run: RunState | null | undefined): void {
   else void accorder();
 }
 
-/** Le volume suit le réglage ; coupée ou en arrière-plan, la musique s'arrête vraiment (batterie, données). */
-function appliquer(): void {
-  if (!ctx || !sortie) return;
-  sortie.gain.setTargetAtTime(niveau(), ctx.currentTime, 0.05);
-  if (muet() || document.visibilityState === 'hidden') void ctx.suspend().catch(() => {});
-  else void ctx.resume().then(accorder).catch(() => {});
-}
-
-export function basculerSon(): void {
-  // Volume à zéro : le bouton rend le son au volume de départ.
-  if (muet()) { son.coupe = false; if (son.volume === 0) son.volume = DEFAUT; } else son.coupe = true;
-  garder();
-  reveiller();
-  appliquer();
-}
-
-export function reglerVolume(v: number): void {
-  son.volume = Math.min(100, Math.max(0, Math.round(v)));
-  son.coupe = false;
-  garder();
-  reveiller();
-  appliquer();
-}
-
-/** Au premier toucher : crée la sortie audio. Rien n'est créé tant que le son est coupé. */
-function reveiller(): void {
-  if (muet()) return;
+/** La sortie est prête, ou un réglage a changé. */
+function brancher(): void {
+  if (!audio) return;
   if (!ctx) {
-    if (typeof AudioContext === 'undefined') return;
-    // iPhone : respecter le bouton silencieux et ne pas couper la musique d'une autre application.
-    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = 'ambient';
-    ctx = new AudioContext();
-    sortie = ctx.createGain();
-    sortie.gain.value = niveau();
-    sortie.connect(ctx.destination);
+    ctx = audio.ctx;
+    sortie = audio.musique;
     sourdine = ctx.createBiquadFilter();
     sourdine.type = 'lowpass';
     sourdine.frequency.value = 20000;
@@ -217,15 +184,13 @@ function reveiller(): void {
     lent.connect(tangage);
     lent.start();
     reglerEffets();
-    ctx.onstatechange = () => { if (ctx?.state === 'running') void accorder(); };
   }
-  if (ctx.state !== 'running' && document.visibilityState !== 'hidden') void ctx.resume().catch(() => {});
+  // Musique à zéro mais effets audibles : elle s'arrête vraiment.
+  if (muetMusique() && voix) { eteindre(voix, 0.3); voix = null; }
+  void accorder();
 }
 
-export function initMusique(): void {
-  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, reveiller, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', appliquer);
-}
+export function initMusique(): void { quandSon(brancher); }
 
 /** Pour les tests dans le navigateur : ce qui joue vraiment. */
 export function etatMusique(): { etat: string; piste: string | null; fort: number; volume: number; air: boolean; position: number; danger: boolean; folie: number } {
