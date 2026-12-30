@@ -159,3 +159,7 @@ Environ 10 morceaux au lieu de 29 (proposé) : hall (le thème entier), voyage (
 | `victoire`, `chute`, `legende` | airs courts | | les trois notes montent, descendent, montent en fête |
 
 **Fait par le jeu, sans fichier** (à brancher) : « Danger » (dernière Flamme et peu de PV : musique sourde et battement de cœur) ; « Folie » (la vitesse ondule avec la Folie). Pour le branchement : la carte et le combat partagent la même position, les versions fortes gardent les déclencheurs du §7.
+
+## 13. « Un seul souffle » (30 décembre 2026, à part de la bande-son)
+
+Pour un éventuel **niveau secret** où l'on n'a qu'une vie (idée de l'utilisateur, rien de défini). Code : `tools/musique/un_seul_souffle.py` (tout est calculé, aucun enregistrement, aucun son ni thème en commun avec le reste). 2 min 25, 7/8 à 130, do dièse mineur, accords do# / la / fa mineurs. Sept parties : le souffle, l'horloge, la marche, les voix, le vide, un seul coup, le silence. Elle peut boucler (le silence cache le raccord). Pas dans le jeu.
