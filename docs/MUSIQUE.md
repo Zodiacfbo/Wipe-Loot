@@ -1,6 +1,6 @@
 # Musique : la collection et la proposition d'utilisation
 
-État (27 décembre 2026) : la bande-son du §6 est **branchée dans le jeu** (§7), pas encore publiée. Les autres versions restent en réserve.
+État (30 décembre 2026) : **la bande-son du §12 est dans le jeu** (§14). Les versions d'avant (§6 à §8) sont en réserve : leurs scripts sont ici, leurs mp3 dans l'historique git (commit `414c6d9`, dossier `public/musique`).
 
 ## 1. La collection
 
@@ -102,7 +102,7 @@ Les vrais instruments faisaient perdre l'esprit des premiers thèmes, et le viol
 
 Retouches demandées et faites : batterie ajoutée ou renforcée sur Veillée, Braises, Échiquier, Valse et Aube ; Le Souverain une octave plus bas, moins vite et sans piano martelé.
 
-## 7. Dans le jeu
+## 7. Dans le jeu (premier branchement, remplacé par le §14)
 
 - `public/musique/<clé>.mp3` : les fichiers (0,1 s de la boucle en plus au début et à la fin, pour un raccord sans blanc). Remplacer un morceau : `bande_son.py`, puis `ffmpeg -i r_<clé>_bord.wav -b:a 96k <clé>.mp3`, et sa durée exacte dans `DUREES`.
 - `src/musique_choix.ts` : quel morceau pour quel écran et quel combat (testé dans `tests/musique.test.ts`). Un nouveau gardien joue « La Garde », sauf s'il est ajouté à `COLOSSES` ou `PRISONNIERS`.
@@ -163,3 +163,12 @@ Environ 10 morceaux au lieu de 29 (proposé) : hall (le thème entier), voyage (
 ## 13. « Un seul souffle » (30 décembre 2026, à part de la bande-son)
 
 Pour un éventuel **niveau secret** où l'on n'a qu'une vie (idée de l'utilisateur, rien de défini). Code : `tools/musique/un_seul_souffle.py` (tout est calculé, aucun enregistrement, aucun son ni thème en commun avec le reste). 2 min 25, 7/8 à 130, do dièse mineur, accords do# / la / fa mineurs. Sept parties : le souffle, l'horloge, la marche, les voix, le vide, un seul coup, le silence. Elle peut boucler (le silence cache le raccord). Pas dans le jeu.
+
+## 14. Dans le jeu (30 décembre 2026)
+
+- **Fichiers** : `public/musique/<clé>.mp3` (24 fichiers, 22 Mo en tout ; un joueur ne télécharge que ce qu'il entend). Les refaire : `structure.py` et `famille.py`, puis `python3 vers_le_jeu.py <dossier>` qui affiche les durées à recopier dans `DUREES`.
+- **Choix du morceau** : `src/musique_choix.ts` (testé dans `tests/musique.test.ts`). `chap<n>` = la carte, le butin, le vendeur, les événements ; `chap<n>_fort` = le combat, sur la même boucle. `gardien`, `seigneur`, `yzhar`, `sarvok`, `camp`, `hall`, et les airs `air_*`. Un nouveau chapitre ou un nouveau seigneur : une ligne dans `CHAPITRES` ou `SEIGNEURS`.
+- **Couche forte des seigneurs** : phase 2 (Vulkhar, Vhaeryx, Recouseur, Yzhar), phase 3 (Sarvok), moitié des PV (Sonneur), ou dès qu'il se déchaîne.
+- **Reprise** : un morceau reprend où il s'était arrêté, sauf les seigneurs (du début à chaque combat) et après un air de victoire ou de chute (tout repart du début).
+- **Danger** : plus aucune Flamme et 30 % des PV ou moins. **Folie** : proportionnelle à la jauge (0 à 10). Les deux seulement en combat (`reglerEffets` dans `src/musique.ts`).
+- **Lecteur** : bouton 🔊 en haut, volume dans le Menu et la roue ⚙, réglage propre à l'appareil. Sur `/dev/`, le Menu affiche le nom du morceau en cours.

@@ -1,113 +1,85 @@
-// Quelle musique jouer, et où (docs/MUSIQUE.md §6). Ce fichier ne joue rien : il choisit, d'après l'écran et le combat.
+// Quelle musique jouer, et où (docs/MUSIQUE.md §12 et §14). Ce fichier ne joue rien : il choisit, d'après l'écran et le combat.
 // Le lecteur est dans musique.ts, les morceaux dans public/musique/, leurs scripts dans tools/musique/.
 import { isEnraged } from './engine/combat';
+import { FOLIE_MAX } from './engine/folie';
 import { LEGENDARY_QUEST } from './engine/quests';
-import type { CombatState, EnemyState, RunState } from './engine/types';
+import type { CombatState, RunState } from './engine/types';
 
-/** Les morceaux et la durée exacte de leur boucle, en secondes (chaque fichier a 0,1 s de marge au début et à la fin). */
+/** Les morceaux et la durée exacte de leur boucle, en secondes (chaque fichier a 0,1 s de marge au début et à la fin).
+ *  « _fort » : la couche forte, calée sur la même boucle (le combat d'un chapitre, la dernière phase d'un seigneur). */
 export const DUREES = {
-  air_chute: 7.89474,
+  air_chute: 8.33333,
   air_legende: 7.77778,
-  air_victoire: 6.72413,
-  allees: 87.27272,
-  aube: 85.33333,
-  braises: 75.78948,
-  couvoirs: 76.80000,
-  dragonne: 73.84615,
-  echiquier: 81.70213,
-  garde: 73.84615,
-  geant: 72.00000,
-  givre: 81.70213,
-  guilde: 62.60868,
-  oeil: 68.57143,
-  profondeurs: 68.57143,
-  recouseur: 65.45454,
-  recouseur_dechaine: 65.45454,
-  sables: 80.00000,
-  sarvok: 80.00000,
-  sarvok_dechaine: 80.00000,
-  sonneur: 84.70587,
-  sonneur_dechaine: 84.70587,
-  valse: 72.00000,
-  veillee: 87.27272,
-  vhaeryx: 64.28571,
-  vhaeryx_dechaine: 64.28571,
-  vulkhar: 80.00000,
-  vulkhar_dechaine: 80.00000,
-  yzhar: 82.28571,
-  // Les variantes (tools/musique/variations.py) : à trier plus tard, elles alternent avec les premières versions.
-  couvoirs_v: 86.40000,
-  sables_v: 80.00000,
-  allees_v: 87.27272,
-  valse_v: 72.00000,
-  givre_v: 81.70213,
-  veillee_v: 98.18181,
-  echiquier_v: 81.70213,
-  aube_v: 74.66667,
+  air_victoire: 6.96429,
+  camp: 80.00000,
+  chap1: 102.85714,
+  chap11: 100.00000,
+  chap11_fort: 100.00000,
+  chap12: 93.33333,
+  chap12_fort: 93.33333,
+  chap13: 92.30769,
+  chap13_fort: 92.30769,
+  chap1_fort: 102.85714,
+  chap2: 106.66667,
+  chap2_fort: 106.66667,
+  chap3: 96.00000,
+  chap3_fort: 96.00000,
+  gardien: 80.00000,
+  hall: 68.57143,
+  sarvok: 83.47825,
+  sarvok_fort: 83.47825,
+  seigneur: 68.57143,
+  seigneur_fort: 68.57143,
+  yzhar: 80.00000,
+  yzhar_fort: 80.00000,
 } as const;
 export type Piste = keyof typeof DUREES;
 
-/** Ce qu'il faut entendre : un morceau et, pour un seigneur, sa version forte. */
-export interface Choix { piste: Piste; fort: boolean }
+/** Ce qu'il faut entendre : un morceau, sa couche forte ou non, et ce que le combat fait à la musique. */
+export interface Choix { piste: Piste; fort: boolean; danger: boolean; folie: number }
 
-/** Les combats ordinaires : le thème du chapitre et un morceau commun, en alternance, puis leurs variantes. */
-const CHAPITRES: Record<number, [Piste, Piste]> = {
-  1: ['profondeurs', 'veillee'], 2: ['couvoirs', 'echiquier'], 3: ['sables', 'echiquier'],
-  11: ['allees', 'veillee'], 12: ['valse', 'echiquier'], 13: ['givre', 'veillee'],
+/** Un chapitre garde le même morceau : calme sur la carte, avec batterie et mélodie en combat. */
+const CHAPITRES: Record<number, Piste> = { 1: 'chap1', 2: 'chap2', 3: 'chap3', 11: 'chap11', 12: 'chap12', 13: 'chap13' };
+
+/** Le morceau de chaque seigneur, et la phase où il devient plus fort (le Sonneur n'a pas de phase : à la moitié de ses PV). */
+const SEIGNEURS: Partial<Record<string, { piste: Piste; phase: number }>> = {
+  vulkhar: { piste: 'seigneur', phase: 2 }, vhaeryx: { piste: 'seigneur', phase: 2 }, yzhar: { piste: 'yzhar', phase: 2 },
+  sonneur: { piste: 'seigneur', phase: 2 }, recouseur: { piste: 'seigneur', phase: 2 }, sarvok: { piste: 'sarvok', phase: 3 },
 };
+/** Ces morceaux partent du début à chaque combat ; les autres reprennent où ils s'étaient arrêtés. */
+export const DU_DEBUT: readonly Piste[] = ['seigneur', 'yzhar', 'sarvok'];
 
-/** Les gardiens : les colosses, les prisonniers, et tous les autres (« garde »). */
-export const COLOSSES = ['croc', 'gorlok', 'kragg', 'skarn', 'prismagor', 'ossyrax', 'gharul', 'limon', 'sartaq', 'sentinelle_pont', 'gruthak', 'charnier', 'oeil_necropole'];
-export const PRISONNIERS = ['ysolde', 'vaelith', 'morwen'];
+/** En danger : plus aucune Flamme (la prochaine chute termine l'expédition) et 30 % des PV ou moins. */
+const DANGER = 0.3;
 
-/** À partir de quelle phase la version forte se lance (le Sonneur n'a pas de phase : à la moitié de ses PV). */
-const SEIGNEURS: Partial<Record<string, number>> = { vulkhar: 2, vhaeryx: 2, sonneur: 2, recouseur: 2, sarvok: 3 };
-
-function seigneurFort(c: CombatState, e: EnemyState): boolean {
-  return isEnraged(c) || (e.phase ?? 1) >= SEIGNEURS[e.defId]! || (e.defId === 'sonneur' && e.hp <= e.maxHp / 2);
-}
+const calme = (piste: Piste): Choix => ({ piste, fort: false, danger: false, folie: 0 });
+const chapitre = (run: RunState): Piste => CHAPITRES[run.act ?? 1] ?? 'chap1';
 
 function choixCombat(run: RunState, c: CombatState): Choix {
-  const yzhar = c.enemies.find((e) => e.defId === 'yzhar');
-  if (yzhar) return { piste: (yzhar.phase ?? 1) >= 2 ? 'oeil' : 'yzhar', fort: false };
-  const seigneur = c.enemies.find((e) => SEIGNEURS[e.defId] !== undefined);
-  if (seigneur) return { piste: seigneur.defId as Piste, fort: seigneurFort(c, seigneur) };
-  if (c.tier === 'elite' || c.tier === 'boss') {
-    const a = (ids: string[]) => c.enemies.some((e) => ids.includes(e.defId));
-    return { piste: a(PRISONNIERS) ? 'dragonne' : a(COLOSSES) ? 'geant' : 'garde', fort: false };
+  const commun = { danger: run.wipesLeft <= 0 && c.player.hp > 0 && c.player.hp <= c.player.maxHp * DANGER, folie: Math.min(1, (c.folie ?? 0) / FOLIE_MAX) };
+  const e = c.enemies.find((x) => SEIGNEURS[x.defId]);
+  if (e) {
+    const s = SEIGNEURS[e.defId]!;
+    return { piste: s.piste, fort: isEnraged(c) || (e.phase ?? 1) >= s.phase || (e.defId === 'sonneur' && e.hp <= e.maxHp / 2), ...commun };
   }
-  const paire = CHAPITRES[run.act ?? 1] ?? CHAPITRES[1];
-  const n = combatsFinis(run);
-  return { piste: version(paire[n % 2], n % 4 >= 2), fort: false };
+  if (c.tier === 'elite' || c.tier === 'boss') return { piste: 'gardien', fort: false, ...commun };
+  return { piste: chapitre(run), fort: true, ...commun };
 }
 
-const combatsFinis = (run: RunState): number => (run.choix ?? []).filter((x) => x.t === 'combat').length;
-
-/** La variante d'un morceau, s'il en a une. */
-function version(piste: Piste, variante: boolean): Piste {
-  const v = `${piste}_v`;
-  return variante && v in DUREES ? (v as Piste) : piste;
-}
-
-/** Le nom affiché dans le Menu de la version de test, pour faire le tri en jouant. */
+/** Le nom affiché dans le Menu de la version de test, pour donner son avis en jouant. */
 export function nomPiste(piste: string): string {
   const noms: Record<string, string> = {
-    guilde: 'La guilde', aube: 'Aube grise', braises: 'Braises', profondeurs: 'Profondeurs', couvoirs: 'Les Couvoirs', sables: "Sables d'Irem",
-    allees: 'Les Allées du glas', valse: 'Valse des cendres', givre: 'Givre', veillee: 'Veillée', echiquier: 'Échiquier', geant: 'Pas de géant',
-    garde: 'La Garde', dragonne: 'La Dragonne enchaînée', vulkhar: 'Vulkhar', vhaeryx: 'Vhaeryx', yzhar: "Yzhar, l'Œil", oeil: 'Yzhar, le Corps',
-    sonneur: 'Le Sonneur de glas', recouseur: 'Le Recouseur', sarvok: 'Sarvok',
+    hall: 'Eldrava (le thème)', camp: 'Braises', gardien: 'Le Gardien', seigneur: 'Le Seigneur', yzhar: 'Yzhar, le dieu endormi', sarvok: "Sarvok, l'Archiliche",
+    chap1: 'Les Profondeurs Ardentes', chap2: "L'Aire de Vhaeryx", chap3: 'Irem, la cité ensevelie', chap11: "Les Ponts d'os", chap12: "Les Salles d'embaumement", chap13: 'La Cime de Sarvok',
   };
-  const base = piste.replace(/_v$/, '');
-  return `${noms[base] ?? base}${piste.endsWith('_v') ? ' (variante)' : `${piste}_v` in DUREES ? ' (première version)' : ''}`;
+  return noms[piste] ?? piste;
 }
 
 /** La musique de l'écran affiché (pas d'expédition ouverte : le hall et l'accueil). */
 export function choixMusique(run: RunState | null | undefined): Choix {
-  if (!run) return { piste: 'guilde', fort: false };
+  if (!run || run.screen === 'victory' || run.screen === 'gameover') return calme('hall');
   if (run.screen === 'combat' && run.combat) return choixCombat(run, run.combat);
-  if (run.screen === 'campfire') return { piste: 'braises', fort: false };
-  if (run.screen === 'victory' || run.screen === 'gameover') return { piste: 'guilde', fort: false };
-  return { piste: version('aube', combatsFinis(run) % 2 === 1), fort: false };
+  return calme(run.screen === 'campfire' ? 'camp' : chapitre(run));
 }
 
 /** Ce qu'on retient d'un affichage à l'autre, pour reconnaître les grands moments. */

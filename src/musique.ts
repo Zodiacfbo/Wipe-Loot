@@ -1,6 +1,6 @@
 // Le lecteur de musique : une boucle à la fois, en fondu, chargée seulement quand on en a besoin (environ 1 Mo).
 // Les navigateurs n'autorisent le son qu'après un premier toucher : tout démarre à ce moment-là.
-import { airCourt, choixMusique, DUREES, instant, type Choix, type Instant, type Piste } from './musique_choix';
+import { airCourt, choixMusique, DU_DEBUT, DUREES, instant, type Choix, type Instant, type Piste } from './musique_choix';
 import type { RunState } from './engine/types';
 
 const CLE = 'wipe-and-loot:son';
@@ -20,6 +20,10 @@ interface Voix { piste: Piste; gain: GainNode; sources: AudioBufferSourceNode[];
 
 let ctx: AudioContext | null = null;
 let sortie: GainNode | null = null;
+/** « Danger » : la musique devient sourde et un cœur bat. « Folie » : la vitesse ondule, la musique tangue. */
+let sourdine: BiquadFilterNode | null = null;
+let tangage: GainNode | null = null;
+let coeur: ReturnType<typeof setInterval> | null = null;
 let voix: Voix | null = null;
 let voulu: Choix | null = null;
 let avant: Instant | null = null;
@@ -27,7 +31,7 @@ let air: AudioBufferSourceNode | null = null;
 let chargement: Piste | null = null;
 /** Où chaque morceau s'est arrêté : il reprend de là. */
 const reprise = new Map<Piste, number>();
-/** Les derniers morceaux décodés (un morceau décodé prend environ 28 Mo de mémoire : on en garde peu). */
+/** Les derniers morceaux décodés (un morceau décodé prend environ 35 Mo de mémoire : on en garde peu). */
 const memoire = new Map<string, AudioBuffer>();
 
 export const muet = (): boolean => son.coupe || son.volume === 0;
@@ -58,6 +62,7 @@ function boucle(buf: AudioBuffer, piste: Piste, quand: number, position: number,
   s.loop = true;
   s.loopStart = MARGE;
   s.loopEnd = MARGE + DUREES[piste];
+  tangage?.connect(s.playbackRate);
   s.connect(vers);
   s.start(quand, MARGE + position);
   return s;
@@ -69,6 +74,32 @@ function eteindre(v: Voix, duree = FONDU): void {
   reprise.set(v.piste, position(v));
   v.gain.gain.setTargetAtTime(0, ctx!.currentTime, duree / 4);
   for (const s of v.sources) s.stop(ctx!.currentTime + duree * 1.5);
+}
+
+/** Deux coups sourds, comme un cœur. */
+function battre(): void {
+  if (!ctx || !sortie || ctx.state !== 'running' || muet() || air) return;
+  for (const [d, force] of [[0, 0.55], [0.24, 0.36]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.03 + d;
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(120, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(force, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(g).connect(sortie);
+    o.start(t);
+    o.stop(t + 0.22);
+  }
+}
+
+function reglerEffets(): void {
+  if (!ctx || !sourdine || !tangage) return;
+  const danger = !!voulu?.danger;
+  sourdine.frequency.setTargetAtTime(danger ? 520 : 20000, ctx.currentTime, danger ? 0.25 : 0.12);
+  tangage.gain.setTargetAtTime(0.022 * (voulu?.folie ?? 0), ctx.currentTime, 0.4);
+  if (danger && !coeur) coeur = setInterval(battre, 1050);
+  if (!danger && coeur) { clearInterval(coeur); coeur = null; }
 }
 
 function reglerFort(v: Voix, fort: boolean): void {
@@ -90,16 +121,16 @@ async function accorder(): Promise<void> {
   if (!buf || !voulu || voulu.piste !== piste || muet() || air || (voix as Voix | null)?.piste === piste) return;
   if (voix) eteindre(voix);
   const t = ctx.currentTime + 0.05;
-  const depuis = reprise.get(piste) ?? 0;
+  const depuis = DU_DEBUT.includes(piste) ? 0 : reprise.get(piste) ?? 0;
   const gain = ctx.createGain();
   const calme = ctx.createGain();
   gain.gain.setValueAtTime(0, t);
   gain.gain.linearRampToValueAtTime(1, t + FONDU);
-  calme.connect(gain).connect(sortie);
+  calme.connect(gain).connect(sourdine ?? sortie);
   const v: Voix = { piste, gain, calme, fort: null, debut: t - depuis, sources: [boucle(buf, piste, t, depuis, calme)] };
   voix = v;
-  // La version forte d'un seigneur tourne en même temps, silencieuse : le passage se fait sans coupure.
-  const forte = `${piste}_dechaine`;
+  // La couche forte (combat d'un chapitre, phase d'un seigneur) tourne en même temps, silencieuse : le passage se fait sans coupure.
+  const forte = `${piste}_fort`;
   if (forte in DUREES) {
     const b2 = await charger(forte);
     if (!b2 || voix !== v) return;
@@ -116,6 +147,7 @@ async function accorder(): Promise<void> {
 async function jouerAir(piste: Piste): Promise<void> {
   if (!ctx || !sortie || muet() || ctx.state !== 'running') return;
   if (voix) { eteindre(voix, 0.4); voix = null; }
+  if (piste !== 'air_legende') reprise.clear(); // un seigneur vaincu ou la fin de l'expédition : la suite repart du début
   const s = ctx.createBufferSource();
   air = s;
   const buf = await charger(piste);
@@ -133,6 +165,7 @@ export function suivreMusique(run: RunState | null | undefined): void {
   const maintenant = instant(run);
   const court = airCourt(avant, maintenant);
   avant = maintenant;
+  reglerEffets();
   if (court) void jouerAir(court);
   else void accorder();
 }
@@ -173,6 +206,17 @@ function reveiller(): void {
     sortie = ctx.createGain();
     sortie.gain.value = niveau();
     sortie.connect(ctx.destination);
+    sourdine = ctx.createBiquadFilter();
+    sourdine.type = 'lowpass';
+    sourdine.frequency.value = 20000;
+    sourdine.connect(sortie);
+    const lent = ctx.createOscillator();
+    lent.frequency.value = 0.27;
+    tangage = ctx.createGain();
+    tangage.gain.value = 0;
+    lent.connect(tangage);
+    lent.start();
+    reglerEffets();
     ctx.onstatechange = () => { if (ctx?.state === 'running') void accorder(); };
   }
   if (ctx.state !== 'running' && document.visibilityState !== 'hidden') void ctx.resume().catch(() => {});
@@ -184,6 +228,6 @@ export function initMusique(): void {
 }
 
 /** Pour les tests dans le navigateur : ce qui joue vraiment. */
-export function etatMusique(): { etat: string; piste: string | null; fort: number; volume: number; air: boolean; position: number } {
-  return { etat: ctx?.state ?? 'aucun', piste: voix?.piste ?? null, fort: voix?.fort?.gain.value ?? 0, volume: sortie?.gain.value ?? 0, air: !!air, position: voix ? position(voix) : 0 };
+export function etatMusique(): { etat: string; piste: string | null; fort: number; volume: number; air: boolean; position: number; danger: boolean; folie: number } {
+  return { etat: ctx?.state ?? 'aucun', piste: voix?.piste ?? null, fort: voix?.fort?.gain.value ?? 0, volume: sortie?.gain.value ?? 0, air: !!air, position: voix ? position(voix) : 0, danger: (sourdine?.frequency.value ?? 20000) < 700, folie: tangage?.gain.value ?? 0 };
 }

@@ -3,7 +3,7 @@ import { ACTS } from '../src/engine/acts';
 import { newRun } from '../src/engine/run';
 import { createCombat } from '../src/engine/combat';
 import type { RunState } from '../src/engine/types';
-import { airCourt, choixMusique, COLOSSES, DUREES, instant, nomPiste, PRISONNIERS } from '../src/musique_choix';
+import { airCourt, choixMusique, DU_DEBUT, DUREES, instant, nomPiste } from '../src/musique_choix';
 
 const enCombat = (act: number, enemies: string[], enrageTurn: number | null = null): RunState => {
   const run = newRun(7, 'guerrier');
@@ -19,52 +19,52 @@ describe('Musique', () => {
     expect(Object.keys(DUREES).sort()).toEqual(files);
   });
   it('une version forte dure exactement comme la version calme (elles tournent ensemble)', () => {
-    for (const [k, d] of Object.entries(DUREES)) if (k.endsWith('_dechaine')) expect(DUREES[k.replace('_dechaine', '') as keyof typeof DUREES]).toBe(d);
+    for (const [k, d] of Object.entries(DUREES)) if (k.endsWith('_fort')) expect(DUREES[k.replace('_fort', '') as keyof typeof DUREES]).toBe(d);
   });
-  it('hors combat : hall, carte, feu de camp', () => {
+  it('hors combat : le hall, le chapitre en version calme, le feu de camp', () => {
     const run = newRun(7, 'guerrier');
-    expect(choixMusique(null).piste).toBe('guilde');
-    run.screen = 'map'; expect(choixMusique(run).piste).toBe('aube');
-    run.screen = 'campfire'; expect(choixMusique(run).piste).toBe('braises');
-  });
-  it('chaque combat de chaque chapitre a sa musique, du bon genre', () => {
-    const gardiens = new Set(['geant', 'garde', 'dragonne']);
-    for (const a of Object.values(ACTS)) {
-      for (const e of [...a.easy, ...a.hard]) expect(gardiens.has(choixMusique(enCombat(a.num, e.enemies)).piste), e.name).toBe(false);
-      for (const e of a.elites) expect(gardiens.has(choixMusique(enCombat(a.num, e.enemies)).piste), e.name).toBe(true);
-      expect(['vulkhar', 'vhaeryx', 'yzhar', 'sonneur', 'recouseur', 'sarvok']).toContain(choixMusique(enCombat(a.num, a.boss.enemies)).piste);
+    expect(choixMusique(null).piste).toBe('hall');
+    for (const act of [1, 2, 3, 11, 12, 13]) for (const screen of ['act', 'blessing', 'map', 'reward', 'event', 'shop'] as const) {
+      run.act = act; run.screen = screen;
+      expect(choixMusique(run)).toMatchObject({ piste: `chap${act}`, fort: false });
     }
-    const connus = new Set(Object.values(ACTS).flatMap((a) => a.elites.flatMap((e) => e.enemies)));
-    expect([...COLOSSES, ...PRISONNIERS].filter((id) => !connus.has(id))).toEqual([]);
+    run.screen = 'campfire'; expect(choixMusique(run).piste).toBe('camp');
+    run.screen = 'gameover'; expect(choixMusique(run).piste).toBe('hall');
+    run.screen = 'victory'; expect(choixMusique(run).piste).toBe('hall');
   });
-  it('les combats ordinaires alternent deux morceaux', () => {
-    const run = enCombat(1, ACTS[1].easy[0].enemies);
-    const un = choixMusique(run).piste;
-    run.choix = [...(run.choix ?? []), { t: 'combat', e: 1, n: 'x', k: 'combat', tours: 2, pv: 0, fin: 'victoire' } as never];
-    expect(choixMusique(run).piste).not.toBe(un);
+  it('en combat : le même morceau du chapitre avec sa batterie, le gardien, le seigneur', () => {
+    const lords: Record<number, string> = { 1: 'seigneur', 2: 'seigneur', 3: 'yzhar', 11: 'seigneur', 12: 'seigneur', 13: 'sarvok' };
+    for (const a of Object.values(ACTS)) {
+      for (const e of [...a.easy, ...a.hard]) expect(choixMusique(enCombat(a.num, e.enemies)), e.name).toMatchObject({ piste: `chap${a.num}`, fort: true });
+      for (const e of a.elites) expect(choixMusique(enCombat(a.num, e.enemies)), e.name).toMatchObject({ piste: 'gardien', fort: false });
+      expect(choixMusique(enCombat(a.num, a.boss.enemies))).toMatchObject({ piste: lords[a.num], fort: false });
+    }
   });
-  it('les variantes passent après les premières versions, et chaque morceau a un nom', () => {
-    const run = enCombat(2, ACTS[2].easy[0].enemies), vus: string[] = [];
-    run.choix = [];
-    for (let i = 0; i < 4; i++) { vus.push(choixMusique(run).piste); run.choix.push({ t: 'combat', e: i, n: 'x', k: 'combat', tours: 2, pv: 0, fin: 'victoire' } as never); }
-    expect(vus).toEqual(['couvoirs', 'echiquier', 'couvoirs_v', 'echiquier_v']);
-    for (const k of Object.keys(DUREES)) if (!/^air_|_dechaine$/.test(k)) expect(nomPiste(k), k).not.toBe(k);
+  it('chaque morceau a un nom, et une couche forte là où il en faut une', () => {
+    for (const k of Object.keys(DUREES)) if (!/^air_|_fort$/.test(k)) expect(nomPiste(k), k).not.toBe(k);
+    for (const k of [...DU_DEBUT, 'chap1', 'chap2', 'chap3', 'chap11', 'chap12', 'chap13']) expect(DUREES).toHaveProperty(`${k}_fort`);
   });
-  it('la version forte suit les phases du seigneur, ou son déchaînement', () => {
-    for (const [act, id, phase] of [[1, 'vulkhar', 2], [2, 'vhaeryx', 2], [12, 'recouseur', 2], [13, 'sarvok', 3]] as const) {
-      const run = enCombat(act, [id], 13), e = run.combat!.enemies[0];
-      expect(choixMusique(run)).toEqual({ piste: id, fort: false });
+  it('la couche forte suit les phases du seigneur, ou son déchaînement', () => {
+    for (const [act, id, phase] of [[1, 'vulkhar', 2], [2, 'vhaeryx', 2], [3, 'yzhar', 2], [12, 'recouseur', 2], [13, 'sarvok', 3]] as const) {
+      const run = enCombat(act, [id], 13), e = run.combat!.enemies.find((x) => x.defId === id)!;
+      expect(choixMusique(run).fort).toBe(false);
       e.phase = phase - 1; expect(choixMusique(run).fort).toBe(false);
       e.phase = phase; expect(choixMusique(run).fort).toBe(true);
       e.phase = 1; run.combat!.turn = 13; expect(choixMusique(run).fort).toBe(true);
     }
-    const s = enCombat(11, ['sonneur'], 14);
-    s.combat!.enemies[0].hp = Math.floor(s.combat!.enemies[0].maxHp / 2);
+    const s = enCombat(11, ['sonneur'], 14), e = s.combat!.enemies.find((x) => x.defId === 'sonneur')!;
+    e.hp = Math.floor(e.maxHp / 2);
     expect(choixMusique(s).fort).toBe(true);
-    const y = enCombat(3, ['yzhar'], 16);
-    expect(choixMusique(y).piste).toBe('yzhar');
-    y.combat!.enemies[0].phase = 2;
-    expect(choixMusique(y).piste).toBe('oeil');
+  });
+  it('danger : plus de Flamme et peu de PV ; folie : elle suit la jauge', () => {
+    const run = enCombat(3, ACTS[3].easy[0].enemies), p = run.combat!.player;
+    p.hp = Math.floor(p.maxHp * 0.3);
+    run.wipesLeft = 1; expect(choixMusique(run).danger).toBe(false);
+    run.wipesLeft = 0; expect(choixMusique(run).danger).toBe(true);
+    p.hp = Math.ceil(p.maxHp * 0.5); expect(choixMusique(run).danger).toBe(false);
+    expect(choixMusique(run).folie).toBe(0);
+    run.combat!.folie = 5; expect(choixMusique(run).folie).toBe(0.5);
+    run.screen = 'map'; expect(choixMusique(run)).toMatchObject({ danger: false, folie: 0 });
   });
   it('les airs courts : seigneur vaincu, chute, légendaire forgé, jamais en ouvrant une expédition', () => {
     const run = enCombat(1, ['vulkhar'], 13), combat = instant(run)!;
