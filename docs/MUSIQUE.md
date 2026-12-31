@@ -184,3 +184,10 @@ Pour un éventuel **niveau secret** où l'on n'a qu'une vie (idée de l'utilisat
   - deux fois le même son en moins de 0,07 s n'en font qu'un, 7 sons à la fois au plus ;
   - un limiteur en sortie empêche la saturation.
 - **Mesuré** (réglages égaux, calcul par bandes de fréquences face aux 10 musiques de combat) : chaque effet de combat dépasse la musique d'au moins 6 dB dans sa meilleure bande, presque tous de 10 à 30 dB. Les plus discrets : « tu es touché » (7 dB) et « le seigneur change de phase » (6 dB), c'est pourquoi la musique baisse à ce moment-là. Écouté en jeu et validé le 31 décembre 2026 (volumes de départ à 60 %).
+
+## 16. L'album du niveau à part (31 décembre 2026, à valider à l'oreille, pas dans le jeu)
+
+Idée de l'utilisateur : un niveau à part (pas la fin d'une expédition), autour d'un très long combat de boss à plusieurs phases. **La musique d'abord** ; le boss, le thème et les règles se décident ensuite. Ambiance : l'esprit de Dune (désert, foule, tambours, voix), aucun thème repris. « Un seul souffle » (§13) en ferait partie.
+
+- **« La marche des voilés »** (premier essai) : `tools/musique/marche_des_voiles.py <dossier> long|boucle`. 12/8 à 76, do dièse phrygien, motif sol#-la-sol#-mi repris d'« Un seul souffle ». Sept parties : le désert, les pas, les tambours, les voilés, la halte, la horde, au loin. Version longue 3 min 03 ; version boucle 2 min 06 (sans le début ni la fin).
+- **Autres idées de l'album** : La mer de sable, Ceux d'en dessous, L'eau des morts.
