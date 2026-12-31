@@ -174,7 +174,7 @@ Pour chaque classe : ses mécaniques, ses cartes et illustrations, ses sorts de 
 
 ## Phase 5 — Finition
 
-- [ ] Sons et musique (ambiance par acte, sons des moments clés)
+- [x] Sons et musique (ambiance par acte, sons des moments clés) : 31 décembre 2026, `docs/MUSIQUE.md` §14 et §15
 - [x] Animations au repos : les 6 héros (avec la tenue d'ombre du Prêtre), les 5 familiers et tous les ennemis (4 images, style du feu de camp) ; arrêt sur image à l'impact. Tout nouveau sprite est animé dès sa création (direction artistique, §7)
 - [ ] Poses d'action des sprites (élan avant l'attaque, coup reçu, incantation, mort qui se défait)
 - [ ] Options : vitesse des animations, volume, réduction des effets

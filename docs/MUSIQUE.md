@@ -183,4 +183,4 @@ Pour un éventuel **niveau secret** où l'on n'a qu'une vie (idée de l'utilisat
   - la musique baisse un instant sur les moments forts (`CREUX` : gros coup, mort, changement de phase, Flamme, objet, niveau) ;
   - deux fois le même son en moins de 0,07 s n'en font qu'un, 7 sons à la fois au plus ;
   - un limiteur en sortie empêche la saturation.
-- **Mesuré** (réglages égaux, calcul par bandes de fréquences face aux 10 musiques de combat) : chaque effet de combat dépasse la musique d'au moins 6 dB dans sa meilleure bande, presque tous de 10 à 30 dB. Les plus discrets : « tu es touché » (7 dB) et « le seigneur change de phase » (6 dB), c'est pourquoi la musique baisse à ce moment-là. **L'oreille n'a pas encore tranché.**
+- **Mesuré** (réglages égaux, calcul par bandes de fréquences face aux 10 musiques de combat) : chaque effet de combat dépasse la musique d'au moins 6 dB dans sa meilleure bande, presque tous de 10 à 30 dB. Les plus discrets : « tu es touché » (7 dB) et « le seigneur change de phase » (6 dB), c'est pourquoi la musique baisse à ce moment-là. Écouté en jeu et validé le 31 décembre 2026 (volumes de départ à 60 %).
